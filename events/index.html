@@ -1366,7 +1366,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
       <div id="host-profile-opt" style="display:flex;flex-direction:column;gap:8px;">
         <div id="hostlink-row">
-          <label class="cw-q field-label efb-q">Add my profile on the public event page?</label>
+          <label class="cw-q field-label efb-q">Add my profile on the public event page? <button type="button" onclick="toggleAppearInfo()" aria-label="What is an Appear Network page?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;vertical-align:middle;">ℹ️</button></label>
           <div class="pills efb-yn" data-cb="show-hostlink"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
           <input type="checkbox" id="show-hostlink" class="efb-hide" onchange="toggleLinkFields()">
         </div>
@@ -5912,7 +5912,7 @@ function loadEditForm(id) {
   const recurCb = document.getElementById("f-recurring");
   if (recurCb) { recurCb.checked = !!recurFreq; }
   const freqWrap = document.getElementById("recurring-freq-wrap");
-  if (freqWrap) freqWrap.style.display = recurFreq ? "flex" : "none";
+  if (freqWrap) freqWrap.style.display = recurFreq ? "block" : "none";
   if (recurFreq) setRecurFreq(recurFreq);
   else { try { _paintRecur(); } catch (e) {} }
   buildFormChips(); updateRoomPreview();
@@ -5998,7 +5998,7 @@ function _syncRecurringGate() {
     note = document.createElement('p');
     note.id = 'recurring-needs-group';
     note.style.cssText = 'font-size:12px;color:var(--muted);margin:8px 0 0;';
-    note.textContent = 'Repeating events belong to a group. Available under additional details below.';
+    note.textContent = 'Repeating events belong to a group. Groups are meant for ongoing events. Available under additional details below.';
     row.appendChild(note);
   }
   var kept = false;
@@ -6006,7 +6006,7 @@ function _syncRecurringGate() {
   note.style.display = (on && !gid && !kept) ? 'block' : 'none';
 
   var wrap = document.getElementById('recurring-freq-wrap');
-  if (wrap) wrap.style.display = (on && (gid || kept)) ? 'flex' : 'none';
+  if (wrap) wrap.style.display = (on && (gid || kept)) ? 'block' : 'none';
   if (!gid && !kept && recurFreq) { recurFreq = null; }
 }
 
@@ -6071,6 +6071,8 @@ function _paintRecur() {
     }
     var a = document.getElementById("rule-nth-text"); if (a) a.textContent = nthTxt;
     var b = document.getElementById("rule-date-text"); if (b) b.textContent = dateTxt;
+    var pa = document.querySelector('#recur-rule-wrap .pill[data-cb="rule-nth"]'); if (pa) pa.textContent = nthTxt;
+    var pb2 = document.querySelector('#recur-rule-wrap .pill[data-cb="rule-date"]'); if (pb2) pb2.textContent = dateTxt;
     var ca = document.getElementById("rule-nth"); if (ca) ca.checked = byWeekday;
     var cb = document.getElementById("rule-date"); if (cb) cb.checked = !byWeekday;
   }
