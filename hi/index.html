@@ -38,7 +38,7 @@
     var _q = new URLSearchParams(location.search);
     if (/^[0-9a-z]{6}$/i.test(String(_q.get('v') || _q.get('p') || '').trim())) {
       var _in = false;
-      try { _in = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')); } catch (e) {}
+      try { _in = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out') !== '1'; } catch (e) {}
       if (_in && !_q.get('v') && _q.get('p')) { _q.set('v', _q.get('p')); _q.delete('p'); openHere('?' + _q.toString()); return; }
       openHere(location.search); return;
     }
@@ -68,7 +68,7 @@
     .then(function (d) {
       if (d && d.found && d.code) {
         var signedIn = false;
-        try { signedIn = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')); } catch (e) {}
+        try { signedIn = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out') !== '1'; } catch (e) {}
         openHere(((signedIn && !wantTab) ? '?v=' : '?p=') + encodeURIComponent(d.code)
           + '&hi=' + encodeURIComponent(name)
           + (wantTab ? '&tab=contact' : '')
