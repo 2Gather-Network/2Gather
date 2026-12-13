@@ -694,6 +694,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .pill.efb-warn.on { background:#B42318; border-color:#B42318; }
 #post-modal .input, #post-modal .textarea { border:1.5px solid #DDE4EE; border-radius:12px; font-size:15px; }
 #post-modal .input { min-height:38px; }
+#post-modal .format-chip.efb-add-btn { height:auto !important; align-self:stretch; border-radius:12px !important; background:#1F699E !important; border-color:#1F699E !important; color:#fff !important; font-weight:700; padding:0 22px; justify-content:center; }
 textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 #host-field-label { display:none !important; }
 #post-modal .input:focus, #post-modal .textarea:focus { border-color:#1F699E; }
@@ -1433,17 +1434,17 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <label class="cw-q field-label">What would you welcome from attendees?</label>
       <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
-        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">Spread the word</button>
+        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">📣 Spread the word</button>
         <button type="button" class="format-chip" id="exch-time" onclick="toggleExchange('time')">⏰ Time</button>
-        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">Referrals/Connections</button>
-        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">Feedback</button>
-        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">Food/drink</button>
-        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">Skills</button>
-        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">Stuff</button>
-        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">Space</button>
-        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">Money</button>
-        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">Care</button>
-        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">Other</button>
+        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">🌐 Referrals/Connections</button>
+        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">💬 Feedback</button>
+        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">🥘 Food/drink</button>
+        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">🛠️ Skills</button>
+        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">🎁 Stuff</button>
+        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">📍 Space</button>
+        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">💵 Money</button>
+        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">💛 Care</button>
+        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">✏️ Other</button>
       </div>
       <div id="field-exch-other" style="display:none;margin-top:8px;">
         <textarea rows="1" class="input" id="f-exch-other" placeholder="Describe what you're asking for..." maxlength="120"></textarea>
@@ -1927,7 +1928,7 @@ function renderServingForm() {
     html += '<div style="flex-basis:100%;height:0;"></div>' + customs.map(function(k, i){ return '<button type="button" class="format-chip selected" onclick="removeOtherServing(' + i + ')">' + k.slice(6).replace(/&/g,"&amp;").replace(/</g,"&lt;") + ' \u2715</button>'; }).join("");
   }
   if (servingMode === "other") {
-    html += '<div style="flex-basis:100%;display:flex;gap:8px;"><input type="text" id="serving-other-input" class="input" maxlength="40" placeholder="Who else is this for?" style="flex:1;min-width:0;width:auto;" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addOtherServing();}"><button type="button" class="format-chip" onclick="addOtherServing()">Add</button></div>';
+    html += '<div style="flex-basis:100%;display:flex;gap:8px;"><input type="text" id="serving-other-input" class="input" maxlength="40" placeholder="Who else is this for?" style="flex:1;min-width:0;width:auto;" onkeydown="if(event.key===\'Enter\'){event.preventDefault();addOtherServing();}"><button type="button" class="format-chip efb-add-btn" onclick="addOtherServing()">Add</button></div>';
   }
   wrap.innerHTML = html;
 }
