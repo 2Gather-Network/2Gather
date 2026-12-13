@@ -1155,6 +1155,12 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div id="efb-kw-list" class="efb-kw-list" style="display:none;"></div>
       <div id="kw-suggest" style="display:none;"></div>
     </div>
+    <div class="field">
+      <label class="field-label cw-q efb-q">Categories</label>
+      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
+      <input class="input" id="efb-cat-search" type="search" placeholder="Search categories" autocomplete="off" style="margin:0 0 8px;">
+      <div class="form-cat-chips" id="f-cat-chips"></div>
+    </div>
 
     </section>
     <section class="efb-box" id="s-when">
@@ -1444,15 +1450,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     </div>
     </section>
-    <section class="efb-box" id="s-find">
-      <div class="efb-bh"><h2 id="s-find-h">Who is a good fit?</h2></div>
-    <div class="field">
-      <label class="field-label cw-q efb-q">Categories</label>
-      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
-      <input class="input" id="efb-cat-search" type="search" placeholder="Search categories" autocomplete="off" style="margin:0 0 8px;">
-      <div class="form-cat-chips" id="f-cat-chips"></div>
-    </div>
-    </section>
     <section class="efb-box" id="s-reg">
       <div class="efb-bh"><h2 id="s-reg-h">How do people register?</h2></div>
     <div class="field" id="registration-field">
@@ -1708,7 +1705,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
         <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
         <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
-        <a href="#s-find"><span class="efb-dot" data-done="find"></span>Who is a good fit?</a>
         <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
         <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
         <a href="#s-publish"><span class="efb-dot"></span><span id="efb-step-pub">Post it</span></a>
