@@ -819,7 +819,10 @@ function pick(el, key){
     };
     var _forGroup = [], _have = {}, _feedIn = false, _privRows = [], _privDone = !meId;
     var _evName = 'gp-events-' + groupId;
-    var _evSaved = window.cwSaved ? cwSaved.get(_evName) : null;
+    var _evFresh = false;
+    try { var _pm = parseInt(localStorage.getItem('cw-gp-posting-' + groupId) || '0', 10); if (_pm) { localStorage.removeItem('cw-gp-posting-' + groupId); _evFresh = Date.now() - _pm < 1800000; } } catch (e) {}
+    var _evSaved = (window.cwSaved && !_evFresh) ? cwSaved.get(_evName) : null;
+    if (_evFresh) setTimeout(gpLoadEvents, 8000);
     var _evBoxes = [];
     if (_evSaved) {
       try { _gpEventsDraw(_evSaved); } catch (e) { _evSaved = null; }
@@ -862,7 +865,7 @@ function pick(el, key){
         if (!_feedIn && sub && !_evSaved) { sub.textContent = 'Still looking. The server is slow right now\u2026'; sub.style.color = '#1F699E'; }
       }, 12000);
       var stop = setTimeout(function(){ if (ctl) ctl.abort(); }, 40000);
-      return fetch(GS_URL + '?action=groupEvents&groupId=' + encodeURIComponent(groupId), ctl ? { signal: ctl.signal } : undefined)
+      return fetch(GS_URL + '?action=groupEvents&groupId=' + encodeURIComponent(groupId) + (_evFresh ? '&nocache=1&t=' + Date.now() : ''), ctl ? { signal: ctl.signal } : undefined)
         .then(function(r){ return r.json(); })
         .then(function(d){ clearTimeout(slow); clearTimeout(stop); return d; },
               function(err){
@@ -1969,6 +1972,7 @@ function pick(el, key){
   window.gpPost = function(){
     var name = document.getElementById('gp-header-name');
     var groupName = name ? name.textContent : '';
+    try { localStorage.setItem('cw-gp-posting-' + groupId, String(Date.now())); } catch (e) {}
     var url = 'https://2gather.network/myevents/?groupId=' + encodeURIComponent(groupId)
             + (groupName ? '&groupName=' + encodeURIComponent(groupName) : '') + '#new';
     window.location.href = url;
