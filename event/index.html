@@ -1534,7 +1534,6 @@ function render(ev) {
       <div id="cw-gjr-slot"></div>
       ${potluckSection}
       <div class="meta" id="ev-meta">${lines}</div>
-      ${ev.detailImageUrl ? `<img class="detail-img" src="${esc(ev.detailImageUrl)}" alt="" role="button" tabindex="0" onclick="this.classList.toggle('open')" onkeydown="if(event.key==='Enter'||event.key===' '){this.classList.toggle('open');event.preventDefault();}" onerror="this.style.display='none';this.nextElementSibling.style.display='none'"><p class="detail-hint">Tap to see the whole image</p>` : ""}
       ${ev.occurrenceNote ? `<div style="background:#FFF8E7;border:1.5px solid #F0B429;border-radius:10px;padding:14px 16px;margin-bottom:16px;"><p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7B5800;margin-bottom:6px;">Note from the host - this event only</p><p style="font-size:14px;color:#374151;line-height:1.6;white-space:pre-wrap;">${esc(ev.occurrenceNote)}</p></div>` : ""}
       <div class="actions" style="margin-bottom:16px;">
         ${ev.date && ev.date !== "TBD" && !ev.cancelled ? `<button class="btn btn-outline cw-cal-btn${ev.interestedEnabled === "required" ? " cw-req" : ""}" onclick="addToCalendarById('${ev.id}', this)" aria-expanded="false" style="gap:6px;"><span class="cw-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><span>Add to calendar</span></button>` : ""}
@@ -1547,6 +1546,7 @@ function render(ev) {
         ${!ev.cancelled ? `<button class="btn btn-primary cw-edit-btn" onclick="openEditDirect()" title="Edit this event" style="padding:10px 14px;display:none;">✏️ Edit</button>` : ""}
       </div>
       ${ev.description ? `<hr id="ev-desc-rule" style="border:none;margin:16px 0 0;"><p class="description" id="ev-description">${_descHTML(ev.description)}</p>` : ""}
+      ${ev.detailImageUrl ? `<img class="detail-img" src="${esc(ev.detailImageUrl)}" alt="" role="button" tabindex="0" onclick="this.classList.toggle('open')" onkeydown="if(event.key==='Enter'||event.key===' '){this.classList.toggle('open');event.preventDefault();}" onerror="this.style.display='none';this.nextElementSibling.style.display='none'"><p class="detail-hint">Tap to see the whole image</p>` : ""}
       <hr style="border:none;margin:18px 0 0;">
       <div id="cw-seen-slot"></div>
       ${(!(ev.categories && ev.categories.length) && String(ev.keywords || "").split(",").some(function (x) { return x.trim().toLowerCase() === "life event"; })) ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><span style="display:inline-block;background:#fff;border:1.5px solid #1b6896;color:#1b6896;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;white-space:nowrap;">Life event</span></div>' : ""}
@@ -4370,6 +4370,7 @@ if(b){var h=location.pathname+location.search;b.setAttribute('data-nav',/appear\
     html.cw-look2 .cw-rl-rail #cw-tpl-groups { order:9; margin:0 0 18px; }   
     
     html.cw-look2 #ev-description { order:10; margin:14px 0 8px; }
+    html.cw-look2 .detail-img, html.cw-look2 .detail-hint { order:10; }
     
     html.cw-look2 #cw-seen-slot { order:11; }
     html.cw-look2 #ev-categories { order:11; margin-top:16px; }
