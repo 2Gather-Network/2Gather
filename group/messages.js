@@ -1038,7 +1038,7 @@
           }
         };
         if (d.welcome && d.welcome.note) {
-          var wb = el('div', 'background:#E6F1FB;border-radius:8px;padding:8px 10px;margin-top:12px;margin-bottom:8px;font-size:13.5px;line-height:1.4;color:#1A2E42;');
+          var wb = el('div', 'background:#fff;border-radius:8px;padding:8px 10px;margin-top:12px;margin-bottom:8px;font-size:13.5px;line-height:1.4;color:#1A2E42;');
           var wt = el('div', 'display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;');
           wt.appendChild(el('b', '', 'Welcome from ' + (d.welcome.by || 'the host') + ': '));
           wt.appendChild(document.createTextNode(d.welcome.note));
