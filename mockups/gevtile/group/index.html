@@ -328,7 +328,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
               </div>
               <button class="btn" style="flex:none;" onclick="gpShow('invites')"  id="gp-tile-inv-btn">View</button>
             </div>
-            <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
+            <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
               <div style="flex:1;min-width:0;">
                 <div style="font-size:15px;font-weight:800;color:#1A2E42;">See group events</div>
                 <div id="gp-tile-events-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Looking&hellip;</div>
@@ -1057,9 +1057,9 @@ function pick(el, key){
         pic.onerror = function(){ pic.remove(); };
         th.appendChild(pic);
       }
-      var w = gpWhen(ev, true);
+      var w = gpWhen(ev, true).replace(/^Every (\w+)/, '$1s').replace(' \u00b7 ', ' at ');
       var t = document.createElement('span');
-      t.textContent = (w ? w + ' \u00b7 ' : '') + (ev.title || 'Event');
+      t.textContent = (w ? w + ' - ' : '') + (ev.title || 'Event');
       t.style.cssText = 'font-size:13.5px;line-height:1.4;color:#1F699E;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;';
       a.appendChild(th); a.appendChild(t);
       box.appendChild(a);
