@@ -94,7 +94,8 @@
     var q = String($('find').value || '').trim().toLowerCase(), box = $('rows');
     box.textContent = ''; $('foot').hidden = true; say('');
     var all = CONTACTS.filter(pickable);
-    var hits = all.filter(function (c) { return !q || [c.name, c.email, c.phone, c.metHow, c.tag, c.notes, c.roleOrg, c.organization].join(' ').toLowerCase().indexOf(q) > -1; });
+    if (!q) { return; }
+    var hits = all.filter(function (c) { return String(c.name || '').toLowerCase().indexOf(q) > -1; });
     if (!hits.length) {
       if (ASKED) { say(all.length ? 'No one in My people matches that.' : 'No one in My people can be appreciated yet.'); }
       return;
