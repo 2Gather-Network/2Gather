@@ -2916,8 +2916,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
         try { _runsIt = _gpRuns({ appearId: meId, code: d.me && d.me.code }); } catch (e) {}
         gpPillLabel(_manageLink, 'settings', 'Settings');
         var _slugL = String((d.group && d.group.slug) || window.CW_GROUP_SLUG || '').split(',')[0].trim();
-        _manageLink.setAttribute('data-nav', _slugL ? 'https://2appear.network/group/' + encodeURIComponent(_slugL) + '/manage'
-          : 'https://2appear.network/groups/admin?id=' + encodeURIComponent(groupId) + '&name=' + encodeURIComponent(groupName || ''));
+        _manageLink.setAttribute('data-nav', 'https://2appear.network/mockups/gsub/groups/admin/?id=' + encodeURIComponent(groupId) + '&name=' + encodeURIComponent(groupName || ''));
         _manageWrap.style.display = 'block';
         try { window.gpLastBox(); } catch (e) {}
         var _gmb = document.getElementById('gp-tile-gmsg-btn'); if (_gmb) _gmb.setAttribute('data-nav', 'https://2appear.network/messages/?group=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)));
