@@ -2193,7 +2193,8 @@
     fetch(GS_URL+'?action=publicProfile&p='+encodeURIComponent(code)).then(function(r){return r.json();}).then(function(r){
       var x=r&&r.data; var t=(x&&x.place)?[String(x.place).split(',').slice(0,2).join(','),String(x.bioregion||'')].filter(String).join(' \u00b7 '):'';
       if(pcOn&&r&&r.status!=='error'){ try{ if(t) CWPC.put('place',t); else CWPC.drop('place'); }catch(e){} }
-      if(window._pvPlaceSet) return; var e2=document.getElementById('pv-place'); if(!e2) return;
+      if(pcOn&&r&&r.status!=='error'){ window._pvSharedKnown=true; window._pvSharedPlace=t; }
+      if(window._pvPlaceSet&&!(pcOn&&r&&r.status!=='error')) return; var e2=document.getElementById('pv-place'); if(!e2) return;
       if(t){ e2.textContent=t; } else if(pcOn&&r&&r.status!=='error'){ e2.textContent=''; }
     }).catch(function(){});
   }
@@ -4433,6 +4434,7 @@
   function placeLine(card){ return card.querySelector('.v2-who-t .cw-pub-place'); }
   window.cwPlaceText=function(card){
     var p=placeLine(card); if(!p) return;
+    if(owner()&&window._pvSharedKnown){ p.textContent=String(window._pvSharedPlace||''); window._pvPlaceSet=true; return; }
     var t=owner()?String(window._pvOwnLoc||''):String(window._pvSeenPlace||'');
     if(t){ p.textContent=t; window._pvPlaceSet=true; }
   };
