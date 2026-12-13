@@ -1157,7 +1157,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field">
       <label class="field-label efb-sr">Description</label>
       <p class="field-help efb-help" id="efb-h-desc" style="font-size:11px;color:var(--muted);margin:0 0 6px;">This description is used to find keywords for your event.</p>
-      <textarea class="textarea" id="f-desc" rows="2" placeholder="Description. Tell people what to expect..." aria-label="Description"></textarea>
+      <div style="position:relative;"><textarea class="textarea" id="f-desc" style="padding-right:44px;" rows="2" placeholder="Description. Tell people what to expect..." aria-label="Description"></textarea>
+      <button type="button" class="efb-i" data-help="efb-h-desc" aria-label="What is the description used for?" style="position:absolute;right:0;top:0;margin:0;"><span>i</span></button></div>
     </div>
     <div class="field" style="position:relative;">
       <label class="field-label efb-sr">Keywords</label>
@@ -1167,7 +1168,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div class="field">
       <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
-      <div style="position:relative;margin:0 0 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="efb-cat-search" type="search" placeholder="Tag event with categories" aria-label="Tag event with categories" autocomplete="off" style="margin:0;padding-left:40px;"></div>
+      <div style="position:relative;margin:0 0 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="efb-cat-search" type="search" placeholder="Tag event with categories" aria-label="Tag event with categories" autocomplete="off" style="margin:0;padding-left:40px;padding-right:44px;"><button type="button" class="efb-i" data-help="efb-h-cat" aria-label="How do categories work?" style="position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;"><span>i</span></button></div>
       <div class="form-cat-chips" id="f-cat-chips"></div>
     </div>
 
@@ -1444,7 +1445,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p></div>
     </div>
     <div class="field">
-      <label class="cw-q field-label">What would you welcome from attendees?</label>
+      <label class="cw-q field-label">What would you welcome from attendees? <button type="button" class="efb-i" data-help="efb-h-wel" aria-label="What does this mean?"><span>i</span></button></label>
       <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
         <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">📣 Spread the word</button>
@@ -1545,7 +1546,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     <div class="field">
-      <label class="cw-q field-label efb-q">Turn on shared notes?</label>
+      <label class="cw-q field-label efb-q">Turn on shared notes? <button type="button" class="efb-i" data-help="efb-h-notes" aria-label="What are shared notes?"><span>i</span></button></label>
       <p class="field-help efb-help" id="efb-h-notes" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Anyone viewing the event can read and add to a shared text area. Use your description to frame it.</p>
       <div class="pills"><span class="pill" data-mirror="snotes-on">Yes</span><span class="pill" data-mirror="snotes-off">No</span></div>
       <div class="efb-hide" style="display:flex;gap:8px;">
@@ -1566,16 +1567,16 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <button type="button" onclick="potluckEditAdd()" style="width:100%;background:var(--cw-blue);color:#fff;border:none;padding:9px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Add</button>
     </div>
     <div class="field" id="twog-field">
-      <label class="cw-q field-label efb-q">Turn on 2Gather for this event?</label>
+      <label class="cw-q field-label efb-q">Turn on 2Gather for this event? <button type="button" class="efb-i" data-help="bulletin-info" aria-label="What is 2Gather?"><span>i</span></button></label>
       <div class="pills efb-yn" data-cb="f-has-bb"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
         <div id="bb-opt-row" class="efb-hide" style="display:flex;align-items:center;gap:6px;">
           <label id="share-opt-venue" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;cursor:pointer;flex:1;">
             <input type="checkbox" id="f-has-bb" role="switch" class="cw-2g-sw" style="margin:0;flex-shrink:0;order:2;">
             <span>Turn on 2Gather for this event</span>
           </label>
-          <button type="button" id="bulletin-info-btn" onclick="toggleBulletinInfo()" aria-label="What is 2Gather?" aria-expanded="false" style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;background:none;border:0;cursor:pointer;padding:0;flex:none;"><span style="display:inline-flex;align-items:center;justify-content:center;border-radius:50%;width:22px;height:22px;padding:0;font:800 14px/1 'Nunito Sans',sans-serif;font-style:normal;border:1.5px solid #1F699E;background:#fff;color:#1F699E;">i</span></button>
+          
         </div>
-        <div id="bulletin-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:8px 0 2px 0;line-height:1.5;">2Gather is where your attendees can find and engage with other registered attendees they want to meet. This private space lives on 2Gather before and during the event. After the event closes, attendees can still engage with each other on 2Appear, based on their own set permissions.</div>
+        <div id="bulletin-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:8px 0 2px 0;line-height:1.5;">2Gather is where your attendees can find and engage with other registered attendees they want to meet. This private space lives on 2Gather before and during the event. After the event closes, attendees can still engage with each other on 2Appear, based on their own set permissions.</div>
     </div>
     <div class="field" id="field-hostlink" style="display:none;">
       <input type="hidden" id="f-hostlink">
