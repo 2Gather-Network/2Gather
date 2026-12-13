@@ -639,10 +639,17 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .room-preview { margin-top:16px; }
 #post-modal button[onclick="_hpChange()"], #post-modal #room-schedules-btn { box-sizing:border-box; height:32px; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 #post-modal .modal-footer .modal-actions { justify-content:flex-end; }
-@container (max-width:760px) {
+#post-modal .modal-scroll-body, #post-modal .efb-side { min-width:0; }
+@media (max-width:860px) {
   #post-modal .modal-form { grid-template-columns:minmax(0,1fr); }
   #post-modal .efb-side { grid-column:1; grid-row:4; position:static; margin:16px 0 0; }
   #post-modal .efb-steps { display:none; }
+  #post-modal .modal-footer { grid-row:3; }
+}
+@media (max-width:520px) {
+  #post-modal.open, #paste-modal.open { padding:12px 8px; }
+  #post-modal .modal-header, #post-modal .modal-scroll-body, #post-modal .modal-footer { padding-left:14px !important; padding-right:14px !important; }
+  #post-modal .modal-footer .modal-actions { flex-wrap:wrap; }
 }
 #post-modal .efb-box { border:1.5px solid #C9DFF3; border-radius:14px; padding:14px 20px 18px; margin-top:18px; scroll-margin-top:16px; background:#fff; }
 #post-modal .efb-box.efb-empty { display:none; }
