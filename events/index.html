@@ -1403,7 +1403,11 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     <div class="field">
-      <label class="field-label cw-q efb-q">Is this a life event?</label>
+      <div style="display:flex;align-items:baseline;gap:6px;">
+        <label class="field-label cw-q efb-q">Is this a life event?</label>
+        <button type="button" onclick="var e=document.getElementById('life-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is a life event?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;flex-shrink:0;">ℹ️</button>
+      </div>
+      <p id="life-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one's life that brings people together to plan, help, or celebrate over a specific amount of time. Examples include a graduation, housewarming, wedding, surgery, or a retirement. Your event is tagged as a Life event so you can later filter your Calendar to view Life events.</p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
         <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
