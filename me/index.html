@@ -4469,7 +4469,7 @@
   window.cwPlaceText=function(card){
     var p=placeLine(card); if(!p) return;
     if(owner()&&window._pvSharedKnown){ p.textContent=String(window._pvSharedPlace||''); window._pvPlaceSet=true; return; }
-    var t=owner()?String(window._pvOwnLoc||''):String(window._pvSeenPlace||'');
+    var t=owner()?'':String(window._pvSeenPlace||'');
     if(t){ p.textContent=t; window._pvPlaceSet=true; }
   };
   function toAccount(node,label){ if(!node||node._acct) return; node._acct=1; var a=document.createElement('a'); a.className='v2-pen'; a.href='/account/'; a.target='_blank'; a.rel='noopener'; a.setAttribute('aria-label',label+', in a new tab'); a.title=label+', in a new tab'; a.innerHTML=PEN; return a; }
