@@ -7188,7 +7188,7 @@ function _resolveMyAppearLink() {
         var link = String((d && d.pageLink) || "").trim();
         _myAppearName = String((d && d.name) || "").trim();
         window._myAppearPhoto = String((d && (d.photo || d.photoURL)) || "").trim();   
-        if (!link && d && d.found) { link = "https://2gather.network/hi/?v=" + _refCode(me); }
+        if (!link && d && d.found) { link = location.origin + "/hi/?v=" + _refCode(me); }
         if (/^https?:\/\/appear\.network\//i.test(link) || /^https:\/\/(2gather|2appear)\.network\/(hi|me)\/\?v=[a-z0-9]{6}$/.test(link)) { _rememberAppearLink(link); return link; }
       } catch (e) {}
     }
