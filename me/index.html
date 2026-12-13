@@ -3587,7 +3587,7 @@
   function arr(x){ return Array.isArray(x)?x.filter(Boolean):(x?[String(x)]:[]); }
   function nice(d){ var m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/); if(!m) return ''; var M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; return parseInt(m[3],10)+' '+M[parseInt(m[2],10)-1]+' '+m[1]; }
   var DEMO=[];
-  var ALL=false; try{ ALL=new URLSearchParams(location.search).get('appreciation')==='all'; }catch(e){}
+  var ALL=false; try{ ALL=new URLSearchParams(location.search).get('appreciation')==='all'; if(!ALL&&sessionStorage.getItem('cw-appr-all')==='1'){ ALL=true; } sessionStorage.removeItem('cw-appr-all'); }catch(e){}
   if(ALL){ document.documentElement.classList.add('ap-all'); }
   function allHref(){ var u=new URL(location.href); u.searchParams.set('appreciation','all'); return u.pathname+u.search; }
   function backHref(){ var u=new URL(location.href); u.searchParams.delete('appreciation'); return u.pathname+u.search; }
@@ -3633,16 +3633,16 @@
     if(!S.own&&!S.items.length){ h.innerHTML=''; return; }
     var PEN='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>';
     var list=(S.own&&!ALL)?S.items.filter(function(x){ return x.shown&&!x.hidden&&!x.reported; }):S.items;
-    var penH=((S.own&&!ALL)?(S.items.length?'<a class="ap-penb" href="'+esc(allHref())+'" aria-label="Manage your appreciation" title="Manage your appreciation">'+PEN+'</a>':''):'');
+    var penH=((S.own&&!ALL)?(S.items.length?'<a class="ap-penb" href="'+esc(allHref())+'" data-do="manage" aria-label="Manage your appreciation" title="Manage your appreciation">'+PEN+'</a>':''):'');
     var out='<div class="ap-card"><div class="ap-hrow"><h2 class="ap-h">'+((S.own&&!ALL&&!demo&&!!window.cwAppreciation)?'Appreciation received':'Appreciation')+'</h2>'+((S.stale||S.mineUpd)?'<span style="display:inline-flex;align-items:center;gap:10px;"><span class="pc-upd" role="status">Updating...</span>'+penH+'</span>':penH)+'</div>';
     if(S.own&&ALL){ out+='<p class="ap-sub">Appreciation people have sent you. Others see only what you choose to show on your profile.</p>'; }
     var dash=S.own&&!ALL&&!demo&&!!window.cwAppreciation, mineAny=!!(S.mine&&((S.mine.received||[]).length||(S.mine.given||[]).length)), mark=out.length; if(dash) list=[];
     if(!list.length){ out+=S.own&&!ALL?'<p class="ap-sub ap-none">No appreciation yet. <button type="button" class="v2-info ap-i" data-do="info" aria-label="About appreciation" aria-expanded="'+(S.infoOpen?'true':'false')+'"><span aria-hidden="true">i</span></button></p><div class="v2-info-note"'+(S.infoOpen?'':' hidden')+'><p style="margin:0 0 8px">Expressed appreciation shows here when someone shares their appreciation for you. You then choose if you want to show it on your public profile.</p><p style="margin:0">Want to see how it looks? If you share appreciation for someone you know, it will appear on their page after they publish it.</p></div>':'<p class="ap-sub">No appreciation yet.</p>'; }
-    if(ALL){ out+='<p style="margin:0 0 12px"><a class="ap-link" href="'+esc(backHref())+'">Back to profile</a></p>'; }
+    if(ALL){ out+='<p style="margin:0 0 12px"><a class="ap-link" href="'+esc(backHref())+'" data-do="unmanage">Back to profile</a></p>'; }
     if(dash){ out=out.slice(0,mark)+'<div class="ap-dash">'+(S.mine?(mineAny?'':out.slice(mark)):'<p class="ap-sub">'+(S.mineFail?'This did not load. Reload the page to try again.':'Looking for your appreciation…')+'</p>')+'</div>'; list=[]; }
     out+=(ALL?list:list.slice(0,3)).map(itemH).join('');
     if(ALL&&S.more){ out+='<div class="ap-acts"><button type="button" class="ap-b" data-do="more">Show more</button></div>'; }
-    if(!ALL&&!S.own&&(list.length>3||S.more)){ out+='<p style="margin:6px 0 0"><a class="ap-link" href="'+esc(allHref())+'">More</a></p>'; }
+    if(!ALL&&!S.own&&(list.length>3||S.more)){ out+='<p style="margin:6px 0 0"><a class="ap-link" href="'+esc(allHref())+'" data-do="manage">More</a></p>'; }
     if(S.own&&ALL){ out+='<button type="button" class="ap-mail" role="switch" aria-checked="'+(S.mailOff?'false':'true')+'" data-do="mail"><span>Email me when someone sends me appreciation</span>'
       +'<span style="position:relative;display:inline-block;width:44px;height:26px;border-radius:13px;background:'+(S.mailOff?'#C9D3DE':'#1F699E')+';flex:0 0 auto;"><span style="position:absolute;top:3px;left:'+(S.mailOff?'3px':'21px')+';width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span></span></button>'; }
     out+='</div>';
@@ -3659,7 +3659,10 @@
   }
   function find(k){ for(var i=0;i<S.items.length;i++){ if(S.items[i].key===k) return S.items[i]; } return null; }
   function onClick(e){
-    var b=e.target.closest&&e.target.closest('[data-do]'); if(!b||b.disabled||S.stale) return;
+    var b=e.target.closest&&e.target.closest('[data-do]'); if(!b) return;
+    var d0=b.getAttribute('data-do');
+    if(d0==='manage'||d0==='unmanage'){ e.preventDefault(); try{ if(d0==='manage') sessionStorage.setItem('cw-appr-all','1'); else sessionStorage.removeItem('cw-appr-all'); }catch(x){} location.reload(); return; }
+    if(b.disabled||S.stale) return;
     var d=b.getAttribute('data-do'), box=b.closest('.ap-item'), k=box?box.getAttribute('data-k'):'', it=k?find(k):null;
     if(d==='info'){ S.infoOpen=!S.infoOpen; paint(); return; }
     if(d==='more'){ S.page++; load(true); return; }
