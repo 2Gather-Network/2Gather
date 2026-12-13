@@ -299,6 +299,8 @@
   .room-chip.selected { background:var(--cw-blue); border-color:var(--cw-blue); color:white; }
   
   .format-chip { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:5px 13px; font-size:12.5px; font-weight:700; cursor:pointer; font-family:inherit; color:var(--muted); transition:all .15s; white-space:nowrap; max-width:200px; }
+  .cw-fi { stroke:#1F699E; flex:none; vertical-align:-4px; margin:0 6px 0 0; }
+  .format-chip.selected .cw-fi, .format-chip.active .cw-fi { stroke:#fff; }
   .format-chip:hover { border-color:var(--primary); color:var(--primary); }
   
   .time-clear { margin-top:6px; background:none; border:0; padding:0; font-family:inherit;
@@ -1215,10 +1217,10 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div id="recurring-freq-wrap" class="efb-follow" style="display:none;margin-top:10px;">
         <label class="cw-q field-label efb-q" style="margin-top:4px;">How often?</label>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="format-chip" id="freq-weekly" onclick="setRecurFreq('weekly')">Weekly</button>
-          <button type="button" class="format-chip" id="freq-biweekly" onclick="setRecurFreq('biweekly')">Biweekly</button>
-          <button type="button" class="format-chip" id="freq-monthly" onclick="setRecurFreq('monthlyNth')">Monthly</button>
-          <button type="button" class="format-chip" id="freq-annually" onclick="setRecurFreq('annually')">Annually</button>
+          <button type="button" class="format-chip" id="freq-weekly" onclick="setRecurFreq('weekly')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v-3a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/></svg>Weekly</button>
+          <button type="button" class="format-chip" id="freq-biweekly" onclick="setRecurFreq('biweekly')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v-3a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/></svg>Biweekly</button>
+          <button type="button" class="format-chip" id="freq-monthly" onclick="setRecurFreq('monthlyNth')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v-3a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/></svg>Monthly</button>
+          <button type="button" class="format-chip" id="freq-annually" onclick="setRecurFreq('annually')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v-3a3 3 0 0 1 3-3h13"/><path d="M17 3l3 3-3 3"/><path d="M20 12v3a3 3 0 0 1-3 3H4"/><path d="M7 21l-3-3 3-3"/></svg>Annually</button>
         </div>
         <div id="recur-rule-wrap" style="display:none;margin-top:12px;">
           <label class="field-label cw-q efb-q" style="margin-bottom:6px;">Which day it lands on</label>
@@ -1242,9 +1244,9 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field">
       <label class="field-label cw-q efb-q">Format</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button type="button" class="format-chip selected" id="fmt-virtual" onclick="setFormat('virtual')">Virtual</button>
-        <button type="button" class="format-chip" id="fmt-inperson" onclick="setFormat('inperson')">In-person</button>
-        <button type="button" class="format-chip" id="fmt-both" onclick="setFormat('both')">Hybrid</button>
+        <button type="button" class="format-chip selected" id="fmt-virtual" onclick="setFormat('virtual')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>Virtual</button>
+        <button type="button" class="format-chip" id="fmt-inperson" onclick="setFormat('inperson')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>In-person</button>
+        <button type="button" class="format-chip" id="fmt-both" onclick="setFormat('both')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M6 18h5"/><path d="M8 14v4"/><path d="M18 22s-4-3.4-4-6.2a4 4 0 0 1 8 0c0 2.8-4 6.2-4 6.2z"/><circle cx="18" cy="15.8" r="1.3"/></svg>Hybrid</button>
       </div>
     </div>
     <input type="hidden" id="f-group-assoc-id">
