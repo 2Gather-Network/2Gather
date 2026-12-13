@@ -306,6 +306,9 @@
   .time-clear { margin-top:6px; background:none; border:0; padding:0; font-family:inherit;
                 font-size:12px; font-weight:700; color:var(--muted); cursor:pointer; }
   .time-clear:hover { color:var(--primary); }
+  .time-wrap { position:relative; }
+  .time-wrap .input { padding-right:96px; }
+  .time-wrap .time-clear { position:absolute; right:46px; top:50%; transform:translateY(-50%); margin:0; padding:4px; }
   
   .field-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   .format-chip.selected { background:var(--cw-blue); border-color:var(--cw-blue); color:white; }
@@ -1196,13 +1199,13 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="two-col">
       <div class="field">
         <label class="field-label cw-q efb-q">Start time</label>
-        <input class="input" id="f-time" type="time" value="09:00">
-        <button type="button" class="time-clear" onclick="clearTime('f-time')">Clear</button>
+        <div class="time-wrap"><input class="input" id="f-time" type="time" value="09:00">
+        <button type="button" class="time-clear" onclick="clearTime('f-time')">Clear</button></div>
       </div>
       <div class="field">
         <label class="field-label cw-q efb-q">End time <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
-        <input class="input" id="f-endtime" type="time">
-        <button type="button" class="time-clear" onclick="clearTime('f-endtime')">Clear</button>
+        <div class="time-wrap"><input class="input" id="f-endtime" type="time">
+        <button type="button" class="time-clear" onclick="clearTime('f-endtime')">Clear</button></div>
       </div>
     </div>
     <div class="field" id="efb-multiday">
@@ -1371,14 +1374,14 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
       <div id="host-profile-opt" style="display:flex;flex-direction:column;gap:8px;">
         <div id="hostlink-row">
-          <label class="cw-q field-label efb-q">Add my profile on the public event page? <button type="button" onclick="toggleAppearInfo()" aria-label="What is an Appear Network page?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;vertical-align:middle;">ℹ️</button></label>
+          <label class="cw-q field-label efb-q">Add my profile on the public event page? <button type="button" class="efb-i" data-help="appear-info" aria-label="What is an Appear Network page?"><span>i</span></button></label>
           <div class="pills efb-yn" data-cb="show-hostlink"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
           <input type="checkbox" id="show-hostlink" class="efb-hide" onchange="toggleLinkFields()">
         </div>
         <p id="hostlink-checking" style="display:none;font-size:12px;color:#1F699E;font-weight:600;margin:6px 0 0;">Finding your Appear Network page...</p>
         <p id="hostlink-confirm" style="display:none;font-size:12px;color:#1B6896;font-weight:600;margin:6px 0 0;">Your event will show your name linked directly to your Appear Network page.</p>
         <p id="hostlink-error" style="display:none;font-size:12px;color:#c0392b;margin:6px 0 0;">We could not find an Appear Network page for you. <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:#c0392b;font-weight:700;">Build yours here</a>, then tick this again.</p>
-        <div id="appear-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">Appear Network is another tool we offer to help you build and tend to your network through a shareable page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
+        <div id="appear-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">Appear Network is another tool we offer to help you build and tend to your network through a shareable page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
       </div>
     </div>
     </div>
@@ -1386,17 +1389,17 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="cw-q field-label" style="margin-bottom:4px;">Who is this event serving?</label>
-        <button type="button" onclick="var e=document.getElementById('serving-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is this for?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;flex-shrink:0;">ℹ️</button>
+        <button type="button" class="efb-i" data-help="serving-info" aria-label="What is this for?"><span>i</span></button>
       </div>
-      <p id="serving-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People filter the calendar by who an event is for, so this is how somebody looking for their own stage of life finds you. Community means open to everybody.</p>
+      <p id="serving-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People filter the calendar by who an event is for, so this is how somebody looking for their own stage of life finds you. Community means open to everybody.</p>
       <div id="serving-form-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
     </div>
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="cw-q field-label" style="margin-bottom:4px;">What does this event intend to help attendees feel?</label>
-        <button type="button" onclick="var e=document.getElementById('feeling-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is this for?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;flex-shrink:0;">ℹ️</button>
+        <button type="button" class="efb-i" data-help="feeling-info" aria-label="What is this for?"><span>i</span></button>
       </div>
-      <p id="feeling-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People search the calendar by feeling as well as by subject, so this is how somebody looking for something restful or something playful finds you.</p>
+      <p id="feeling-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People search the calendar by feeling as well as by subject, so this is how somebody looking for something restful or something playful finds you.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="experience-chips">
         <button type="button" class="format-chip" id="exp-connected" onclick="toggleExperience('connected')">🌐 Connected</button>
         <button type="button" class="format-chip" id="exp-expressed" onclick="toggleExperience('expressed')">🎨 Expressed</button>
@@ -1409,9 +1412,9 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="field-label cw-q efb-q">Is this a life event?</label>
-        <button type="button" onclick="var e=document.getElementById('life-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is a life event?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;flex-shrink:0;">ℹ️</button>
+        <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button>
       </div>
-      <p id="life-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one's life that brings people together to plan, help, or celebrate over a specific amount of time. Examples include a graduation, housewarming, wedding, surgery, or a retirement. Your event is tagged as a Life event so you can later filter your Calendar to view Life events.</p>
+      <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one's life that brings people together to plan, help, or celebrate over a specific amount of time. Examples include a graduation, housewarming, wedding, surgery, or a retirement. Your event is tagged as a Life event so you can later filter your Calendar to view Life events.</p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
         <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
@@ -1517,11 +1520,11 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           <input type="checkbox" id="show-group" onchange="toggleGroupPick()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
           <span>Socialize this event within a group</span>
         </label>
-        <button type="button" onclick="var e=document.getElementById('group-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What does associating a group do?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;margin-top:2px;">ℹ️</button>
+        <button type="button" class="efb-i" data-help="group-info" aria-label="What does associating a group do?"><span>i</span></button>
       </div>
       <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within a group?</label>
       <div class="pills efb-yn" id="efb-grp-yn" data-grp="1"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-      <p id="group-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
+      <p id="group-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
       <div id="efb-grp-slot" class="efb-follow"></div>
       <div id="share-opt-group" style="display:none;flex-direction:column;gap:6px;margin-bottom:14px;">
           <div id="f-group-checks" style="display:flex;flex-direction:column;gap:6px;"></div>
