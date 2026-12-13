@@ -492,7 +492,7 @@ function _evUpdPaint() {
   var at = (function () { var h = document.querySelector("#card .evt-head-row"), n = h && h.nextElementSibling; return n; })(), u = document.getElementById("cw-ev-upd");
   if (show && at && at.parentNode) {
     if (!u) { u = document.createElement("p"); u.id = "cw-ev-upd"; u.className = "cw-ev-upd"; u.setAttribute("role", "status"); u.textContent = "Updating..."; }
-    var row = at.previousElementSibling, left = !!(row && row.querySelector(".cw-m2-icons"));
+    var row = at.previousElementSibling, left = false;
     u.classList.toggle("cw-upd-left", left);
     if (left) { row.classList.add("cw-upd-row"); if (u.parentNode !== row) { row.appendChild(u); } }
     else if (u.nextSibling !== at) { at.parentNode.insertBefore(u, at); }
