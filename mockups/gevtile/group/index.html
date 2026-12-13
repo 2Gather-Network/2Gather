@@ -891,7 +891,7 @@ function pick(el, key){
   function _gpEvTile(){
     var sub = document.getElementById('gp-tile-events-sub'); if (!sub) return;
     var title = sub.previousElementSibling, tile = sub.parentNode.parentNode;
-    tile.style.display = (window._gpCalOn === false && title && title.textContent === 'Member events') ? 'none' : '';
+    tile.style.display = (window._gpCalOn === false && title && title.textContent === 'Member events') ? 'none' : 'flex';
   }
   function _ebEvents(sub, none, pastCount){
     var title = sub.previousElementSibling, tile = sub.parentNode.parentNode, btn = tile.querySelector(':scope > .btn');
