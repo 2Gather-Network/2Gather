@@ -44,6 +44,7 @@
   .gr-sending{font-weight:700;margin:10px 0 0;text-align:right}
   .ap-upd{margin:0 0 10px;text-align:right}
   @keyframes ap-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+  .ap-tabs[hidden]{display:none}
   .ap-tabs{display:inline-flex;border:1.5px solid #1F699E;border-radius:99px;overflow:hidden;background:#fff;margin:8px 0 6px}
   .ap-tab{font:inherit;font-size:13px;font-weight:700;padding:8.5px 16px;border:0;border-radius:24px;background:#fff;color:#1F699E;cursor:pointer}
   .ap-tab[aria-selected=true]{background:#1F699E;color:#fff}
@@ -157,7 +158,7 @@
     paintPills();
   }
   var FROM_DASH = false; try { var rf = new URL(document.referrer); FROM_DASH = rf.origin === location.origin && /^\/(index\.html)?$/.test(rf.pathname); } catch (e) {}
-  var DATA = null, TAB = 'received', FRESH = false, SHOWN = 10, STORE = 'cw-rms-bm-last', DAY = 24 * 60 * 60 * 1000;
+  var DATA = null, TAB = 'received', FRESH = false, SHOWN = 10, STORE = 'cw-rms-bm-last', DAY = 30 * 24 * 60 * 60 * 1000;
   function stored() { try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.who === ME) { return s; } localStorage.removeItem(STORE); } catch (e) {} return null; }
   function keep(d) {
     if (viewing()) { return; }
@@ -223,16 +224,15 @@
     if (!ME) { $('wait').hidden = true; $('list').hidden = false; document.querySelector('.ap-tabs').hidden = true; listSay('Sign in to see your appreciations.', true); return; }
     if (viewing()) { $('wait').textContent = 'Appreciation can only be seen as yourself.'; return; }
     DATA = saved();
-    if (DATA) { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; drawList(); }
-    else { $('wait').hidden = false; }
+    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; drawList();
     fetch(GS_URL + '?action=getMyAppreciations&all=1&allShow=1&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); }).then(function (d) {
         $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true;
         if (d && d.status === 'ok' && Array.isArray(d.received) && Array.isArray(d.given)) { DATA = { received: d.received, given: d.given }; FRESH = true; keep(DATA); }
         else if (d && d.code === 'busy') { if (!DATA) { listSay('That did not load. Try again.'); } }
         else { DATA = null; keep(null); listSay('Sign in again to see your appreciations.', true); }
-        drawList();
-      }).catch(function () { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; if (!DATA) { listSay('That did not load. Try again.'); } drawList(); });
+        document.querySelector('.ap-tabs').hidden = !DATA; drawList();
+      }).catch(function () { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; if (!DATA) { listSay('That did not load. Try again.'); } document.querySelector('.ap-tabs').hidden = !DATA; drawList(); });
   }
   $('tab-received').onclick = function () { ON = ''; TAB = 'received'; SHOWN = 10; drawList(); };
   $('tab-sent').onclick = function () { ON = ''; TAB = 'sent'; SHOWN = 10; drawList(); };
