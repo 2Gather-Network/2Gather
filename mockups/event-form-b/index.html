@@ -637,12 +637,17 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-side { grid-column:2; grid-row:2 / span 2; position:sticky; top:16px; align-self:start; margin-right:32px; }
 #post-modal .modal-footer { border-top:0 !important; }
 #post-modal .room-preview { margin-top:16px; }
+#post-modal #f-desc { min-height:0 !important; }
+#post-modal .modal-header { padding-bottom:0 !important; }
+#post-modal .modal-header > div:first-child { flex-wrap:nowrap !important; margin-bottom:0 !important; }
+#post-modal .modal-header .modal-title { flex:1 1 0 !important; }
+#post-modal .modal-scroll-body > .efb-box:first-child, #post-modal .modal-scroll-body > :first-child { margin-top:8px; }
 #post-modal button[onclick="_hpChange()"], #post-modal #room-schedules-btn { box-sizing:border-box; height:32px; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 #post-modal .modal-footer .modal-actions { justify-content:flex-end; }
 #post-modal .modal-scroll-body, #post-modal .efb-side { min-width:0; }
 @media (max-width:860px) {
   #post-modal .modal-form { grid-template-columns:minmax(0,1fr); }
-  #post-modal .efb-side { grid-column:1; grid-row:4; position:static; margin:16px 0 0; }
+  #post-modal .efb-side { grid-column:1; grid-row:4; position:static; margin:16px 32px 0; }
   #post-modal .efb-steps { display:none; }
   #post-modal .modal-footer { grid-row:3; }
 }
@@ -650,6 +655,9 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
   #post-modal.open, #paste-modal.open { padding:12px 8px; }
   #post-modal .modal-header, #post-modal .modal-scroll-body, #post-modal .modal-footer { padding-left:14px !important; padding-right:14px !important; }
   #post-modal .modal-footer .modal-actions { flex-wrap:wrap; }
+  #post-modal .efb-side { margin:16px 14px 0; }
+  #post-modal .modal-title { font-size:20px !important; }
+  #post-modal #post-top-btn, #post-modal #cancel-top-btn { padding-left:14px !important; padding-right:14px !important; }
 }
 #post-modal .efb-box { border:1.5px solid #C9DFF3; border-radius:14px; padding:14px 20px 18px; margin-top:18px; scroll-margin-top:16px; background:#fff; }
 #post-modal .efb-box.efb-empty { display:none; }
@@ -1112,7 +1120,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     </div>
     <div class="field">
       <label class="field-label cw-q">Cover image</label>
-      <p class="field-help" style="margin:4px 0 0;">Paste an image, an image link, or upload one.</p>
+      <p class="efb-note" style="margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#4B5A6D;">Paste an image, an image link, or upload one.</p>
       <div style="display:flex;align-items:center;gap:10px;background:var(--light);border:1.5px solid #C9DFF3;border-radius:12px;padding:8px 10px;margin-top:6px;">
         <div id="cover-thumb" style="width:44px;height:44px;border-radius:10px;background:#DDE4EE;overflow:hidden;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:18px;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
         <input type="url" id="f-image-url" aria-label="Cover image link" style="flex:1;min-width:0;border:1.5px solid transparent;background:transparent;padding:8px 4px;font-family:inherit;font-size:14px;color:var(--dark);outline:none;" oninput="_evTouch('imageUrl'); _coverPreview(this.value)">
@@ -1126,7 +1134,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <div class="field">
       <label class="field-label efb-sr">Description</label>
       <p class="field-help efb-help" id="efb-h-desc" style="font-size:11px;color:var(--muted);margin:0 0 6px;">This description is used to find keywords for your event.</p>
-      <textarea class="textarea" id="f-desc" placeholder="Description. Tell people what to expect..." aria-label="Description"></textarea>
+      <textarea class="textarea" id="f-desc" rows="2" placeholder="Description. Tell people what to expect..." aria-label="Description"></textarea>
     </div>
     <div class="field" style="position:relative;">
       <label class="field-label efb-sr">Keywords</label>
