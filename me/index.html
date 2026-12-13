@@ -3931,7 +3931,7 @@
       t.classList.add('v2-qe-open','v2-sk-open'); try{ frame(); }catch(e){}
       [].slice.call(t.children).forEach(function(c){ c.style.setProperty('display','none','important'); c.setAttribute('data-qehide','1'); });
       var f=el('div','v2-qe v2-sk'); f.onclick=function(e){ e.stopPropagation(); };
-      var top=el('div','v2-sk-top'), inp=el('input','v2-qe-in'); inp.type='text'; inp.value=old; inp.maxLength=80; inp.placeholder='Add a skill (limit it to less than 3 words)'; inp.setAttribute('aria-label','Add a skill');
+      var top=el('div','v2-sk-top'), inp=el('input','v2-qe-in'); inp.type='text'; inp.value=old; inp.maxLength=40; inp.placeholder='Add a skill'; inp.setAttribute('aria-label','Add a skill');
       var joyB=el('button','v2-qe-chip v2-qe-heart'); joyB.type='button'; joyB.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span>Joy</span>';
       joyB.onclick=function(){ joy=!joy; T.joy=1; refresh(); };
       top.appendChild(inp);
