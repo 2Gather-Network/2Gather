@@ -192,7 +192,6 @@
     if (S.saving) S.saving.then(done, done); else done();
   }
 
-  // Saves as you go: each field saves when you leave it, and the who-sees-it choice saves when you change it.
   function save() {
     if (S.saving) { S.again = true; return; }
     var radio = box.querySelector('input[value=out]'), out = !!(radio && radio.checked);
