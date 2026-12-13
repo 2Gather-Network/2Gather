@@ -3610,7 +3610,7 @@
   function qs(extra){
     var q='action=getProfileGratitude&page='+S.page+'&t='+Date.now();
     if(S.own){ q+='&appearId='+encodeURIComponent(who())+'&meToken='+encodeURIComponent(tok()); }
-    else { q+='&p='+encodeURIComponent('c:'+S.code); if(who()&&tok()){ q+='&appearId='+encodeURIComponent(who())+'&meToken='+encodeURIComponent(tok()); } }
+    else { q+='&p='+encodeURIComponent('c:'+S.code); if(who()&&tok()){ q+='&appearId='+encodeURIComponent(who())+'&meToken='+encodeURIComponent(tok()); } else { q+='&allShow=1'; } }
     return q;
   }
   function act(action,key,extra,done){
