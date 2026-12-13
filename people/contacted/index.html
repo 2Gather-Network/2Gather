@@ -1548,7 +1548,7 @@
     $(slot + '-hint').textContent = 'Sending the picture';
     SENDING++; $('save').disabled = true;
     var done = function () { SENDING = Math.max(0, SENDING - 1); if (!SENDING && !BUSY) { $('save').disabled = false; } };
-    fetch(PHOTOS + '/upload-card', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'x-cw-id': ME, 'x-cw-token': token() }, body: blob })
+    return fetch(PHOTOS + '/upload-card', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', 'x-cw-id': ME, 'x-cw-token': token() }, body: blob })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         done();
@@ -1639,13 +1639,20 @@
       .catch(function () { readBusy(false); fillSay('Could not read that link. Upload a picture of their card, or type the details in.', true); });
   };
 
+  function dropReadCard(up) {
+    Promise.resolve(up).then(function () {
+      var id = PIC.card.id; if (!id) { return; }
+      fetch(PHOTOS + '/c/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-cw-id': ME, 'x-cw-token': token() } })
+        .then(function (r) { if (r.ok && PIC.card.id === id) { showPic('card', ''); } }).catch(function () {});
+    });
+  }
   $('fill-card').onclick = function () { $('fill-file').click(); };
   $('fill-file').onchange = function () {
     var file = this.files && this.files[0];
     this.value = '';
     if (!file) { return; }
     try { var tl = $('fill-tile'), pv = tl.querySelector('img') || document.createElement('img'); pv.alt = 'Their card'; pv.src = URL.createObjectURL(file); if (!pv.parentNode) { tl.appendChild(pv); } var sv = tl.querySelector('svg'); if (sv) { sv.hidden = true; } } catch (e) {}
-    shrink(file).then(function (blob) { sendPic('card', blob); }).catch(function () {});
+    var cardUp = shrink(file).then(function (blob) { return sendPic('card', blob); }).catch(function () {});
     readBusy(true); fillSay('Reading the card');
     var csh = document.querySelector('#veil .sheet'); if (csh) { csh.classList.add('reading'); }
     var reader = new FileReader();
@@ -1666,7 +1673,7 @@
           image.views = [0, 90, 180, 270].map(function (d) { return rotTo(d, 400); });
           image.rot = function (d) { return rotTo(d, READ_MAX_EDGE); };
         } catch (e) { delete image.views; }
-        readContact('', image, '').then(function () { readBusy(false); })
+        readContact('', image, '').then(function () { readBusy(false); dropReadCard(cardUp); })
           .catch(function (e) { readBusy(false); fillSay('Could not read the card (' + String(e && e.message || 'error').slice(0, 40) + '). The picture is kept as their business card, so type the details in.', true); });
       };
       img.src = reader.result;
