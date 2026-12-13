@@ -3089,6 +3089,7 @@
       head.insertBefore(p, head.firstChild);
     } catch (e) {}
   }
+  try { window.addEventListener('beforeunload', function(e){ if (_cwBgN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } }); } catch (e) {}
   function cwBg(job, then){ _cwBgN++; _cwBgSeq++; cwBgMark(); try { localStorage.setItem('cw-prof-fresh','1'); } catch (e) {} var end = function(r){ _cwBgN--; cwBgMark(); try { if (then) then(r); } catch (e) {} if (r === 'ok') cwRedrawSoon(); }; job.then(end, function(){ end('fail'); }); }
   function cwBgNote(where, text){ if (!where) return; var n = document.createElement('div'); n.className = 'v2-qe-note v2-qe-bad'; n.setAttribute('role','status'); n.textContent = text; where.appendChild(n); }
   function cwGone(t, on){ if (on) t.style.setProperty('display','none','important'); else t.style.removeProperty('display'); }
