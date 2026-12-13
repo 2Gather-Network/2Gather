@@ -255,7 +255,7 @@
 #gp-look-members .gp-rs-head{min-height:0;padding-top:36px;margin:-12px 0 0;}
 #gp-look-members .gp-rs-head #gp-members-heading{margin-top:0;}
 #gp-tile-events-pics{display:none !important;}
-#gp-tile-events:not([style*="none"]){display:flex !important;align-items:flex-start !important;}
+#gp-tile-events:not([style*="none"]){display:flex !important;align-items:flex-start !important;flex-wrap:wrap !important;}
 input[type="checkbox"]{accent-color:#1F699E !important;width:18px !important;height:18px !important;}
 label:has(> input[type="checkbox"]){min-height:44px;}
 </style>
@@ -334,9 +334,9 @@ label:has(> input[type="checkbox"]){min-height:44px;}
                 <div style="font-size:15px;font-weight:800;color:#1A2E42;">See group events</div>
                 <div id="gp-tile-events-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Looking&hellip;</div>
                 <div id="gp-tile-events-pics" style="display:none;gap:6px;margin-top:8px;"></div>
-                <div id="gp-tile-events-list" style="display:none;margin-top:8px;"></div>
               </div>
               <button class="btn" style="flex:none;" onclick="gpShow('events')">View</button>
+              <div id="gp-tile-events-list" style="display:none;margin-top:0;flex:0 0 100%;min-width:0;"></div>
             </div>
           </div>
         </div>
