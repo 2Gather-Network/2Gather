@@ -5806,7 +5806,7 @@ function loadEditForm(id) {
   if (found.isRecurring) {
     if (!recurNote) {
       recurNote = document.createElement("p"); recurNote.id = "recur-edit-note";
-      recurNote.style.cssText = "font-size:13px;color:var(--primary);background:#E8F2F9;border-radius:8px;padding:10px 12px;margin-bottom:12px;";
+      recurNote.style.cssText = "font-size:13px;color:#000;background:#E8F2F9;border-radius:8px;padding:12px 14px;margin:20px 0 16px;";
       document.getElementById("post-error").after(recurNote);
     }
     recurNote.textContent = "🔁 You're editing a recurring event. Changes apply to all future occurrences.";
