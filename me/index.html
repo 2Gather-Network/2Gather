@@ -3504,6 +3504,7 @@
   function drawShared(d){
     try {
       window._cardCats = d.cardCats || {};
+      try { window._pvLangs = String((d.view && d.view.languages) || (Array.isArray(d.languages) ? d.languages.join('|') : d.languages) || ''); } catch (e0) {}
       _profilePhoto = String(d.photo || ''); _profileName = String(d.name || '');
       window._pubShared = true;
       document.documentElement.classList.add('cw-pubshared');
