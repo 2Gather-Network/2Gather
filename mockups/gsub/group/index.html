@@ -2188,6 +2188,7 @@ function pick(el, key){
   }
   var _justJoined = /[?&]joined=1/.test(location.search);
   var _askingFresh = (function () {
+    try { var _sv = parseInt(localStorage.getItem('cw-gp-saved-' + groupId) || '0', 10); if (_sv) { localStorage.removeItem('cw-gp-saved-' + groupId); if (Date.now() - _sv < 600000) return true; } } catch (e) {}
     try { var _lf = parseInt(localStorage.getItem('cw-gp-left-' + groupId) || '0', 10); if (_lf && Date.now() - _lf < 600000) return true; if (_lf) localStorage.removeItem('cw-gp-left-' + groupId); } catch (e) {}
     var _sm = _gpSentMark(groupId);
     if (_sm && _sm.joined) return true;
