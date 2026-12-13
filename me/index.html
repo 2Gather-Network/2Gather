@@ -2197,15 +2197,20 @@
         else { mine=!_viewingSomeoneElse&&!_viewing&&!_pubCode; }
       }
       if(!mine||!pv||!pv.parentNode){ if(h&&h.parentNode) h.parentNode.removeChild(h); return; }
-      if(h&&h.getAttribute('data-out')===(out?'1':'0')){ if(h.nextSibling!==pv&&pv.parentNode) pv.parentNode.insertBefore(h,pv); return; }
+      var note=out?null:document.getElementById('pv-share-note');
+      var inRow=!!(note&&note.parentNode);
+      if(h&&h.getAttribute('data-out')===(out?'1':'0')&&h.getAttribute('data-row')===(inRow?'1':'0')){
+        if(inRow){ if(h.nextSibling!==note) note.parentNode.insertBefore(h,note); } else if(h.nextSibling!==pv&&pv.parentNode) pv.parentNode.insertBefore(h,pv);
+        return;
+      }
       if(!h){ h=document.createElement('div'); h.id='cw-vt'; }
-      h.setAttribute('data-out',out?'1':'0');
-      h.style.cssText='max-width:1000px;margin:0 auto;padding:10px 16px 0;';
-      var bs='font:inherit;font-size:14px;font-weight:700;padding:8px 18px;border:0;cursor:pointer;';
+      h.setAttribute('data-out',out?'1':'0'); h.setAttribute('data-row',inRow?'1':'0');
+      h.style.cssText=inRow?'display:inline-flex;align-items:center;margin:4px 8px 4px 0;':'max-width:1000px;margin:0 auto;padding:10px 16px 0;text-align:right;';
+      var bs='font:inherit;font-size:13px;font-weight:700;height:32px;box-sizing:border-box;padding:0 14px;border:0;cursor:pointer;';
       h.innerHTML='<div role="group" aria-label="Whose view" style="display:inline-flex;border:1.5px solid #1F699E;border-radius:24px;overflow:hidden;background:#fff;">'
         +'<button type="button" id="cw-vt-me" aria-pressed="'+(out?'false':'true')+'" style="'+bs+(out?'background:#fff;color:#1F699E;':'background:#1F699E;color:#fff;')+'">My edit view</button>'
         +'<button type="button" id="cw-vt-ot" aria-pressed="'+(out?'true':'false')+'" style="'+bs+(out?'background:#1F699E;color:#fff;':'background:#fff;color:#1F699E;')+'">As others see me</button></div>';
-      pv.parentNode.insertBefore(h,pv);
+      if(inRow) note.parentNode.insertBefore(h,note); else pv.parentNode.insertBefore(h,pv);
       document.getElementById('cw-vt-me').onclick=function(){ if(!out) return; try{ CW.stopViewing(); }catch(e){} location.reload(); };
       document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; try{ CW.viewSignedOut(); }catch(e){} location.reload(); };
     }catch(e){}
@@ -2336,6 +2341,7 @@
       if(navigator.share){ navigator.share({ title: nm+' on '+_pvSiteName, url: url }).catch(function(){}); return; }
       _copyFallback(url,function(){ var t=document.getElementById('pv-share-note'); if(t){ var c=document.createElement('span'); c.style.display='block'; c.textContent='Link copied'; t.appendChild(c); } });
     };
+    try{ cwViewToggle(); }catch(e){}
   }
   function _pubOwnPass(){
     try{ if(_viewing||_viewingSomeoneElse||(window.CW&&CW.me&&CW.me().viewing)) return null; var who=String(CW.realMe().id||''), t=localStorage.getItem('cw-token')||''; return (who&&t)?{who:who,t:t}:null; }catch(e){ return null; }
