@@ -12,11 +12,11 @@
 -->
 <html lang="en">
 <head>
-<meta name="robots" content="noindex, nofollow">
 <script>try{if(/^\/(mockups\/cal-person\/)?events\/[0-9a-z]{6}\/(hosting|attending|socialized)\/?$/i.test(location.pathname)||/[?&]person=/.test(location.search)){var _rm=document.createElement('meta');_rm.name='referrer';_rm.content='no-referrer';document.head.appendChild(_rm);}}catch(e){}</script>
 <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <style>html { padding-top:env(safe-area-inset-top, 0px); padding-left:env(safe-area-inset-left, 0px); padding-right:env(safe-area-inset-right, 0px); }#room-gate-toggle { display:none !important; }
   .cw-ic.cw-ic { display:inline-block; overflow:hidden; width:18px; height:18px; font-size:0; line-height:0; vertical-align:-4px; margin:0 4px 0 0; padding:0; color:transparent; background-repeat:no-repeat; background-position:center; background-size:contain; }
   .cw-ic.cw-ic-lock { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231F699E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='4' y='11' width='16' height='10' rx='2.5'/%3E%3Cpath d='M8 11V7.5a4 4 0 0 1 8 0V11'/%3E%3Cpath d='M12 15v2'/%3E%3C/svg%3E"); }
@@ -655,6 +655,12 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .field-help { font-size:13.5px !important; line-height:1.5; color:#4B5A6D !important; }
 #post-modal .efb-help { display:none !important; }
 #post-modal .efb-help.open { display:block !important; color:#1A2E42 !important; background:#F7F9FC; border:1px solid #DDE4EE; border-radius:10px; padding:10px 14px; margin:0 0 8px !important; }
+#post-modal .efb-sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+#post-modal .btn, #post-modal .pill, #post-modal .format-chip, #post-modal .form-cat-chip, #post-modal #cancel-top-btn, #post-modal #view-event-btn, #post-modal #post-top-btn, #post-modal #more-options-btn, #post-modal label:has(> input[type=file]) { box-sizing:border-box; height:36px !important; min-height:36px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex !important; align-items:center; justify-content:center; line-height:1; }
+#post-modal #more-options-btn { display:flex !important; }
+#post-modal #post-top-btn { background:var(--green); color:#fff; border:none; border-radius:20px; font-weight:700; font-size:13px; padding-left:18px !important; padding-right:18px !important; cursor:pointer; white-space:nowrap; font-family:inherit; }
+#post-modal #post-top-btn:hover { background:#3d9e6a; }
+#post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
 #post-modal .efb-i { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-11px -11px -11px -6px; vertical-align:middle; background:none; border:0; padding:0; cursor:pointer; flex:0 0 auto; }
 #post-modal .efb-i span { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; border:1.5px solid #1F699E; background:#fff; color:#1F699E; font:800 14px/1 'Nunito Sans',sans-serif; font-style:normal; }
 #post-modal .efb-i.on span { background:#1F699E; color:#fff; }
@@ -1057,6 +1063,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <div class="modal-title" id="modal-title" style="margin-bottom:0;flex:1 1 220px;min-width:0;overflow-wrap:anywhere;">Post an event</div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">
           <button type="button" id="view-event-btn" onclick="_viewEventPage()" style="display:none;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:700;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;">View event</button>
+          <button type="button" id="post-top-btn" onclick="document.getElementById('submit-btn').click()">Post event</button>
           <button type="button" id="cancel-top-btn" onclick="cancelForm()" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;">Cancel</button>
           <button type="button" onclick="_askClearForm(this)" style="background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;padding:4px 0;white-space:nowrap;">↺ Clear form</button>
         </div>
@@ -1084,15 +1091,15 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <div id="registrations-list" style="display:flex;flex-direction:column;gap:6px;"></div>
     </div>
     <section class="efb-box" id="s-basics">
-      <div class="efb-bh"><h2 id="s-basics-h">The basics</h2></div>
+      <div class="efb-bh"><h2 id="s-basics-h">What are the basics</h2></div>
     <div class="field" id="evtpl-start" style="display:none;">
-      <label class="field-label">Start from a template</label>
+      <label class="field-label cw-q efb-q">Start from a template</label>
       <div id="evtpl-list"></div>
     </div>
 
     <div class="field">
-      <label class="field-label">Event title</label>
-      <input class="input" id="f-title">
+      <label class="field-label efb-sr">Event title</label>
+      <input class="input" id="f-title" placeholder="Event title" aria-label="Event title">
     </div>
     <div class="field">
       <label class="field-label cw-q">Cover image</label>
@@ -1107,10 +1114,18 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <p id="cover-file-name" style="font-size:12px;color:var(--muted);margin:6px 0 0;"></p>
     </div>
     <div class="field">
-      <label class="field-label">Description <button class="efb-i" type="button" data-help="efb-h-desc" aria-label="What the description is used for"><span>i</span></button></label>
+      <label class="field-label efb-sr">Description</label>
       <p class="field-help efb-help" id="efb-h-desc" style="font-size:11px;color:var(--muted);margin:0 0 6px;">This description is used to find keywords for your event.</p>
-      <textarea class="textarea" id="f-desc" placeholder="Tell people what to expect..."></textarea>
+      <textarea class="textarea" id="f-desc" placeholder="Description. Tell people what to expect..." aria-label="Description"></textarea>
     </div>
+    <div class="field" style="position:relative;">
+      <label class="field-label efb-sr">Keywords</label>
+      <input type="text" id="f-keywords" class="input" style="width:100%;" oninput="try{_evTouch('keywords');_kwSuggest();}catch(e){}" placeholder="Keywords (optional). Example: networking, AI, writing" aria-label="Keywords (optional)">
+      <div id="efb-kw-list" class="efb-kw-list" style="display:none;"></div>
+      <p class="field-help" style="margin:6px 0 0;">Searches every keyword people already use. Press a match to add it, or keep typing to add your own.</p>
+      <div id="kw-suggest" style="display:none;"></div>
+    </div>
+
     </section>
     <section class="efb-box" id="s-when">
       <div class="efb-bh"><h2 id="s-when-h">When</h2></div>
@@ -1122,28 +1137,28 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <div id="efb-dated">
     <div class="two-col">
       <div class="field">
-        <label class="field-label">Date</label>
+        <label class="field-label cw-q efb-q">Date</label>
         <input class="input" id="f-date" type="date">
         <label class="efb-hide" style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dark);margin-top:8px;cursor:pointer;"><input type="checkbox" id="f-date-tbd" onchange="toggleDateTbd()" style="width:15px;height:15px;accent-color:var(--primary);"> Date and time to be announced</label>
         <button type="button" class="efb-hide" id="f-end-add" onclick="_endShow()" style="display:block;background:none;border:none;padding:0;margin-top:8px;font-family:inherit;font-size:13px;font-weight:600;color:var(--primary);cursor:pointer;">Add an end date</button>
       </div>
       <div class="field" id="f-end-date-wrap" style="display:none;">
-        <label class="field-label">End date <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
+        <label class="field-label cw-q efb-q">End date <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
         <input class="input" id="f-end-date" type="date">
       </div>
       <div class="field" id="f-recur-end-wrap" style="display:none;">
-        <label class="field-label">Last day <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional, the series stops after this day</span></label>
+        <label class="field-label cw-q efb-q">Last day <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional, the series stops after this day</span></label>
         <input class="input" id="f-recur-end" type="date">
       </div>
     </div>
     <div class="two-col">
       <div class="field">
-        <label class="field-label">Start time</label>
+        <label class="field-label cw-q efb-q">Start time</label>
         <input class="input" id="f-time" type="time" value="09:00">
         <button type="button" class="time-clear" onclick="clearTime('f-time')">Clear</button>
       </div>
       <div class="field">
-        <label class="field-label">End time <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
+        <label class="field-label cw-q efb-q">End time <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
         <input class="input" id="f-endtime" type="time">
         <button type="button" class="time-clear" onclick="clearTime('f-endtime')">Clear</button>
       </div>
@@ -1168,7 +1183,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
           <button type="button" class="format-chip" id="freq-annually" onclick="setRecurFreq('annually')">Annually</button>
         </div>
         <div id="recur-rule-wrap" style="display:none;margin-top:12px;">
-          <label class="field-label" style="margin-bottom:6px;">Which day it lands on</label>
+          <label class="field-label cw-q efb-q" style="margin-bottom:6px;">Which day it lands on</label>
           <div class="pills" data-one-cb="rule-nth,rule-date"><span class="pill" data-cb="rule-nth">The same weekday</span><span class="pill" data-cb="rule-date">The same date</span></div>
           <label class="efb-hide" style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin-bottom:6px;">
             <input type="checkbox" id="rule-nth" onchange="setRecurRule('nth')" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
@@ -1187,7 +1202,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <section class="efb-box" id="s-where">
       <div class="efb-bh"><h2 id="s-where-h">Where</h2></div>
     <div class="field">
-      <label class="field-label">Format</label>
+      <label class="field-label cw-q efb-q">Format</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <button type="button" class="format-chip selected" id="fmt-virtual" onclick="setFormat('virtual')">Virtual</button>
         <button type="button" class="format-chip" id="fmt-inperson" onclick="setFormat('inperson')">In-person</button>
@@ -1197,16 +1212,16 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <input type="hidden" id="f-group-assoc-id">
     <input type="hidden" id="f-group-assoc-name-val">
     <div id="location-field" style="display:none;" class="field">
-      <label class="field-label">Full address</label>
+      <label class="field-label efb-sr">Full address</label>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <input class="input" id="f-location" placeholder="City, State, Country" style="flex:1;" oninput="document.getElementById('f-lat').value='';document.getElementById('f-lng').value='';">
+        <input class="input" id="f-location" style="flex:1;" oninput="document.getElementById('f-lat').value='';document.getElementById('f-lng').value='';" placeholder="Full address. City, State, Country" aria-label="Full address">
         <button type="button" id="form-geo-btn" onclick="useMyLocationForForm()" style="display:none;white-space:nowrap;font-size:12px;font-weight:700;padding:8px 12px;border-radius:8px;border:1.5px solid var(--primary);background:var(--white);color:var(--primary);cursor:pointer;">📍 Use my location</button>
       </div>
       <input type="hidden" id="f-lat">
       <input type="hidden" id="f-lng">
         <div class="field">
-      <label class="field-label">Venue name <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
-      <input class="input" id="f-venue" placeholder="Example: Lake Ballinger Community Center" list="venue-datalist" autocomplete="off">
+      <label class="field-label efb-sr">Venue name <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);">- optional</span></label>
+      <input class="input" id="f-venue" list="venue-datalist" autocomplete="off" placeholder="Venue name (optional). Example: Lake Ballinger Community Center" aria-label="Venue name (optional)">
       <datalist id="venue-datalist"></datalist>
     </div>
     </div>
@@ -1226,14 +1241,14 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <div class="form-cat-chips" id="room-options"></div>
       </div>
       <div id="own-link-section" style="display:none;" class="field">
-        <label class="field-label">Your meeting link</label>
-        <input class="input" id="f-meetinglink" placeholder="https://zoom.us/j/... or Google Meet link">
+        <label class="field-label efb-sr">Your meeting link</label>
+        <input class="input" id="f-meetinglink" placeholder="Your meeting link. https://zoom.us/j/... or Google Meet link" aria-label="Your meeting link">
         <p class="field-help" style="font-size:12px;color:var(--muted);margin:6px 0 0;">Don't have it yet? Leave this empty and add it later.</p>
       </div>
     </div>
     </section>
     <section class="efb-box" id="s-hosts">
-      <div class="efb-bh"><h2 id="s-hosts-h">Hosts</h2></div>
+      <div class="efb-bh"><h2 id="s-hosts-h">Who</h2></div>
     <div class="field" id="host-box">
       <div id="hc-radios" style="display:none;margin:0 0 8px;">
         <label class="cw-q field-label efb-q">Are you the host?</label>
@@ -1243,15 +1258,15 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <div id="hc-ob" style="display:none;margin:4px 0 12px 24px;">
           <div id="hc-found" style="display:none;margin:0 0 8px;"></div>
           <div id="hc-fields">
-          <label class="field-label" for="hc-first">Host's first name</label>
-          <input class="input" id="hc-first" placeholder="Ex: Dana" oninput="_hcSync()" autocomplete="off">
-          <label class="field-label" for="hc-email" style="margin-top:10px;">Host's email</label>
-          <input class="input" id="hc-email" type="email" placeholder="Ex: dana@example.org" oninput="_hcSync()" autocomplete="off">
+          <label class="field-label efb-sr" for="hc-first">Host's first name</label>
+          <input class="input" id="hc-first" oninput="_hcSync()" autocomplete="off" placeholder="Host's first name. Ex: Dana" aria-label="Host's first name">
+          <label class="field-label efb-sr" for="hc-email" style="margin-top:10px;">Host's email</label>
+          <input class="input" id="hc-email" type="email" oninput="_hcSync()" autocomplete="off" placeholder="Host's email. Ex: dana@example.org" aria-label="Host's email">
           </div>
           <div id="hc-note-row" style="font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:10px 0 0;line-height:1.5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;"><span style="flex:1 1 220px;">They get an email to take over this event. Until they say yes, you manage it and their name does not show as host.</span></div><p id="hc-sent" style="display:none;font-size:13.5px;color:#1A2E42;margin:8px 0 0;line-height:1.5;"></p>
         </div>
       </div>
-      <label class="field-label" id="host-field-label">Event host name</label>
+      <label class="field-label cw-q efb-q" id="host-field-label">Event host name</label>
       <p class="field-help" id="host-field-share-hint" style="display:none;font-size:12px;color:var(--muted);margin:0 0 8px;">The person or organization running it. You are listed separately as the one sharing it.</p>
       <input class="input" id="f-host" placeholder="First and last name - shown on the event" oninput="_hostTypedOver()">
       <button type="button" id="host-find-open" onclick="_openHostFind()" style="background:none;border:none;padding:0;margin-top:6px;font:inherit;font-size:12px;color:var(--cw-blue);font-weight:700;text-decoration:underline;cursor:pointer;">The host is someone else on the network</button>
@@ -1268,11 +1283,11 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
           <span id="hi-label">Invite the host to host this event</span>
         </label>
         <div id="hi-fields" style="display:none;margin:8px 0 0 24px;">
-          <div id="hi-email-block"><label class="field-label" for="f-host-email" id="hi-email-label">Host's email</label>
+          <div id="hi-email-block"><label class="field-label cw-q efb-q" for="f-host-email" id="hi-email-label">Host's email</label>
           <input class="input" id="f-host-email" type="email" placeholder="Example: sheila@example.com" oninput="_hiPaint()" autocomplete="off">
           <p id="hi-picked" style="display:none;font-size:13.5px;margin:4px 0 0;line-height:1.5;color:#1A2E42;"></p>
-          </div><label class="field-label" for="f-hi-note" style="margin-top:10px;">Add a line from you (optional)</label>
-          <input class="input" id="f-hi-note" maxlength="300" placeholder="Example: Loved your lunch last month, want more people to find it." oninput="_hiPaint()">
+          </div><label class="field-label efb-sr" for="f-hi-note" style="margin-top:10px;">Add a line from you (optional)</label>
+          <input class="input" id="f-hi-note" maxlength="300" oninput="_hiPaint()" placeholder="Add a line from you (optional). Example: Loved your lunch last month, want more people to find it." aria-label="Add a line from you (optional)">
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin-top:10px;line-height:1.45;">
             <input type="checkbox" id="f-hi-cc" onchange="_hiPaint()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
             <span>Let this person email me back if they have any questions. I understand my email will be put in the &ldquo;cc&rdquo; line.</span>
@@ -1290,7 +1305,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <input type="checkbox" id="f-wants-cohosts" class="efb-hide" onchange="_syncCoHostField()">
       </div>
       <div class="field" id="cohost-field" style="margin-top:14px;display:none;">
-        <label class="field-label">Co-hosts</label>
+        <label class="field-label cw-q efb-q">Co-hosts</label>
         <div id="cohost-list" style="display:flex;flex-direction:column;gap:6px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <input class="input" id="f-cohost-email" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:180px;">
@@ -1307,13 +1322,13 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="org-yn" value="no" checked onchange="_orgYN()" style="width:16px;height:16px;accent-color:var(--primary);"> No</label>
       </div>
       <div id="org-field" class="efb-follow" style="display:none;">
-        <label class="field-label">Organization</label>
-        <input class="input" id="f-org" placeholder="Example: Edmonds Food Bank">
+        <label class="field-label efb-sr">Organization</label>
+        <input class="input" id="f-org" placeholder="Organization. Example: Edmonds Food Bank" aria-label="Organization">
       </div>
     </div>
       <div id="host-profile-opt" style="display:flex;flex-direction:column;gap:8px;">
         <div id="hostlink-row">
-          <label class="cw-q field-label efb-q">Add my profile on the public event page? <button class="efb-i" type="button" onclick="toggleAppearInfo()" aria-label="What is an Appear Network page?"><span>i</span></button></label>
+          <label class="cw-q field-label efb-q">Add my profile on the public event page?</label>
           <div class="pills efb-yn" data-cb="show-hostlink"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
           <input type="checkbox" id="show-hostlink" class="efb-hide" onchange="toggleLinkFields()">
         </div>
@@ -1323,71 +1338,9 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <div id="appear-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">Appear Network is another tool we offer to help you build and tend to your network through a shareable page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
       </div>
     </div>
-    </section>
-    <section class="efb-box" id="s-reg">
-      <div class="efb-bh"><h2 id="s-reg-h">Registration</h2></div>
-    <div class="field" id="registration-field">
-      <label class="field-label" style="margin-bottom:4px;">Event registration <button class="efb-i" type="button" data-help="int-hint" aria-label="How registration works"><span>i</span></button></label>
-      <p class="field-help efb-help" style="font-size:12px;color:var(--muted);margin:0 0 8px;" id="int-hint">People can register from the event page.</p>
-      <div class="efb-chips">
-        <button type="button" class="format-chip" id="int-optional" onclick="_pickReg('optional')" style="flex:1;">Optional</button>
-        <button type="button" class="format-chip" id="int-required" onclick="_pickReg('required')" style="flex:1;">Required</button>
-        <button type="button" class="format-chip selected" id="int-off" onclick="_pickReg('off')" style="flex:1;">Off</button>
-      </div>
-      <div id="reg-how" class="efb-follow" style="display:none;margin-top:12px;">
-        <p class="cw-q field-help" style="font-size:13px;color:var(--dark);font-weight:600;margin:0 0 8px;">Do you already have a registration link?</p>
-        <div class="pills"><span class="pill" data-mirror="reg-own">Yes</span><span class="pill" data-mirror="reg-here">No</span></div>
-        <div class="efb-hide" style="display:flex;gap:8px;">
-          <button type="button" class="format-chip" id="reg-own" onclick="setRegHow('own')" style="flex:1;">Yes, I have a link</button>
-          <button type="button" class="format-chip" id="reg-here" onclick="setRegHow('here')" style="flex:1;">No, register people here</button>
-        </div>
-        <div class="field" id="field-paymentlink" style="display:none;margin:12px 0 0;">
-          <label class="field-label">Registration link <span id="payment-required-label" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);"></span></label>
-          <input class="input" id="f-paymentlink" type="url" placeholder="https://...">
-          <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">People press Register on your event and go here. Also where they pay, if there is a cost.</p>
-        </div>
-        <p id="reg-here-said" role="status" style="display:none;background:#E7F5EA;color:#1A5A2C;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;margin:12px 0 0;">Registration is turned on. People register from the event page. See who registered in My events.</p>
-      
-    <div class="field" id="efb-regmail">
-        <label class="cw-q field-label efb-q">Email hosts when someone registers?</label>
-        <div class="pills efb-yn" data-radio="regmail-yn" data-yes="yes" data-no="no"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-        <div class="efb-hide" style="display:flex;gap:20px;margin:0 0 8px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="yes" checked style="width:16px;height:16px;accent-color:var(--primary);"> Yes</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="no" style="width:16px;height:16px;accent-color:var(--primary);"> No</label>
-        </div>
-      </div>
-      </div>
-    <div class="field" id="field-host-note" style="display:none;">
-      <label class="field-label" style="margin-bottom:4px;">Leave updated note for people who register</label>
-      <div class="pills"><span class="pill" data-mirror="hn-on">Yes</span><span class="pill" data-mirror="hn-off">No</span></div>
-      <div class="efb-hide" style="display:flex;gap:8px;">
-        <button type="button" class="format-chip selected" id="hn-off" onclick="_hnSet(false)" style="min-width:52px;">Off</button>
-        <button type="button" class="format-chip" id="hn-on" onclick="_hnSet(true)" style="min-width:52px;">On</button>
-      </div>
-      <p class="field-help" style="font-size:12px;color:var(--muted);margin:4px 0 0;">Stays on the event for people who register.</p>
-      <textarea class="textarea" id="f-host-note" style="min-height:80px;display:none;margin-top:8px;"></textarea>
-    </div>
-    </div>
-    </section>
-    <section class="efb-box" id="s-find">
-      <div class="efb-bh"><h2 id="s-find-h">Help people find it</h2></div>
-    <div class="field">
-      <label class="field-label">Categories <button class="efb-i" type="button" data-help="efb-h-cat" aria-label="How categories are used"><span>i</span></button></label>
-      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
-      <input class="input" id="efb-cat-search" type="search" placeholder="Search categories" autocomplete="off" style="margin:0 0 8px;">
-      <div class="form-cat-chips" id="f-cat-chips"></div>
-    </div>
-    <div class="field" style="position:relative;">
-      <label class="field-label">Keywords</label>
-      <input type="text" id="f-keywords" class="input" placeholder="Example: networking, AI, writing" style="width:100%;" oninput="try{_evTouch('keywords');_kwSuggest();}catch(e){}">
-      <div id="efb-kw-list" class="efb-kw-list" style="display:none;"></div>
-      <p class="field-help" style="margin:6px 0 0;">Searches every keyword people already use. Press a match to add it, or keep typing to add your own.</p>
-      <div id="kw-suggest" style="display:none;"></div>
-    </div>
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="cw-q field-label" style="margin-bottom:4px;">Who is this event serving?</label>
-        <button type="button" onclick="var e=document.getElementById('serving-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is this for?" class="efb-i"><span>i</span></button>
       </div>
       <p id="serving-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People filter the calendar by who an event is for, so this is how somebody looking for their own stage of life finds you. Community means open to everybody.</p>
       <div id="serving-form-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
@@ -1395,7 +1348,6 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="cw-q field-label" style="margin-bottom:4px;">What does this event intend to help attendees feel?</label>
-        <button type="button" onclick="var e=document.getElementById('feeling-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What is this for?" class="efb-i"><span>i</span></button>
       </div>
       <p id="feeling-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People search the calendar by feeling as well as by subject, so this is how somebody looking for something restful or something playful finds you.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="experience-chips">
@@ -1407,30 +1359,21 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         <button type="button" class="format-chip" id="exp-rested" onclick="toggleExperience('rested')">Rested</button>
       </div>
     </div>
-    </section>
-    <button type="button" onclick="toggleMoreOptions()" id="more-options-btn" style="background:var(--cw-blue);border:1.5px solid var(--cw-blue);border-radius:8px;width:100%;padding:10px 16px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;">
-      <span id="more-options-arrow">＋</span> <span id="more-options-label">Add additional details</span>
-    </button>
-    <p id="more-options-intro" style="display:none;font-size:12px;color:#1B6896;font-weight:600;margin:14px 0 16px;">Select any event feature below and skip whatever doesn't apply to your event.</p>
-
-    <div id="more-options-section" style="display:none;">
-    <section class="efb-box" id="s-extras">
-      <div class="efb-bh"><h2 id="s-extras-h">Extras</h2> <span class="efb-tag">Skip any that don’t fit</span></div>
     <div class="field">
-      <label class="field-label">Is this a life event?</label>
+      <label class="field-label cw-q efb-q">Is this a life event?</label>
       <div style="display:flex;gap:8px;">
         <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
         <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
       </div>
       <div id="life-priv" style="display:none;margin-top:12px;">
-        <label class="field-label">Do you want this to be a private event?</label>
+        <label class="field-label cw-q efb-q">Do you want this to be a private event?</label>
         <div style="display:flex;gap:8px;">
           <button type="button" class="format-chip" id="life-priv-yes" onclick="lifePrivPick(true)">Yes</button>
           <button type="button" class="format-chip" id="life-priv-no" onclick="lifePrivPick(false)">No</button>
         </div>
       </div>
       <div id="evtpl-save" style="display:none;margin-top:12px;border:1.5px solid #DDE4EE;border-radius:12px;padding:12px 14px;background:#fff;">
-        <label class="field-label" for="evtpl-label">Save these answers as a template</label>
+        <label class="field-label cw-q efb-q" for="evtpl-label">Save these answers as a template</label>
         <input class="input" id="evtpl-label" maxlength="60" placeholder="Ex: Baby shower" style="height:38px;padding:0 12px;border-radius:12px;font-size:14px;">
         <div id="evtpl-cats" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;">
@@ -1447,6 +1390,89 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p></div>
     </div>
     <div class="field">
+      <label class="cw-q field-label">What would you welcome from attendees?</label>
+      <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
+        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">Spread the word</button>
+        <button type="button" class="format-chip" id="exch-time" onclick="toggleExchange('time')">⏰ Time</button>
+        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">Referrals/Connections</button>
+        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">Feedback</button>
+        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">Food/drink</button>
+        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">Skills</button>
+        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">Stuff</button>
+        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">Space</button>
+        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">Money</button>
+        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">Care</button>
+        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">Other</button>
+      </div>
+      <div id="field-exch-other" style="display:none;margin-top:8px;">
+        <input class="input" id="f-exch-other" type="text" placeholder="Describe what you're asking for..." maxlength="120">
+      </div>
+    </div>
+    </section>
+    <section class="efb-box" id="s-find">
+      <div class="efb-bh"><h2 id="s-find-h">Matching</h2> <span class="efb-tag">So the right people are found for this event</span></div>
+    <div class="field">
+      <label class="field-label cw-q efb-q">Categories</label>
+      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
+      <input class="input" id="efb-cat-search" type="search" placeholder="Search categories" autocomplete="off" style="margin:0 0 8px;">
+      <div class="form-cat-chips" id="f-cat-chips"></div>
+    </div>
+    </section>
+    <section class="efb-box" id="s-reg">
+      <div class="efb-bh"><h2 id="s-reg-h">How</h2></div>
+    <div class="field" id="registration-field">
+      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Event registration</label>
+      <p class="field-help efb-help" style="font-size:12px;color:var(--muted);margin:0 0 8px;" id="int-hint">People can register from the event page.</p>
+      <div class="efb-chips">
+        <button type="button" class="format-chip" id="int-optional" onclick="_pickReg('optional')" style="flex:1;">Optional</button>
+        <button type="button" class="format-chip" id="int-required" onclick="_pickReg('required')" style="flex:1;">Required</button>
+        <button type="button" class="format-chip selected" id="int-off" onclick="_pickReg('off')" style="flex:1;">Off</button>
+      </div>
+      <div id="reg-how" class="efb-follow" style="display:none;margin-top:12px;">
+        <p class="cw-q field-help" style="font-size:13px;color:var(--dark);font-weight:600;margin:0 0 8px;">Do you already have a registration link?</p>
+        <div class="pills"><span class="pill" data-mirror="reg-own">Yes</span><span class="pill" data-mirror="reg-here">No</span></div>
+        <div class="efb-hide" style="display:flex;gap:8px;">
+          <button type="button" class="format-chip" id="reg-own" onclick="setRegHow('own')" style="flex:1;">Yes, I have a link</button>
+          <button type="button" class="format-chip" id="reg-here" onclick="setRegHow('here')" style="flex:1;">No, register people here</button>
+        </div>
+        <div class="field" id="field-paymentlink" style="display:none;margin:12px 0 0;">
+          <label class="field-label efb-sr">Registration link <span id="payment-required-label" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);"></span></label>
+          <input class="input" id="f-paymentlink" type="url" placeholder="Registration link. https://..." aria-label="Registration link">
+          <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">People press Register on your event and go here. Also where they pay, if there is a cost.</p>
+        </div>
+        <p id="reg-here-said" role="status" style="display:none;background:#E7F5EA;color:#1A5A2C;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;margin:12px 0 0;">Registration is turned on. People register from the event page. See who registered in My events.</p>
+      
+    <div class="field" id="efb-regmail">
+        <label class="cw-q field-label efb-q">Email hosts when someone registers?</label>
+        <div class="pills efb-yn" data-radio="regmail-yn" data-yes="yes" data-no="no"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+        <div class="efb-hide" style="display:flex;gap:20px;margin:0 0 8px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="yes" checked style="width:16px;height:16px;accent-color:var(--primary);"> Yes</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="no" style="width:16px;height:16px;accent-color:var(--primary);"> No</label>
+        </div>
+      </div>
+      </div>
+    <div class="field" id="field-host-note" style="display:none;">
+      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Leave updated note for people who register</label>
+      <div class="pills"><span class="pill" data-mirror="hn-on">Yes</span><span class="pill" data-mirror="hn-off">No</span></div>
+      <div class="efb-hide" style="display:flex;gap:8px;">
+        <button type="button" class="format-chip selected" id="hn-off" onclick="_hnSet(false)" style="min-width:52px;">Off</button>
+        <button type="button" class="format-chip" id="hn-on" onclick="_hnSet(true)" style="min-width:52px;">On</button>
+      </div>
+      <p class="field-help" style="font-size:12px;color:var(--muted);margin:4px 0 0;">Stays on the event for people who register.</p>
+      <textarea class="textarea" id="f-host-note" style="min-height:80px;display:none;margin-top:8px;"></textarea>
+    </div>
+    </div>
+    </section>
+    <button type="button" onclick="toggleMoreOptions()" id="more-options-btn" style="background:var(--cw-blue);border:1.5px solid var(--cw-blue);border-radius:8px;width:100%;padding:10px 16px;font-size:13px;font-weight:700;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:16px;">
+      <span id="more-options-arrow">＋</span> <span id="more-options-label">Add additional details</span>
+    </button>
+    <p id="more-options-intro" style="display:none;font-size:12px;color:#1B6896;font-weight:600;margin:14px 0 16px;">Select any event feature below and skip whatever doesn't apply to your event.</p>
+
+    <div id="more-options-section" style="display:none;">
+    <section class="efb-box" id="s-extras">
+      <div class="efb-bh"><h2 id="s-extras-h">Extras</h2> <span class="efb-tag">Skip any that don’t fit</span></div>
+    <div class="field">
       
       <div style="display:none;">
         <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;flex:1;">
@@ -1455,7 +1481,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
         </label>
         <button type="button" onclick="var e=document.getElementById('group-info');e.style.display=e.style.display==='none'?'block':'none';" aria-label="What does associating a group do?" style="background:none;border:none;cursor:pointer;font-size:15px;padding:2px;line-height:1;margin-top:2px;">ℹ️</button>
       </div>
-      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within a group? <button class="efb-i" type="button" data-help="group-info" aria-label="More about this"><span>i</span></button></label>
+      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within a group?</label>
       <div class="pills efb-yn" id="efb-grp-yn" data-grp="1"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
       <p id="group-info" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
       <div id="efb-grp-slot" class="efb-follow"></div>
@@ -1478,7 +1504,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       </div>
     </div>
     <div class="field">
-      <label class="cw-q field-label efb-q">Turn on shared notes? <button class="efb-i" type="button" data-help="efb-h-notes" aria-label="More about this"><span>i</span></button></label>
+      <label class="cw-q field-label efb-q">Turn on shared notes?</label>
       <p class="field-help efb-help" id="efb-h-notes" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Anyone viewing the event can read and add to a shared text area. Use your description to frame it.</p>
       <div class="pills"><span class="pill" data-mirror="snotes-on">Yes</span><span class="pill" data-mirror="snotes-off">No</span></div>
       <div class="efb-hide" style="display:flex;gap:8px;">
@@ -1499,7 +1525,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <button type="button" onclick="potluckEditAdd()" style="width:100%;background:var(--cw-blue);color:#fff;border:none;padding:9px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;">Add</button>
     </div>
     <div class="field" id="twog-field">
-      <label class="cw-q field-label efb-q">Turn on 2Gather for this event? <button class="efb-i" type="button" onclick="toggleBulletinInfo()" aria-label="What is 2Gather?"><span>i</span></button></label>
+      <label class="cw-q field-label efb-q">Turn on 2Gather for this event?</label>
       <div class="pills efb-yn" data-cb="f-has-bb"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
         <div id="bb-opt-row" class="efb-hide" style="display:flex;align-items:center;gap:6px;">
           <label id="share-opt-venue" style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:15px;cursor:pointer;flex:1;">
@@ -1517,8 +1543,8 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <label class="cw-q field-label efb-q">Add a website link?</label>
       <div class="pills efb-yn" data-ui="web"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
     <div class="efb-follow" id="field-cooplink" data-ui-show="web">
-      <label class="field-label">Website link</label>
-      <input class="input" id="f-cooplink" type="url" placeholder="https://...">
+      <label class="field-label efb-sr">Website link</label>
+      <input class="input" id="f-cooplink" type="url" placeholder="Website link. https://..." aria-label="Website link">
     </div>
     </div>
     <div class="field" id="efb-pay">
@@ -1533,37 +1559,17 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <p class="field-help" id="efb-contact-filled" style="display:none;margin:0 0 8px;">Filled in from your account. Change either one for this event only.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
         <div style="flex:1;min-width:140px;" class="field">
-          <label class="field-label">Contact email</label>
-          <input class="input" id="f-contact-email" type="email" placeholder="hello@example.com">
+          <label class="field-label efb-sr">Contact email</label>
+          <input class="input" id="f-contact-email" type="email" placeholder="Contact email. hello@example.com" aria-label="Contact email">
           <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">Shared with registrants.</p>
         </div>
         <div style="flex:1;min-width:140px;" class="field">
-          <label class="field-label">Contact phone</label>
-          <input class="input" id="f-contact-phone" type="tel" placeholder="Example: 206-555-0100">
+          <label class="field-label efb-sr">Contact phone</label>
+          <input class="input" id="f-contact-phone" type="tel" placeholder="Contact phone. Example: 206-555-0100" aria-label="Contact phone">
           <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">Shared with registrants.</p>
         </div>
       </div>
     </div>
-    </div>
-    <div class="field">
-      <label class="cw-q field-label">What would you welcome from attendees? <button class="efb-i" type="button" data-help="efb-h-wel" aria-label="What this is for"><span>i</span></button></label>
-      <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
-        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">Spread the word</button>
-        <button type="button" class="format-chip" id="exch-time" onclick="toggleExchange('time')">⏰ Time</button>
-        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">Referrals/Connections</button>
-        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">Feedback</button>
-        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">Food/drink</button>
-        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">Skills</button>
-        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">Stuff</button>
-        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">Space</button>
-        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">Money</button>
-        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">Care</button>
-        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">Other</button>
-      </div>
-      <div id="field-exch-other" style="display:none;margin-top:8px;">
-        <input class="input" id="f-exch-other" type="text" placeholder="Describe what you're asking for..." maxlength="120">
-      </div>
     </div>
     <div class="field" id="efb-detail">
       <label class="cw-q field-label efb-q">Add a detail image?</label>
@@ -1594,7 +1600,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     <section class="efb-box" id="s-publish">
       <div class="efb-bh"><h2 id="s-publish-h">Post it</h2></div>
     <div class="field" id="visibility-field">
-      <label class="cw-q field-label" style="margin-bottom:4px;">Who can see this? <button class="efb-i" type="button" data-help="vis-hint" aria-label="Who can see this event"><span>i</span></button></label>
+      <label class="cw-q field-label" style="margin-bottom:4px;">Who can see this?</label>
       <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="grp">Closed</span><span class="pill" data-vis="priv">Private</span></div>
       <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
       <p class="field-help" data-vis-say="grp" style="margin:8px 0 0;">My groups only.</p>
@@ -1638,7 +1644,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       </label>
       <p class="efb-hide" style="font-size:12px;color:var(--muted);margin-top:4px;">Cancels only the date you choose. All other dates continue as normal.</p>
       <div id="occ-date-wrap" style="display:none;margin-top:10px;">
-        <label class="field-label" for="f-occ-date">Which date</label>
+        <label class="field-label cw-q efb-q" for="f-occ-date">Which date</label>
         <select class="input" id="f-occ-date" onchange="_occDateChanged()" style="max-width:280px;"></select>
       </div>
     </div>
@@ -1663,15 +1669,14 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <div id="save-note" style="display:none;margin-top:10px;font-size:13.5px;line-height:1.5;color:#1F699E;font-weight:600;"></div>
     </div>
 
-      <aside class="efb-side" aria-label="Your event">
+      <aside class="efb-side" aria-label="Event steps">
       <nav class="efb-steps">
-        <h3>Your event</h3>
-        <a href="#s-basics"><span class="efb-dot" data-done="basics"></span>The basics</a>
+        <a href="#s-basics"><span class="efb-dot" data-done="basics"></span>What are the basics</a>
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When</a>
         <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where</a>
-        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Hosts</a>
-        <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>Registration</a>
-        <a href="#s-find"><span class="efb-dot" data-done="find"></span>Help people find it</a>
+        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who</a>
+        <a href="#s-find"><span class="efb-dot" data-done="find"></span>Matching</a>
+        <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How</a>
         <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
         <a href="#s-publish"><span class="efb-dot"></span><span id="efb-step-pub">Post it</span></a>
       </nav>
@@ -6484,6 +6489,7 @@ function _tidyHelp() {
     var label = p.previousElementSibling;
     if (!label || label.tagName !== 'LABEL') return;
     p.style.display = 'none';
+    if (p.closest('#post-modal')) return;
     p.style.background = '#E8F2F9';
     p.style.color = '#1A2E42';
     p.style.fontSize = '13.5px';
@@ -7283,6 +7289,28 @@ function _shrinkPicture(f, max, quality) {
     img.onerror = function () { URL.revokeObjectURL(url); done(f); };
     img.src = url;
   });
+}
+
+var _contactFillTried = false;
+function _fillContactFromAccount() {
+  var note = document.getElementById("efb-contact-filled");
+  var em = document.getElementById("f-contact-email");
+  if (!em || _contactFillTried) return;
+  if (typeof _hcOnBehalf !== "undefined" && _hcOnBehalf) return;
+  if (isViewingSomeoneElse()) return;
+  var me = getRealMemberId(), tok = _coverToken();
+  if (!me || !tok) return;
+  _contactFillTried = true;
+  fetch(GS_URL + "?action=getAccount&appearId=" + encodeURIComponent(me) + "&editToken=" + encodeURIComponent(tok))
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || d.status !== "ok" || !d.email) { _contactFillTried = false; return; }
+      if (typeof _hcOnBehalf !== "undefined" && _hcOnBehalf) return;
+      if (String(em.value || "").trim()) return;
+      em.value = d.email;
+      if (note) note.style.display = "";
+      try { formDirty = true; } catch (e) {}
+    }).catch(function () { _contactFillTried = false; });
 }
 
 function _coverToken() {
@@ -11104,6 +11132,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     }
     else if (g.hasAttribute("data-ui")) {
       var k = g.getAttribute("data-ui"); ui[k] = yes;
+      if (yes && k === "contact") { try { _fillContactFromAccount(); } catch (e) {} }
       if (!yes) {
         if (k === "web") clear(["f-cooplink"]);
         if (k === "pay") clear(["efb-paylink"]);
@@ -11293,6 +11322,15 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   }
   window.addEventListener("resize", all);
   setTimeout(all, 300);
+})();
+</script>
+<script>
+(function () {
+  var real = document.getElementById("submit-btn"), top = document.getElementById("post-top-btn");
+  if (!real || !top) return;
+  function sync() { top.textContent = real.textContent; top.disabled = !!real.disabled; top.style.display = real.style.display === "none" ? "none" : ""; }
+  try { new MutationObserver(sync).observe(real, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) {}
+  sync();
 })();
 </script>
 </body>
