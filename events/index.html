@@ -1131,11 +1131,13 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <textarea rows="1" class="input" id="f-title" placeholder="Event title" aria-label="Event title"></textarea>
     </div>
     <div class="field" id="evaddr-field" style="display:none;">
-      <label class="field-label efb-sr">Event address</label>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <input class="input" id="evaddr" readonly aria-label="Event address" style="flex:1;min-width:0;" onfocus="this.select()">
-        <button type="button" class="btn btn-outline" id="evaddr-copy" onclick="copyEvAddr()">Copy</button>
+      <input type="hidden" id="evaddr">
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn btn-outline" id="evaddr-copy" onclick="copyEvAddr()" style="flex:1 1 0;min-width:0;justify-content:center;padding:9px 8px;background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;">Copy link</button>
+        <button type="button" class="btn btn-outline" onclick="shareEvAddr()" style="flex:1 1 0;min-width:0;justify-content:center;padding:9px 8px;background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;">Share</button>
+        <button type="button" class="btn btn-outline" onclick="qrEvAddr()" style="flex:1 1 0;min-width:0;justify-content:center;padding:9px 8px;background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:8px;font:inherit;font-size:14px;font-weight:700;white-space:nowrap;cursor:pointer;">QR</button>
       </div>
+      <div id="evaddr-qr" style="text-align:center;"></div>
     </div>
     <div class="field">
       <p class="efb-note" style="margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#4B5A6D;">Paste an image, an image link, or upload one.</p>
@@ -5524,7 +5526,7 @@ function openModal(skipDraft = false) {
   try { document.getElementById("view-event-btn").style.display = "none"; } catch (e) {}
   document.getElementById("submit-btn").textContent = _postLabel();
   document.getElementById("delete-btn").style.display = "none";
-  try { document.getElementById("evaddr-field").style.display = "none"; } catch (e) {}
+  try { document.getElementById("evaddr-field").style.display = "none"; var _q = document.getElementById("evaddr-qr"); if (_q) _q.innerHTML = ""; } catch (e) {}
   document.getElementById("clone-btn").style.display = "none";
   _syncRecurringGate();
   const cancelSectionReset = document.getElementById("cancel-section"); if(cancelSectionReset) cancelSectionReset.style.display = "none";
@@ -8177,11 +8179,34 @@ function _viewEventPage() {
 
 function copyEvAddr() {
   var i = document.getElementById("evaddr"), b = document.getElementById("evaddr-copy");
-  if (!i) return;
-  i.select();
-  var ok = false;
-  try { ok = document.execCommand("copy"); } catch (e) {}
-  if (b) { if (ok) { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); } }
+  if (!i || !i.value) return;
+  var orig = "Copy link", done = function () { if (b) { b.textContent = "Copied"; setTimeout(function () { b.textContent = orig; }, 1800); } };
+  var fallback = function () {
+    var t = document.createElement("textarea"); t.value = i.value; t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {} document.body.removeChild(t); if (ok) done();
+  };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(i.value).then(done, fallback); } else { fallback(); } } catch (e) { fallback(); }
+}
+
+function shareEvAddr() {
+  var i = document.getElementById("evaddr");
+  if (!i || !i.value) return;
+  if (navigator.share) { navigator.share({ title: (document.getElementById("f-title") || {}).value || "2Appear event", url: i.value }).catch(function (err) { if (err && err.name !== "AbortError") copyEvAddr(); }); }
+  else { copyEvAddr(); }
+}
+
+function qrEvAddr() {
+  var i = document.getElementById("evaddr"), slot = document.getElementById("evaddr-qr");
+  if (!i || !i.value || !slot) return;
+  if (slot.querySelector("canvas")) { slot.innerHTML = ""; return; }
+  slot.innerHTML = '<canvas width="220" height="220" style="display:block;margin:10px auto 6px;max-width:100%;height:auto;"></canvas>';
+  var draw = function () { try { new QRious({ element: slot.querySelector("canvas"), value: i.value, size: 220, foreground: "#1a1a2e", background: "#ffffff", level: "H", padding: 12 }); } catch (e) {} };
+  if (window.QRious) { draw(); return; }
+  var sc = document.createElement("script");
+  sc.src = "https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js";
+  sc.onload = draw;
+  sc.onerror = function () { slot.innerHTML = '<p style="font-size:13px;color:#6B7A8D;">Could not load the QR code. Copy link works.</p>'; };
+  document.head.appendChild(sc);
 }
 
 async function deleteEvent() {
