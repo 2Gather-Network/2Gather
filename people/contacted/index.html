@@ -548,7 +548,7 @@
       <p class="fill-msg" id="fill-msg" hidden></p>
       </div>
     </div>
-    <div class="field" hidden><span class="q">Business card <span class="opt">(only you can see it)</span></span>
+    <div class="field" id="card-field" hidden><span class="q">Business card <span class="opt">(only you can see it)</span></span>
       <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="card-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="card-img" alt="Their business card" hidden></span><span class="itxt" id="card-hint">A photo of their card</span></div>
         <div class="iunder"><button class="btn-o" type="button" id="card-drop" hidden>Remove the card</button><button class="btn-o" type="button" id="card-pick">Add image</button></div>
         <input type="file" id="card-file" accept="image/*" capture="environment" hidden>
@@ -1736,6 +1736,7 @@
     $('fill-url').value = ''; fillSay('');
     msg('');
     showPic('card', c ? (c.cardPhoto || '') : '');
+    $('card-field').hidden = !(c && c.cardPhoto);
     showPic('face', c ? (c.facePhoto || '') : '');
     branchDraw();
     onlyPanel('veil');
