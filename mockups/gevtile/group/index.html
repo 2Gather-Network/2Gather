@@ -1048,7 +1048,7 @@ function pick(el, key){
       a.setAttribute('role', 'link'); a.tabIndex = 0;
       a.setAttribute('data-nav', 'https://2gather.network/event/?id=' + encodeURIComponent(ev.id || ''));
       a.setAttribute('onclick', 'return _safeNavGo(this)');
-      a.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;margin-top:' + (n ? 8 : 0) + 'px;';
+      a.style.cssText = 'display:flex;align-items:center;gap:10px;cursor:pointer;text-decoration:none;min-width:0;max-width:100%;margin-top:' + (n ? 8 : 0) + 'px;';
       var th = document.createElement('div');
       th.style.cssText = 'width:38px;height:38px;border-radius:9px;background:#EEF4FA;border:1.5px solid #C9DFF3;box-sizing:border-box;overflow:hidden;flex:none;';
       var img = String(ev.imageUrl || ev.detailImageUrl || '').trim();
