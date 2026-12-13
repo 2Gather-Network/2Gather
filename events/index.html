@@ -11303,7 +11303,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   if (cs) cs.addEventListener("input", function () {
     var q = cs.value.trim().toLowerCase();
     root.querySelectorAll("#f-cat-chips > *").forEach(function (c) {
-      c.style.display = (!q || c.classList.contains("selected") || c.textContent.toLowerCase().indexOf(q) > -1) ? "" : "none";
+      c.style.display = "";
     });
   });
 
