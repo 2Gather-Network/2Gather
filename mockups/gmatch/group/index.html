@@ -269,7 +269,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script>window.cwGroupAddress=function(){};</script>
   <script src="/nav/firststop.js?v=11"></script>
   <script src="/group/offer-count.js?v=1"></script>
-  <script src="/group/messages.js?v=48"></script>
+  <script src="/group/messages.js?v=49"></script>
   <script src="/nav/event-match.js?v=1"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/person-menu.js?v=4"></script>
@@ -1664,7 +1664,8 @@ function pick(el, key){
       var d = _meNeedDetails[String(card.topic).toLowerCase()];
       if (d) topicText = card.topic + ': ' + d;
     }
-    return lbl.body.replace('{t}', _escHtml(topicText)).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
+    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" onclick="return gpTopicGo(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
+    return lbl.body.replace('{t}', _tl).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
   }
   function _personChipHTML(m) {
     var p = m.person;
@@ -1727,15 +1728,14 @@ function pick(el, key){
       _matchResults.slice(0, 3).forEach(function(m){
         var p = m.person, card = _groupByTopic([m])[0]; if (!card) return;
         var init = String(p.first || p.name || '?').charAt(0).toUpperCase();
-        var pl = _personLink(p);
-        var row = document.createElement(pl ? 'a' : 'div');
-        row.style.cssText = 'display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:8px 12px;text-decoration:none;color:inherit;min-width:0;' + (pl ? 'cursor:pointer;' : '');
-        if (pl) { row.setAttribute('role', 'link'); row.setAttribute('tabindex', '0'); row.setAttribute('data-nav', pl); row.setAttribute('onclick', 'return _safeNavGo(this)'); }
+        var row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:8px 12px;min-width:0;';
         var av = document.createElement('span');
         av.style.cssText = 'width:34px;height:34px;border-radius:50%;background:#B7C4D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;overflow:hidden;';
         if (p.photo) { var im = document.createElement('img'); im.alt = ''; im.src = p.photo; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;'; im.onerror = function(){ im.remove(); av.textContent = init; }; av.appendChild(im); } else { av.textContent = init; }
         var tx = document.createElement('div'); tx.style.cssText = 'min-width:0;flex:1;';
-        var nm = document.createElement('div'); nm.textContent = p.first || p.name || p.appearId || ''; nm.style.cssText = 'font-size:14px;font-weight:800;color:#1A2E42;';
+        var nm = document.createElement('div'); nm.style.cssText = 'font-size:14px;font-weight:800;color:#1A2E42;';
+        var nl = document.createElement('span'); nl.innerHTML = '<span' + _gpPmAttrs(p) + ' style="cursor:pointer;color:#1F699E;">' + _escHtml(p.first || p.name || p.appearId || '') + '</span>'; nm.appendChild(nl);
         var bd = document.createElement('div'); bd.innerHTML = _matchBody(card); bd.style.cssText = 'font-size:13px;color:#2F3D4F;line-height:1.35;overflow-wrap:anywhere;';
         tx.appendChild(nm); tx.appendChild(bd); row.appendChild(av); row.appendChild(tx); tl.appendChild(row);
       });
@@ -1982,6 +1982,12 @@ function pick(el, key){
     if (clr) clr.style.display = '';
     var allBtn = document.querySelector('#gp-members [data-scope="all"]');
     if (allBtn) gpSearchFilter('all', allBtn);
+  };
+  window.gpTopicGo = function(a){
+    var el = document.getElementById('gp-tile-search');
+    if (el) el.value = a.getAttribute('data-topic') || '';
+    gpTileSearch();
+    return false;
   };
   window.gpSearchClear = function(){
     var el = document.getElementById('gp-tile-search');
