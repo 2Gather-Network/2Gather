@@ -11196,7 +11196,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var p = ev.target.closest(".pill"); if (!p || !root.contains(p)) return;
     var g = p.parentElement, v = p.getAttribute("data-v"), yes = v === "yes";
     try { formDirty = true; } catch (e) {}
-    if (g.hasAttribute("data-cb")) { if (g.parentElement && g.parentElement.id === "efb-dateset") { ui.dateask = yes; } setCb(g.getAttribute("data-cb"), g.getAttribute("data-inv") ? !yes : yes); }
+    if (g.hasAttribute("data-cb")) { if (g.parentElement && g.parentElement.id === "efb-dateset") { ui.dateask = yes; } if (g.getAttribute("data-cb") === "f-recurring") { ui.repeatask = yes; } setCb(g.getAttribute("data-cb"), g.getAttribute("data-inv") ? !yes : yes); }
     else if (g.hasAttribute("data-radio")) { setRadio(g.getAttribute("data-radio"), g.getAttribute(yes ? "data-yes" : "data-no")); }
     else if (p.hasAttribute("data-mirror")) { var t = $(p.getAttribute("data-mirror")); if (t) t.click(); }
     else if (g.hasAttribute("data-one-cb")) { var c = $(p.getAttribute("data-cb")); if (c && !c.checked) setCb(c.id, true); }
@@ -11258,6 +11258,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       g.querySelectorAll(".pill").forEach(function (p) { tog(p, "on", on !== null && (p.getAttribute("data-v") === "yes") === on); });
     });
     var dateAsk = !editing && ui.dateask === undefined && !has("f-date") && !(($("f-date-tbd") || {}).checked);
+    var repAsk = !editing && ui.repeatask === undefined && !(($("f-recurring") || {}).checked);
+    if (repAsk) { root.querySelectorAll('.efb-yn[data-cb="f-recurring"] .pill').forEach(function (p) { tog(p, "on", false); }); }
     if (dateAsk) { root.querySelectorAll("#efb-dateset .pill").forEach(function (p) { tog(p, "on", false); }); }
     root.querySelectorAll(".pill[data-mirror]").forEach(function (p) { var t = $(p.getAttribute("data-mirror")); tog(p, "on", !!(t && t.classList.contains("selected"))); });
     root.querySelectorAll("[data-one-cb] .pill").forEach(function (p) { tog(p, "on", !!($(p.getAttribute("data-cb")) || {}).checked); });
