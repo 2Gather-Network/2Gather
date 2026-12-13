@@ -64,7 +64,7 @@
     area.parentNode.insertBefore(box, area.nextSibling);
 
     var url = BASE + encodeURIComponent(o.eventId);
-    var pass = '', max = 20, ready = false, queue = Promise.resolve();
+    var pass = '', max = 5, ready = false, queue = Promise.resolve();
 
     function head(more) {
       var h = { 'x-cw-id': o.me, 'x-cw-token': o.token };
