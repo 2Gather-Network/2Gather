@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>My people · mockup</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>">
+<style>
+:root{--bg:#1F699E;--card:#fff;--ink:#1A2E42;--soft:#2F3D4F;--line:#DDE4EE;--panel-line:#C9DFF3;--brand:#1F699E;}
+body{margin:0;padding:0;background:var(--bg);font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px;}
+.breadcrumb{color:#fff;font-size:15px;font-weight:500;margin-bottom:22px;opacity:.92;}
+.breadcrumb a{color:#fff;text-decoration:none;}
+.mock{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 16px;}
+.mock p{color:#fff;font-size:14px;margin:0 8px 0 0;}
+.pane{background:var(--card);border-radius:16px;padding:22px 24px 26px;}
+h2{font-size:21px;font-weight:800;margin:0 0 16px;}
+.btn{background:var(--brand);color:#fff;border:0;padding:7px 14px;border-radius:24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-block;}
+.btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand);}
+.mock .btn.ghost{border-color:#fff;}
+.mock .btn.on{background:#fff;color:var(--brand);}
+.mock .btn:not(.on){background:transparent;color:#fff;}
+.ask{background:#F6F7F9;border:1.5px solid var(--panel-line);border-radius:12px;padding:14px 16px;margin:0 0 18px;}
+.ask .q{font-size:15px;font-weight:700;line-height:1.5;margin:0 0 4px;}
+.ask .s{font-size:14px;line-height:1.5;color:var(--soft);margin:0 0 12px;}
+.card{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin:0 0 10px;}
+.card .who{flex:1;min-width:0;}
+.card .btn{flex:none;align-self:center;}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;}
+.keep{font-size:13px;color:var(--soft);margin:10px 0 0;}
+.av{width:52px;height:52px;border-radius:12px;flex:none;background:linear-gradient(135deg,#7DD3FC,#1F699E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;}
+.name{font-size:15px;font-weight:800;color:var(--ink);overflow-wrap:anywhere;}
+.name.lk{color:var(--brand);cursor:pointer;}
+.line{font-size:14px;color:var(--soft);margin:2px 0 0;line-height:1.45;overflow-wrap:anywhere;}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
+.row:first-child{border-top:0;}
+.row .who{flex:1;min-width:0;}
+.stat{margin-left:8px;font-size:14px;font-weight:400;white-space:nowrap;color:var(--ink);}
+.stat svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px;}
+.plus{display:inline-block;width:16px;height:16px;vertical-align:-2px;margin-right:6px;}
+.cv-back{background:none;border:0;padding:6px 0;margin:0 0 4px;font-family:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.cv-back svg{width:18px;height:18px;}
+.cv-head{display:flex;gap:14px;align-items:flex-start;margin-top:4px;}
+.cv-av{width:64px;height:64px;border-radius:14px;flex:none;color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;background:linear-gradient(135deg,#7DD3FC,#1F699E);}
+.cv-name{font-size:20px;font-weight:800;line-height:1.25;}
+.cv-sec{border:1.5px solid var(--panel-line);border-radius:12px;margin-top:14px;padding:12px 14px;}
+.cv-sec h3{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--soft);margin:0 0 8px;}
+.cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;}
+.cv-f{margin:0 0 12px;}
+.cv-l{font-size:13px;font-weight:700;color:var(--soft);}
+.cv-v{font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;}
+.cv-v a{color:var(--brand);}
+.done{font-size:14px;color:var(--soft);margin:0 0 18px;}
+@media (max-width:600px){.cv-grid{grid-template-columns:1fr;}.card{flex-wrap:wrap;}.card .btn{width:100%;}}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="breadcrumb"><a href="#">Dashboard</a> › My people</div>
+  <div class="mock">
+    <p>Mockup with stand-in people. Nothing here is saved.</p>
+    <button class="btn ghost on" type="button" data-v="one">One card</button>
+    <button class="btn ghost" type="button" data-v="many">Several cards</button>
+    <button class="btn ghost" type="button" data-v="view">After syncing</button>
+  </div>
+  <div class="pane">
+    <div id="list-v">
+      <h2>My people</h2>
+      <div class="ask" id="ask-one">
+        <p class="q">You and Amy Wheat are now connected. Is this name in your cards associated with Amy Wheat?</p>
+        <p class="s">Only you see this question.</p>
+        <div class="card"><div class="av">AW</div><div class="who"><div class="name">Amy W.</div><div class="line">amy.w@example.com</div><div class="line">Sound Garden Co-op</div><div class="line">Met at the seed swap. Wants to start a tool library...</div></div></div>
+        <div class="acts"><button class="btn" type="button" data-go="view">Yes, sync them</button><button class="btn ghost" type="button" data-go="no">No, keep separate</button></div>
+        <p class="keep">Your notes stay as they are.</p>
+      </div>
+      <div class="ask" id="ask-many" hidden>
+        <p class="q">You and Amy Wheat are now connected. Are any of these names in your cards associated with Amy Wheat?</p>
+        <p class="s">Only you see this question.</p>
+        <div class="card"><div class="av">AW</div><div class="who"><div class="name">Amy W.</div><div class="line">amy.w@example.com</div><div class="line">Sound Garden Co-op</div><div class="line">Met at the seed swap. Wants to start a tool library...</div></div><button class="btn ghost" type="button" data-go="view">This one</button></div>
+        <div class="card"><div class="av">AW</div><div class="who"><div class="name">Amy Wheat</div><div class="line">Riverside Library</div><div class="line">Spoke at the March forum...</div></div><button class="btn ghost" type="button" data-go="view">This one</button></div>
+        <div class="acts"><button class="btn ghost" type="button" data-go="no">None of these</button></div>
+        <p class="keep">Your notes stay as they are.</p>
+      </div>
+      <p class="done" id="no-v" hidden>Both stay in My people as they are. You will not be asked again about this card.</p>
+      <div id="rows">
+        <div class="row"><div class="av">AW</div><div class="who"><div class="name"><span class="name lk" data-go="view">Amy Wheat</span><span class="stat" data-tree></span></div></div></div>
+        <div class="row" id="row-typed"><div class="av">AW</div><div class="who"><div class="name"><svg class="plus" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F699E"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Amy W.</div><div class="line">amy.w@example.com</div></div></div>
+        <div class="row"><div class="av">RO</div><div class="who"><div class="name"><span class="name lk">Rosa Ortiz</span><span class="stat" data-tree></span></div></div></div>
+      </div>
+    </div>
+    <div id="view-v" hidden>
+      <button class="cv-back" type="button" data-go="list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+      <div class="cv-head"><div class="cv-av">AW</div><div><div class="cv-name">Amy Wheat<span class="stat" data-tree></span></div></div></div>
+      <div class="cv-sec"><h3>About</h3><div class="cv-grid">
+        <div class="cv-f"><div class="cv-l">Organization</div><div class="cv-v">Sound Garden Co-op</div></div>
+        <div class="cv-f"><div class="cv-l">Email</div><div class="cv-v"><a href="#">amy.wheat@example.org</a></div></div>
+        <div class="cv-f"><div class="cv-l">Phone</div><div class="cv-v"><a href="#">555 555 0142</a></div></div>
+        <div class="cv-f"><div class="cv-l">Contact links</div><div class="cv-v"><a href="#">amywheat.example.org</a></div></div>
+        <div class="cv-f"><div class="cv-l">Location</div><div class="cv-v">Lakeside, Pine County, North Region</div></div>
+        <div class="cv-f"><div class="cv-l">Bioregion</div><div class="cv-v">Cascadia</div></div>
+        <div class="cv-f"><div class="cv-l">Languages</div><div class="cv-v">English, Spanish</div></div>
+      </div></div>
+      <div class="cv-sec"><h3>My notes</h3><div class="cv-v">Met at the seed swap. Wants to start a tool library in the spring.</div></div>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  var tree = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="10.7" y="17.5" width="2.6" height="4.5" rx="1" fill="#8A5A2B"/><g fill="#6FB34E" stroke="#3E8E2E" stroke-width="0.8"><circle cx="12" cy="6" r="4"/><circle cx="7.5" cy="10" r="4"/><circle cx="16.5" cy="10" r="4"/><circle cx="12" cy="13.5" r="4.5"/></g></svg>';
+  Array.prototype.forEach.call(document.querySelectorAll('[data-tree]'), function (s) { s.innerHTML = tree + 'Connected'; });
+  var $ = function (id) { return document.getElementById(id); };
+  var tabs = document.querySelectorAll('.mock .btn');
+  function show(v) {
+    Array.prototype.forEach.call(tabs, function (b) { b.classList.toggle('on', b.getAttribute('data-v') === v); });
+    $('list-v').hidden = v === 'view';
+    $('view-v').hidden = v !== 'view';
+    $('ask-one').hidden = v !== 'one';
+    $('ask-many').hidden = v !== 'many';
+    $('no-v').hidden = v !== 'no';
+    $('row-typed').hidden = v === 'view' || v === 'merged';
+    window.scrollTo(0, 0);
+  }
+  Array.prototype.forEach.call(tabs, function (b) { b.onclick = function () { show(b.getAttribute('data-v')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    b.onclick = function () { show(b.getAttribute('data-go')); };
+  });
+  $('view-v').querySelector('.cv-back').onclick = function () { show('merged'); };
+})();
+</script>
+</body>
+</html>
