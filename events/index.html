@@ -7880,7 +7880,8 @@ async function submitEvent() {
         else { events.push(noteEvData); apiAdd(evToSheet(noteEvData)).catch(() => {}); }
       } else if (existingNoteRow) { events = events.filter(e => e.id !== noteId); apiDelete(noteId).catch(() => {}); }
       try { _cwWrote(); } catch (e) {}
-      closeModal(); renderEvents(); showToast("Recurring event updated for all future occurrences");
+      var _goId = _occId || editingId; closeModal(); renderEvents(); showToast("Recurring event updated for all future occurrences");
+      setTimeout(function () { window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(_goId); }, 1200);
     } else {
       const idx = events.findIndex(e => e.id === editingId);
       const savedId = editingId;
