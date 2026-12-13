@@ -7182,7 +7182,7 @@ function _resolveMyAppearLink() {
     var me = getRealMemberId();
     if (me) {
       try {
-        var res = await fetch(GS_URL + "?action=lookupProfile&appearId=" + encodeURIComponent(me));
+        var res = await fetch(GS_URL + "?action=lookupProfile&appearId=" + encodeURIComponent(me) + "&meToken=" + encodeURIComponent(_aiTok()));
         var d = await res.json();
         var link = String((d && d.pageLink) || "").trim();
         _myAppearName = String((d && d.name) || "").trim();
@@ -7191,7 +7191,9 @@ function _resolveMyAppearLink() {
         if (/^https?:\/\/appear\.network\//i.test(link) || /^https:\/\/(2gather|2appear)\.network\/(hi|me)\/\?v=[a-z0-9]{6}$/.test(link)) { _rememberAppearLink(link); return link; }
       } catch (e) {}
     }
-    return _knownAppearLink() || "";
+    var _kl = _knownAppearLink() || "";
+    if (!_kl) { _myAppearLinkPromise = null; }
+    return _kl;
   })();
   return _myAppearLinkPromise;
 }
