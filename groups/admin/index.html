@@ -240,7 +240,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           <div class="tab" data-tab="requests" id="tab-requests-btn" style="display:none;">Requests<span id="tab-req-count"></span></div>
           <div class="tab" data-tab="invite">Invite</div>
           <div class="tab" data-tab="info">Group info</div>
-          <div class="tab" data-tab="assoc" style="display:none;">Associated groups</div>
+          <div class="tab" data-tab="assoc">Associated groups</div>
           <div class="tab" data-tab="danger">Permanent changes</div>
           <div class="tabs-label tabs-label-mine">Only you see this</div>
           <div class="tab tab-mine" data-tab="permissions">My settings in this group</div>
@@ -374,9 +374,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       <div id="save-info-status-top" class="status"></div>
 
       <div class="gi-box" style="border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 20px 16px;margin-top:6px;">
-      <div id="e-newgroup-wrap" style="display:none;text-align:right;">
-        <button type="button" class="btn ghost sm" id="e-newgroup">Create a group</button>
-      </div>
       <div class="q">Group name</div>
       <input type="text" id="e-name">
 
@@ -578,6 +575,9 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 
     <div id="tab-assoc" class="card hidden"><h2>Associated groups</h2>
       <div id="e-assoc-list"></div>
+      <div id="e-newgroup-wrap" style="display:none;text-align:left;margin-top:8px;">
+        <button type="button" class="btn ghost sm" id="e-newgroup">Create a group</button>
+      </div>
       <div id="e-showfrom-wrap" style="display:none;margin-top:18px;">
       <div class="q noline" id="e-showfrom-q"></div>
 <div class="help" id="e-showfrom-box" style="margin:10px 0 14px;padding:14px 18px;">
@@ -1733,8 +1733,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     if (wrap && home && wrap.nextSibling !== home) home.parentNode.insertBefore(wrap, home);
     if (!has) document.getElementById('e-assoc-actions').style.display = 'none';
     else if (wrap.style.display !== 'none') document.getElementById('e-assoc-actions').style.display = 'flex';
-    tab.style.display = has ? '' : 'none';
-    if (!has && !card.classList.contains('hidden')) document.querySelector('.tab[data-tab="info"]').click();
+    tab.style.display = '';
     box.textContent = '';
     if (!has) return;
     g.associated.forEach(function(a){
@@ -2997,8 +2996,12 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     function finish(d){
       btn.disabled = false;
       if (d && d.status === 'ok') {
+        var _wasP = null; try { _wasP = _infoWas ? JSON.parse(_infoWas) : null; } catch (e) {}
         _eWelcomeSave();
         _infoMark();
+        try { localStorage.setItem('cw-gp-saved-' + groupId, String(Date.now())); } catch (e) {}
+        try { localStorage.removeItem('cw-sc-gp-bundle-' + groupId); } catch (e) {}
+        window._gpTurnedOn = (_wasP && payload.toolCalendar === 'true' && _wasP.toolCalendar !== 'true') ? ['Find your events on your group page, under See group events.'] : [];
         try { localStorage.setItem('cw-gp-member-changed-' + groupId, String(Date.now())); } catch (e) {}
         try { localStorage.removeItem('cw-gadmin-' + String(groupId || '') + '-' + String(meId || '')); } catch (e) {}
         showStatus('save-info-status', 'ok', '');
@@ -3014,6 +3017,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
             var _inv = document.createElement('a'); _inv.className = 'btn'; _inv.textContent = 'Invite someone';
             _inv.href = location.pathname + location.search + '#invite'; _row.appendChild(_inv);
             _inv.addEventListener('click', function(e){ e.preventDefault(); var t = document.querySelector('#tabs .tab[data-tab="invite"]'); if (t) { t.click(); window.scrollTo(0, 0); } });
+            (window._gpTurnedOn || []).forEach(function(w){ var _t = document.createElement('div'); _t.style.cssText = 'font-size:14px;color:#2F3D4F;margin:0 0 10px;'; _t.textContent = w; _nx.insertBefore(_t, _q); });
             var _go = document.createElement('a'); _go.className = 'btn'; _go.textContent = 'Go to the group';
             _go.style.cssText = 'background:#fff;color:#1F699E;border:1.5px solid #1F699E;'; _go.href = groupHref; _row.appendChild(_go);
           }

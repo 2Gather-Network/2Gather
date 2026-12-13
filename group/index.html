@@ -337,14 +337,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
               </div>
               <button class="btn" style="flex:none;" onclick="gpShow('events')">View</button>
             </div>
-            <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
-              <div style="flex:1;min-width:0;">
-                <div style="font-size:15px;font-weight:800;color:#1A2E42;">See direct messages</div>
-                <div id="gp-tile-gmsg-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Your direct messages in this group</div>
-                <div id="gp-tile-gmsg-n" style="font-size:14px;color:#2F3D4F;margin-top:2px;"></div>
-              </div>
-              <a class="btn" role="link" tabindex="0" id="gp-tile-gmsg-btn" onclick="return _safeNavGo(this)" style="text-decoration:none;flex:none;">View</a>
-            </div>
           </div>
         </div>
 
@@ -827,7 +819,10 @@ function pick(el, key){
     };
     var _forGroup = [], _have = {}, _feedIn = false, _privRows = [], _privDone = !meId;
     var _evName = 'gp-events-' + groupId;
-    var _evSaved = window.cwSaved ? cwSaved.get(_evName) : null;
+    var _evFresh = false;
+    try { var _pm = parseInt(localStorage.getItem('cw-gp-posting-' + groupId) || '0', 10); if (_pm) { localStorage.removeItem('cw-gp-posting-' + groupId); _evFresh = Date.now() - _pm < 1800000; } } catch (e) {}
+    var _evSaved = (window.cwSaved && !_evFresh) ? cwSaved.get(_evName) : null;
+    if (_evFresh) setTimeout(gpLoadEvents, 8000);
     var _evBoxes = [];
     if (_evSaved) {
       try { _gpEventsDraw(_evSaved); } catch (e) { _evSaved = null; }
@@ -870,7 +865,7 @@ function pick(el, key){
         if (!_feedIn && sub && !_evSaved) { sub.textContent = 'Still looking. The server is slow right now\u2026'; sub.style.color = '#1F699E'; }
       }, 12000);
       var stop = setTimeout(function(){ if (ctl) ctl.abort(); }, 40000);
-      return fetch(GS_URL + '?action=groupEvents&groupId=' + encodeURIComponent(groupId), ctl ? { signal: ctl.signal } : undefined)
+      return fetch(GS_URL + '?action=groupEvents&groupId=' + encodeURIComponent(groupId) + (_evFresh ? '&nocache=1&t=' + Date.now() : ''), ctl ? { signal: ctl.signal } : undefined)
         .then(function(r){ return r.json(); })
         .then(function(d){ clearTimeout(slow); clearTimeout(stop); return d; },
               function(err){
@@ -1977,6 +1972,7 @@ function pick(el, key){
   window.gpPost = function(){
     var name = document.getElementById('gp-header-name');
     var groupName = name ? name.textContent : '';
+    try { localStorage.setItem('cw-gp-posting-' + groupId, String(Date.now())); } catch (e) {}
     var url = 'https://2gather.network/myevents/?groupId=' + encodeURIComponent(groupId)
             + (groupName ? '&groupName=' + encodeURIComponent(groupName) : '') + '#new';
     window.location.href = url;
@@ -2196,6 +2192,7 @@ function pick(el, key){
   }
   var _justJoined = /[?&]joined=1/.test(location.search);
   var _askingFresh = (function () {
+    try { var _sv = parseInt(localStorage.getItem('cw-gp-saved-' + groupId) || '0', 10); if (_sv) { localStorage.removeItem('cw-gp-saved-' + groupId); if (Date.now() - _sv < 600000) return true; } } catch (e) {}
     try { var _lf = parseInt(localStorage.getItem('cw-gp-left-' + groupId) || '0', 10); if (_lf && Date.now() - _lf < 600000) return true; if (_lf) localStorage.removeItem('cw-gp-left-' + groupId); } catch (e) {}
     var _sm = _gpSentMark(groupId);
     if (_sm && _sm.joined) return true;
