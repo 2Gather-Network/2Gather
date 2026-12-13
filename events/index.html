@@ -11351,9 +11351,13 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   var oneLine = { "f-title":1, "f-keywords":1, "f-location":1, "f-host":1, "f-org":1, "f-exch-other":1 };
   function fit(t) {
     if (!t || !t.offsetParent) return;
-    t.style.overflow = "hidden"; t.style.resize = "none";
+    if (t.style.overflow !== "hidden") t.style.overflow = "hidden";
+    if (t.style.resize !== "none") t.style.resize = "none";
+    var cur = t.style.height;
     t.style.height = "auto";
-    t.style.height = t.scrollHeight + 2 + "px";
+    var want = t.scrollHeight + 2 + "px";
+    t.style.height = want;
+    t.__fitBusy = (cur !== want);
   }
   function all() { ids.forEach(function (id) { fit(document.getElementById(id)); }); }
   ids.forEach(function (id) {
@@ -11366,7 +11370,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   if (root) {
     var q = false;
     new MutationObserver(function () { if (q) return; q = true; requestAnimationFrame(function () { q = false; all(); }); })
-      .observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["style", "class"] });
+      .observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
   }
   window.addEventListener("resize", all);
   setTimeout(all, 300);
