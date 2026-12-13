@@ -636,6 +636,8 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .modal-footer { grid-column:1; grid-row:3; }
 #post-modal .efb-side { grid-column:2; grid-row:2 / span 2; position:sticky; top:16px; align-self:start; margin-right:32px; }
 #post-modal .modal-footer { border-top:0 !important; }
+#post-modal .room-preview { margin-top:16px; }
+#post-modal button[onclick="_hpChange()"], #post-modal #room-schedules-btn { box-sizing:border-box; height:36px; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 #post-modal .modal-footer .modal-actions { justify-content:flex-end; }
 @container (max-width:760px) {
   #post-modal .modal-form { grid-template-columns:minmax(0,1fr); }
@@ -1242,7 +1244,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       </div>
       <div id="own-link-section" style="display:none;" class="field">
         <label class="field-label efb-sr">Your meeting link</label>
-        <input class="input" id="f-meetinglink" placeholder="Your meeting link. https://zoom.us/j/... or Google Meet link" aria-label="Your meeting link">
+        <input class="input" id="f-meetinglink" placeholder="Your link" aria-label="Your meeting link">
         <p class="field-help" style="font-size:12px;color:var(--muted);margin:6px 0 0;">Don't have it yet? Leave this empty and add it later.</p>
       </div>
     </div>
@@ -11225,7 +11227,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     try { fmt = selectedFormat; hopt = hostingOption; cats = selectedCats.size; } catch (e) {}
     try { host = has("f-host") || !!window._isSharing; } catch (e) {}
     var addr = String(($("f-location") || {}).value || "").trim();
-    var done = { basics: !!title, when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
+    var desc = String(($("f-desc") || {}).value || "").trim();
+    var done = { basics: !!title && !!desc, when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
     root.querySelectorAll("[data-done]").forEach(function (x) { tog(x, "done", !!done[x.getAttribute("data-done")]); });
     var pt = $("efb-pv-title"), wantT = title || "Your event title"; if (pt.textContent !== wantT) pt.textContent = wantT;
     var when = tbd ? "Date and time to be announced" : (d ? fmtDate(d) + (t ? ", " + fmtTime(t) : "") : "Pick a date");
