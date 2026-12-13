@@ -634,10 +634,12 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .modal-header { grid-column:1 / -1; }
 #post-modal .modal-scroll-body { grid-column:1; grid-row:2; }
 #post-modal .modal-footer { grid-column:1; grid-row:3; }
-#post-modal .efb-side { grid-column:2; grid-row:2 / span 2; position:sticky; top:16px; align-self:start; }
+#post-modal .efb-side { grid-column:2; grid-row:2 / span 2; position:sticky; top:16px; align-self:start; margin-right:32px; }
+#post-modal .modal-footer { border-top:0 !important; }
+#post-modal .modal-footer .modal-actions { justify-content:flex-end; }
 @container (max-width:760px) {
   #post-modal .modal-form { grid-template-columns:minmax(0,1fr); }
-  #post-modal .efb-side { grid-column:1; grid-row:4; position:static; margin-top:16px; }
+  #post-modal .efb-side { grid-column:1; grid-row:4; position:static; margin:16px 0 0; }
   #post-modal .efb-steps { display:none; }
 }
 #post-modal .efb-box { border:1.5px solid #C9DFF3; border-radius:14px; padding:14px 20px 18px; margin-top:18px; scroll-margin-top:16px; background:#fff; }
@@ -1062,10 +1064,8 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;gap:10px 12px;">
         <div class="modal-title" id="modal-title" style="margin-bottom:0;flex:1 1 220px;min-width:0;overflow-wrap:anywhere;">Post an event</div>
         <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">
-          <button type="button" id="view-event-btn" onclick="_viewEventPage()" style="display:none;background:#fff;border:1.5px solid var(--primary);color:var(--primary);font-weight:700;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;">View event</button>
           <button type="button" id="post-top-btn" onclick="document.getElementById('submit-btn').click()">Post event</button>
           <button type="button" id="cancel-top-btn" onclick="cancelForm()" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;">Cancel</button>
-          <button type="button" onclick="_askClearForm(this)" style="background:none;border:none;font-size:12px;color:var(--muted);cursor:pointer;padding:4px 0;white-space:nowrap;">↺ Clear form</button>
         </div>
       </div>
       <div id="draft-notice" style="display:none; background:#e8f5e9; color:#2e7d32; border-radius:8px; padding:8px 12px; font-size:13px;">✏️ Your draft was restored - pick up where you left off!</div>
@@ -1200,7 +1200,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
     </div>
     </section>
     <section class="efb-box" id="s-where">
-      <div class="efb-bh"><h2 id="s-where-h">Where</h2></div>
+      <div class="efb-bh"><h2 id="s-where-h">Where is it?</h2></div>
     <div class="field">
       <label class="field-label cw-q efb-q">Format</label>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
@@ -1656,8 +1656,8 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 
     </div><div class="modal-footer">
       <div class="modal-actions">
-        <button class="btn" id="delete-btn" style="display:none;background:#c0392b;" onclick="deleteEvent()">🗑 Delete</button>
-        <button class="btn btn-outline" id="clone-btn" style="display:none;" onclick="onCloneBtnClick()" title="Clone this event">⧉ Clone</button>
+        <button class="btn" id="delete-btn" style="display:none;background:#c0392b;" onclick="deleteEvent()">Delete</button>
+        <button class="btn btn-outline" id="clone-btn" style="display:none;" onclick="onCloneBtnClick()" title="Clone this event">Clone</button>
         <span id="clone-count-wrap" style="display:none;align-items:center;gap:6px;font-size:13px;color:var(--muted);">
           <label for="clone-count" style="white-space:nowrap;">× how many?</label>
           <select id="clone-count" class="input" style="width:60px;padding:6px 8px;font-size:13px;">
@@ -1667,8 +1667,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
             <option value="4">4</option>
           </select>
         </span>
-        <button class="btn btn-outline" onclick="cancelForm()">Cancel</button>
-        <button class="btn btn-green" style="flex:1;" id="submit-btn" onclick="submitEvent()">Post event</button>
+        <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button>
       </div>
       <div id="save-note" style="display:none;margin-top:10px;font-size:13.5px;line-height:1.5;color:#1F699E;font-weight:600;"></div>
     </div>
@@ -1677,7 +1676,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <nav class="efb-steps">
         <a href="#s-basics"><span class="efb-dot" data-done="basics"></span>What are the basics?</a>
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
-        <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where</a>
+        <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
         <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
         <a href="#s-find"><span class="efb-dot" data-done="find"></span>Who is a good fit?</a>
         <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
@@ -8351,10 +8350,10 @@ function onCloneBtnClick() {
     const btn  = document.getElementById("clone-btn");
     if (wrap && wrap.style.display !== "inline-flex") {
       wrap.style.display = "inline-flex";
-      if (btn) btn.textContent = "▶ Go";
+      if (btn) btn.textContent = "Go";
       return;
     }
-    if (btn) btn.textContent = "⧉ Clone";
+    if (btn) btn.textContent = "Clone";
     if (wrap) wrap.style.display = "none";
   }
   cloneEvent();
