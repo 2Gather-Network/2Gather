@@ -8612,20 +8612,24 @@ function _cwEditFromUrl() {
       sessionStorage.removeItem("ev-edit-verified-" + editId);
       {
         (function () {
-          var bar = document.createElement('div');
-          bar.style.cssText = 'background:#1F699E;color:#fff;font-size:14px;font-weight:600;'
-            + 'padding:11px 16px;text-align:center;font-family:inherit;';
-          bar.textContent = 'Opening the editor. This takes up to a minute.';
-          document.body.insertBefore(bar, document.body.firstChild);
-          function say(msg) { bar.textContent = msg; }
-          function done() { if (bar.parentNode) { bar.parentNode.removeChild(bar); } }
+          var bar = null;
+          function say(msg) {
+            if (!bar) {
+              bar = document.createElement('div');
+              bar.style.cssText = 'background:#1F699E;color:#fff;font-size:14px;font-weight:600;'
+                + 'padding:11px 16px;text-align:center;font-family:inherit;';
+              document.body.insertBefore(bar, document.body.firstChild);
+            }
+            bar.textContent = msg;
+          }
+          function done() { if (bar && bar.parentNode) { bar.parentNode.removeChild(bar); } }
 
           (async function () {
             try {
               const res = await (_editRowPromise || Promise.resolve({ err: 'bad' }));
               const _unhide = function () { try { document.documentElement.classList.remove('cw-editing'); } catch (e) {} };
               if (res.err === 'signin') { _unhide(); say('Sign in first, then open the event again.'); return; }
-              if (res.err) { _unhide(); say('The editor could not be opened. Reload the page and try again.'); return; }
+              if (res.err) { _unhide(); return; }
               const row = res.row;
               if (!row) { _unhide(); say('That event belongs to somebody else, so the editor did not open.'); return; }
               (function () { var f = sheetToEv(row); var i = events.findIndex(function (x) { return x.id === editId; }); if (i > -1) { events[i] = f; } else { events.push(f); } var j = RECURRING_EVENTS.findIndex(function (x) { return x.id === f.id; }); if (j > -1) { RECURRING_EVENTS[j] = f; } })();
@@ -8634,7 +8638,6 @@ function _cwEditFromUrl() {
               if (_editWantDup) { try { _makeDuplicate(); } catch (e) {} }
             } catch (e) {
               try { document.documentElement.classList.remove('cw-editing'); } catch (e2) {}
-              say('The editor could not be opened. Reload the page and try again.');
             }
           })();
         })();
