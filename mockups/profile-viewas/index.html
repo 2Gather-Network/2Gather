@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Mockup: view my profile as others, and the place level</title>
+<style>
+body{margin:0;background:#F4F7FB;font-family:'Nunito Sans','DM Sans',system-ui,sans-serif;color:#1A2E42}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.seg{display:inline-flex;border:1.5px solid #1F699E;border-radius:24px;overflow:hidden;margin:0 0 14px;background:#fff}
+.seg button{font:inherit;font-size:14px;font-weight:700;padding:8px 18px;border:0;background:#fff;color:#1F699E;cursor:pointer}
+.seg button[aria-pressed=true]{background:#1F699E;color:#fff}
+.note{font-size:13.5px;color:#2F3D4F;margin:0 0 12px}
+.card{background:#fff;border-radius:14px;padding:18px 22px;margin:0 0 14px}
+.nm{font-size:22px;font-weight:800;display:flex;align-items:center;gap:8px}
+.pen{display:inline-flex;width:30px;height:30px;border-radius:50%;border:1.5px solid #C9D6E2;align-items:center;justify-content:center;color:#1F699E;background:#fff;cursor:pointer;font-size:14px}
+.place{color:#2F3D4F;margin-top:4px;display:flex;align-items:center;gap:8px}
+.pill{font:inherit;font-size:13.5px;padding:6px 14px;border-radius:20px;cursor:pointer;margin:0 6px 6px 0;font-weight:700;background:#fff;border:1.5px solid #DDE4EE;color:#1A2E42}
+.pill[aria-pressed=true]{background:#1F699E;border-color:#1F699E;color:#fff}
+.picker{border:1.5px solid #DDE3EA;border-radius:12px;padding:12px 14px;margin-top:10px}
+.picker[hidden]{display:none}
+.owner-only{}
+body.others .owner-only{display:none!important}
+.chip{display:inline-block;border:1.5px solid #DDE4EE;border-radius:20px;padding:3px 12px;margin:0 6px 6px 0;font-size:13.5px}
+.add{color:#1F699E;font-weight:700;font-size:13.5px}
+.bar{background:#fff;border:1.5px solid #1F699E;border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:14px;display:none}
+body.others .bar{display:block}
+</style></head><body><div class="wrap">
+<div class="seg owner-only-no" role="group" aria-label="Whose view">
+ <button id="b-me" aria-pressed="true">My view</button><button id="b-ot" aria-pressed="false">As others see me</button></div>
+<div class="bar" role="status">You are seeing your profile as someone else sees it. Nothing here can be changed. Pick My view to edit.</div>
+<div class="card">
+ <div class="nm">Jessie Upp <span class="pen owner-only" title="Edit">✎</span></div>
+ <div class="place"><span id="pl">Snohomish County, Washington</span>
+  <span class="pen owner-only" id="plpen" title="Change how much of my location is shown" role="button" tabindex="0">✎</span></div>
+ <div class="picker owner-only" id="picker" hidden>
+  <div style="font-size:14px;margin:0 0 8px">Show my location as:</div>
+  <div id="pills"></div>
+  <div style="font-size:12.5px;color:#2F3D4F;margin-top:4px">Everyone who sees my profile sees this, including people who are not signed in.</div>
+ </div>
+ <p style="margin:10px 0 0">Making and designing, for community leaders, in service to empowerment and resilience.</p>
+ <p class="owner-only" style="margin:10px 0 0"><span class="pen" style="width:auto;padding:0 14px;border-radius:20px;font-weight:700">Share</span> <span class="pen" style="width:auto;padding:0 14px;border-radius:20px;font-weight:700">Public</span></p>
+</div>
+<div class="card"><b>What I enjoy</b> · 13 joys<div style="margin-top:8px"><span class="chip">Ping Pong</span><span class="chip">Camping</span><span class="chip">Flute</span> <span class="add owner-only">+ Add</span></div></div>
+</div>
+<script>
+var LV=[['city','City','Edmonds, Snohomish County, Washington'],['county','County','Snohomish County, Washington'],['state','State','Washington, United States'],['country','Country','United States'],['region','Region','North America']];
+var cur='county';
+function draw(){var h='';LV.forEach(function(l){h+='<button class="pill" aria-pressed="'+(l[0]===cur)+'" data-l="'+l[0]+'">'+l[1]+'</button>';});
+ document.getElementById('pills').innerHTML=h;
+ LV.forEach(function(l){if(l[0]===cur)document.getElementById('pl').textContent=l[2];});}
+document.getElementById('pills').onclick=function(e){var b=e.target.closest('[data-l]');if(b){cur=b.getAttribute('data-l');draw();}};
+document.getElementById('plpen').onclick=function(){var p=document.getElementById('picker');p.hidden=!p.hidden;};
+function mode(o){document.body.classList.toggle('others',o);document.getElementById('b-me').setAttribute('aria-pressed',!o);document.getElementById('b-ot').setAttribute('aria-pressed',o);if(o)document.getElementById('picker').hidden=true;}
+document.getElementById('b-me').onclick=function(){mode(false)};document.getElementById('b-ot').onclick=function(){mode(true)};
+draw();
+</script></body></html>
