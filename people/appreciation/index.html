@@ -15,6 +15,9 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
   .wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px;}
+  .crumbrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;}
+  .crumbrow .breadcrumb{margin-bottom:0;min-width:0;}
+  .crumb-add{flex:none;text-decoration:none;margin-left:auto;}
   .breadcrumb{color:#fff;font-size:15px;font-weight:500;margin-bottom:22px;opacity:.92;}
   .breadcrumb a{color:#fff;text-decoration:none;}
   .breadcrumb a:hover{text-decoration:underline;}
@@ -76,7 +79,7 @@
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E49B0F"/><stop offset="1" stop-color="#FFD84D"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A4584"/><stop offset="1" stop-color="#D5A8D0"/></linearGradient></defs></svg>
 <div class="wrap">
-  <div class="breadcrumb" id="crumb"></div>
+  <div class="crumbrow"><div class="breadcrumb" id="crumb"></div><a class="cw-back crumb-add" id="addappr" href="/people/appreciation/new/" hidden>Add appreciation</a></div>
   <p class="wait" id="wait"><span class="cw-loading">Loading information...</span></p>
   <div class="gr-card" id="form" hidden>
     <h3>Send appreciation</h3>
@@ -224,7 +227,7 @@
     if (!ME) { $('wait').hidden = true; $('list').hidden = false; document.querySelector('.ap-tabs').hidden = true; listSay('Sign in to see your appreciations.', true); return; }
     if (viewing()) { $('wait').textContent = 'Appreciation can only be seen as yourself.'; return; }
     DATA = saved();
-    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; drawList();
+    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; $('addappr').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; drawList();
     fetch(GS_URL + '?action=getMyAppreciations&all=1&allShow=1&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); }).then(function (d) {
         $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true;
