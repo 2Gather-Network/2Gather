@@ -241,7 +241,7 @@
     var h = document.createElement('div');
     h.style.cssText = 'font-size:13.5px;color:#2F3D4F;margin-bottom:12px;';
     h.textContent = hint;
-    w.appendChild(t); w.appendChild(h); w.appendChild(body);
+    w.appendChild(t); if (hint) { w.appendChild(h); } w.appendChild(body);
     return w;
   }
 
@@ -445,7 +445,7 @@
     return body;
   }
   function gpMethodsBlock(){
-    return gpBlock('What comes most naturally to you?', 'How you like to help, rather than what you know.', gpStagesBody());
+    return gpBlock('What comes most naturally to you?', '', gpStagesBody());
   }
 
   

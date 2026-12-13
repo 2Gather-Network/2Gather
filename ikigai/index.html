@@ -331,7 +331,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var h = document.createElement('div');
     h.style.cssText = 'font-size:13.5px;color:#2F3D4F;margin-bottom:12px;';
     h.textContent = hint;
-    w.appendChild(t); w.appendChild(h); w.appendChild(body);
+    w.appendChild(t); if (hint) { w.appendChild(h); } w.appendChild(body);
     return w;
   }
 
@@ -646,7 +646,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       e.innerHTML = '';
       var a = document.createElement('div'); a.className = 'gp-ofh'; a.style.cssText = 'font-size:17px;font-weight:800;color:#1A2E42;margin:0 0 4px;'; a.textContent = t;
       var b = document.createElement('div'); b.style.cssText = 'font-size:13.5px;color:#2F3D4F;margin:0 0 10px;'; b.textContent = sub;
-      e.appendChild(a); e.appendChild(b);
+      e.appendChild(a); if (sub) { e.appendChild(b); }
       return e;
     };
     var rd = window._gpRd || {};
@@ -654,7 +654,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var serve = (Array.isArray(rd.serveWhoTypes) ? rd.serveWhoTypes : []).map(function(x){ return String(x).trim(); }).filter(Boolean);
     Object.keys(_gpServe).forEach(function(v){ if (_gpServe[v] && serve.indexOf(v) < 0) { serve.push(v); } });
     who.appendChild(gpOtherFor(gpPickRow(serve, _gpServe, 0), _gpServe, serve));
-    card('gp-subj-block', 'What subjects interest you most?', 'What you learn easily or have always been good at.').appendChild(gpSubjectsBody());
+    card('gp-subj-block', 'What subjects interest you most?', '').appendChild(gpSubjectsBody());
     gpNewGigPaint();
   }
   function gpWq2Paint(g){
@@ -1041,14 +1041,11 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var h = document.createElement('div');
     h.textContent = 'Subjects';
     h.style.cssText = 'font-size:15px;font-weight:800;color:#1A2E42;margin:22px 0 4px;';
-    var sub = document.createElement('div');
-    sub.textContent = 'What you learn easily or have always been good at.';
-    sub.style.cssText = 'font-size:13.5px;color:#2F3D4F;margin:0 0 10px;';
-    w.appendChild(h); w.appendChild(sub); w.appendChild(gpSubjectsBody());
+    w.appendChild(h); w.appendChild(gpSubjectsBody());
     return w;
   }
   function gpMethodsBlock(){
-    return gpBlock('What comes most naturally to you?', 'How you like to help, rather than what you know.', GP_SUBJ_MOVED ? gpStagesBody() : gpSubjWrap(gpStagesBody()));
+    return gpBlock('What comes most naturally to you?', '', GP_SUBJ_MOVED ? gpStagesBody() : gpSubjWrap(gpStagesBody()));
   }
 
   var GP_EMOJI = {
