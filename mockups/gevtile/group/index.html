@@ -1042,7 +1042,7 @@ function pick(el, key){
   function gpEventSquares(list){
     var box = document.getElementById('gp-tile-events-list'); if (!box) return;
     box.innerHTML = '';
-    box.style.cssText = 'display:' + (list.length ? 'block' : 'none') + ';margin-top:10px;';
+    box.style.cssText = 'display:' + (list.length ? 'block' : 'none') + ';flex:0 0 100%;min-width:0;max-width:100%;margin-top:10px;';
     list.forEach(function(ev, n){
       var a = document.createElement('a');
       a.setAttribute('role', 'link'); a.tabIndex = 0;
