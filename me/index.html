@@ -83,6 +83,7 @@
   .pc-upd{color:#1F699E;font-size:14px;font-weight:400;animation:pc-breathe 1.6s ease-in-out infinite;}
   @keyframes pc-breathe{0%,100%{opacity:1}50%{opacity:.62}}
   #profile-view .pc-upd-row{flex:0 0 100%;order:-1;text-align:right;margin:0 0 2px;}
+  #profile-view .pc-bg-row{flex:0 0 100%;order:-1;text-align:right;margin:0 0 2px;}
   html.cw-pc-wait #profile-view :is(.v2-add,.v2-qe-add,.v2-ok-x,.v2-ok-pen,.v2-pen,.v2-secpen,.v2-tpen,.v2-subpen),html.cw-pc-wait #pv-appr button:not(.v2-info):not([aria-expanded]),html.cw-pc-wait .v2-ok .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]),.v2-ok:has(.pc-upd) :is(.v2-ok-x,.v2-ok-pen),.v2-ok:has(.pc-upd) .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]){visibility:hidden !important;}
   html.cw-pc-wait #profile-view .v2-workpill{position:relative;}
   html.cw-pc-wait #profile-view .v2-workpill::after{content:'Updating...';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1F699E;font-size:14px;font-weight:400;white-space:nowrap;animation:pc-breathe 1.6s ease-in-out infinite;}
@@ -3079,7 +3080,16 @@
   var _cwBgN = 0, _cwBgSeq = 0, _cwDrawT = 0;
   function cwBusy(){ return _cwBgN > 0 || !!document.querySelector('#profile-view .v2-qe, #profile-view .v2-qe-open, #profile-view .v2-ie, #profile-view .v2-mypane:not([hidden])'); }
   function cwRedrawSoon(){ clearTimeout(_cwDrawT); _cwDrawT = setTimeout(function(){ if (cwBusy()) { cwRedrawSoon(); return; } var seq = _cwBgSeq; fetch(_profUrl.split('&nocache=1').join('') + '&nocache=1').then(function(r){ return r.json(); }).then(function(resp){ if (!resp || resp.found !== true || !resp.data) return; (function put(){ if (seq !== _cwBgSeq) { cwRedrawSoon(); return; } if (cwBusy()) { setTimeout(put, 800); return; } try { if (_pcOwn) CWPC.put('profile', resp); } catch (e) {} var y = window.scrollY; _profGot(resp); renderProfileView(); window.scrollTo(0, y); })(); }).catch(function(){}); }, 800); }
-  function cwBg(job, then){ _cwBgN++; _cwBgSeq++; try { localStorage.setItem('cw-prof-fresh','1'); } catch (e) {} var end = function(r){ _cwBgN--; try { if (then) then(r); } catch (e) {} if (r === 'ok') cwRedrawSoon(); }; job.then(end, function(){ end('fail'); }); }
+  function cwBgMark(){
+    try {
+      var old = document.querySelectorAll('#profile-view .pc-bg-row'); for (var i = 0; i < old.length; i++) { old[i].parentNode.removeChild(old[i]); }
+      if (_cwBgN <= 0) return;
+      var head = document.querySelector('#profile-view .pv-head') || document.querySelector('#profile-view .pv-card'); if (!head) return;
+      var p = document.createElement('p'); p.className = 'pc-upd pc-bg-row'; p.setAttribute('role', 'status'); p.textContent = 'Updating...';
+      head.insertBefore(p, head.firstChild);
+    } catch (e) {}
+  }
+  function cwBg(job, then){ _cwBgN++; _cwBgSeq++; cwBgMark(); try { localStorage.setItem('cw-prof-fresh','1'); } catch (e) {} var end = function(r){ _cwBgN--; cwBgMark(); try { if (then) then(r); } catch (e) {} if (r === 'ok') cwRedrawSoon(); }; job.then(end, function(){ end('fail'); }); }
   function cwBgNote(where, text){ if (!where) return; var n = document.createElement('div'); n.className = 'v2-qe-note v2-qe-bad'; n.setAttribute('role','status'); n.textContent = text; where.appendChild(n); }
   function cwGone(t, on){ if (on) t.style.setProperty('display','none','important'); else t.style.removeProperty('display'); }
   function _pcDone(){ _pcShown = false; _pcMark(); try { CWPC.wait(false); } catch (e) {} }
