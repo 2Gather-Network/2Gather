@@ -1121,6 +1121,13 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
       <label class="field-label efb-sr">Event title</label>
       <input class="input" id="f-title" placeholder="Event title" aria-label="Event title">
     </div>
+    <div class="field" id="evaddr-field" style="display:none;">
+      <label class="field-label efb-sr">Event address</label>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <input class="input" id="evaddr" readonly aria-label="Event address" style="flex:1;min-width:0;" onfocus="this.select()">
+        <button type="button" class="btn btn-outline" id="evaddr-copy" onclick="copyEvAddr()">Copy</button>
+      </div>
+    </div>
     <div class="field">
       <label class="field-label cw-q">Cover image</label>
       <p class="efb-note" style="margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#4B5A6D;">Paste an image, an image link, or upload one.</p>
@@ -5513,6 +5520,7 @@ function openModal(skipDraft = false) {
   try { document.getElementById("view-event-btn").style.display = "none"; } catch (e) {}
   document.getElementById("submit-btn").textContent = _postLabel();
   document.getElementById("delete-btn").style.display = "none";
+  try { document.getElementById("evaddr-field").style.display = "none"; } catch (e) {}
   document.getElementById("clone-btn").style.display = "none";
   _syncRecurringGate();
   const cancelSectionReset = document.getElementById("cancel-section"); if(cancelSectionReset) cancelSectionReset.style.display = "none";
@@ -5787,6 +5795,7 @@ function loadEditForm(id) {
   try { document.getElementById("view-event-btn").style.display = ""; } catch (e) {}
   document.getElementById("submit-btn").textContent  = "Save changes";
   document.getElementById("delete-btn").style.display = "block";
+  try { document.getElementById("evaddr").value = location.origin + "/event/?id=" + encodeURIComponent(editingId); document.getElementById("evaddr-field").style.display = "block"; } catch (e) {}
   document.getElementById("clone-btn").style.display  = "block";
   const cloneCountWrap = document.getElementById("clone-count-wrap");
   if (cloneCountWrap) cloneCountWrap.style.display = "none";
@@ -8156,6 +8165,15 @@ function _viewEventPage() {
   var go = function () { location.href = "https://2gather.network/event/?id=" + encodeURIComponent(id); };
   try { if (formDirty && !confirm("You have unsaved changes. Leave without saving?")) return; } catch (e) {}
   go();
+}
+
+function copyEvAddr() {
+  var i = document.getElementById("evaddr"), b = document.getElementById("evaddr-copy");
+  if (!i) return;
+  i.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) {}
+  if (b) { if (ok) { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 1800); } }
 }
 
 async function deleteEvent() {
