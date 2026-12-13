@@ -2174,6 +2174,7 @@
     try { if(window.cwV2Arrange) window.cwV2Arrange(); } catch(e){} try { if(window._cwPcMark) window._cwPcMark(); } catch(e){}
     try { pvLineCheck(); setTimeout(pvLineCheck,300); } catch(e){}
     try { if(_HDR1) pvHdrPlace(); } catch(e){}
+    cwViewToggle();
     drawShare();
     try { pvOfferMove(); } catch(e){}
     try { wireInCommon(); } catch(e){}
@@ -2184,6 +2185,32 @@
     var _pg=document.getElementById('pv-groups'); if(_pg) _pg.onclick=function(){ showManage('groups'); };
     try { if(window.cwLinks) cwLinks.draw({ own: !_viewingSomeoneElse && !_viewing, viewingAs: !!_viewing, code: _viewingSomeoneElse ? (_viewCode||_pubCodeFor(_id)) : '', shown: { get: _pubSwitchNow, set: _pubSwitchSet } }); } catch(e){}
   }
+  function cwViewToggle(){
+    try{
+      var h=document.getElementById('cw-vt'), pv=document.getElementById('profile-view');
+      var out=false, real='';
+      try{ out=!!(window.CW&&CW.signedOutView&&CW.signedOutView()); }catch(e){}
+      try{ real=String((window.CW&&CW.realMe&&CW.realMe().id)||''); }catch(e){}
+      var mine=false;
+      if(real){
+        if(out){ try{ mine=!!(_pubCode&&String(CW.refCode(real)||'').toLowerCase()===_pubCode); }catch(e){} }
+        else { mine=!_viewingSomeoneElse&&!_viewing&&!_pubCode; }
+      }
+      if(!mine||!pv||!pv.parentNode){ if(h&&h.parentNode) h.parentNode.removeChild(h); return; }
+      if(h&&h.getAttribute('data-out')===(out?'1':'0')){ if(h.nextSibling!==pv&&pv.parentNode) pv.parentNode.insertBefore(h,pv); return; }
+      if(!h){ h=document.createElement('div'); h.id='cw-vt'; }
+      h.setAttribute('data-out',out?'1':'0');
+      h.style.cssText='max-width:1000px;margin:0 auto;padding:10px 16px 0;';
+      var bs='font:inherit;font-size:14px;font-weight:700;padding:8px 18px;border:0;cursor:pointer;';
+      h.innerHTML='<div role="group" aria-label="Whose view" style="display:inline-flex;border:1.5px solid #1F699E;border-radius:24px;overflow:hidden;background:#fff;">'
+        +'<button type="button" id="cw-vt-me" aria-pressed="'+(out?'false':'true')+'" style="'+bs+(out?'background:#fff;color:#1F699E;':'background:#1F699E;color:#fff;')+'">My edit view</button>'
+        +'<button type="button" id="cw-vt-ot" aria-pressed="'+(out?'true':'false')+'" style="'+bs+(out?'background:#1F699E;color:#fff;':'background:#fff;color:#1F699E;')+'">As others see me</button></div>';
+      pv.parentNode.insertBefore(h,pv);
+      document.getElementById('cw-vt-me').onclick=function(){ if(!out) return; try{ CW.stopViewing(); }catch(e){} location.reload(); };
+      document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; try{ CW.viewSignedOut(); }catch(e){} location.reload(); };
+    }catch(e){}
+  }
+  window.cwViewToggle=cwViewToggle;
   function pvHdrPlace(){
     var el=document.getElementById('pv-place'); if(!el) return;
     var code=_viewCode||_pubCode||_pubCodeFor(_id || (_codeIsMine ? _realMeId : ''));
@@ -3518,6 +3545,7 @@
         try { [].forEach.call(document.querySelectorAll('#profile-view .pv-acts, #profile-view #pv-common-out, #profile-view .v2-foot'), function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); } catch(e){}
         try { if(window.cwLinks) cwLinks.draw({ pub: true, code: _pubCode, anyone: d.contactLinks||[] }); } catch(e){}
         try { if(window.cwApprDraw){ window.cwApprDraw({ own: false, code: _pubCode }); } } catch(e){}
+        try { cwViewToggle(); } catch(e){}
       };
       _after(); setTimeout(_after,400); setTimeout(_after,1500);
       return true;
