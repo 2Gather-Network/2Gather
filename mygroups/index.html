@@ -921,6 +921,7 @@
     if (_PANE_RE.test(_savedPane || '')) { _pane = _savedPane; }
     if (_PANE_RE.test(_savedPane || '') || _savedPane === 'invites') { _hadSaved = _savedPane; }
   } catch (e) {}
+  if (/[?&]show=hosted(&|$)/.test(location.search)) { _pane = 'hosted'; }
   var _paneBefore = _pane;
   if (_invAsked) { showInvites(true); } else { invTab(); }
   loadInvites();
