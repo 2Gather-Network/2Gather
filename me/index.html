@@ -4072,7 +4072,7 @@
         if(!oppOnly&&T.wk&&wk&&!cats.length){ wantWk=true; refresh(); try{ tagBox.scrollIntoView({block:'nearest',behavior:'smooth'}); }catch(e){} return; }
         var tile=t, was=old, adding=isAdd, movedWk=!!T.wk;
         close(t);
-        if(adding){ tile=newTile(nw,lv); if(t.parentNode) t.parentNode.replaceChild(tile,t); } else { setTile(t,nw,null); }
+        if(adding){ tile=newTile(nw,lv); if(t.parentNode) t.parentNode.replaceChild(tile,t); try{ bind(sec,key,tile); }catch(e){} } else { setTile(t,nw,null); }
         recount(sec);
         cwBg(run(job).then(function(r){ if(r==='ok'||r==='notes') keepSup(nw); return r==='notes'?'ok':r; }),function(r){ if(r==='ok'){ if(movedWk) cwRedrawSoon(); return; } if(adding){ if(tile.parentNode) tile.parentNode.removeChild(tile); } else { setTile(tile,was,null); } recount(sec); cwBgNote(sec,r==='dup'?'That is already on your profile.':'Could not save just now. Try again.'); });
       };
