@@ -43,7 +43,7 @@
 <script src="https://2gather.network/nav/identity.js?v=88"></script>
 <script src="https://2gather.network/nav/waiting-words.js?v=21"></script>
 <script src="https://2gather.network/nav/saved-copy.js?v=2"></script>
-<script src="https://2gather.network/nav/appreciation.js?v=3"></script>
+<script src="https://2gather.network/nav/appreciation.js?v=4"></script>
 <script>
 (function(){
   var NAMES=['profile','ref','appr','oldskills','place','apprmine','links'];
@@ -115,6 +115,7 @@
   html.ap-all .v2card .v2-g2[data-wp="c"],html.ap-all .v2card .v2-g2[data-wp="c"][hidden]{display:grid !important;grid-template-columns:1fr;}
   html.ap-all .v2card .v2-g2[data-wp="c"] .v2-box:not(:has(#pv-appr)){display:none !important;}
   #pv-appr{margin:12px 0 0;}
+  #pv-appr .ap-dash .tot{font-size:14px;font-weight:700;color:var(--ink);margin:0;}
   #pv-appr .ap-dash .sub{font-size:13px;color:#5A6878;margin:0;}
   #pv-appr .ap-dash .vh{margin:10px 0 0;font-weight:700;color:var(--ink);}
   #pv-appr .ap-dash .ln{display:flex;margin:10px 0 0;font-size:14px;line-height:1.5;color:#5A6878;}
@@ -3698,7 +3699,7 @@
       +'<span style="position:relative;display:inline-block;width:44px;height:26px;border-radius:13px;background:'+(S.mailOff?'#C9D3DE':'#1F699E')+';flex:0 0 auto;"><span style="position:absolute;top:3px;left:'+(S.mailOff?'3px':'21px')+';width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span></span></button>'; }
     out+='</div>';
     h.innerHTML=out;
-    if(dash&&mineAny){ var dh=h.querySelector('.ap-dash'); if(dh) window.cwAppreciation.draw(dh,S.mine,{limit:2}); }
+    if(dash&&mineAny){ var dh=h.querySelector('.ap-dash'); if(dh) window.cwAppreciation.draw(dh,S.mine,{limit:3}); }
   }
   function loadMine(){
     var mc=null; if(pcOk()){ try{ mc=CWPC.get('apprmine'); }catch(e){} }
