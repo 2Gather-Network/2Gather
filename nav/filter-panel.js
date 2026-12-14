@@ -20,7 +20,9 @@
     '.cwf-kn{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}',
     '.cwf-s[aria-checked="true"] .cwf-tr{background:#1F699E}',
     '.cwf-s[aria-checked="true"] .cwf-kn{left:19px}',
-    '.cwf-foot{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:4px}.cwf-foot .cwf-reset{margin:0}',
+    '.cwf-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}.cwf-foot .cwf-reset{margin:0}',
+    '.cwf-fsw{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.cwf-fsw .cwf-s{gap:6px;padding:4px 0;font-size:12px;white-space:nowrap}',
+    '.cwf-fsw .cwf-tr{width:30px;height:18px;border-radius:9px}.cwf-fsw .cwf-kn{width:12px;height:12px}.cwf-fsw .cwf-s[aria-checked="true"] .cwf-kn{left:15px}',
     '.cwf-reset{align-self:flex-start;border:1.5px solid #DCE3EA;background:#fff;color:#4A5A6B;border-radius:8px;padding:6px 11px;margin:4px 0 0;font:400 13px "Nunito Sans",sans-serif;cursor:pointer}',
     '@media (min-width:769px){.cwf-tog svg{display:none}.cwf-tog .cwf-t{font-size:14px}.cwf-tog{cursor:default;pointer-events:none}}',
     '@media (max-width:768px){.cwf-tog > svg:last-child{width:30px;height:30px;padding:5px;box-sizing:border-box;border:1.5px solid #1F699E;border-radius:50%;stroke-width:2.8}}',
@@ -130,6 +132,8 @@
       if (foot.length) {
         var fr = el('div', 'cwf-foot');
         fr.appendChild(rs);
+        var fsw = el('div', 'cwf-fsw');
+        fr.appendChild(fsw);
         foot.forEach(function (f) {
           var fon = !!(f.on && f.on());
           var ft = el('button', 'cwf-s');
@@ -141,7 +145,7 @@
           ftr.appendChild(el('span', 'cwf-kn'));
           ft.appendChild(ftr);
           ft.appendChild(document.createTextNode(typeof f.label === 'function' ? f.label() : f.label));
-          fr.appendChild(ft);
+          fsw.appendChild(ft);
         });
         body.appendChild(fr);
       } else {
