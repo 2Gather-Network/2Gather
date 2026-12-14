@@ -41,6 +41,7 @@
   function finish(d, next) {
     try {
       localStorage.removeItem('cw-out-pending');
+      try { ['cw-view-as', 'cw-view-as-name', 'cw-view-out'].forEach(function (k) { sessionStorage.removeItem(k); }); } catch (e) {}
       localStorage.setItem('cw-id', d.appearId);
       localStorage.setItem('appear-id', d.appearId);
       if (d.name) { localStorage.setItem('cw-name', d.name); localStorage.setItem('cw-name-for', d.appearId); localStorage.setItem('cw-name-at', String(Date.now())); }
