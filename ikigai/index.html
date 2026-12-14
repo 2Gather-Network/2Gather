@@ -1707,7 +1707,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             var fName = document.createElement('textarea');
             fName.rows = 1; fName.value = cur.detail || ''; fName.style.cssText = fieldCss + 'resize:none;overflow:hidden;line-height:1.45;';
             fName.placeholder = 'Details: what exactly are you seeking?';
-            var _fitN = function(){ fName.style.height = 'auto'; fName.style.height = fName.scrollHeight + 'px'; };
+            var _fitN = function(){ fName.style.height = 'auto'; var _h = fName.scrollHeight; fName.style.height = _h > 0 ? _h + 'px' : ''; fName._tries = (fName._tries || 0) + 1; if (!_h && fName._tries < 20) { setTimeout(_fitN, 250); } };
             fName.addEventListener('input', _fitN); setTimeout(_fitN, 0);
             var fKind = document.createElement('select');
             fKind.style.cssText = fieldCss;
@@ -6639,7 +6639,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           fName.value = cur.detail || '';
           fName.placeholder = 'Details: what exactly are you offering?';
           fName.style.cssText = fc + 'resize:none;overflow:hidden;line-height:1.45;';
-          var _fitO = function(){ fName.style.height = 'auto'; fName.style.height = fName.scrollHeight + 'px'; };
+          var _fitO = function(){ fName.style.height = 'auto'; var _h = fName.scrollHeight; fName.style.height = _h > 0 ? _h + 'px' : ''; fName._tries = (fName._tries || 0) + 1; if (!_h && fName._tries < 20) { setTimeout(_fitO, 250); } };
           fName.addEventListener('input', _fitO); setTimeout(_fitO, 0);
           var locLine = document.createElement('label');
           locLine.style.cssText = 'margin:2px 0 10px;';
