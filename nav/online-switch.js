@@ -26,11 +26,11 @@
 
   var on = false, beat = null, bar = null, box = null, ask = null, me = '';
 
-  function send(flag, keep) {
+  function send(flag, keep, isBeat) {
     var tk = token();
     if (!me || !tk) { return Promise.resolve(false); }
     return fetch(GS + '?action=setOnline&userID=' + encodeURIComponent(me) + '&available=' + (flag ? 'true' : 'false') +
-      '&editToken=' + encodeURIComponent(tk), { keepalive: !!keep, cache: 'no-store', referrerPolicy: 'no-referrer' })
+      (isBeat ? '&beat=1' : '') + '&editToken=' + encodeURIComponent(tk), { keepalive: !!keep, cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); })
       .then(function (j) { return !!(j && j.status === 'ok'); })
       .catch(function () { return false; });
@@ -47,7 +47,10 @@
     stopBeat();
     beat = setInterval(function () {
       if (!on || viewing() || !token()) { return; }
-      send(true, false);
+      if (ls(function () { return w.localStorage.getItem(keyFor(me)) !== '1'; }, false)) {
+        on = false; paint(); stopBeat(); return;
+      }
+      send(true, false, true);
     }, BEAT);
   }
   function closeAsk() { if (ask && ask.parentNode) { ask.parentNode.removeChild(ask); } ask = null; }
