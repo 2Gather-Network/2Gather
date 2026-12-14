@@ -51,6 +51,7 @@
   .ap-tabs{display:inline-flex;border:1.5px solid #1F699E;border-radius:99px;overflow:hidden;background:#fff;margin:8px 0 6px}
   .ap-tab{font:inherit;font-size:13px;font-weight:700;padding:8.5px 16px;border:0;border-radius:24px;background:#fff;color:#1F699E;cursor:pointer}
   .ap-tab[aria-selected=true]{background:#1F699E;color:#fff}
+  .ap-find{display:block;width:100%;margin:6px 0 10px;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:10px;font-family:inherit;font-size:14px;background:#F7F9FC;color:#1A2E42}
   .ap-backrow{margin:18px 0 0}
   .cw-back{position:relative;display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans','DM Sans',sans-serif;cursor:pointer}
   .cw-back::after{content:"";position:absolute;inset:-5px}
@@ -105,6 +106,7 @@
    <div class="gr-card">
     <h3>Appreciations</h3>
     <div class="ap-tabs" role="tablist"><button class="ap-tab" type="button" role="tab" id="tab-received">Received</button><button class="ap-tab" type="button" role="tab" id="tab-sent">Sent</button></div>
+    <input type="search" class="ap-find" id="apfind" autocomplete="off" placeholder="Search by name\u2026" aria-label="Search by name" hidden>
     <p class="ap-upd" id="upd" role="status" hidden>Updating...</p>
     <p class="ap-note" id="lmsg" role="status" hidden></p>
     <div id="rows"></div>
@@ -200,11 +202,12 @@
     ['received', 'sent'].forEach(function (t) { $('tab-' + t).setAttribute('aria-selected', t === TAB ? 'true' : 'false'); });
     var box = $('rows'); box.textContent = ''; $('foot').hidden = true;
     if (!DATA) { return; }
-    var all = TAB === 'sent' ? DATA.given : DATA.received, hit = wanted(all), mark = null;
+    var all = TAB === 'sent' ? DATA.given : DATA.received, hit = wanted(all), mark = null, fq = String($('apfind').value || '').trim().toLowerCase();
+    if (fq) { all = all.filter(function (it) { return String(it.name || '').toLowerCase().indexOf(fq) !== -1; }); hit = -1; }
     if (hit >= SHOWN) { SHOWN = hit + 1; }
     var items = all.slice(0, SHOWN);
     if (all.length > 10) { $('count').textContent = 'Showing ' + items.length + ' of ' + all.length; $('moreList').hidden = items.length >= all.length; $('foot').hidden = false; }
-    if (!items.length) { box.appendChild(el('p', 'ap-note', TAB === 'sent' ? 'You have not sent an appreciation yet.' : 'You have not received an appreciation yet.')); return; }
+    if (!items.length) { box.appendChild(el('p', 'ap-note', fq ? 'No one matches that name.' : TAB === 'sent' ? 'You have not sent an appreciation yet.' : 'You have not received an appreciation yet.')); return; }
     items.forEach(function (it, n) {
       var row = el('div', 'ap-row'), head = el('div', 'ap-head'), body = el('div', 'ap-body');
       head.appendChild(avatar(it)); head.appendChild(body); row.appendChild(head);
@@ -226,18 +229,19 @@
     if (!ME) { $('wait').hidden = true; $('list').hidden = false; document.querySelector('.ap-tabs').hidden = true; listSay('Sign in to see your appreciations.', true); return; }
     if (viewing()) { $('wait').textContent = 'Appreciation can only be seen as yourself.'; return; }
     DATA = saved();
-    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; $('addappr').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; drawList();
+    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; $('addappr').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; drawList();
     fetch(GS_URL + '?action=getMyAppreciations&all=1&allShow=1&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); }).then(function (d) {
         $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true;
         if (d && d.status === 'ok' && Array.isArray(d.received) && Array.isArray(d.given)) { DATA = { received: d.received, given: d.given }; FRESH = true; keep(DATA); }
         else if (d && d.code === 'busy') { if (!DATA) { listSay('That did not load. Try again.'); } }
         else { DATA = null; keep(null); listSay('Sign in again to see your appreciations.', true); }
-        document.querySelector('.ap-tabs').hidden = !DATA; drawList();
-      }).catch(function () { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; if (!DATA) { listSay('That did not load. Try again.'); } document.querySelector('.ap-tabs').hidden = !DATA; drawList(); });
+        document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; drawList();
+      }).catch(function () { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; if (!DATA) { listSay('That did not load. Try again.'); } document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; drawList(); });
   }
   $('tab-received').onclick = function () { ON = ''; TAB = 'received'; SHOWN = 10; drawList(); };
   $('tab-sent').onclick = function () { ON = ''; TAB = 'sent'; SHOWN = 10; drawList(); };
+  $('apfind').oninput = function () { SHOWN = 10; drawList(); };
   $('moreList').onclick = function () { SHOWN += 10; drawList(); };
   $('back').onclick = function () { var r = ''; try { r = new URL(document.referrer).origin; } catch (e) {} if (r === location.origin && history.length > 1) { history.back(); } else { location.href = FROM_DASH ? 'https://2appear.network/' : backHref(); } };
   function start() {
