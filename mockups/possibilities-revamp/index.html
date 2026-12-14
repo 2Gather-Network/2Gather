@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Copyright 2026 DayBalancer LLC. All rights reserved. -->
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Possibilities mockup · 2Appear</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#1F699E;--brand:#1F699E;--ink:#1A2E42;--soft:#2F3D4F;--muted:#5A6878;--line:#DDE4EE;--panel-line:#C9DFF3;--help:#D9781A;--same:#7F77DD;--common:#2E9E7A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5}
+.page{max-width:1232px;margin:0 auto;padding:20px 16px 80px}
+.mock{color:#fff;font-size:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 18px;padding:10px 14px;border:1.5px dashed rgba(255,255,255,.6);border-radius:14px}
+.mock b{font-weight:800}
+.mock .sp{flex:1}
+.cw-btn{background:#fff;color:var(--brand);border:0;padding:10px 18px;border-radius:24px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}
+.cw-btn.solid{background:var(--brand);color:#fff;border:1.5px solid var(--brand)}
+.cw-btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand)}
+.cw-btn.sm{padding:7px 14px;font-size:13px}
+.cw-breadcrumb{color:#fff;font-size:15px;font-weight:500;opacity:.92;margin-bottom:24px}
+.cw-breadcrumb a{color:#fff;text-decoration:none;cursor:pointer}
+.cw-breadcrumb .now{font-weight:800}
+.backb{background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans',sans-serif;min-height:34px;padding:0 14px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:none}
+.cw-card{background:#fff;border-radius:14px;padding:28px 28px 24px;border:1px solid var(--line)}
+.cw-fhelp{font-size:13.5px;color:var(--soft);margin:0 0 12px}
+.cw-pq{font-size:20px;font-weight:800;line-height:1.3;margin:0 0 12px}
+.cw-statement{font-size:16px;line-height:1.55;margin:0 0 8px}
+.cw-chip{display:inline-block;background:#fff;color:var(--brand);border:1px solid var(--panel-line);border-radius:16px;padding:3px 11px;font-size:12.5px;font-weight:700}
+.cw-chip.grey{color:var(--muted);border-color:var(--line)}
+.cw-status{border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5}
+.cw-status.butter{background:#FFF8E0}
+.cw-status.grey{background:#F3F5F8}
+.cw-upd,.cw-inload{display:inline-block;color:#1F699E;font:400 14px 'Nunito Sans',sans-serif;animation:cw-breathe 1.6s ease-in-out infinite}
+@keyframes cw-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+@media (prefers-reduced-motion:reduce){.cw-upd,.cw-inload{animation:none}}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
+.layout.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}.railcol{order:-1}}
+.mainhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+.mainhead h2{margin:0;font-size:22px;font-weight:800}
+.mainhead .r{margin-left:auto;display:flex;gap:12px;align-items:center}
+.vt{display:inline-flex;border:1.5px solid #1F699E;border-radius:24px;background:#fff;padding:3px;margin:4px 0 14px;max-width:100%}
+.vt a{font:700 13px 'Nunito Sans',sans-serif;padding:8.5px 12px;border-radius:24px;color:#1F699E;cursor:pointer;white-space:nowrap;text-decoration:none}
+.vt a.on{background:#1F699E;color:#fff;box-shadow:0 0 0 2px #DDE4EE}
+.vt a .n{font-weight:400}
+.vt a .w{font-weight:400;animation:cw-breathe 1.6s ease-in-out infinite}
+@media(max-width:768px){.vt a{padding:8.5px 10px}}
+@media(max-width:600px){.cw-card{padding:22px 18px 20px}.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;font-weight:600;color:#2F3D4F;padding:0 0 12px;margin:0 0 12px;border-bottom:1px solid #DDE4EE}
+.key span{display:inline-flex;align-items:center;gap:7px}
+.dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;display:inline-block}
+.dot.help{background:var(--help)}.dot.same{background:var(--same)}.dot.common{background:var(--common)}
+.tools{display:flex;gap:10px;align-items:center;padding:0 0 12px}
+.search{flex:1;min-width:0;padding:10px 14px;border:1px solid #DDE4EE;border-radius:20px;font-size:14px;font-family:inherit;background:#F7F9FC;color:#1A2E42}
+.search:focus{outline:none;border-color:#1F699E;background:#fff}
+.swrap{position:relative;display:inline-flex}
+.sortb{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #DDE4EE;border-radius:22px;padding:8px 14px;font:600 14px 'Nunito Sans',sans-serif;color:#1A2E42;cursor:pointer;white-space:nowrap}
+.car{display:inline-block;width:12px;height:8px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%231F699E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.olist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px}
+.oopt{display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff;font:600 14px 'Nunito Sans',sans-serif;color:#1A2E42;cursor:pointer;white-space:nowrap;text-align:left}
+.oopt[aria-selected="true"]{background:#EEF2F7;color:#1F699E}
+.uc-line{font-size:14px;color:var(--brand);font-weight:700;margin:6px 0 10px}
+.uc-line .h{font-weight:400}
+.uc-next{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;vertical-align:middle;background:transparent;color:var(--brand);border:1.5px solid var(--brand);border-radius:24px;padding:0;cursor:pointer}
+.uc-next:hover{background:var(--brand);color:#fff}.uc-next svg{transform:translateX(1px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.layout.solo .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:900px){.layout.solo .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.layout.solo .grid{grid-template-columns:1fr}}
+.pc{position:relative;border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 16px;background:#fff;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.pc:hover{border-color:#1F699E}
+.pc .hd{display:flex;gap:12px;align-items:center;min-height:44px}
+.ph{width:44px;height:44px;border-radius:50%;flex-shrink:0;background:#EBF3FA;color:#185FA5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700}
+.ph.blank{background:#DDE4EE;color:#DDE4EE}
+.nm{font-size:14px;font-weight:700;color:#1A2E42}
+.via{font-size:12.5px;color:var(--soft)}
+.ttl{font-size:14px;color:#1A2E42;margin-top:4px}
+.ttl b{font-weight:800}
+.plc{font-size:12.5px;color:var(--soft)}
+.rs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ri{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#1A2E42}
+.ri .dot{margin-top:5px}
+.ri b{font-weight:700}
+.mine{cursor:default}
+.mine .top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-right:44px}
+.dots{position:absolute;top:10px;right:10px;font-family:inherit;font-size:13px;font-weight:700;padding:6px 13px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;cursor:pointer;line-height:1.3}
+.menu{position:absolute;top:46px;right:10px;z-index:5;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px;width:220px;max-width:calc(100% - 20px)}
+.mi{display:flex;align-items:center;width:100%;min-height:44px;padding:0 12px;border-radius:10px;font:600 14px 'Nunito Sans',sans-serif;color:#1A2E42;background:transparent;border:0;text-align:left;cursor:pointer}
+.mi:hover{background:#EEF1F5}
+.foot{border-top:1px solid #DDE4EE;margin-top:8px;padding-top:8px;font-size:13.5px;color:var(--ink);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.foot a{color:#1F699E;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0;align-items:center}
+.lnk{font:700 14px 'Nunito Sans',sans-serif;color:var(--brand);background:none;border:0;padding:8px 6px;cursor:pointer}
+.needs{background:#F3F5F8;border-radius:14px;padding:14px 16px;margin:4px 0 18px}
+.needs h3{margin:0 0 6px;font-size:16px;font-weight:800}
+.nrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #DDE4EE;font-size:14px}
+.nrow:first-of-type{border-top:0}
+.nrow .t{flex:1;min-width:0}
+.nrow .cw-btn{flex:none}
+.sec{font-size:16px;font-weight:800;margin:22px 0 4px}
+.flash{box-shadow:0 0 0 3px #D9781A}
+.rail{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.rh{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-weight:800;font-size:15px;cursor:pointer;background:none;border:0;padding:0;width:100%;font-family:inherit;color:var(--ink);text-align:left}
+.rh .sp{flex:1}
+.cnt{background:#1F699E;color:#fff;border-radius:12px;padding:0 8px;font-weight:800;font-size:12px}
+.freset{background:#fff;color:#4A5668;border:1.5px solid #DDE4EE;border-radius:10px;padding:5px 12px;font:600 13px 'Nunito Sans',sans-serif;cursor:pointer}
+.fbar{width:100%;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #DDE4EE;border-radius:22px;padding:6px 12px 6px 14px;font:600 14px 'Nunito Sans',sans-serif;color:#1A2E42;cursor:pointer;margin:0 0 8px;text-align:left}
+.fbar .lab{flex:1}.fbar .val{font-weight:700;font-size:13px}
+.fbar.open{background:#1F699E;border-color:#1F699E;color:#fff}
+.fbar.open .car{filter:brightness(0) invert(1);transform:rotate(180deg)}
+.fpan{margin:-2px 0 10px;padding:6px 4px 2px}
+.crow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.cpill{flex:1 1 auto;text-align:left;background:#fff;border:1.5px solid #DDE4EE;border-radius:20px;padding:5px 14px;font:700 13px 'Nunito Sans',sans-serif;color:#4A5A6B;cursor:pointer}
+.cpill.on{background:#1F699E;border-color:#1F699E;color:#fff}
+.cpill.dim{opacity:.4}
+.cn{font-size:12px;color:#4A5A6B}
+.sw{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;margin:0 0 14px}
+.tg{width:44px;height:26px;border-radius:14px;background:#C9D3DE;position:relative;cursor:pointer;flex:0 0 44px;border:0;padding:0}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.tg.on{background:#1F699E}.tg.on::after{left:21px}
+.fbox{border:1.5px solid var(--panel-line);border-radius:14px;padding:12px 16px 14px;margin-top:14px}
+.fq{font-size:16px;font-weight:700;margin:0 0 4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chip{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:7px 14px;font:600 14px 'Nunito Sans',sans-serif;color:var(--ink);cursor:pointer}
+.chip:hover{border-color:#1F699E}
+.qin{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:400 16px 'Nunito Sans',sans-serif;color:var(--ink);resize:vertical}
+.qin:focus{outline:0;border-color:var(--brand)}
+.notes{color:#fff;margin-top:36px;font-size:14px;border-top:1.5px dashed rgba(255,255,255,.6);padding-top:18px}
+.notes h3{font-size:17px;margin:0 0 8px}
+.notes ol{margin:0;padding-left:20px}
+.notes li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<div class="page">
+  <div id="stage"></div>
+</div>
+<script>
+(function () {
+  var NARROW = window.matchMedia('(max-width:900px)').matches;
+  var TABS = [['mine', 'Mine'], ['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']];
+  var TAB_KEY = 'poss-revamp-mock:tab';
+  var startTab = 'all';
+  try { var t0 = localStorage.getItem(TAB_KEY); if (t0) startTab = t0; } catch (e) {}
+  var S = { tab: startTab, sort: 'common', sortOpen: false, q: '', fs: { type: [], fmt: [], cat: [], loc: [] }, fopen: {}, rail: !NARROW, pageN: 12, screen: 'list', post: null, asking: false, qtext: '', sentQ: {}, interested: {}, menu: null, note: '', share: false, hideMe: false, ld: { mine: 'ok', people: 'ok', groups: 'ok', new: 'ok' }, first: false, fresh: false, expand: {}, archived: {}, done: {}, kept: {}, published: {}, flash: '' };
+
+  var MINE = [
+    { id: 'm1', dir: 'Offering', title: 'Bike repair lessons', place: 'Edmonds, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Education', days: 12, interested: ['Someone on 2Appear', 'Maya Ruiz'], questions: [] },
+    { id: 'm2', dir: 'Seeking', title: 'A spare room for visiting artists', place: 'Edmonds, Washington', kind: 'Place', fmt: 'In person', cat: 'Arts', days: 20, interested: [], questions: ['Is two weeks in March long enough?'] },
+    { id: 'm3', dir: 'Seeking', title: 'Grant writing help for a community garden', place: 'Online', kind: 'Skill or service', fmt: 'Virtual', cat: 'Environment', days: 64, interested: [], questions: [] },
+    { id: 'm4', dir: 'Offering', title: 'Spanish conversation practice', place: 'Online', kind: 'Experience', fmt: 'Virtual', cat: 'Education', days: 5, interested: [], questions: [] },
+    { id: 'm5', dir: 'Offering', title: 'Folding tables for events', place: 'Lynnwood, Washington', kind: 'Thing', fmt: 'In person', cat: 'Community', days: 9, interested: ['Theo Park'], questions: [] },
+    { id: 'm6', dir: 'Seeking', title: 'Volunteer photographers for a summer festival', place: 'Edmonds, Washington', kind: 'Opportunity', fmt: 'In person', cat: 'Arts', days: 2, draft: true },
+    { id: 'm7', dir: 'Offering', title: 'A workshop on mindful mornings', place: 'Online', kind: 'Experience', fmt: 'Virtual', cat: 'Wellness', days: 1, draft: true }
+  ];
+  var OTHERS = [
+    { id: 'p1', tab: 'people', name: 'Maya Ruiz', ini: 'MR', dir: 'Seeking', title: 'Someone to teach basic bike repair to teens', place: 'Edmonds, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Education', rs: [['help-them', 'Bike repair'], ['common', 'Youth programs']] },
+    { id: 'p2', tab: 'people', name: 'Theo Park', ini: 'TP', dir: 'Offering', title: 'Grant writing for small nonprofits', place: 'Online', kind: 'Skill or service', fmt: 'Virtual', cat: 'Community', rs: [['help-you', 'Grant writing'], ['common', 'Community gardens'], ['common', 'Permaculture']] },
+    { id: 'p3', tab: 'people', name: 'Ana Lopes', ini: 'AL', dir: 'Seeking', title: 'A community garden plot this spring', place: 'Edmonds, Washington', kind: 'Place', fmt: 'In person', cat: 'Environment', rs: [['same', 'Community garden plot']] },
+    { id: 'p4', tab: 'people', name: 'Sam Okafor', ini: 'SO', dir: 'Offering', title: 'Photography for local events', place: 'Shoreline, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Arts', rs: [['help-you', 'Event photography'], ['common', 'Music festivals']] },
+    { id: 'p5', tab: 'people', name: 'Lena Brooks', ini: 'LB', dir: 'Offering', title: 'A quiet studio, weekday mornings', place: 'Edmonds, Washington', kind: 'Place', fmt: 'In person', cat: 'Arts', rs: [['common', 'Pottery'], ['common', 'Mindfulness']] },
+    { id: 'p6', tab: 'people', name: 'Rafi Cohen', ini: 'RC', dir: 'Seeking', title: 'Spanish practice partner', place: 'Online', kind: 'Experience', fmt: 'Virtual', cat: 'Education', rs: [['help-them', 'Spanish conversation']], fresh: true },
+    { id: 'g1', tab: 'groups', name: 'Jordan Lee', ini: 'JL', group: 'Edmonds Climate Circle', dir: 'Seeking', title: 'Folding tables for a repair cafe', place: 'Edmonds, Washington', kind: 'Thing', fmt: 'In person', cat: 'Community', rs: [['help-them', 'Folding tables'], ['common', 'Repair cafes']] },
+    { id: 'g2', tab: 'groups', name: 'Priya Nair', ini: 'PN', group: 'Edmonds Climate Circle', dir: 'Offering', title: 'Native plant starts', place: 'Edmonds, Washington', kind: 'Thing', fmt: 'In person', cat: 'Environment', rs: [['common', 'Native plants'], ['common', 'Permaculture']] },
+    { id: 'g3', tab: 'groups', anon: true, group: 'Snohomish Makers', dir: 'Seeking', title: 'Grant writing coach', place: 'Online', kind: 'Skill or service', fmt: 'Virtual', cat: 'Community', rs: [['same', 'Grant writing']] },
+    { id: 'g4', tab: 'groups', name: 'Chris Dunn', ini: 'CD', group: 'Snohomish Makers', dir: 'Offering', title: 'Woodshop time on Saturdays', place: 'Everett, Washington', kind: 'Place', fmt: 'In person', cat: 'Arts', rs: [['common', 'Woodworking']] },
+    { id: 'g5', tab: 'groups', name: 'Mei Tanaka', ini: 'MT', group: 'Morning Pages Circle', dir: 'Offering', title: 'Guided morning meditation', place: 'Online', kind: 'Experience', fmt: 'Virtual', cat: 'Wellness', rs: [['common', 'Mindfulness'], ['same', 'Morning routines']] },
+    { id: 'g6', tab: 'groups', name: 'Owen Hart', ini: 'OH', group: 'Edmonds Climate Circle', dir: 'Seeking', title: 'Part-time coordinator for a tool library', place: 'Edmonds, Washington', kind: 'Opportunity', fmt: 'Hybrid', cat: 'Community', rs: [['common', 'Tool libraries']] },
+    { id: 'g7', tab: 'groups', anon: true, group: 'Morning Pages Circle', dir: 'Seeking', title: 'Writing accountability partner', place: 'Online', kind: 'Experience', fmt: 'Virtual', cat: 'Wellness', rs: [['common', 'Journaling']] },
+    { id: 'g8', tab: 'groups', name: 'Bea Larsen', ini: 'BL', group: 'Snohomish Makers', dir: 'Seeking', title: 'Bike parts for a kids build day', place: 'Lynnwood, Washington', kind: 'Thing', fmt: 'In person', cat: 'Community', rs: [['help-them', 'Bike repair'], ['common', 'Youth programs']] },
+    { id: 'n1', tab: 'new', dir: 'Offering', title: 'A room for artists, two weeks at a time', place: 'Mukilteo, Washington', kind: 'Place', fmt: 'In person', cat: 'Arts', rs: [['help-you', 'Artist housing']] },
+    { id: 'n2', tab: 'new', dir: 'Seeking', title: 'Bike repair help for a community bike shop', place: 'Seattle, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Community', rs: [['help-them', 'Bike repair']] },
+    { id: 'n3', tab: 'new', dir: 'Seeking', title: 'Volunteers for a beach cleanup', place: 'Edmonds, Washington', kind: 'Opportunity', fmt: 'In person', cat: 'Environment', rs: [['common', 'Beach cleanups'], ['common', 'Native plants']] },
+    { id: 'n4', tab: 'new', dir: 'Offering', title: 'Event photography, sliding scale', place: 'Seattle, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Arts', rs: [['help-you', 'Event photography']] },
+    { id: 'n5', tab: 'new', dir: 'Seeking', title: 'A spare room for a visiting musician', place: 'Shoreline, Washington', kind: 'Place', fmt: 'In person', cat: 'Arts', rs: [['same', 'Artist housing']] },
+    { id: 'n6', tab: 'new', dir: 'Offering', title: 'Tables and chairs to lend', place: 'Edmonds, Washington', kind: 'Thing', fmt: 'In person', cat: 'Community', rs: [['common', 'Community events']] },
+    { id: 'n7', tab: 'new', dir: 'Seeking', title: 'Spanish tutor for adults', place: 'Online', kind: 'Skill or service', fmt: 'Virtual', cat: 'Education', rs: [['help-them', 'Spanish conversation']] },
+    { id: 'n8', tab: 'new', dir: 'Offering', title: 'Permaculture design walk-throughs', place: 'Online', kind: 'Experience', fmt: 'Hybrid', cat: 'Environment', rs: [['common', 'Permaculture']] },
+    { id: 'n9', tab: 'new', dir: 'Seeking', title: 'Grant reviewer for a garden fund', place: 'Online', kind: 'Opportunity', fmt: 'Virtual', cat: 'Environment', rs: [['help-you', 'Grant writing'], ['same', 'Community garden plot']] }
+  ];
+  var KINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
+  var FILTERS = [
+    { k: 'loc', l: 'Location', o: ['Edmonds, Washington', 'Lynnwood, Washington', 'Shoreline, Washington', 'Seattle, Washington', 'Online'] },
+    { k: 'cat', l: 'Category', o: ['Arts', 'Community', 'Education', 'Environment', 'Wellness'] },
+    { k: 'fmt', l: 'Format', o: ['Virtual', 'In person', 'Hybrid'] },
+    { k: 'type', l: 'Type', o: KINDS.map(function (x) { return x[0]; }), lab: function (v) { return KINDS.filter(function (x) { return x[0] === v; })[0][1]; } }
+  ];
+  var SORTS = [['common', 'Most in common'], ['newest', 'Newest first'], ['name', 'Name']];
+  var QS = {
+    'Skill or service': { Offering: ['When are you free?', 'Is this in person or online?', 'What would you like in return?'], Seeking: ['What level are you at?', 'When do you need this by?', 'Would online work for you?'] },
+    'Thing': { Offering: ['Can I pick it up this week?', 'How many do you have?', 'Is it a loan or to keep?'], Seeking: ['How many do you need?', 'When do you need it by?', 'Can you pick it up?'] },
+    'Place': { Offering: ['Which dates are open?', 'Is it near a bus line?', 'How many people does it fit?'], Seeking: ['Which dates do you need?', 'How many people?', 'Is a shared space all right?'] },
+    'Experience': { Offering: ['When is the next one?', 'Is it good for beginners?', 'Is there a cost?'], Seeking: ['How often would you like to meet?', 'Online or in person?', 'What level are you at?'] },
+    'Opportunity': { Offering: ['How many hours a week?', 'Is it paid?', 'Can it be remote?'], Seeking: ['How many hours a week?', 'Is it paid?', 'When does it start?'] }
+  };
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function ok(part) { return S.ld[part] === 'ok'; }
+  function partOf(p) { return p.tab || 'mine'; }
+  function shown(p) { if (S.first && !ok(p.tab)) return false; return p.fresh ? S.fresh : true; }
+  function liveMine() { return MINE.filter(function (p) { return !S.archived[p.id] && !S.done[p.id]; }); }
+  function mineVisible() { return S.first && !ok('mine') ? [] : liveMine(); }
+  function others(tab) { return OTHERS.filter(function (p) { return (tab === 'all' || p.tab === tab) && shown(p); }); }
+  function countOf(tab) {
+    if (S.first) { if (tab === 'all') { if (!['mine', 'people', 'groups', 'new'].every(ok)) return null; } else if (!ok(tab)) return null; }
+    if (tab === 'mine') return mineVisible().length;
+    if (tab === 'all') return mineVisible().filter(function (p) { return !p.draft || S.published[p.id]; }).length + others('all').length;
+    return others(tab).length;
+  }
+  function loadingAny() { return ['mine', 'people', 'groups', 'new'].some(function (k) { return !ok(k); }); }
+  function upd(parts) { return parts.some(function (k) { return !ok(k); }) && !S.first ? '<span class="cw-upd" role="status">Updating...</span>' : ''; }
+  function waitBtn(part, html) { return ok(part) ? html : '<span class="cw-upd" role="status">Updating...</span>'; }
+  function crumb(now, mid) { return '<div class="cw-breadcrumb"><a data-act="home">Possibilities</a>' + (mid ? ' / ' + mid : '') + (now ? ' / <span class="now">' + esc(now) + '</span>' : '') + '</div>'; }
+  function partsFor(tab) { return tab === 'all' ? ['mine', 'people', 'groups', 'new'] : [tab]; }
+
+  function tabs() {
+    return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) {
+      var n = countOf(t[0]);
+      return '<a data-act="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '" aria-current="' + (S.tab === t[0] ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>';
+    }).join('') + '</nav>';
+  }
+  function key() {
+    return '<div class="key" aria-label="Key"><span><span class="dot help"></span>You can help / They can help</span><span><span class="dot same"></span>Seeking the same</span><span><span class="dot common"></span>In common</span></div>';
+  }
+  function reasonLine(r) {
+    var w = { 'help-them': 'You can help:', 'help-you': 'They can help:', same: 'Seeking the same:', common: 'In common:' }[r[0]];
+    var c = r[0] === 'help-them' || r[0] === 'help-you' ? 'help' : r[0];
+    return '<div class="ri"><span class="dot ' + c + '"></span><div><b>' + w + '</b> ' + esc(r[1]) + '</div></div>';
+  }
+  function who(p) {
+    if (p.tab === 'new') return { nm: 'Someone on 2Appear', ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '' };
+    if (p.anon) return { nm: 'Someone in ' + p.group, ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '' };
+    return { nm: p.name, ph: '<span class="ph" aria-hidden="true">' + esc(p.ini) + '</span>', via: p.group ? 'In ' + p.group + ' with you' : 'In my people' };
+  }
+  function otherCard(p) {
+    var w = who(p);
+    return '<div class="pc" data-act="open" data-id="' + p.id + '" tabindex="0" role="link"><div class="hd">' + w.ph + '<div><div class="nm">' + esc(w.nm) + '</div>' + (w.via ? '<div class="via">' + esc(w.via) + '</div>' : '') + '</div></div><div class="ttl"><b>' + p.dir + ':</b> ' + esc(p.title) + '</div><div class="plc">' + esc(p.place) + '</div><div class="rs">' + p.rs.map(reasonLine).join('') + '</div></div>';
+  }
+  function mineCard(p, inAll) {
+    var isDraft = p.draft && !S.published[p.id];
+    var menu = S.menu === p.id ? '<div class="menu" role="menu"><button type="button" class="mi" role="menuitem" data-act="medit" data-id="' + p.id + '">Edit</button>' + (isDraft ? '' : '<button type="button" class="mi" role="menuitem" data-act="mdone" data-id="' + p.id + '">Mark it done</button><button type="button" class="mi" role="menuitem" data-act="munpub" data-id="' + p.id + '">Unpublish this</button>') + '<button type="button" class="mi" role="menuitem" data-act="march" data-id="' + p.id + '">Archive</button></div>' : '';
+    var h = '<div class="pc mine' + (S.flash === p.id ? ' flash' : '') + '" id="c-' + p.id + '">' + waitBtn('mine', '<button type="button" class="dots" data-act="menu" data-id="' + p.id + '" aria-label="More" aria-expanded="' + (menu ? 'true' : 'false') + '">⋯</button>').replace('class="cw-upd"', 'class="cw-upd" style="position:absolute;top:12px;right:14px;font-size:12.5px"') + menu;
+    h += '<div class="top"><span class="cw-chip">' + p.dir + '</span>' + (isDraft ? '<span class="cw-chip grey">Not published</span>' : '') + '</div>';
+    h += '<div class="ttl" style="font-weight:700">' + esc(p.title) + '</div><div class="plc">' + esc(p.place) + '</div>';
+    if (S.note && S.note.id === p.id) h += '<div class="cw-status grey" style="margin-top:8px">' + esc(S.note.t) + '</div>';
+    if (isDraft) {
+      h += '<div class="row">' + waitBtn('mine', '<a class="cw-btn solid sm" data-act="publish" data-id="' + p.id + '">Publish</a>') + '</div>';
+    } else {
+      if (p.days >= 60 && !S.kept[p.id]) h += '<div class="cw-status butter" style="margin-top:10px">You shared this ' + p.days + ' days ago. Still seeking this?<div class="row" style="margin-top:8px">' + waitBtn('mine', '<a class="cw-btn solid sm" data-act="keep" data-id="' + p.id + '">Yes</a><a class="cw-btn ghost sm" data-act="march" data-id="' + p.id + '">Archive</a>') + '</div></div>';
+      if (S.kept[p.id] === 1) h += '<div class="cw-status grey" style="margin-top:10px">Kept. We will ask again in 60 days.</div>';
+      var ni = (p.interested || []).length, nq = (p.questions || []).length;
+      var parts = [];
+      if (ni) parts.push('<a data-act="expand" data-id="' + p.id + '" data-v="i">' + ni + ' interested</a>');
+      if (nq) parts.push('<a data-act="expand" data-id="' + p.id + '" data-v="q">' + nq + (nq === 1 ? ' question' : ' questions') + '</a>');
+      h += '<div class="foot">' + (parts.length ? parts.join('') : '<span style="color:var(--muted)">No one yet</span>') + '<span style="margin-left:auto;color:var(--muted);font-size:12.5px">' + p.days + (p.days === 1 ? ' day ago' : ' days ago') + '</span></div>';
+      if (S.expand[p.id] === 'i') h += '<div class="rs">' + p.interested.map(function (n) { return '<div class="ri"><span class="ph' + (n === 'Someone on 2Appear' ? ' blank' : '') + '" style="width:28px;height:28px;font-size:11px">' + (n === 'Someone on 2Appear' ? '' : esc(n.split(' ').map(function (x) { return x[0]; }).join(''))) + '</span><div style="padding-top:4px">' + esc(n) + '</div></div>'; }).join('') + '<div class="row" style="margin-top:4px">' + waitBtn('mine', '<a class="cw-btn solid sm" data-act="nt" data-id="' + p.id + '" data-t="Saying yes works as today: you both hear at the same time.">Say yes</a>') + '</div></div>';
+      if (S.expand[p.id] === 'q') h += '<div class="rs">' + p.questions.map(function (q) { return '<div class="ri"><div><b>Someone on 2Appear asked:</b> ' + esc(q) + '</div></div>'; }).join('') + '<textarea class="qin" rows="2" placeholder="Type your answer" aria-label="Your answer" style="margin-top:4px"></textarea><div class="row" style="margin-top:4px">' + waitBtn('mine', '<a class="cw-btn solid sm" data-act="nt" data-id="' + p.id + '" data-t="Answer sent (mockup, nothing saved).">Send</a>') + '</div></div>';
+    }
+    return h + '</div>';
+  }
+  function needsYou() {
+    var lm = liveMine();
+    var ni = lm.filter(function (p) { return !p.draft && (p.interested || []).length; });
+    var pi = ni.reduce(function (a, p) { return a + p.interested.length; }, 0);
+    var qn = lm.filter(function (p) { return !p.draft && (p.questions || []).length; });
+    var dr = lm.filter(function (p) { return p.draft && !S.published[p.id]; });
+    var old = lm.filter(function (p) { return !p.draft && p.days >= 60 && !S.kept[p.id]; });
+    var rows = [];
+    if (pi) rows.push([(pi === 1 ? '1 person is' : pi + ' people are') + ' interested in ' + (ni.length === 1 ? esc(ni[0].title) : ni.length + ' of your shares'), 'See who', 'go-i']);
+    qn.forEach(function (p) { rows.push([p.questions.length + (p.questions.length === 1 ? ' question' : ' questions') + ' waiting on ' + esc(p.title), 'Answer', 'go-q', p.id]); });
+    if (dr.length) rows.push([dr.length + (dr.length === 1 ? ' draft' : ' drafts') + ' to finish', 'Finish', 'go-d']);
+    old.forEach(function (p) { rows.push(['Still seeking ' + esc(p.title) + '?', 'Check', 'go-o', p.id]); });
+    if (!rows.length) return '';
+    return '<div class="needs"><h3>Needs you</h3>' + rows.map(function (r) { return '<div class="nrow"><div class="t">' + r[0] + '</div>' + waitBtn('mine', '<a class="cw-btn solid sm" data-act="' + r[2] + '"' + (r[3] ? ' data-id="' + r[3] + '"' : '') + '>' + r[1] + '</a>') + '</div>'; }).join('') + '</div>';
+  }
+  function valOf(p, k) { return k === 'loc' ? p.place : k === 'type' ? p.kind : p[k]; }
+  function passF(p, skip) { return FILTERS.every(function (f) { return f.k === skip || !S.fs[f.k].length || S.fs[f.k].indexOf(valOf(p, f.k)) > -1; }); }
+  function fN() { return FILTERS.reduce(function (a, f) { return a + S.fs[f.k].length; }, 0); }
+  function railHtml(pool) {
+    var n = fN();
+    var head = 'Filters' + (n ? ' <span class="cnt">' + n + '</span>' : '');
+    var h = '<div class="railcol"><div class="rail"><div style="display:flex;align-items:center;gap:8px;margin:0 0 10px">' + (NARROW ? '<button type="button" class="rh" style="margin:0;flex:1" data-act="rail" aria-expanded="' + (S.rail ? 'true' : 'false') + '">' + head + '<span class="sp"></span><span class="car"' + (S.rail ? ' style="transform:rotate(180deg)"' : '') + '></span></button>' : '<div class="rh" style="margin:0;flex:1;cursor:default">' + head + '</div>') + (n ? '<button type="button" class="freset" data-act="freset">Reset</button>' : '') + '</div>';
+    if (S.rail) FILTERS.forEach(function (f) {
+      var on = S.fopen[f.k], v = S.fs[f.k];
+      h += '<button type="button" class="fbar' + (on ? ' open' : '') + '" data-act="fopen" data-k="' + f.k + '" aria-expanded="' + (on ? 'true' : 'false') + '"><span class="lab">' + f.l + '</span><span class="val">' + (v.length ? esc(v.length === 1 ? (f.lab ? f.lab(v[0]) : v[0]) : v.length + ' picked') : 'All') + '</span><span class="car"></span></button>';
+      if (on) h += '<div class="fpan">' + f.o.map(function (o) { var c = pool.filter(function (p) { return valOf(p, f.k) === o && passF(p, f.k); }).length, isOn = v.indexOf(o) > -1; return '<div class="crow"><button type="button" class="cpill' + (isOn ? ' on' : c ? '' : ' dim') + '" data-act="fpick" data-k="' + f.k + '" data-v="' + esc(o) + '" aria-pressed="' + isOn + '">' + esc(f.lab ? f.lab(o) : o) + '</button><span class="cn">' + c + '</span></div>'; }).join('') + '</div>';
+    });
+    return h + '</div></div>';
+  }
+  function sortWrap() {
+    var cur = SORTS.filter(function (s) { return s[0] === S.sort; })[0];
+    return '<div class="swrap"><button type="button" class="sortb" data-act="sort" aria-haspopup="listbox" aria-expanded="' + S.sortOpen + '">' + cur[1] + ' <span class="car"></span></button>' + (S.sortOpen ? '<div class="olist" role="listbox">' + SORTS.map(function (s) { return '<button type="button" class="oopt" role="option" aria-selected="' + (s[0] === S.sort) + '" data-act="sortpick" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+  }
+  function sorted(list) {
+    var l = list.slice();
+    if (S.sort === 'common') l.sort(function (a, b) { return b.rs.length - a.rs.length; });
+    else if (S.sort === 'name') l.sort(function (a, b) { return who(a).nm.localeCompare(who(b).nm); });
+    else l.reverse();
+    return l;
+  }
+  function mineTab() {
+    var h = '';
+    if (S.first && !ok('mine')) return '<p><span class="cw-inload">Loading information...</span></p>';
+    var lm = liveMine();
+    if (!lm.length) return '<p class="cw-pq">You have not shared a possibility yet</p><a class="cw-btn solid sm" data-act="share">Share a possibility</a>';
+    h += needsYou();
+    var pub = lm.filter(function (p) { return !p.draft || S.published[p.id]; }), dr = lm.filter(function (p) { return p.draft && !S.published[p.id]; });
+    h += '<div class="grid">' + pub.map(function (p) { return mineCard(p); }).join('') + '</div>';
+    if (dr.length) h += '<p class="sec" id="drafts">Not published</p><div class="grid">' + dr.map(function (p) { return mineCard(p); }).join('') + '</div>';
+    var arch = MINE.filter(function (p) { return S.archived[p.id] || S.done[p.id]; });
+    if (arch.length) h += '<p class="sec">Done or archived</p><div class="grid">' + arch.map(function (p) { return '<div class="pc mine"><div class="top"><span class="cw-chip">' + p.dir + '</span><span class="cw-chip grey">' + (S.done[p.id] ? 'Done' : 'Archived') + '</span></div><div class="ttl" style="font-weight:700">' + esc(p.title) + '</div>' + (S.done[p.id] === 1 ? '<div class="cw-status butter" style="margin-top:8px">Marked done. Would you like to send an appreciation card to someone who helped?<div class="row" style="margin-top:8px"><a class="cw-btn solid sm" data-act="appr" data-id="' + p.id + '">Send a card</a><a class="cw-btn ghost sm" data-act="apprno" data-id="' + p.id + '">Not now</a></div></div>' : S.done[p.id] === 2 ? '<div class="cw-status grey" style="margin-top:8px">The appreciation card opens here, the same as from a profile (not in this mockup).</div>' : '') + '<div class="row"><a class="lnk" data-act="putback" data-id="' + p.id + '">Put it back</a></div></div>'; }).join('') + '</div>';
+    return h;
+  }
+  function listTab() {
+    var tab = S.tab, parts = partsFor(tab);
+    var pool = others(tab);
+    var minePool = tab === 'all' ? mineVisible().filter(function (p) { return !p.draft || S.published[p.id]; }) : [];
+    var q = S.q.toLowerCase().trim();
+    var hay = function (p) { return (who(p).nm + ' ' + p.title + ' ' + (p.rs || []).map(function (r) { return r[1]; }).join(' ')).toLowerCase(); };
+    var passed = pool.filter(function (p) { return passF(p); }), hid = pool.length - passed.length;
+    var list = sorted(passed).filter(function (p) { return !q || hay(p).indexOf(q) > -1; });
+    var mineL = minePool.filter(function (p) { return passF(p) && (!q || p.title.toLowerCase().indexOf(q) > -1); });
+    var h = '';
+    if (tab === 'new') h += '<div class="sw"><button type="button" class="tg' + (S.hideMe ? ' on' : '') + '" role="switch" aria-checked="' + S.hideMe + '" data-act="hideme" aria-label="Hide me from anonymous matches"></button><span>Hide me from anonymous matches</span></div>';
+    h += key();
+    h += '<div class="tools"><input type="text" class="search" id="q" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.q) + '">' + sortWrap() + '</div>';
+    var total = list.length + mineL.length, n = Math.min(S.pageN, total);
+    var waiting = S.first && parts.some(function (k) { return !ok(k); });
+    if (!total && waiting) return h + '<p><span class="cw-inload">Loading information...</span></p>';
+    h += '<div class="uc-line">Showing ' + n + ' of ' + total + (hid ? ' <span class="h">· Hiding ' + hid + '</span>' : '') + (total > n ? ' <button type="button" class="uc-next" data-act="next" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
+    var cards = mineL.map(function (p) { return mineCard(p, true); }).concat(list.map(otherCard)).slice(0, n);
+    h += cards.length ? '<div class="grid">' + cards.join('') + '</div>' : '<p class="cw-fhelp" style="padding:20px 0">' + (q ? 'No matches for "' + esc(S.q) + '".' : 'No one matches these filters.') + '</p>';
+    if (waiting) h += '<p style="margin:14px 0 0"><span class="cw-inload">Loading information...</span></p>';
+    if (tab === 'new' && ok('new')) h += '<p class="cw-fhelp" style="margin-top:14px">That’s everyone for today. More people tomorrow.</p>';
+    return { html: h, pool: pool.concat(minePool) };
+  }
+  function shareMenu() {
+    if (!S.share) return '';
+    var r = function (t) { return '<a data-act="sharepick" style="display:block;padding:10px 12px;border-radius:10px;font:600 14px \'Nunito Sans\',sans-serif;color:#1A2E42;cursor:pointer">' + t + '</a>'; };
+    return '<div style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:300px;max-width:calc(100vw - 32px);padding:6px">' + r('I&#39;m seeking something ...') + r('I&#39;m offering something ...') + r('I know someone seeking something...') + r('I know someone offering something...') + '</div>';
+  }
+  function listScreen() {
+    var isMine = S.tab === 'mine';
+    var body, pool = [];
+    if (isMine) body = mineTab(); else { var lt = listTab(); body = lt.html || lt; pool = lt.pool || []; }
+    var h = crumb(isMine ? 'My shares' : '');
+    h += '<div class="layout' + (isMine ? ' solo' : '') + '"><div><div class="cw-card">';
+    h += '<div class="mainhead"><h2>' + (isMine ? 'My shares' : 'Possibilities') + '</h2><div class="r">' + upd(partsFor(S.tab)) + '<div style="position:relative"><a class="cw-btn solid sm" data-act="share" aria-expanded="' + S.share + '">Share a possibility</a>' + shareMenu() + '</div></div></div>';
+    if (S.shareNote) h += '<div class="cw-status grey" style="margin:8px 0">The same share form as today opens here (not in this mockup).</div>';
+    if (!isMine) h += '<p class="cw-fhelp">Where you can find the people, work opportunities, and resources you want.</p>';
+    h += tabs() + body;
+    h += '</div></div>' + (isMine ? '' : railHtml(pool)) + '</div>';
+    return h;
+  }
+  function postScreen() {
+    var p = OTHERS.filter(function (x) { return x.id === S.post; })[0], w = who(p), part = p.tab;
+    var h = crumb(p.title) + '<div class="cw-card">' + (ok(part) || S.first ? '' : '<div style="display:flex;justify-content:flex-end"><span class="cw-upd" role="status">Updating...</span></div>');
+    h += '<h1 style="font-size:24px;margin:0 0 2px">' + esc(p.title) + '</h1><p style="margin:0 0 14px;font-size:13px;color:var(--muted);font-weight:600">' + (p.tab === 'new' ? 'Shared by someone on 2Appear. ' : p.anon ? 'Shared by someone in ' + esc(p.group) + ' with you. ' : 'Shared by ' + esc(p.name) + (p.group ? ', in ' + esc(p.group) + ' with you. ' : ', someone you know. ')) + esc(p.place) + '</p>';
+    h += '<div class="rs" style="margin:0 0 6px">' + p.rs.map(reasonLine).join('') + '</div>';
+    if (S.interested[p.id]) h += '<div class="cw-status grey" style="margin-top:14px">Sent. If they\'re interested in you too, you\'ll both hear at the same time.</div><div class="row">' + waitBtn(part, '<a class="cw-btn ghost sm" data-act="withdraw">Withdraw my interest</a>') + '</div>';
+    else h += '<div class="row" style="margin-top:16px">' + waitBtn(part, '<a class="cw-btn solid sm" data-act="interest">I\'m interested</a><a class="cw-btn ghost sm" data-act="ask">Ask a question</a>') + '</div>';
+    if (S.asking && !S.sentQ[p.id]) {
+      var qs = (QS[p.kind] || QS['Skill or service'])[p.dir];
+      h += '<div class="fbox"><p class="fq">Your question</p><p class="cw-fhelp">You remain anonymous until you both agree to contact each other.</p><div class="chips">' + qs.map(function (q) { return '<button type="button" class="chip" data-act="qpick" data-v="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div><textarea class="qin" id="qtext" rows="2" maxlength="500" placeholder="Type your question" aria-label="Your question">' + esc(S.qtext) + '</textarea><div class="row"><a class="cw-btn solid sm" data-act="sendq">Send</a><a class="lnk" data-act="ask">Cancel</a></div></div>';
+    }
+    if (S.sentQ[p.id]) h += '<div class="cw-status grey" style="margin-top:14px">Sent. You stay anonymous until you both agree to contact each other.</div>';
+    return h + '</div><div style="margin-top:16px"><a class="backb" data-act="home">Back</a></div>';
+  }
+  function mockBar() {
+    return '<div class="mock"><span><b>Mockup.</b> Made-up people. Nothing here saves or sends.</span><span class="sp"></span><a class="cw-btn sm" data-act="replay">Replay loading</a><a class="cw-btn sm" data-act="replay1">First visit loading</a></div>';
+  }
+  function notes() {
+    return '<div class="notes"><h3>What this mockup shows (for Jessie, not member words)</h3><ol>' +
+      '<li><b>Tabs in one row:</b> Mine, My people, My groups, Not yet met, All, each with a count. The tab you pick is remembered next visit. They replace All / My people / Anonymous and the Show mine filter. On a phone they wrap onto two lines.</li>' +
+      '<li><b>Key above the cards</b> with three colours: orange You can help / They can help, purple Seeking the same, green In common. Each card line starts with the same words.</li>' +
+      '<li><b>Your own cards say Offering or Seeking</b> in words.</li>' +
+      '<li><b>Loading:</b> the saved copy draws at once, "Updating..." breathes in blue, and buttons stay hidden until they work. Mine arrives first, then My people, then My groups and Not yet met together. Press Replay loading or First visit loading to watch it. Sending name and photo with the list (so the page stops asking once per card) is a server change and goes live only on your Deploy it.</li>' +
+      '<li><b>Privacy as today:</b> Not yet met shows no names or photos. My groups shows a name only where that card allows it.</li>' +
+      '<li><b>Mine tab is My shares:</b> a Needs you strip at the top (interested people, questions, drafts, old shares), drafts in their own Not published row with Publish, no search or filters until about 15 shares, "Still seeking this?" on shares older than 60 days, Mark it done in the ⋯ menu offering an appreciation card, and ready questions under Ask a question (open any card in another tab).</li>' +
+      '</ol><p style="margin:10px 0 0">Not touched and left out here: the open-to-work box and the email notice switch under the filters. They stay as they are.</p></div>';
+  }
+  function draw() {
+    var st = document.getElementById('stage');
+    var a = document.activeElement, keepQ = a && a.id === 'q', pos = keepQ ? a.selectionStart : 0;
+    st.innerHTML = mockBar() + (S.screen === 'post' ? postScreen() : listScreen()) + notes();
+    if (keepQ) { var q = document.getElementById('q'); if (q) { q.focus(); q.setSelectionRange(pos, pos); } }
+  }
+  var timers = [];
+  function replay(first) {
+    timers.forEach(clearTimeout); timers = [];
+    S.first = first; S.fresh = false;
+    S.ld = { mine: 'wait', people: 'wait', groups: 'wait', new: 'wait' };
+    draw();
+    var land = function (k, ms) { timers.push(setTimeout(function () { S.ld[k] = 'ok'; if (k === 'people') S.fresh = true; draw(); }, ms)); };
+    land('mine', 900); land('people', 1900); land('groups', 3200); land('new', 3400);
+  }
+  function flashTo(id) { S.flash = id; draw(); var el = document.getElementById(id === 'drafts' ? 'drafts' : 'c-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); timers.push(setTimeout(function () { S.flash = ''; draw(); }, 1600)); }
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('[data-act]');
+    if (!el) { if (S.menu || S.sortOpen || S.share) { S.menu = null; S.sortOpen = false; S.share = false; draw(); } return; }
+    var a = el.getAttribute('data-act'), id = el.getAttribute('data-id'), v = el.getAttribute('data-v'), k = el.getAttribute('data-k');
+    if (a !== 'menu') S.menu = null;
+    if (a !== 'sort') S.sortOpen = false;
+    if (a !== 'share') S.share = false;
+    if (a !== 'share' && a !== 'sharepick') S.shareNote = false;
+    if (a === 'tab') { S.tab = v; S.pageN = 12; S.screen = 'list'; try { localStorage.setItem(TAB_KEY, v); } catch (x) {} }
+    else if (a === 'home') { S.screen = 'list'; S.asking = false; }
+    else if (a === 'open') { S.screen = 'post'; S.post = id; S.asking = false; S.qtext = ''; window.scrollTo(0, 0); }
+    else if (a === 'interest') S.interested[S.post] = 1;
+    else if (a === 'withdraw') delete S.interested[S.post];
+    else if (a === 'ask') { S.asking = !S.asking; S.qtext = ''; }
+    else if (a === 'qpick') { S.qtext = v; }
+    else if (a === 'sendq') { var t = document.getElementById('qtext'); if (t && t.value.trim()) { S.sentQ[S.post] = 1; S.asking = false; } else if (t) { t.focus(); return; } }
+    else if (a === 'menu') S.menu = S.menu === id ? null : id;
+    else if (a === 'medit') S.note = { id: id, t: 'Edit opens the same form as today (not in this mockup).' };
+    else if (a === 'mdone') S.done[id] = 1;
+    else if (a === 'appr') S.done[id] = 2;
+    else if (a === 'apprno') S.done[id] = 3;
+    else if (a === 'munpub') { var m = MINE.filter(function (x) { return x.id === id; })[0]; m.draft = true; delete S.published[id]; }
+    else if (a === 'march') { S.archived[id] = 1; }
+    else if (a === 'putback') { delete S.archived[id]; delete S.done[id]; }
+    else if (a === 'keep') S.kept[id] = 1;
+    else if (a === 'publish') S.published[id] = 1;
+    else if (a === 'expand') S.expand[id] = S.expand[id] === v ? '' : v;
+    else if (a === 'nt') S.note = { id: id, t: el.getAttribute('data-t') };
+    else if (a === 'go-i') { var f = liveMine().filter(function (p) { return !p.draft && (p.interested || []).length; }); f.forEach(function (p) { S.expand[p.id] = 'i'; }); if (f[0]) return flashTo(f[0].id); }
+    else if (a === 'go-q') { S.expand[id] = 'q'; return flashTo(id); }
+    else if (a === 'go-o') return flashTo(id);
+    else if (a === 'go-d') { draw(); var d = document.getElementById('drafts'); if (d) d.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    else if (a === 'share') S.share = !S.share;
+    else if (a === 'sharepick') S.shareNote = true;
+    else if (a === 'sort') S.sortOpen = !S.sortOpen;
+    else if (a === 'sortpick') S.sort = v;
+    else if (a === 'next') S.pageN += 12;
+    else if (a === 'rail') S.rail = !S.rail;
+    else if (a === 'freset') { for (var f3 in S.fs) S.fs[f3] = []; }
+    else if (a === 'fopen') S.fopen[k] = !S.fopen[k];
+    else if (a === 'fpick') { var arr = S.fs[k], i = arr.indexOf(v); if (i > -1) arr.splice(i, 1); else arr.push(v); S.pageN = 12; }
+    else if (a === 'hideme') S.hideMe = !S.hideMe;
+    else if (a === 'replay') { replay(false); return; }
+    else if (a === 'replay1') { replay(true); return; }
+    draw();
+  });
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('pc') && e.target.getAttribute('data-act') === 'open') { e.preventDefault(); e.target.click(); } if (e.key === 'Escape' && (S.menu || S.sortOpen || S.share)) { S.menu = null; S.sortOpen = false; S.share = false; draw(); } });
+  document.addEventListener('input', function (e) { if (e.target.id === 'q') { S.q = e.target.value; S.pageN = 12; draw(); } else if (e.target.id === 'qtext') S.qtext = e.target.value; });
+  replay(false);
+})();
+</script>
+</body>
+</html>
