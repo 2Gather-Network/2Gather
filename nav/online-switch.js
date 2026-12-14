@@ -103,7 +103,7 @@
       '.cwtb-ol-ask{position:absolute;top:40px;right:0;background:#fff;color:#1F699E;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px;cursor:default;}' +
       '.cwtb-ol-yes{background:#1F699E;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}' +
       '.cwtb-ol-no{background:none;color:#1F699E;border:0;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;padding:0;}' +
-      '@media(max-width:700px){.cwtb-ol-word{display:none;}.cwtb-ol-ask{position:fixed;top:56px;right:8px;}}';
+      '@media(max-width:700px){.cwtb-ol{gap:6px;font-size:13px;}.cwtb-ol-ask{position:fixed;top:56px;right:8px;}}';
     d.head.appendChild(s);
   }
 
