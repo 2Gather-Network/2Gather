@@ -3369,7 +3369,7 @@ async function apiUpdate(ev) {
 var _evLoaded = null;      
 var _evTouched = {};       
 function _evTouch(k) { try { _evTouched[k] = 1; } catch (e) {} }
-function _evGuarded() { return ['categories', 'experience', 'exchangeType', 'lifeStage', 'imageUrl', 'detailImageUrl', 'keywords']; }
+function _evGuarded() { return ['categories', 'experience', 'exchangeType', 'lifeStage', 'imageUrl', 'detailImageUrl', 'keywords', 'payLink']; }
 function _evKeep(payload) {
   if (!_evLoaded || !payload) return payload;
   var some = function (v) { return Array.isArray(v) ? !!v.length : !!String(v == null ? '' : v).trim(); };
@@ -11465,6 +11465,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     };
   };
 
+  var _pl = $("efb-paylink");
+  if (_pl) _pl.addEventListener("input", function () { try { _evTouch("payLink"); } catch (e) {} });
   var cs = $("efb-cat-search");
   if (cs) cs.addEventListener("input", function () {
     var q = cs.value.trim().toLowerCase();
