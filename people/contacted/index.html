@@ -2725,7 +2725,8 @@
     var first = String(r.name || '').split(' ')[0] || 'them';
     var again = function () { drawTabs(); };
     var accept = function () { var was = TABS.requests.slice(); rqSave(r, 'accept', st, function () { TABS.requests = was; }); TABS.requests = TABS.requests.filter(function (x) { return x !== r; }); again(); };
-    var mailLine = rqNote('When you accept, you and ' + first + ' will see each other\u2019s email.');
+    var mailLine = document.createElement('ul'); mailLine.className = 'line'; mailLine.style.margin = '6px 0 10px'; mailLine.style.paddingLeft = '20px';
+    ['When you accept, you and ' + first + ' will see each other\u2019s email with a link to your shared contact info.', 'You both appear in each other\u2019s updates when your paths cross.', 'If either you find ways to support each other, you can reach out and receive notifications in the way you prefer.'].forEach(function (t) { var li = document.createElement('li'); li.textContent = t; mailLine.appendChild(li); });
     if (st.mode === 'said') {
       var said = String(st.picks.length || st.text ? 'On ' + longDate(st.at) + ', you said Not now and shared: ' + st.picks.concat(st.text ? ['“' + st.text + '”'] : []).join(', ') : 'On ' + longDate(st.at) + ', you said Not now.');
       var l3 = document.createElement('div'); l3.className = 'line'; l3.textContent = said; box.appendChild(l3);
