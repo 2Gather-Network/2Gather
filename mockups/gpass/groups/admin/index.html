@@ -1767,6 +1767,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       btn.disabled = false;
       if (!d || d.status !== 'ok') { showStatus('e-assoc-status', 'err', (d && d.message) || 'That did not save. Try again.'); return; }
       showStatus('e-assoc-status', 'ok', 'Saved.');
+      try { localStorage.setItem('cw-gp-member-changed-' + groupId, String(Date.now())); } catch (e) {}
       loadGroup();
     }
     send(false);
