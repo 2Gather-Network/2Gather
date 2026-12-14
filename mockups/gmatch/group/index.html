@@ -1701,7 +1701,7 @@ function pick(el, key){
     attrs += _gpPmAttrs(p);
     return '<' + el + ' class="who"' + attrs + ' style="text-decoration:none;color:inherit;cursor:' + (_pl ? 'pointer' : 'default') + ';">' + av + _escHtml(p.first || p.name || p.appearId) + '</' + el + '>';
   }
-  function titleCase(x){return String(x||'').replace(/\b([a-z])/g,function(c){return c.toUpperCase();});}
+  function titleCase(x){return String(x||'').replace(/\b([a-z])/g,function(c,i,str){return c.toUpperCase();}).replace(/ (And|Or|Of|The|In|To|For|A) /g,function(m){return m.toLowerCase();});}
   window.imgFallback=window.imgFallback||function(i){var d=document.createElement('div');d.className='mp-photo-fallback';d.textContent=i.getAttribute('data-initial')||'?';if(i.parentNode)i.parentNode.replaceChild(d,i);};
   function _matchItems(m){
     var out=[],seen={};
