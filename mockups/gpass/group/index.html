@@ -233,7 +233,7 @@
 #gp-onboard-actions,#gp-onboard-actions *{font-size:14px !important;}
 #gp-intro-copy,#gp-intro-copy *{font-size:14px !important;}
 #gp-onboard-status{font-size:14px !important;}
-.gp-waiting.gp-slow #gp-layout{display:none !important;}
+.gp-waiting #gp-layout,.gp-waiting #gp-page-header{display:none !important;}
 #gp-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}#gp-tiles>div{min-width:0;}@media (max-width:640px){#gp-tiles{grid-template-columns:minmax(0,1fr) !important;}}.gp-rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}.gp-rs-sec{margin-top:10px;padding:12px;border:1.5px solid #DDE4EE;border-radius:14px;}
 .gp-rs-ring{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #1F699E;flex:0 0 28px;}
 #gp-share-say:empty{display:none !important;}
@@ -246,6 +246,7 @@
 .gp-rs-head.gp-rs-mem #gp-members-heading{order:2;flex-basis:100%;text-align:left;margin-top:8px;}
 .gp-rs-head.gp-rs-mem #gp-viewall-btn{order:1;margin-left:auto;}.gp-rs-lab{font-size:12px;font-weight:800;color:#2F3D4F;letter-spacing:.06em;text-transform:uppercase;}.gp-rs-pill.gp-rs-view{font-size:13.5px;padding:4px 12px;}.gp-rs-pill{display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:12px;font-weight:700;color:#1F699E;background:#fff;border:1.5px solid #B5D3EA;border-radius:22px;padding:3px 10px;cursor:pointer;text-decoration:none;white-space:nowrap;}.gp-rs-pill:hover{background:#EEF2F7;}.gp-rs-count{align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#1F699E;color:#fff;font-size:11px;font-weight:800;padding:0 4px;box-sizing:border-box;}.gp-rs-stat{font-size:14px;line-height:1.6;color:#6B7A8D;margin-top:8px;}.gp-rs-stat a{color:#1F699E;text-decoration:none;font-weight:400;}.gp-rs-stat a:hover{text-decoration:none;}.gp-rs-drop{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-size:12px;font-weight:800;color:#2F3D4F;letter-spacing:.06em;text-transform:uppercase;}.gp-rs-n{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;border-radius:10px;background:#E6F1FB;color:#1F699E;margin-left:6px;letter-spacing:0;}.gp-rs-drop[aria-expanded=true] svg{transform:rotate(180deg);}
 .gp-rs-sec{position:relative;border-radius:14px 16.5px 14px 14px;}
+#gp-sidebar .gp-rs-n,#gp-sidebar [style*="E6F1FB"]{background:#fff !important;}
 .gp-rs-sec:not(#gp-rs-last) .gp-rs-pill{position:absolute;top:-1.5px;right:-1.5px;box-sizing:border-box;height:33px;padding:0 14px;border:1.5px solid #DDE4EE;border-radius:16.5px;font-size:13.5px;font-weight:700;line-height:1;margin:0;}
 .gp-rs-sec:not(#gp-rs-last) .gp-rs-head{min-height:30px;margin:-12px 0 6px;}
 .gp-rs-sec:not(#gp-rs-last) .cw-sc-upd{position:absolute;top:8px;bottom:auto;right:12px;margin:0;line-height:16px;}
@@ -258,6 +259,26 @@
 #gp-tile-events:not([style*="none"]){display:flex !important;align-items:flex-start !important;flex-wrap:wrap !important;}
 input[type="checkbox"]{accent-color:#1F699E !important;width:18px !important;height:18px !important;}
 label:has(> input[type="checkbox"]){min-height:44px;}
+#gp-tile-intro .mp-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #DDE4EE;}
+#gp-tile-intro .mp-row:first-of-type{border-top:none;padding-top:4px;}
+#gp-tile-intro .mp-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+#gp-tile-intro .mp-photo-fallback{width:44px;height:44px;border-radius:50%;background:#EBF3FA;color:#185FA5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;}
+#gp-tile-intro .mp-body{flex:1;min-width:0;}
+#gp-tile-intro .mp-name{font-size:14px;font-weight:700;color:#1A2E42;margin:0 0 8px;}
+#gp-tile-intro .mp-list{display:flex;flex-direction:column;gap:8px;}
+#gp-tile-intro .mp-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#1A2E42;}
+#gp-tile-intro .mp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:6px;display:inline-block;}
+#gp-tile-intro .mp-dot.share{background:#2E9E7A;}
+#gp-tile-intro .mp-dot.comp{background:#D9781A;}
+#gp-tile-intro .mp-dot.coseek{background:#7F77DD;}
+#gp-tile-intro .mp-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+#gp-tile-intro .mp-btn{font-family:'Nunito Sans','DM Sans',sans-serif;font-size:13px;font-weight:700;padding:7px 14px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center;line-height:1.3;}
+#gp-tile-intro .gp-tl-row:first-child{border-top:none !important;}
+#gp-tile-intro .mp-sub{font-size:13px;color:#6A8FAF;}
+#gp-tile-intro .mp-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#6A8FAF;padding:8px 0 4px;}
+#gp-tile-intro .mp-key-item{display:inline-flex;align-items:center;gap:6px;}
+#gp-tile-intro .mp-key-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+#gp-tile-intro .mp-key-dot.share{background:#2E9E7A;}#gp-tile-intro .mp-key-dot.comp{background:#D9781A;}#gp-tile-intro .mp-key-dot.coseek{background:#7F77DD;}
 </style>
   <script src="/nav/share-panel.js?v=8"></script>
   <script src="/nav/join-questions.js?v=2"></script>
@@ -267,7 +288,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/group/address.js?v=3"></script>
   <script src="/nav/firststop.js?v=11"></script>
   <script src="/group/offer-count.js?v=1"></script>
-  <script src="/group/messages.js?v=48"></script>
+  <script src="/group/messages.js?v=49"></script>
   <script src="/nav/event-match.js?v=1"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/person-menu.js?v=4"></script>
@@ -315,12 +336,12 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 
 
           <div id="gp-tiles" style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;">
-            <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
-              <div style="flex:1;min-width:0;">
-                <div id="gp-tile-intro-head" style="font-size:15px;font-weight:800;color:#1A2E42;">See matches</div>
-                <div id="gp-tile-intro-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Loading…</div>
-              </div>
-              <button class="btn" style="flex:none;" onclick="gpShow('feed')" >View</button>
+            <div id="gp-tile-intro" style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;min-width:0;">
+              <div id="gp-tile-intro-head" style="font-size:15px;font-weight:800;color:#1A2E42;">Something in common</div>
+              <div id="gp-tile-intro-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Loading…</div>
+              <div id="gp-tile-intro-list" style="display:none;flex-direction:column;gap:0;margin-top:6px;"></div>
+              <div id="gp-tile-intro-pop" style="display:none;margin-top:10px;"></div>
+              <div id="gp-tile-intro-more" style="display:none;justify-content:flex-end;margin-top:10px;"><button class="btn" style="flex:none;" onclick="gpShow('feed')">Show more</button></div>
             </div>
             <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
               <div style="flex:1;min-width:0;">
@@ -449,7 +470,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
         <div id="gp-here-row" style="display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:12px;"><div id="gp-here-strip" style="display:flex;flex-wrap:wrap;gap:6px;"></div><div id="gp-host-inline" style="font-size:15px;color:#1A2E42;line-height:1.4;"></div></div>
         <div id="gp-viewall-wrap" style="display:none;flex-direction:column;">
           <div class="gp-rs-sec" id="gp-rs-board">
-            <div class="gp-rs-head"><div class="gp-rs-lab">Bulletin board</div><a role="link" tabindex="0" id="gp-board-link" class="gp-rs-pill gp-rs-view">View bulletin board</a></div>
+            <div class="gp-rs-head"><div class="gp-rs-lab" style="color:#000;">Board</div><a role="link" tabindex="0" id="gp-board-link" class="gp-rs-pill gp-rs-view">View bulletin board</a></div>
             <div id="gp-rs-board-stats" class="gp-rs-stat"></div>
           </div>
           <div class="gp-rs-sec" id="gp-rs-event" style="display:none;">
@@ -1629,7 +1650,8 @@ function pick(el, key){
       if (best.kind === 'theyRelateYouNeed') best.kind = 'relate_' + best.tok.aKind;
       else if (best.kind === 'youRelateTheyNeed') best.kind = 'yrelate_' + best.tok.aKind;
       else if (best.kind === 'shared') {
-        best.kind = (best.tok.aKind === best.tok.bKind) ? ('shared_' + best.tok.aKind) : 'shared_mixed';
+        var _ak = best.tok.aKind, _bk = best.tok.bKind;
+        best.kind = (_ak === _bk) ? ('shared_' + _ak) : (((_ak === 'enjoy' || _bk === 'enjoy') && _ak !== 'value' && _bk !== 'value') ? 'shared_enjoy' : 'shared_mixed');
       }
       var key = best.kind + '::' + best.topic.toLowerCase();
       if (!cards[key]) cards[key] = { kind: best.kind, topic: best.topic, people: [] };
@@ -1663,7 +1685,9 @@ function pick(el, key){
       var d = _meNeedDetails[String(card.topic).toLowerCase()];
       if (d) topicText = card.topic + ': ' + d;
     }
-    return lbl.body.replace('{t}', _escHtml(topicText)).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
+    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
+    if (card.kind === 'shared_enjoy' && n === 1) return 'You both enjoy <b>' + _tl + '</b>';
+    return lbl.body.replace('{t}', _tl).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
   }
   function _personChipHTML(m) {
     var p = m.person;
@@ -1679,6 +1703,57 @@ function pick(el, key){
     attrs += _gpPmAttrs(p);
     return '<' + el + ' class="who"' + attrs + ' style="text-decoration:none;color:inherit;cursor:' + (_pl ? 'pointer' : 'default') + ';">' + av + _escHtml(p.first || p.name || p.appearId) + '</' + el + '>';
   }
+  function titleCase(x){return String(x||'').replace(/\b([a-z])/g,function(c,i,str){return c.toUpperCase();}).replace(/ (And|Or|Of|The|In|To|For|A) /g,function(m){return m.toLowerCase();});}
+  window.imgFallback=window.imgFallback||function(i){var d=document.createElement('div');d.className='mp-photo-fallback';d.textContent=i.getAttribute('data-initial')||'?';if(i.parentNode)i.parentNode.replaceChild(d,i);};
+  function _matchItems(m){
+    var out=[],seen={};
+    [['theyOfferYouNeed','comp'],['youOfferTheyNeed','comp'],['coseek','coseek'],['theyRelateYouNeed','comp'],['youRelateTheyNeed','comp'],['shared','share']].forEach(function(kc){
+      (m[kc[0]]||[]).forEach(function(x){var k=String(x.t||'').toLowerCase();if(!k||seen[k])return;seen[k]=1;out.push({t:x.t,cls:kc[1]});});
+    });
+    return out;
+  }
+  function _mpPhoto(p){
+    var ini=_escHtml(String(p.first||p.name||'?').charAt(0).toUpperCase());
+    return p.photo?'<img class="mp-photo" src="'+_escHtml(p.photo)+'" alt="" data-initial="'+ini+'" onerror="imgFallback(this)">':'<div class="mp-photo-fallback">'+ini+'</div>';
+  }
+  function _itemsHTML(m,pid){
+    return _matchItems(m).slice(0,5).map(function(i){
+      return '<div class="mp-item"><span class="mp-dot '+i.cls+'"></span><a role="link" tabindex="0" class="gp-topic" data-topic="'+_escHtml(i.t)+'" data-pid="'+_escHtml(pid)+'" onclick="return gpTopicOpen(this)" style="color:inherit;cursor:pointer;">'+_escHtml(titleCase(i.t))+'</a></div>';
+    }).join('');
+  }
+  function _tileRow(m){
+    var p=m.person,card=_groupByTopic([m])[0],pm=_gpPmAttrs(p),nm=_escHtml(p.first||p.name||p.appearId||'');
+    var ini=_escHtml(String(p.first||p.name||'?').charAt(0).toUpperCase());
+    var av=p.photo?'<img src="'+_escHtml(p.photo)+'" alt="" data-initial="'+ini+'" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:cover;display:block;">':ini;
+    var avh='<span style="width:36px;height:36px;border-radius:50%;background:#B7C4D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;overflow:hidden;">'+av+'</span>';
+    return '<div class="gp-tl-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #DDE4EE;min-width:0;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;display:inline-flex;flex:none;">'+avh+'</span>':avh)
+      +'<div style="min-width:0;flex:1;font-size:14px;color:#2F3D4F;line-height:1.4;overflow-wrap:anywhere;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;color:#1F699E;">'+nm+'</span>':'<span style="color:#1F699E;">'+nm+'</span>')+' \u00b7 '+_matchBody(card)+'</div></div>';
+  }
+  window.gpTopicClose = function(){
+    var pop=document.getElementById('gp-tile-intro-pop');if(pop){pop.style.display='none';pop.innerHTML='';}
+    ['gp-tile-intro-list','gp-tile-intro-more'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='';});
+    var l=document.getElementById('gp-tile-intro-list');if(l)l.style.display=l.children.length?'flex':'none';
+    var mo=document.getElementById('gp-tile-intro-more');if(mo)mo.style.display=_matchResults.length>3?'flex':'none';
+    return false;
+  };
+  window.gpTopicOpen = function(a){
+    var topic=a.getAttribute('data-topic')||'',pid=a.getAttribute('data-pid')||'';
+    var m=_matchResults.filter(function(x){return String(x.person.appearId)===pid;})[0];
+    var pop=document.getElementById('gp-tile-intro-pop');
+    if(!m||!pop||!_me)return window.gpTopicGo(a);
+    var k=topic.toLowerCase(),it=_matchItems(m).filter(function(i){return String(i.t).toLowerCase()===k;})[0],cls=it?it.cls:'share';
+    var dotRow='<div class="mp-item"><span class="mp-dot '+cls+'"></span>'+_escHtml(titleCase(topic))+'</div>';
+    var p=m.person,pm=_gpPmAttrs(p),pl=_personLink(p),ph=_mpPhoto(p),nm=_escHtml(p.first||p.name||'');
+    var me=_me;
+    pop.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;"><div><div style="font-size:16px;font-weight:700;color:#1A2E42;">'+_escHtml(titleCase(topic))+'</div><div class="mp-sub">You and '+nm+' share this</div></div>'
+      +'<button type="button" class="mp-btn" onclick="return gpTopicClose()" aria-label="Close">Close</button></div>'
+      +'<div class="mp-row" style="margin-top:8px;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;display:contents">'+ph+'</span>':ph)+'<div class="mp-body"><div class="mp-name">'+nm+'</div><div class="mp-list">'+dotRow+'</div></div>'+(pl?'<div class="mp-actions"><a class="mp-btn" role="link" tabindex="0" data-nav="'+_escHtml(pl)+'" onclick="return _safeNavGo(this)">Visit profile</a></div>':'')+'</div>'
+      +'<div class="mp-row">'+_mpPhoto(me)+'<div class="mp-body"><div class="mp-name">'+_escHtml(me.first||me.name||'You')+'</div><div class="mp-list">'+dotRow+'</div></div></div>'
+      +'<div style="margin-top:6px;"><button type="button" class="mp-btn" data-topic="'+_escHtml(topic)+'" onclick="return gpTopicGo(this)">Show everyone</button><div class="mp-sub" style="margin-top:6px;">Everyone in this group with '+_escHtml(titleCase(topic))+' in common</div></div>';
+    pop.style.display='block';
+    ['gp-tile-intro-list','gp-tile-intro-more'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+    return false;
+  };
   function _renderMatches() {
     var grid = document.getElementById('gp-matches-results');
     var empty = document.getElementById('gp-matches-empty');
@@ -1700,7 +1775,10 @@ function pick(el, key){
           ? 'Nobody in this group shares interests with you yet. As more people fill in their profiles, matches will show here.'
           : 'Fill in your profile so we can find people who share what you offer or need.';
       }
-      if (tileSub) tileSub.textContent = 'No matches yet';
+      var _th0 = document.getElementById('gp-tile-intro-head'); if (_th0) _th0.textContent = 'Something in common';
+      var _tl0 = document.getElementById('gp-tile-intro-list'); if (_tl0) { _tl0.style.display = 'none'; _tl0.textContent = ''; }
+      var _tm0 = document.getElementById('gp-tile-intro-more'); if (_tm0) _tm0.style.display = 'none';
+      if (tileSub) tileSub.textContent = 'Add to your profile to find people in common';
       return;
     }
     title.style.display = '';
@@ -1716,6 +1794,17 @@ function pick(el, key){
     var tileHead = document.getElementById('gp-tile-intro-head');
     if (tileHead) tileHead.textContent = strong ? 'See matches' : 'Something in common';
     if (tileSub) tileSub.textContent = counted;
+    (function(){
+      var tl = document.getElementById('gp-tile-intro-list'), tm = document.getElementById('gp-tile-intro-more');
+      if (!tl) return;
+      tl.textContent = '';
+      _matchResults.slice(0, 3).forEach(function(m){
+        var p = m.person; if (!_matchItems(m).length) return;
+        tl.insertAdjacentHTML('beforeend', _tileRow(m));
+      });
+      tl.style.display = tl.children.length ? 'flex' : 'none';
+      if (tm) tm.style.display = _matchResults.length > 3 ? 'flex' : 'none';
+    })();
     grid.innerHTML = '';
     cards.slice(0, 20).forEach(function(card) {
       var isStrong = (card.kind === 'theyOfferYouNeed' || card.kind === 'youOfferTheyNeed');
@@ -1956,6 +2045,12 @@ function pick(el, key){
     if (clr) clr.style.display = '';
     var allBtn = document.querySelector('#gp-members [data-scope="all"]');
     if (allBtn) gpSearchFilter('all', allBtn);
+  };
+  window.gpTopicGo = function(a){
+    var el = document.getElementById('gp-tile-search');
+    if (el) el.value = a.getAttribute('data-topic') || '';
+    gpTileSearch();
+    return false;
   };
   window.gpSearchClear = function(){
     var el = document.getElementById('gp-tile-search');
@@ -2437,7 +2532,7 @@ function pick(el, key){
         }
         (function(){
           var sf = d.group.startedFrom;
-          var assoc = d.group.associated || [];
+          var assoc = (d.group.associated || []).filter(function(g){ return g && g.mine; });
           (function(){
             var box = document.getElementById('gp-assoc'); if (!box) return;
             box.textContent = '';

@@ -93,7 +93,15 @@
       margin-bottom: 18px; padding: 10px 14px;
       background: #f9fafb; border-radius: 8px; border: 1px solid var(--border);
     }
-    .detail-img { width: 100%; border-radius: 10px; margin-bottom: 16px; display: block; max-height: 300px; object-fit: cover; }
+    .detail-fig { display: block; float: right; width: 50%; margin: 4px 0 8px 16px; }
+    .detail-img { width: 100%; height: 110px; border-radius: 10px; display: block; object-fit: cover; cursor: pointer; }
+    .detail-hint { display: block; font-size: 12px; color: var(--muted); margin: 4px 0 0; white-space: normal; }
+    .detail-fig .detail-close { display: none; margin-top: 10px; }
+    .detail-fig.open { float: none; width: 100%; margin: 0 0 16px; }
+    .detail-fig.open .detail-img { height: auto; max-height: 80vh; object-fit: contain; cursor: default; }
+    .detail-fig.open .detail-hint { display: none; }
+    .detail-fig.open .detail-close { display: inline-flex; }
+    .description.has-fig { display: flow-root; }
     .description { font-size: 15px; color: #374151; line-height: 1.7; margin-bottom: 24px; white-space: pre-wrap; }
     
     .description a { overflow-wrap: anywhere; }
@@ -1531,7 +1539,6 @@ function render(ev) {
       <div id="cw-gjr-slot"></div>
       ${potluckSection}
       <div class="meta" id="ev-meta">${lines}</div>
-      ${ev.detailImageUrl ? `<img class="detail-img" src="${esc(ev.detailImageUrl)}" alt="" onerror="this.style.display='none'">` : ""}
       ${ev.occurrenceNote ? `<div style="background:#FFF8E7;border:1.5px solid #F0B429;border-radius:10px;padding:14px 16px;margin-bottom:16px;"><p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7B5800;margin-bottom:6px;">Note from the host - this event only</p><p style="font-size:14px;color:#374151;line-height:1.6;white-space:pre-wrap;">${esc(ev.occurrenceNote)}</p></div>` : ""}
       <div class="actions" style="margin-bottom:16px;">
         ${ev.date && ev.date !== "TBD" && !ev.cancelled ? `<button class="btn btn-outline cw-cal-btn${ev.interestedEnabled === "required" ? " cw-req" : ""}" onclick="addToCalendarById('${ev.id}', this)" aria-expanded="false" style="gap:6px;"><span class="cw-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span><span>Add to calendar</span></button>` : ""}
@@ -1543,7 +1550,7 @@ function render(ev) {
         <button class="btn btn-outline cw-share-old" onclick="openQrModal()" title="Get QR code" style="padding:10px 14px;">⊞ QR</button>
         ${!ev.cancelled ? `<button class="btn btn-primary cw-edit-btn" onclick="openEditDirect()" title="Edit this event" style="padding:10px 14px;display:none;">✏️ Edit</button>` : ""}
       </div>
-      ${ev.description ? `<hr id="ev-desc-rule" style="border:none;margin:16px 0 0;"><p class="description" id="ev-description">${_descHTML(ev.description)}</p>` : ""}
+      ${(ev.description || ev.detailImageUrl) ? `${ev.description ? `<hr id="ev-desc-rule" style="border:none;margin:16px 0 0;">` : ""}<p class="description${ev.detailImageUrl ? " has-fig" : ""}" id="ev-description">${(function(){ var d = ev.description || ""; var fig = ev.detailImageUrl ? `<span class="detail-fig"><img class="detail-img" src="${esc(ev.detailImageUrl)}" alt="" role="button" tabindex="0" onclick="this.parentNode.classList.add('open')" onkeydown="if(event.key==='Enter'||event.key===' '){this.parentNode.classList.add('open');event.preventDefault();}" onerror="this.parentNode.style.display='none'"><span class="detail-hint">Tap to see the whole image</span><button type="button" class="btn btn-outline detail-close" onclick="this.parentNode.classList.remove('open')">Close</button></span>` : ""; var m = d.match(/^([\s\S]*\n[ \t]*\n)([^\n][\s\S]*)$/); return m ? _descHTML(m[1]) + fig + _descHTML(m[2]) : fig + _descHTML(d); })()}</p>` : ""}
       <hr style="border:none;margin:18px 0 0;">
       <div id="cw-seen-slot"></div>
       ${(!(ev.categories && ev.categories.length) && String(ev.keywords || "").split(",").some(function (x) { return x.trim().toLowerCase() === "life event"; })) ? '<div style="display:flex;justify-content:flex-end;margin-bottom:8px;"><span style="display:inline-block;background:#fff;border:1.5px solid #1b6896;color:#1b6896;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;white-space:nowrap;">Life event</span></div>' : ""}
@@ -1576,6 +1583,7 @@ function render(ev) {
   const _setMeta = (id, val) => { const el = document.getElementById(id); if(el) el.setAttribute("content", val||""); };
   _setMeta("meta-description", _metaDesc);
   _setMeta("og-title", ev.title||"");
+  try { var _rb = document.querySelector('meta[name="robots"]'); if (ev.isPrivate) { if (!_rb) { _rb = document.createElement("meta"); _rb.name = "robots"; document.head.appendChild(_rb); } _rb.content = "noindex, nofollow"; } else if (_rb) { _rb.remove(); } } catch (e) {}
   _setMeta("og-description", _metaDesc);
   _setMeta("og-image", ev.imageUrl||"");
   _setMeta("og-url", window.location.href);
@@ -2612,6 +2620,7 @@ function showError(msg) {
       + '<div style="margin-top:14px;"><a class="btn btn-primary" href="/signin/?next=' + encodeURIComponent(_back) + '" style="display:inline-flex;align-items:center;justify-content:center;background:#1F699E;border:1.5px solid #1F699E;color:#fff;font-weight:700;font-size:15px;padding:10px 24px;border-radius:20px;text-decoration:none;">Sign in</a></div></div>';
     return;
   }
+  if (msg === "This event was deleted.") { try { document.querySelectorAll(".cw-rl-rail").forEach(function (r) { r.remove(); }); } catch (e) {} }
   document.getElementById("card").innerHTML = `<div class="error">${esc(msg)}</div>`;
 }
 
@@ -4080,6 +4089,7 @@ async function init() {
             const oneRes = await fetch(GS_URL + "?action=getEventById&id=" + encodeURIComponent(id) + "&appearId=" + encodeURIComponent(_me) + "&nocache=1&t=" + Date.now(), _oneAc ? { signal: _oneAc.signal } : undefined);
             const one = await oneRes.json();
             if (_oneCap) clearTimeout(_oneCap);
+            if (one && one.event && one.event.row && String(one.event.row.id) === id && String(one.event.row.archived).toLowerCase() === "true") { _keptGone(); try { sessionStorage.removeItem("cw-ev-fresh"); } catch (x) {} showError("This event was deleted."); return; }
             if (one && one.event && one.event.row && String(one.event.row.id) === id) { ev = toEv(one.event.row); _rowRaw = one.event.row; window._evOneGot = { id: id, me: _me, d: one, at: Date.now() }; }
             else if (one && one.signinNeeded) { _signinLapsed = true; }
             else if (!one || one.status === "error" || (!one.event && one.found !== false)) { _oneFailed = true; }

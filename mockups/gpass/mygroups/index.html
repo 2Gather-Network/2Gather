@@ -185,6 +185,8 @@
   .frow{display:flex;flex-wrap:wrap;gap:8px;}
   .chip{background:#fff;color:#1A2E42;border:1.5px solid #DDE4EE;border-radius:24px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .chip.on{background:#1F699E;border-color:#1F699E;color:#fff;}
+  #rail-seg .chip{display:inline-flex;align-items:center;gap:6px;}
+  #rail-seg .chip svg{flex:none;}
   .chip:focus-visible,.fbtn:focus-visible{outline:2px solid #1F699E;outline-offset:2px;}
   .layout.inv-on #rail .railtools{display:flex !important;justify-content:flex-end;}
   .layout.inv-on #rail .find,.layout.inv-on #rail .swrap{display:none;}
@@ -241,10 +243,10 @@
       </div>
       <div id="filter-panel" class="fpanel" style="display:none;">
         <div class="frow" id="rail-seg">
-          <button type="button" class="chip on" id="seg-all">All my groups</button>
-          <button type="button" class="chip" id="seg-member">Groups joined</button>
-          <button type="button" class="chip" id="seg-hosted">Groups hosted</button>
-          <button type="button" class="chip" id="seg-starred">Starred groups</button>
+          <button type="button" class="chip on" id="seg-all"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.5 2.7-5.5 6-5.5s6 2 6 5.5M16 5.5a3 3 0 0 1 0 5.8M18 14.8c1.9.7 3 2.5 3 5.2"/></svg>All my groups</button>
+          <button type="button" class="chip" id="seg-member"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8.5" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/></svg>Groups joined</button>
+          <button type="button" class="chip" id="seg-hosted"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-1a5 5 0 0 1 10 0v1"/><circle cx="7" cy="9" r="3"/><path d="M16 4v17"/><path d="M16 4h5l-1.5 2.5L21 9h-5"/></svg>Groups hosted</button>
+          <button type="button" class="chip" id="seg-starred"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/></svg>Starred groups</button>
         </div>
         <p id="sort-now" style="font-size:12px;color:#6B7686;line-height:1.55;margin:6px 0 0;"></p>
       </div>
@@ -918,6 +920,7 @@
     if (_PANE_RE.test(_savedPane || '')) { _pane = _savedPane; }
     if (_PANE_RE.test(_savedPane || '') || _savedPane === 'invites') { _hadSaved = _savedPane; }
   } catch (e) {}
+  if (/[?&]show=hosted(&|$)/.test(location.search)) { _pane = 'hosted'; }
   var _paneBefore = _pane;
   if (_invAsked) { showInvites(true); } else { invTab(); }
   loadInvites();
