@@ -873,11 +873,27 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function nday(v) { var t = new Date(v); return (t.getMonth() + 1) + '/' + t.getDate() + '/' + String(t.getFullYear()).slice(-2); }
   function dday(v) { var t = new Date(v); if (!v || isNaN(t.getTime())) return ''; return (t.getMonth() + 1) + '/' + t.getDate() + '/' + t.getFullYear(); }
   var FACE = {};
-  function face(code) {
-    if (!FACE[code]) {
-      FACE[code] = { photo: '', name: '' };
-      fetch(GS_URL + '?action=publicProfile&p=' + encodeURIComponent(code), { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.found && d.data) { FACE[code] = { photo: String(d.data.photo || ''), name: String(d.data.name || '') }; if (S.screen === 'mine' || S.screen === 'manage') draw(); } }).catch(function () {});
+  function faceFill(code) {
+    var f = FACE[code]; if (!f || !f.photo || !/^https:\/\//i.test(f.photo)) { return; }
+    var all = document.querySelectorAll('.sm-who[data-face]');
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].getAttribute('data-face') !== code) { continue; }
+      var cur = all[i].querySelector('.mp-photo');
+      if (cur && !cur.querySelector('img')) { var tmp = document.createElement('div'); tmp.innerHTML = photo(f.name, f.photo, false); if (tmp.firstChild) { all[i].replaceChild(tmp.firstChild, cur); } }
     }
+  }
+  var FACE_TRY = {};
+  function faceAsk(code) {
+    FACE_TRY[code] = (FACE_TRY[code] || 0) + 1;
+    var again = function () { if (FACE_TRY[code] < 4) { setTimeout(function () { faceAsk(code); }, FACE_TRY[code] * 2500); } };
+    fetch(GS_URL + '?action=publicProfile&p=' + encodeURIComponent(code) + (FACE_TRY[code] > 1 ? '&t=' + Date.now() : ''), { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.found && d.data && String(d.data.photo || '').trim()) { FACE[code] = { photo: String(d.data.photo || ''), name: String(d.data.name || '') }; faceFill(code); if (S.screen === 'mine' || S.screen === 'manage') draw(); }
+      else if (d && d.found && d.data) { FACE[code] = { photo: '', name: String(d.data.name || '') }; }
+      else { again(); }
+    }).catch(again);
+  }
+  function face(code) {
+    if (!FACE[code]) { FACE[code] = { photo: '', name: '' }; faceAsk(code); }
     return FACE[code].photo;
   }
   function shareCard(p, counts, full) {
@@ -894,7 +910,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       if (full && posted) lines.push('<b>Published:</b> ' + esc(posted));
       var down = p.dir === 'Needed', ic = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (down ? '<path d="M4 12v8h16v-8"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/>' : '<path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/>') + '</svg>';
       var some2 = p.via === 'someone', code = some2 ? String(p.viaFor || '') : myCode(), nm2 = some2 ? String(p.viaName || '') : String((FACE[code] || {}).name || '');
-      var who = '<div class="sm-who">' + photo(nm2, (some2 && p.viaPhoto) || (code ? face(code) : ''), some2 && !p.viaName) + (some2 ? '<span class="sm-nm">' + (nm2 ? esc(nm2) + '<i>Private to me</i>' : 'Private to me') + '</span>' : '') + '</div>';
+      var who = '<div class="sm-who"' + (code && !(some2 && (p.viaPhoto || !p.viaName)) ? ' data-face="' + esc(code) + '"' : '') + '>' + photo(nm2, (some2 && p.viaPhoto) || (code ? face(code) : ''), some2 && !p.viaName) + (some2 ? '<span class="sm-nm">' + (nm2 ? esc(nm2) + '<i>Private to me</i>' : 'Private to me') + '</span>' : '') + '</div>';
       return who + '<div class="aof"><div class="scard" style="margin:0"><span class="ico">' + ic + '</span><p>' + lines.join('<br>') + '</p></div></div>' + (counts && p.status === 'draft' ? '<div class="sm-foot"><p class="sm-ct"><span class="cw-savestat">Not published. No one sees it until you publish it.</span></p></div>' : '') + (counts && p.status !== 'draft' && p.status !== 'archived-draft' ? '<div class="sm-foot"><p class="sm-ct"><b>People interested:</b> ' + (p.responses ? esc(p.responses) : 'None yet') + '</p><p class="sm-ct"><b>Questions:</b> ' + (p.questions ? esc(p.questions) : 'None yet') + '</p>' + (posted ? '<p class="sm-ct">Published ' + esc(nday(p.createdAt)) + '</p>' : '') + '</div>' : '');
   }
   function otwCard() {
