@@ -68,7 +68,7 @@
     wait:function(on){ try{ document.documentElement.classList.toggle('cw-pc-wait',!!on); }catch(e){} }
   };
   var F=window.fetch;
-  if(F){ window.fetch=function(u){ try{ var s=String((u&&u.url)||u||''); if(/[?&]action=(save|set|add|remove|delete|update|hide|show|report|legacyKeywordsAnswer)/i.test(s)) dropAll(); }catch(e){} return F.apply(this,arguments); }; }
+  if(F){ window.fetch=function(u){ try{ var s=String((u&&u.url)||u||''); if(/[?&]action=(save|set(?!Online)|add|remove|delete|update|hide|show|report|legacyKeywordsAnswer)/i.test(s)) dropAll(); }catch(e){} return F.apply(this,arguments); }; }
   document.addEventListener('click',function(e){
     var t=e.target; if(!t||!t.closest||t.closest('a[href]')) return;
     var ok=t.closest('.v2-ok');
