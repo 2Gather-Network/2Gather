@@ -501,7 +501,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function hideSw() {
     if (!S.mm || !S.mm.findMe) return '';
     var on = S.mm.findMe === 'on';
-    return '<div class="ntf"><div class="sw"><span class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" data-act="findme"></span><span>Matching with anyone on</span></div></div>';
+    return '<div class="ntf"><div class="sw"><span class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" data-act="findme"></span><span style="padding-right:14px">Matching with anyone on</span></div></div>';
   }
   function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div>' + notif() + hideSw() + '</div>'; }
   function mountFilters() {
@@ -713,8 +713,10 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
     if (none) return out + (waiting ? '' : '<p class="cw-statement">No matches or people in common yet.</p>');
     var shownN = Math.min(S.pageN || 12, list.length);
-    out += '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
+    var ucl = '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
+    out += ucl;
     out += list.length ? '<div class="mm-grid">' + list.slice(0, shownN).map(function (r) { return r.html; }).join('') + '</div>' : q ? '<p class="mp-sub" style="padding:20px 0">No matches for "' + esc(q) + '".</p>' : '<p class="mp-sub" style="padding:20px 0">No one matches these filters.</p>';
+    if (list.length) out += ucl;
     if ((TB === 'new' || TB === 'all') && d.findMe === 'on' && S.mma && S.mma.dayFull) out += '<p class="cw-fhelp">That\u2019s everyone for today. More people tomorrow.</p>';
     return out;
   }
