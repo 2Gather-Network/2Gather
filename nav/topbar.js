@@ -694,7 +694,7 @@
     document.body.insertBefore(el, document.body.firstChild);
     document.documentElement.className += ' cwtb-drawn';
 
-    if (!atDoor && me() && !_tkExpired) {
+    if (!atDoor && onAppear() && me() && !_tkExpired) {
       try {
         var _ts = document.querySelector('script[src*="nav/topbar.js"]');
         if (_ts && !window.CW_ONLINE_SWITCH) {
