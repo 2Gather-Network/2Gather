@@ -1651,7 +1651,8 @@ function pick(el, key){
       if (best.kind === 'theyRelateYouNeed') best.kind = 'relate_' + best.tok.aKind;
       else if (best.kind === 'youRelateTheyNeed') best.kind = 'yrelate_' + best.tok.aKind;
       else if (best.kind === 'shared') {
-        best.kind = (best.tok.aKind === best.tok.bKind) ? ('shared_' + best.tok.aKind) : 'shared_mixed';
+        var _ak = best.tok.aKind, _bk = best.tok.bKind;
+        best.kind = (_ak === _bk) ? ('shared_' + _ak) : (((_ak === 'enjoy' || _bk === 'enjoy') && _ak !== 'value' && _bk !== 'value') ? 'shared_enjoy' : 'shared_mixed');
       }
       var key = best.kind + '::' + best.topic.toLowerCase();
       if (!cards[key]) cards[key] = { kind: best.kind, topic: best.topic, people: [] };
@@ -1685,7 +1686,7 @@ function pick(el, key){
       var d = _meNeedDetails[String(card.topic).toLowerCase()];
       if (d) topicText = card.topic + ': ' + d;
     }
-    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-kind="' + card.kind + '" data-tok="' + _escHtml(JSON.stringify(card.people[0].shared||[])) + '" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
+    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
     if (card.kind === 'shared_enjoy' && n === 1) return 'You both enjoy <b>' + _tl + '</b>';
     return lbl.body.replace('{t}', _tl).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
   }
