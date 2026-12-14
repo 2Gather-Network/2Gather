@@ -169,6 +169,10 @@
   #cview .cv-ei{font-size:13px;line-height:1.5;}
   #cview .cv-v{font-size:13px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;}
   #cview .cv-v a{color:var(--brand);}
+  #cview .cv-rm{display:flex;justify-content:flex-end;margin-top:22px;}
+  #cview .cv-rm button.cv-rml{background:none;border:0;padding:0;font-family:inherit;font-size:12px;color:#1F699E;cursor:pointer;}
+  #cview .cv-rmc{margin-top:10px;border:1.5px solid #C9DFF3;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;}
+  #cview .cv-rmc .actions-row{justify-content:flex-end;margin-top:10px;}
   #cview .cv-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;}
   #cview .cv-added{font-size:13px;color:var(--soft);line-height:1.5;}
   @media(min-width:700px){#cview .cv-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;}}
@@ -723,7 +727,7 @@
   var HOW_DONE = ['Text', 'Call', 'Email'];
   var RT_IDEAS = ['Potential team', 'Potential client', 'To be served', 'Partner'];
   var MSG_API = 'https://cw-messages.jessieupp.workers.dev';
-  var SOURCE_WORD = { message: 'Messaged', bookmark: 'Bookmarked', eventInvite: 'Event invite', connect: 'Connected', card: 'Business card', event: 'Invited to host' };
+  var SOURCE_WORD = { message: 'Messaged', bookmark: 'Bookmarked', eventInvite: 'Event invite', connect: 'Connected', card: 'Business card', event: 'Invited to host', group: 'Group' };
   var CF = { ev: [], grp: [], tags: [], l: [], arch: false };
   var CFN = { ev: 'From my events', grp: 'From my groups', tags: 'Tags', l: 'How they landed here' };
   var PASTEV = [], CARRIED = {}, EVNOTES = [], SHARED = [];
@@ -809,6 +813,7 @@
     if (isHostInvite(c)) { return fn + ' appeared here when I extended an invite to host ' + (t || 'an event') + on; }
     if (c.sourceKind === 'bookmark') { return fn + ' appeared when I bookmarked them' + (t ? ' at ' + t : '') + on; }
     if (c.sourceKind === 'eventInvite') { return fn + ' appeared when I invited them to ' + (t || 'an event') + on; }
+    if (c.sourceKind === 'group') { return fn + ' appeared when we shared a group' + on; }
     if (c.sourceKind === 'match') { return fn + ' appeared when we matched' + on; }
     if (c.sourceKind === 'appreciation') { return fn + ' appeared when we exchanged appreciation' + on; }
     if (c.sourceKind === 'introducer') { return fn + ' appeared when I introduced them to someone' + on; }
@@ -2120,6 +2125,27 @@
     sec('Relationship', [one('Priority', c.priority), one('Status', c.status), one('Relationship type', c.relationshipType), gRel && gRel.name ? F('Group', link('https://2appear.network/group/?id=' + encodeURIComponent(c.groupId), gRel.name)) : null], true);
     sec('Follow up', [one('How I follow up', String(c.followUpHow || '').split('|').filter(Boolean).join(', ')), one('Notes', c.notes), one('What they asked for', c.askedFor), has(lc) ? F('Last contacted', longDate(lc) || String(lc)) : null, has(c.remindOn) ? F('Remind me to reach out on', longDate(c.remindOn) || String(c.remindOn)) : null, tgn], true);
     if (faSec) { box.appendChild(faSec); }
+    if (c.person && !bmViewing()) {
+      var rmRow = el('div', 'cv-rm'), rmLink = el('button', 'cv-rml', 'Remove from My people'); rmLink.type = 'button'; rmRow.appendChild(rmLink); box.appendChild(rmRow);
+      var rmBox = el('div', 'cv-rmc'); rmBox.hidden = true; rmBox.appendChild(el('div', '', 'This will delete all engagement and remove access to each other\'s contact information.'));
+      var rmActs = el('div', 'actions-row'), rmKeep = el('button', 'btn ghost', 'Keep'), rmGo = el('button', 'btn', 'Remove'), rmOut = el('span', 'note'); rmKeep.type = 'button'; rmGo.type = 'button';
+      rmActs.appendChild(rmOut); rmActs.appendChild(rmKeep); rmActs.appendChild(rmGo); rmBox.appendChild(rmActs); box.appendChild(rmBox);
+      rmLink.onclick = function () { rmBox.hidden = false; rmRow.hidden = true; rmOut.textContent = ''; };
+      rmKeep.onclick = function () { rmBox.hidden = true; rmRow.hidden = false; };
+      rmGo.onclick = function () {
+        if (rmGo.disabled) { return; }
+        rmGo.disabled = true; rmKeep.disabled = true; rmOut.textContent = 'Updating...';
+        var code = String(c.person);
+        send('removeFromMyPeople57b', { toCode: code }).then(function (d) {
+          if (!d || d.status !== 'ok') { throw new Error('no'); }
+          var gone = function (x) { return String(x && (x.person || x.code) || '') === code; };
+          ALL = ALL.filter(function (x) { return !gone(x); });
+          Object.keys(TABS || {}).forEach(function (k) { if (Array.isArray(TABS[k])) { TABS[k] = TABS[k].filter(function (x) { return !gone(x); }); } });
+          delete BMCODE[code]; BMARKS = BMARKS.filter(function (x) { return String(x.code || '') !== code; }); bmSave();
+          VIEWING = null; onlyPanel(''); $('tools').hidden = !ALL.length; draw();
+        }).catch(function () { rmGo.disabled = false; rmKeep.disabled = false; rmOut.style.color = 'var(--bad)'; rmOut.textContent = 'That did not save. Check your connection and try again.'; });
+      };
+    }
     onlyPanel('cview');
   }
   function personAddr(code, act) { return String(location.pathname).replace(/\/people\/.*$/, '') + '/people/' + encodeURIComponent(String(code || '').toLowerCase()) + '/' + act; }
