@@ -228,7 +228,7 @@
   .v2card .v2-addwrap{position:relative;flex-shrink:0;}
   .v2card .v2-g2 > .v2-addwrap{grid-column:1/-1;margin:0;display:flex;justify-content:flex-end;}
   .v2card .v2-g2 > .v2-addwrap .v2-addmenu{left:auto;right:0;top:40px;}
-  .v2card .v2-add{background:#1F699E;color:#fff;border:0;border-radius:18px;padding:0 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;height:32px;box-sizing:border-box;white-space:nowrap;}
+  .v2card .v2-add{background:#1F699E;color:#fff;border:0;border-radius:12px;padding:0 12px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;height:32px;box-sizing:border-box;white-space:nowrap;}
   .v2card .v2-add:hover{background:#17557F;}
   .v2card .v2-addmenu{position:absolute;right:0;top:50px;z-index:5;min-width:300px;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px 4px;box-shadow:0 8px 24px rgba(26,46,66,.12);}
   .v2card .v2-addmenu[hidden]{display:none;}
@@ -2133,7 +2133,7 @@
         : ''); })())
       +'<div class="pv-q4">'
       +pvSection("What I'm seeking",0,seeking,pvSaid('need',_pillsNeeds))
-      +pvSection('What I can do',2,'',window.cwOfferStrip(_offerObjs, _skillObjs, window.cwSkPhoto(_profilePhoto, _profileName))+(function(){ var f=pvWrap(WORK_SKILLS.map(function(w){ return pvTag(w,{cats:pvCats(w),noSub:true}); }).join(''), ''); return f?'<div class="pv-focus"><div class="pv-grp-h">Focus of work</div>'+f+'</div>':''; })()+pvGrp('Working methods',methods)+pvGrp('Skills',skills)+pvSaid('skills',_pillsSkills)+pvWrap(_oppWrap(GIG_WORK.map(function(w){ return {w:w,g:1}; }).concat(OPPORTUNITIES.map(function(w){ return {w:w,g:0}; })),function(o){ return pvTag(o.w,{cats:pvCats(o.w),noSub:true,cls:(o.g?'pv-gig':'')}); }), 'Open to opportunities'))
+      +pvSection('What I can do',2,'',window.cwOfferStrip(_offerObjs, _skillObjs, window.cwSkPhoto(_profilePhoto, _profileName))+(function(){ var f=pvWrap(WORK_SKILLS.map(function(w){ return pvTag(w,{cats:pvCats(w),noSub:true}); }).join(''), ''); return f?'<div class="pv-focus"><div class="pv-grp-h">Focus of work</div>'+f+'</div>':''; })()+pvGrp('Working methods',methods)+pvGrp('Skills',skills)+pvSaid('skills',_pillsSkills)+pvWrap(_oppWrap(GIG_WORK.map(function(w){ return {w:w,g:1}; }).concat(OPPORTUNITIES.map(function(w){ return {w:w,g:0}; })),function(o){ return pvTag(o.w,{cats:pvCats(o.w),noSub:true,cls:(o.g?'pv-gig':'')}); }), 'Open to work opportunities'))
       +pvSection('What I enjoy',1,enjoy,pvSaid('enjoy',_pillsEnjoy)+expr)
       +pvSection('What I care about',3,'',vals+doms+purposeHtml+pvSaid('values',_noCats(VALUES_ADDED,function(x){return x.t;}).map(function(x){return x.t;}).concat(_noCats(DOMAINS_ADDED,function(x){return x.t;}).map(function(x){return x.t;}),WORK_VALUES_ADDED||[])))
       +'</div>'
@@ -2163,7 +2163,7 @@
 
       +pvSection("What I'm seeking",0,seeking,pvSaid('need',_pillsNeeds))
       +pvSection('What I enjoy',1,enjoy,pvSaid('enjoy',_pillsEnjoy)+expr)
-      +pvSection('My offerings',2,'',methodsO+skillsO+pvSaid('skills',_pillsSkills)+pvWrap(WORK_SKILLS.map(function(w){ return pvTag(w); }).join(''), 'My focus for work')+pvWrap(GIG_WORK.map(function(w){ return pvTag(w); }).join(''))+pvWrap(_oppWrap(OPPORTUNITIES.map(function(w){ return {w:w}; }),function(o){ return pvTag(o.w); }), 'Open to opportunities')+pvWrap(_hTags('space'),"A space I'm offering")+pvWrap(_hTags('thing'),"Something I'm offering"))
+      +pvSection('My offerings',2,'',methodsO+skillsO+pvSaid('skills',_pillsSkills)+pvWrap(WORK_SKILLS.map(function(w){ return pvTag(w); }).join(''), 'My focus for work')+pvWrap(GIG_WORK.map(function(w){ return pvTag(w); }).join(''))+pvWrap(_oppWrap(OPPORTUNITIES.map(function(w){ return {w:w}; }),function(o){ return pvTag(o.w); }), 'Open to work opportunities')+pvWrap(_hTags('space'),"A space I'm offering")+pvWrap(_hTags('thing'),"Something I'm offering"))
       +pvSection('What I care about',3,'',vals+doms+purposeHtml+pvSaid('values',_noCats(VALUES_ADDED,function(x){return x.t;}).map(function(x){return x.t;}).concat(_noCats(DOMAINS_ADDED,function(x){return x.t;}).map(function(x){return x.t;}),WORK_VALUES_ADDED||[])))
       +'</div>';
     }
@@ -3501,11 +3501,11 @@
   var _HDR1=!/[?&]hdr=0(&|$)/.test(String(window.CW_Q0||location.search||''));
     var openTo=window._cwOppWrap((d.openToWork||[]).filter(Boolean).map(function(t){ return {w:t}; }),function(o){ return tag(o.w); });
     var focusHtml=d.workFocus&&d.workFocus.length?'<div class="pv-focus">'+wrap(tags(d.workFocus),'')+'</div>':'';
-    var havesInner=wrap(openTo,'Open to opportunities');
+    var havesInner=wrap(openTo,'Open to work opportunities');
     var offerStrip=window.cwOfferStrip((d.offerings||[]).map(function(o){ var t=(o&&typeof o==='object')?(o.text||o.t||o.name||''):o; return t?{n:_capFirstV(t),s:'Thing'}:null; }),(d.skills||[]).map(function(x){ var t=String((x&&typeof x==='object')?(x.text||x.t||x.name||''):x).split(':')[0].trim(); return t?{n:_capFirstV(t),s:''}:null; }),window.cwSkPhoto(d.photo||d.photoUrl||'',nm));
     var skillsO=tags((d.skills||[]).concat(d.languages||[]));
     var havesO=tags(d.offerings);
-    var havesInnerO=wrap(tags(d.workFocus),'My focus for work')+wrap(havesO,'')+wrap(openTo,'Open to opportunities');
+    var havesInnerO=wrap(tags(d.workFocus),'My focus for work')+wrap(havesO,'')+wrap(openTo,'Open to work opportunities');
     if(_PVQ){
     pv.innerHTML=_trailHTML(nm)+'<div class="pv-card">'
       +(_HDR1
@@ -3836,7 +3836,7 @@
       if(isSk){
         chips.introValues.style.display='none'; chips.introSkills.style.display='none';
         wk0=wk=!isAdd&&t.classList.contains('pv-focus-tag');
-        wkB=el('button','v2-qe-chip v2-qe-move','Move to Open to opportunities'); wkB.type='button';
+        wkB=el('button','v2-qe-chip v2-qe-move','Move to Open to work opportunities'); wkB.type='button';
         var pW=function(){ wkB.setAttribute('aria-pressed',wk?'true':'false'); }; pW();
         wkB.onclick=function(){ wk=!wk; pW(); say(''); refresh(); };
         var wr=el('div','v2-qe-lv'); wr.appendChild(wkB); f.insertBefore(wr,lvlWrap);
@@ -4031,7 +4031,7 @@
       var supIn=el('div','v2-qe-grp'); supBox.appendChild(supIn);
       draws.push(skPick(supIn,SK_SUP.map(function(g){ return g[0]; }),supG,{label:'Support',show:SUPW,on:function(){ T.sup=1; refresh(); }}));
       var supBoxes={}; SK_SUP.forEach(function(g){ var b=el('div','v2-qe-grp v2-qe-sub'); b.appendChild(el('div','v2-sk-q',SUPW[g[0]]||g[0])); draws.push(skPick(b,g[1],supL[g[0]],{other:1,label:g[0],on:function(){ T.sup=1; }})); supIn.appendChild(b); supBoxes[g[0]]=b; });
-      R.appendChild(el('div','v2-sk-rh','Open to opportunities'));
+      R.appendChild(el('div','v2-sk-rh','Open to work opportunities'));
       var rPill=el('div','v2-sk-rpill',''); R.appendChild(rPill); lab(rPill,function(){ return nameNow()||'This skill'; });
       R.appendChild(gBox);
       skQ(R,'What kind?');
@@ -4190,7 +4190,7 @@
     {k:'c',label:'Get to know me',secs:['What I enjoy','What I care about'],appr:true,sz:20,ico:'<path d="M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z"/>'},
     {k:'d',label:'Contact me',secs:[],contact:true,ico:'<path d="M12 20h9"/><path d="M4 5h16v11H9l-5 4z"/>'},
     {k:'b',label:'Grow together',secs:["What I'm seeking","What I'm offering"],multi:true,up:1,ico:'<path d="M14 22.5Q10.5 18.5 12 13" fill="none" stroke="#6FA83A" stroke-width="2.2" stroke-linecap="round"/><path transform="rotate(-30 12 13)" d="M12 13C12 8 8 5 3 5c0 5 3 8 9 8z" fill="#58A03C" stroke="none"/><path transform="rotate(-5 12 14)" d="M12 14c0-5 4-9 10-9 0 6-4 9-10 9z" fill="#7FC241" stroke="none"/>'},
-    {k:'a',label:'Work together',secs:['What I can do','Open to opportunities','My offerings'],sz:23,sw:2.2,ico:'<rect x="2.5" y="13.5" width="9" height="7"/><rect x="12.5" y="13.5" width="9" height="7"/><rect x="7.5" y="6" width="9" height="7"/>'},
+    {k:'a',label:'Work together',secs:['What I can do','Open to work opportunities','My offerings'],sz:23,sw:2.2,ico:'<rect x="2.5" y="13.5" width="9" height="7"/><rect x="12.5" y="13.5" width="9" height="7"/><rect x="7.5" y="6" width="9" height="7"/>'},
   ];
   var cur=(function(){ try{ return new URLSearchParams(window.CW_Q0!==undefined?window.CW_Q0:location.search).get('tab')==='work'?'a':(new URLSearchParams(window.CW_Q0!==undefined?window.CW_Q0:location.search).get('tab')==='contact'?'d':'c'); }catch(e){ return 'c'; } })();
   function el(tag,cls,txt){ var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -4210,7 +4210,7 @@
     (function(){
       var can=secs['What I can do']||secs['My offerings']; if(!can) return;
       var strip=can.querySelector('.pv-sk'), seg=can.querySelector('.pv-sk-seg'), cnt=can.querySelector('.pv-sk-n'), opp=null, oppH=null;
-      can.querySelectorAll('.pv-sub-h').forEach(function(h){ if(/^Open to opportunities$/i.test(String(h.textContent||'').trim())){ oppH=h; opp=h.nextElementSibling; } });
+      can.querySelectorAll('.pv-sub-h').forEach(function(h){ if(/^Open to work opportunities$/i.test(String(h.textContent||'').trim())){ oppH=h; opp=h.nextElementSibling; } });
       if(!strip&&!oppH) return;
       var sec=el('div','pv-section v2-offer'), hd=el('div','pv-section-header'); hd.appendChild(el('div','pv-section-label',"What I'm offering")); sec.appendChild(hd);
       if(strip){
@@ -4220,7 +4220,7 @@
         if(skC&&skC.children.length){ skC.removeAttribute('hidden'); window._v3Skills={h:el('div','pv-sub-h','Skills'),c:skC}; }
       }
 
-      if(oppH){ var ob3=el('div','pv-section v2-offer3'); var hd3=el('div','pv-section-header'); hd3.appendChild(el('div','pv-section-label','Open to opportunities')); ob3.appendChild(hd3); if(opp&&!opp.classList.contains('pv-sub-h')) ob3.appendChild(opp); secs['Open to opportunities']=ob3; if(oppH.parentNode) oppH.parentNode.removeChild(oppH); }
+      if(oppH){ var ob3=el('div','pv-section v2-offer3'); var hd3=el('div','pv-section-header'); hd3.appendChild(el('div','pv-section-label','Open to work opportunities')); ob3.appendChild(hd3); if(opp&&!opp.classList.contains('pv-sub-h')) ob3.appendChild(opp); secs['Open to work opportunities']=ob3; if(oppH.parentNode) oppH.parentNode.removeChild(oppH); }
       secs["What I'm offering"]=sec;
       if(seg&&seg.parentNode){ seg.parentNode.removeChild(seg); }
     })();
@@ -4274,7 +4274,7 @@
     } }catch(e){}
     try{ (function(){
       var sect=function(n){ return [].slice.call(card.querySelectorAll('.v2-box .pv-section')).filter(function(x){ var l=x.querySelector('.pv-section-label'); return l&&String(l.textContent||'').trim()===n; })[0]; };
-      var opp=sect('Open to opportunities'); if(!opp) return;
+      var opp=sect('Open to work opportunities'); if(!opp) return;
       var word=function(t){ var b=t.querySelector('.pv-t b'); return String(b?b.textContent:'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}️]/gu,'').trim(); };
       var OFFER={'mentor':1,'advisor':1,'board member':1,'tutor':1,'volunteer':1,'host a job shadow':1};
       var off=sect("What I'm offering");
@@ -4299,7 +4299,7 @@
       var square=function(){ [].slice.call(opp.querySelectorAll('.pv-tags .pv-tag:not(.v2-qe-open):not(.v2-qe-new)')).forEach(function(t){ var h=t.querySelector('.pv-t'); if(!h||h.querySelector('.v2-sqsub')) return; var n=h.querySelector('.v2-pw')||h.querySelector('b'); var nm=String(n?n.textContent:'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F\u200D]/gu,'').trim(); if(!nm) return; var cats=[]; try{ cats=window.cwPvCats?window.cwPvCats(nm):[]; }catch(e){} var lv=(window._cwLv||{})[nm.toLowerCase()]||''; var line=[cats.join(', '),lv].filter(Boolean).join(' \u00B7 '); if(line) h.appendChild(el('span','v2-sqsub',line)); }); };
       square(); setTimeout(square,1500); setTimeout(square,4000); try{ new MutationObserver(square).observe(opp,{childList:true,subtree:true}); }catch(e){}
     })(); }catch(e){}
-    try{ card.querySelectorAll('.v2-box .pv-section').forEach(function(sec){ var lb=sec.querySelector('.pv-section-label'); if(!lb) return; var title=String(lb.textContent||'').trim(); if(title==="What I'm offering"||title==='Open to opportunities'||title==='My skills'||title==='Appreciation') return; var tags=[].slice.call(sec.querySelectorAll('.pv-tags .pv-tag, .pv-tags .pv-sk-chip')).filter(function(t){ return !t.closest('.v2-threecares'); }); if(!tags.length) return; var hd=sec.querySelector('.pv-section-header')||lb.parentNode; var old=hd.querySelector('.pv-countlink, .pv-count'); var unit='items'; if(old){ var mm=String(old.textContent||'').trim().match(/^\d+\s+(.+)$/); if(mm) unit=mm[1]; } if(title==='Open to opportunities') unit='opportunities'; if(title==='What I can do') unit='skills'; if(title==='My cares') unit='cares'; if(title==='Focused sectors') unit='sectors'; if(title==='What people can count on from me') unit='values'; var n=tags.length; if(title==='What I can do'){ var msb=document.querySelector('.v2card .v2-offer2 .v2-countbtn'); if(msb) msb.textContent=n+(n===1?' skill':' skills'); } var cnt; var lim=(title==='What I can do')?12+tags.slice(0,12).filter(function(t){ return t.classList.contains('pv-langcard'); }).length:6; if(n>lim){ tags.slice(lim).forEach(function(t){ t.hidden=true; t.setAttribute('data-v2more','1'); }); cnt=el('button','v2-countbtn',n+' '+unit); cnt.type='button'; cnt.setAttribute('aria-expanded','false'); cnt.onclick=function(){ var open=cnt.getAttribute('aria-expanded')!=='true'; sec.querySelectorAll('[data-v2more]').forEach(function(t){ t.hidden=!open; }); cnt.setAttribute('aria-expanded',open?'true':'false'); cnt.textContent=open?'Show fewer':n+' '+unit; }; } else if(title==='What I can do'){ cnt=el('a','v2-countbtn',n+' '+unit); cnt.href='/ikigai/skills'; cnt.target='_blank'; cnt.rel='noopener noreferrer'; cnt.title='See all your skills, in a new tab'; if(card.querySelector('#pv-edit-profile,.v2-addwrap')){ cnt.removeAttribute('target'); cnt.title='See all your skills'; cnt.addEventListener('click',function(e){ if(!window._cwOpenIe||(window.CW&&CW.me&&CW.me().viewing)) return; e.preventDefault(); window._cwOpenIe(sec,'skills','','gp-intro-introSkills'); }); } } else { cnt=el('span','v2-countplain',n+' '+unit); } if(old&&old.parentNode){ old.parentNode.replaceChild(cnt,old); } else { var pen=hd.querySelector('.v2-secpen'); hd.insertBefore(cnt,pen||null); } cnt.style.marginLeft='auto'; }); }catch(e){}
+    try{ card.querySelectorAll('.v2-box .pv-section').forEach(function(sec){ var lb=sec.querySelector('.pv-section-label'); if(!lb) return; var title=String(lb.textContent||'').trim(); if(title==="What I'm offering"||title==='Open to work opportunities'||title==='My skills'||title==='Appreciation') return; var tags=[].slice.call(sec.querySelectorAll('.pv-tags .pv-tag, .pv-tags .pv-sk-chip')).filter(function(t){ return !t.closest('.v2-threecares'); }); if(!tags.length) return; var hd=sec.querySelector('.pv-section-header')||lb.parentNode; var old=hd.querySelector('.pv-countlink, .pv-count'); var unit='items'; if(old){ var mm=String(old.textContent||'').trim().match(/^\d+\s+(.+)$/); if(mm) unit=mm[1]; } if(title==='Open to work opportunities') unit='opportunities'; if(title==='What I can do') unit='skills'; if(title==='My cares') unit='cares'; if(title==='Focused sectors') unit='sectors'; if(title==='What people can count on from me') unit='values'; var n=tags.length; if(title==='What I can do'){ var msb=document.querySelector('.v2card .v2-offer2 .v2-countbtn'); if(msb) msb.textContent=n+(n===1?' skill':' skills'); } var cnt; var lim=(title==='What I can do')?12+tags.slice(0,12).filter(function(t){ return t.classList.contains('pv-langcard'); }).length:6; if(n>lim){ tags.slice(lim).forEach(function(t){ t.hidden=true; t.setAttribute('data-v2more','1'); }); cnt=el('button','v2-countbtn',n+' '+unit); cnt.type='button'; cnt.setAttribute('aria-expanded','false'); cnt.onclick=function(){ var open=cnt.getAttribute('aria-expanded')!=='true'; sec.querySelectorAll('[data-v2more]').forEach(function(t){ t.hidden=!open; }); cnt.setAttribute('aria-expanded',open?'true':'false'); cnt.textContent=open?'Show fewer':n+' '+unit; }; } else if(title==='What I can do'){ cnt=el('a','v2-countbtn',n+' '+unit); cnt.href='/ikigai/skills'; cnt.target='_blank'; cnt.rel='noopener noreferrer'; cnt.title='See all your skills, in a new tab'; if(card.querySelector('#pv-edit-profile,.v2-addwrap')){ cnt.removeAttribute('target'); cnt.title='See all your skills'; cnt.addEventListener('click',function(e){ if(!window._cwOpenIe||(window.CW&&CW.me&&CW.me().viewing)) return; e.preventDefault(); window._cwOpenIe(sec,'skills','','gp-intro-introSkills'); }); } } else { cnt=el('span','v2-countplain',n+' '+unit); } if(old&&old.parentNode){ old.parentNode.replaceChild(cnt,old); } else { var pen=hd.querySelector('.v2-secpen'); hd.insertBefore(cnt,pen||null); } cnt.style.marginLeft='auto'; }); }catch(e){}
     try{ var withLv={}, EM=/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu; card.querySelectorAll('.pv-skills .pv-tag .pv-t b').forEach(function(b){ withLv[String(b.textContent||'').replace(EM,'').trim().toLowerCase()]=1; }); card.querySelectorAll('.pv-sk-chip').forEach(function(ch){ var n=ch.querySelector('.pv-sk-cl'); var t=String(n?n.textContent:'').replace(EM,'').trim().toLowerCase(); if(t&&!withLv[t]&&ch.parentNode&&ch.parentNode.getAttribute('data-mode')==='skills') ch.classList.add('v2-nolevel'); }); }catch(e){}
     try{ card.querySelectorAll('.pv-focus').forEach(function(fo){ if(fo.parentNode&&fo.parentNode.classList.contains('v2-subrow')) return; fo.querySelectorAll('.pv-sub-h').forEach(function(h){ h.parentNode.removeChild(h); }); var row=el('div','v2-subrow'); fo.parentNode.insertBefore(row,fo); row.appendChild(fo); row.appendChild(el('div','pv-sub-h','Focus')); }); }catch(e){}
     try{ card.querySelectorAll('.pv-sub-h').forEach(function(h){ if(String(h.textContent||'').trim()==='Sectors'){ h.textContent='Focused sectors'; } }); }catch(e){}
@@ -4337,13 +4337,13 @@
         var SLUG={'0':'needs','1':'joys','2':'skills','3':'cares'};
         var pen=function(href,label){ var a=document.createElement('a'); a.className='v2-pen'; a.href=href; a.target='_blank'; a.rel='noopener'; a.setAttribute('aria-label',label); a.title=label; a.innerHTML=PEN; return a; };
         var ch=card.querySelector('.v2-chips'); if(ch&&ch.children.length){ var cw=document.createElement('div'); cw.className='v2-chips-row'; ch.parentNode.insertBefore(cw,ch); cw.appendChild(ch); var mp=pen('/ikigai/skills#methods','Edit what comes most naturally to you'); mp.removeAttribute('target'); mp.style.cssText='margin-top:0;align-self:center;'; mp.onclick=function(e){ if(!window._cwOpenIe||(window.CW&&CW.me&&CW.me().viewing)) return; e.preventDefault(); window._cwOpenIe(mp.closest('.pv-section')||mp.closest('.v2-chips-row'),'skills','','gp-methods-block'); }; ch.appendChild(mp); }
-        var SECSLUG={"What I'm seeking":'needs','What I enjoy':'joys','What I care about':'cares','What I can do':'skills',"What I'm offering":'offers','My skills':'skills','Open to opportunities':'work'};
+        var SECSLUG={"What I'm seeking":'needs','What I enjoy':'joys','What I care about':'cares','What I can do':'skills',"What I'm offering":'offers','My skills':'skills','Open to work opportunities':'work'};
         card.querySelectorAll('.pv-section').forEach(function(sec){ var lb=sec.querySelector('.pv-section-label'); if(!lb) return; var sl=SECSLUG[String(lb.textContent||'').trim()]; if(!sl||sec.querySelector('.v2-pen')) return; var hd=sec.querySelector('.pv-section-header')||lb.parentNode; var a=pen('/ikigai/'+sl,'Edit '+String(lb.textContent||'').trim()+', in a new tab'); a.classList.add('v2-secpen'); hd.appendChild(a); });
         var QK={'What I enjoy':'introEnjoy','What I care about':'introValues','What I can do':'introSkills','My skills':'introSkills'};
         card.querySelectorAll('.pv-section').forEach(function(sec){ var lb=sec.querySelector('.pv-section-label'); var k=lb&&QK[String(lb.textContent||'').trim()]; if(k){ window.cwQuick(sec,k); var pn=sec.querySelector('.v2-secpen'), ad=sec.querySelector('.v2-qe-add'); if(pn&&k==='introEnjoy'){ pn.parentNode.removeChild(pn); pn=null; } if(pn&&ad){ pn.removeAttribute('target'); var nm=String(lb.textContent||'').trim(); pn.setAttribute('aria-label','Edit '+nm); pn.title='Edit '+nm; pn.addEventListener('click',function(e){ e.preventDefault(); ad.click(); }); } } });
         try{ if(window.cwOldSkills) window.cwOldSkills(card); }catch(e){}
         (function(){
-          var IE={"What I'm seeking":'needs',"What I'm offering":'offers','Open to opportunities':'work'};
+          var IE={"What I'm seeking":'needs',"What I'm offering":'offers','Open to work opportunities':'work'};
           var curIe=null;
           var PENS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>';
           function tPen(t){ if(t.querySelector('.v2-tpen')) return; var x=document.createElement('span'); x.className='v2-tpen'; x.setAttribute('aria-hidden','true'); x.innerHTML=PENS; t.appendChild(x); }
@@ -4456,6 +4456,42 @@
     }catch(e){}
     try{ var top2=card.querySelector('.v2-top'), ch2=card.querySelector('.v2-chips'); var mine=!!(card.querySelector('.v2-addwrap')&&window._cwOpenIe&&!(window.CW&&CW.me&&CW.me().viewing)), exw=(window._v2Expr||[]).map(function(x){ return String(x).split(':')[0].trim(); }).filter(Boolean), has2=!!(ch2&&ch2.children.length); if(top2&&(has2||mine)&&!card.querySelector('.v2-expr')){ var row=has2?(ch2.closest('.v2-chips-row')||ch2):null, xb=el('div','v2-box v2-expr'), xs=el('div','pv-section'), xh=el('div','pv-section-header'); xh.appendChild(el('div','pv-section-label','What expresses me')); xs.appendChild(xh); if(mine){ var xp=document.createElement('a'); xp.className='v2-pen'; xp.href='/ikigai/joys'; xp.setAttribute('aria-label','Edit what expresses me'); xp.title='Edit what expresses me'; xp.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>'; xp.style.marginLeft='8px'; xp.onclick=(function(box){ return function(e){ e.preventDefault(); window._cwOpenIe(box,'joys','','gp-intro-introExpression'); }; })(xs); xh.appendChild(xp); } if(exw.length){ xh.classList.add('v2-exprline'); xh.insertBefore(el('span','v2-exprtext',exw.join(', ')),xh.children[1]||null); } var xn=card.querySelector('.v2-info-note'); if(row) xs.appendChild(row); if(xn) xs.appendChild(xn); xb.appendChild(xs); xb.style.cssText='border:0;padding:0;margin:14px 0 0;background:none;'; if(mine){ var pb=el('div','v2-box v2-purp'), ps=el('div','pv-section'), ph=el('div','pv-section-header'), pa=document.createElement('a'); var wt2=top2.querySelector('.v2-who-t'), said=wt2&&wt2.querySelector('.v2-purpose'); pa.className=said?'v2-pen':'v2-pen v2-purp-none'; pa.href='/ikigai/cares'; pa.setAttribute('aria-label',said?'Edit my purpose':'Explore my purpose'); pa.title=said?'Edit my purpose':'Explore my purpose'; pa.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg>'+(said?'':'<span>Explore my purpose</span>'); pa.onclick=(function(box){ return function(e){ e.preventDefault(); if(!/(^|\.)2balance\.network$/.test(location.hostname)){ var ob=box.querySelector('.v2-onbal'); pa.setAttribute('aria-expanded',ob?'false':'true'); if(ob){ box.removeChild(ob); return; } ob=el('div','v2-onbal'); ob.innerHTML='<h2>Explore my purpose</h2><p>Your purpose is created and managed on 2Balance.</p><p>2Balance is our site supporting you and only you. Your purpose lives there. Same login, so once you\'re logged in here, you don\'t have to log in there.</p><a class="v2-qe-btn solid" href="https://2balance.network/ikigai/cares" target="_blank" rel="noopener">Continue in a new tab</a>'; box.appendChild(ob); return; } if(box.querySelector('.v2-ie')) return; window._cwOpenIe(box,'cares','','gp-purpose-block'); var ie=box.querySelector('.v2-ie'), sn=document.getElementById('pv-share-note'); if(ie&&sn&&sn.textContent){ var gap=sn.getBoundingClientRect().bottom-ie.getBoundingClientRect().top; if(gap>0) ie.style.marginTop=(gap+10)+'px'; } }; })(ps); var pw=el('div','v2-purp-row'); if(said){ said.parentNode.insertBefore(pw,said); pw.appendChild(said); } else if(wt2) wt2.appendChild(pw); pw.appendChild(pa); ph.style.display='none'; ps.appendChild(ph); pb.appendChild(ps); pb.style.cssText='border:0;padding:0;margin:0;background:none;'; top2.appendChild(pb); } top2.appendChild(xb); } }catch(e){}
     try{ var aw2=card.querySelector('.v2-addwrap'), gb2=card.querySelector('.v2-g2[data-wp="b"]'); if(aw2&&gb2&&aw2.parentNode!==gb2){ gb2.insertBefore(aw2,gb2.firstChild); } }catch(e){}
+    try{
+      var sxs=[].slice.call(card.querySelectorAll('.v2-box .pv-section')).filter(function(q){ var l=q.querySelector('.pv-section-label'); return l&&String(l.textContent||'').trim()==='Focused sectors'; })[0], QSx=window.CWQuickSave;
+      var sxMine=!!(card.querySelector('.v2-addwrap')&&window._cwOpenIe&&!(window.CW&&CW.me&&CW.me().viewing));
+      var sxBox=sxs&&sxs.querySelector('.pv-tags');
+      if(sxs&&sxBox&&QSx&&sxMine&&!sxs._sx){
+        sxs._sx=1; try{ QSx.frame('joys'); }catch(e){}
+        var sxWord=function(t){ var b=t.querySelector('.pv-t > b')||t.querySelector('b'); return String((b||t).textContent||'').replace(/×/g,'').trim(); };
+        var sxCount=function(){ var c=sxs.querySelector('.pv-section-header .v2-countbtn, .pv-section-header .v2-countplain'); if(!c||c.getAttribute('aria-expanded')==='true') return; var n=sxBox.querySelectorAll('.pv-tag').length; c.textContent=n+(n===1?' sector':' sectors'); };
+        var sxLow=function(x){ return String(x||'').replace(/^[^\p{L}\p{N}]+/u,'').trim().toLowerCase(); };
+        var sxX=function(t){
+          if(t.querySelector('.v2-sec-x')) return; var word=sxWord(t), xb=el('button','v2-sec-x','×'); xb.type='button'; xb.setAttribute('aria-label','Remove '+word); xb.title='Remove '+word; t.classList.add('v2-sec-t'); t.appendChild(xb);
+          xb.onclick=function(e){ e.stopPropagation(); e.preventDefault(); t.style.setProperty('display','none','important'); sxCount();
+            cwBg(QSx.run('joys',function(w){ var lw=sxLow(word); Object.keys(w._gpSectors||{}).forEach(function(k){ if(sxLow(k)===lw) delete w._gpSectors[k]; }); var tx=w.document.getElementById('gp-intro-introValues'); if(tx){ w.gpPickedWords('introValues').slice().forEach(function(x){ if(sxLow(String(x).split(':')[0])===lw) w.gpDropWord('introValues',x,tx); }); } return true; }).then(function(r){ return r==='notes'?'ok':r; }),function(r){ if(r==='ok') return; t.style.removeProperty('display'); sxCount(); cwBgNote(sxs,'Could not remove just now. Try again.'); }); };
+        };
+        [].slice.call(sxBox.querySelectorAll('.pv-tag')).forEach(sxX);
+        var sxAdd=el('button','v2-qe-add','+ Add'); sxAdd.type='button'; sxBox.appendChild(sxAdd);
+        sxAdd.onclick=function(){
+          if(sxs.querySelector('.v2-sec-pick')) return; sxAdd.style.display='none';
+          var pk=el('div','v2-sec-pick v2-qe'), up=el('div','pc-upd','Updating...'); up.setAttribute('role','status'); pk.appendChild(up); sxs.appendChild(pk);
+          var shut=function(){ if(pk.parentNode) pk.parentNode.removeChild(pk); sxAdd.style.display=''; };
+          QSx.peek('joys').then(function(w){
+            if(!pk.parentNode) return; if(up.parentNode) up.parentNode.removeChild(up);
+            var have={}; [].slice.call(sxBox.querySelectorAll('.pv-tag')).forEach(function(t){ have[sxLow(sxWord(t))]=1; });
+            var list=null; try{ list=(w&&w._gpRd&&Array.isArray(w._gpRd.domains))?w._gpRd.domains.map(function(v){ return String((v&&v.item!==undefined)?v.item:v).trim(); }).filter(Boolean):null; }catch(e){}
+            if(!list){ pk.appendChild(el('div','v2-qe-note v2-qe-bad','Could not load the sectors just now. Try again.')); var c0=el('button','v2-qe-btn','Cancel'); c0.type='button'; c0.onclick=shut; pk.appendChild(c0); return; }
+            var on={}, row=el('div','v2-sk-row'); row.setAttribute('role','group'); pk.appendChild(row);
+            list.filter(function(n){ return !have[sxLow(n)]; }).forEach(function(n){ var b=el('button','v2-sk-chip',n); b.type='button'; b.setAttribute('aria-pressed','false'); b.onclick=function(){ on[n]=!on[n]; b.setAttribute('aria-pressed',on[n]?'true':'false'); }; row.appendChild(b); });
+            var acts=el('div','v2-qe-acts'), lf=el('div','v2-qe-l'), cn=el('button','v2-qe-btn','Cancel'), dn=el('button','v2-qe-btn solid cw-done','Done'); cn.type=dn.type='button'; lf.appendChild(cn); acts.appendChild(lf); acts.appendChild(dn); pk.appendChild(acts);
+            cn.onclick=shut;
+            dn.onclick=function(){ var sel=list.filter(function(n){ return on[n]; }); if(!sel.length){ shut(); return; } shut(); var added=[];
+              sel.forEach(function(n){ var t=el('div','pv-tag'), pt=el('span','pv-t'); pt.appendChild(el('b','',n)); t.appendChild(pt); sxBox.insertBefore(t,sxAdd); sxX(t); added.push(t); }); sxCount();
+              cwBg(QSx.run('joys',function(w2){ if(!w2._gpSectors) throw new Error('x'); sel.forEach(function(n){ w2._gpSectors[n]=true; }); return true; }).then(function(r){ return r==='notes'?'ok':r; }),function(r){ if(r==='ok') return; added.forEach(function(t){ if(t.parentNode) t.parentNode.removeChild(t); }); sxCount(); cwBgNote(sxs,'Could not add just now. Try again.'); }); };
+          },function(){ shut(); });
+        };
+      }
+    }catch(e){}
     try{ if(window.cwQuick&&window.cwQuick.heart) window.cwQuick.heart(card); }catch(e){}
     try{ if(window.cwHeaderEdit) window.cwHeaderEdit(card); }catch(e){}
   };
@@ -4667,7 +4703,7 @@
     var pane=el('div','v2-mypane'); pane.hidden=true;
     var set=function(on){
       pane.hidden=!on; open.setAttribute('aria-expanded',on?'true':'false');
-      try{ var g2=can.closest('.v2-g2'), bx=can.closest('.v2-box'); if(bx) bx.classList.toggle('v2-explore-box',on); if(g2) [].slice.call(g2.children).forEach(function(o){ var l=o.querySelector('.pv-section-label'); if(l&&String(l.textContent||'').trim()==='Open to opportunities') o.classList.toggle('v2-explore-hide',on); }); }catch(e){}
+      try{ var g2=can.closest('.v2-g2'), bx=can.closest('.v2-box'); if(bx) bx.classList.toggle('v2-explore-box',on); if(g2) [].slice.call(g2.children).forEach(function(o){ var l=o.querySelector('.pv-section-label'); if(l&&String(l.textContent||'').trim()==='Open to work opportunities') o.classList.toggle('v2-explore-hide',on); }); }catch(e){}
       if(on&&pane._onOpen) pane._onOpen();
       if(cnt&&cnt.getAttribute('aria-expanded')!==null&&(cnt.getAttribute('aria-expanded')==='true')!==on) cnt.click();
     };
@@ -4891,7 +4927,8 @@
 .v2card .v2-qe-heart svg path,.v2card .v2-joyheart path{fill:none !important;stroke:currentColor;stroke-width:2;}
 .v2card .v2-joyheart{color:#1F699E;}
 .v2card .v2-qe-open .v2-qe-cat{width:100%;box-sizing:border-box;margin:8px 0;}</style>
-<style>.v2card .v2-qe-add{box-sizing:border-box !important;height:32px !important;min-height:0 !important;width:auto !important;align-self:center !important;justify-self:start !important;padding:0 14px !important;border:1.5px solid #1F699E !important;border-radius:24px !important;background:#fff !important;color:#1F699E !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}
+<style>.v2card .v2-sec-t{position:relative;padding-right:30px !important;}.v2card .v2-sec-x{position:absolute;top:6px;right:6px;width:20px;height:20px;border:0;border-radius:6px;background:transparent;color:#1F699E;font:700 18px/1 'Nunito Sans',sans-serif;cursor:pointer;padding:0;}.v2card .v2-sec-x:hover{background:#EAF3FB;}.v2card .v2-sec-pick{margin-top:12px;}.v2card .v2-qe-add:hover{background:#17557F !important;}
+.v2card .v2-qe-add{box-sizing:border-box !important;height:32px !important;min-height:0 !important;width:auto !important;align-self:center !important;justify-self:start !important;padding:0 14px !important;border:1.5px solid #1F699E !important;border-radius:12px !important;background:#1F699E !important;color:#fff !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}
 .v2card .v2-qe-btn.cw-done{box-sizing:border-box !important;height:32px !important;min-height:0 !important;padding:0 18px !important;border-radius:24px !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}</style>
 <script src="https://2gather.network/nav/topbar.js?v=8.33" defer></script>
 <style id="cw-unbold">html body button,html body button *,html body input[type=button],html body input[type=submit],html body a.mh-btn,html body a.pv-pill,html body a.pv-pill *{font-weight:400!important;}</style>

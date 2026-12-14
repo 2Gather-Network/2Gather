@@ -64,7 +64,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/search-select.js?v=2"></script>
 <script src="/nav/bioregion.js?v=1"></script>
-<style>input[type="checkbox"]{accent-color:#1F699E;width:18px;height:18px;}.cw-pen-c{width:30px;height:30px;border-radius:50%;border:1.5px solid #D4620A;background:#fff;color:#D4620A;display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}.cw-pen-c::after{content:"";position:absolute;inset:-7px;}.cw-pen-c:hover,.cw-pen-c:focus,.cw-pen-c[aria-expanded="true"]{background:#D4620A;color:#fff;}</style>
+<style>select.cw-select{appearance:none;-webkit-appearance:none;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;font:600 14px 'Nunito Sans',sans-serif;color:#1A2E42;padding:8px 38px 8px 16px;min-height:38px;cursor:pointer;background-repeat:no-repeat;background-position:right 14px center;background-size:12px 8px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231F699E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");width:100%;margin-bottom:8px;box-sizing:border-box;}select.cw-select:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(31,105,158,.18);}@media(max-width:768px){select.cw-select{font-size:16px;}}input[type="checkbox"]{accent-color:#1F699E;width:18px;height:18px;}.cw-pen-c{width:30px;height:30px;border-radius:50%;border:1.5px solid #D4620A;background:#fff;color:#D4620A;display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}.cw-pen-c::after{content:"";position:absolute;inset:-7px;}.cw-pen-c:hover,.cw-pen-c:focus,.cw-pen-c[aria-expanded="true"]{background:#D4620A;color:#fff;}</style>
 <script>window.cwPin='<svg class="cw-pin" width="18" height="18" viewBox="0 0 24 24" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z" fill="#1F699E"/><circle cx="12" cy="11" r="2.6" fill="#fff" stroke="none"/></svg>';window.cwLocalFill=function(lab,ck,word){lab.className+=' cw-lp';ck.className='cw-lp-in';ck.setAttribute('role','switch');ck.setAttribute('aria-checked',ck.checked?'true':'false');ck.addEventListener('change',function(){ck.setAttribute('aria-checked',ck.checked?'true':'false');});var trk=document.createElement('span');trk.className='cw-lp-trk';trk.setAttribute('aria-hidden','true');trk.appendChild(document.createElement('span'));var w=document.createElement('span');w.className='cw-lp-w';w.textContent=word;var pn=document.createElement('span');pn.className='cw-lp-pin';pn.setAttribute('aria-hidden','true');pn.innerHTML=window.cwPin;lab.appendChild(ck);lab.appendChild(trk);lab.appendChild(w);lab.appendChild(pn);};</script>
 <style>label.cw-lp.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;min-height:34px;padding:5px 12px 5px 6px;border:1.5px solid #DDE4EE;border-radius:24px;background:#fff;font-size:13px;font-weight:700;color:#5A6878;cursor:pointer;position:relative;}label.cw-lp::after{content:"";position:absolute;inset:-5px 0;}.cw-lp-in{position:absolute;opacity:0;width:1px;height:1px;margin:0;}.cw-lp-trk{width:34px;height:20px;border-radius:10px;background:#C9D3DE;position:relative;flex-shrink:0;}.cw-lp-trk>span{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:#fff;}.cw-lp-pin{display:inline-flex;visibility:hidden;margin-left:-5px;line-height:0;}.cw-lp-in:checked ~ .cw-lp-trk{background:#1F699E;}.cw-lp-in:checked ~ .cw-lp-trk>span{left:17px;}.cw-lp-in:checked ~ .cw-lp-pin{visibility:visible;}label.cw-lp:has(.cw-lp-in:checked){border-color:#1F699E;color:#1F699E;}label.cw-lp:has(.cw-lp-in:focus-visible){box-shadow:0 0 0 2px #fff,0 0 0 4px #1F699E;}</style>
 </head>
@@ -1710,7 +1710,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             var _fitN = function(){ fName.style.height = 'auto'; var _h = fName.scrollHeight; fName.style.height = _h > 0 ? _h + 'px' : ''; fName._tries = (fName._tries || 0) + 1; if (!_h && fName._tries < 20) { setTimeout(_fitN, 250); } };
             fName.addEventListener('input', _fitN); setTimeout(_fitN, 0);
             var fKind = document.createElement('select');
-            fKind.style.cssText = fieldCss;
+            fKind.className = 'cw-select';
             [['skill', '\u{1F464} Person/skill'], ['space', '\u{1F3E0} Space'], ['thing', '\u{1F4E6} Thing'], ['experience', '\u{1F4AB} Experience']].forEach(function(k){
               var op = document.createElement('option');
               op.value = k[0]; op.textContent = k[1];
@@ -1718,7 +1718,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
               fKind.appendChild(op);
             });
             var fCat = document.createElement('select');
-            fCat.style.cssText = fieldCss;
+            fCat.className = 'cw-select';
             var mkCats = function(kind){
               fCat.innerHTML = '';
               var none = document.createElement('option');
@@ -2942,7 +2942,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     'What do you care about?',
     'Anything you need, or have to offer?'
   ].concat(['This is your profile']);
-  GP_STEP_TITLES = ['Welcome', 'Joys', 'Skills', 'Cares', 'Needs', 'Offerings', 'Open to opportunities', 'Appreciation', 'Purpose', 'Your answers'];
+  GP_STEP_TITLES = ['Welcome', 'Joys', 'Skills', 'Cares', 'Needs', 'Offerings', 'Open to work opportunities', 'Appreciation', 'Purpose', 'Your answers'];
   window._gpTitles = GP_STEP_TITLES;
   var GP_INT = -1;
     GP_STEP_TITLES.splice(GP_STEP_TITLES.length - 1, 0, 'Interests');
@@ -2950,7 +2950,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     GP_NEW_ORDER.splice(1, 0, GP_INT);
     GP_NEW_LABELS[GP_INT] = 'Interests';
   var GP_APPR = GP_STEP_TITLES.indexOf('Appreciation');
-  var GP_WORK = GP_STEP_TITLES.indexOf('Open to opportunities');
+  var GP_WORK = GP_STEP_TITLES.indexOf('Open to work opportunities');
   if (GP_WORK > -1) { var _skAt = GP_NEW_ORDER.indexOf(2); GP_NEW_ORDER.splice(_skAt > -1 ? _skAt + 1 : GP_NEW_ORDER.length, 0, GP_WORK); GP_NEW_LABELS[GP_WORK] = 'Work'; }
   if (GP_APPR > -1) { GP_NEW_ORDER.push(GP_APPR); GP_NEW_LABELS[GP_APPR] = 'Appreciation'; }
   var GP_BAL = GP_STEP_TITLES.indexOf('Balance');
@@ -3231,7 +3231,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       }
   }
 
-  var GP_SLUG_SAID = { 'Offerings': 'offers', 'Open to opportunities': 'work', 'Your answers': 'all-interests', 'Group permissions': 'permissions' };
+  var GP_SLUG_SAID = { 'Offerings': 'offers', 'Open to work opportunities': 'work', 'Your answers': 'all-interests', 'Group permissions': 'permissions' };
   function gpStepSlug(n){
     var t = String(GP_STEP_TITLES[n] || '');
     if (GP_SLUG_SAID[t]) return GP_SLUG_SAID[t];
@@ -5544,7 +5544,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       + r('offers', row('Offerings', gpOfferNames('space').concat(gpOfferNames('thing')).join(', '), '', 'offerings'))
       + (r('care', row('What I care about', gpSplitCare(val('introValues').split(',').map(function(x){ return x.trim(); }).filter(Boolean).join('|')).values.split('|').join(', '), '', 'care'))
             + r('sectors', row('Sectors', picked(_gpSectors).join(', '), '', 'care')))
-      + r('otw', row('Open to opportunities', '', otwHtml, 'work'))
+      + r('otw', row('Open to work opportunities', '', otwHtml, 'work'))
       + r('work', row('Work experience I\u2019m creating', picked(_gpWork).join(', '), '', 'work'))
       + (r('purpose', row('My purpose', gpRailPurpose(), '', 'purpose')));
   }
@@ -6623,7 +6623,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           panel._gpTitle = fTitle; panel._gpKey = 'haves|' + String(w).toLowerCase();
           var _asCat = gpSameAsCat(cur.name, cur.cat);
           fTitle.type = 'text'; fTitle.value = _asCat ? '' : cur.name; fTitle.placeholder = _asCat ? 'Title (optional)' : 'Title'; fTitle.style.cssText = fc;
-          var fCat = document.createElement('select'); fCat.style.cssText = fc;
+          var fCat = document.createElement('select'); fCat.className = 'cw-select';
           (function(){
             var none = document.createElement('option'); none.value = ''; none.textContent = 'No category'; fCat.appendChild(none);
             var list = (GP_OFFER_CATS[cur.kind || 'thing'] || []).map(function(pr){ return String(pr[0]).replace(/^[^A-Za-z0-9]+/, '').trim(); });
@@ -6664,7 +6664,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           btns.appendChild(sv); btns.appendChild(cn);
           var fKindO = null, kind0 = cur.kind === 'space' || cur.kind === 'experience' ? cur.kind : 'thing';
           if (window.self !== window.top && /[?&]kinds=1(&|$)/.test(window.location.search)) {
-            fKindO = document.createElement('select'); fKindO.style.cssText = fc; fKindO.setAttribute('aria-label', 'Kind');
+            fKindO = document.createElement('select'); fKindO.className = 'cw-select'; fKindO.setAttribute('aria-label', 'Kind');
             [['skill', '\u{1F464} Skill or service'], ['work', '\u{1F4BC} Work opportunity'], ['experience', '\u{1F4AB} Experience'], ['thing', '\u{1F4E6} Thing'], ['space', '\u{1F3E0} Place']].forEach(function(k){
               var op = document.createElement('option'); op.value = k[0]; op.textContent = k[1]; op.selected = k[0] === kind0; fKindO.appendChild(op);
             });
@@ -6860,7 +6860,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     { key: 'enjoy',   label: 'Enjoys' },
     { key: 'skills',  label: 'Skills and languages' },
     { key: 'offers',  label: 'Offerings' },
-    { key: 'otw',     label: 'Open to opportunities' },
+    { key: 'otw',     label: 'Open to work opportunities' },
     { key: 'care',    label: 'What I care about and sectors' },
     { key: 'work',    label: 'Work experience I’m creating' },
     { key: 'purpose', label: 'My purpose' }
@@ -7263,7 +7263,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       if (_want < 0 && params.get('from') === 'group') _want = GP_LAST;
       if (_want < 0 && gpLandsOnInt()) _want = GP_INT;
       if (_want === GP_INT && gpSkipped(_want)) { window._gpIntWant = true; }
-      if (_want > -1 && gpSkipped(_want)) { var _wt = String(GP_STEP_TITLES[_want] || ''); _want = /Purpose/.test(_wt) ? gpStepFromSlug('cares') : /Appreciation/.test(_wt) ? gpStepFromSlug('skills') : /Open to opportunities/.test(_wt) ? gpStepFromSlug('offerings') : 0; }
+      if (_want > -1 && gpSkipped(_want)) { var _wt = String(GP_STEP_TITLES[_want] || ''); _want = /Purpose/.test(_wt) ? gpStepFromSlug('cares') : /Appreciation/.test(_wt) ? gpStepFromSlug('skills') : /Open to work opportunities/.test(_wt) ? gpStepFromSlug('offerings') : 0; }
       if (_want === GP_PERM && GP_PERM === -1) _want = -1;
       if (_want < 0 && meId && !window._gpDrawn && !window._gpLoadFailed) { window._gpLandLater = true; var _gr = document.getElementById('gp-rail'); if (_gr) _gr.innerHTML = ''; return; }
       window._gpLandLater = false;
@@ -7328,7 +7328,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       if (title === 'Offerings') {
         return !!(_gpHaves && _gpHaves.length) || gpAnswered('introOffer');
       }
-      if (title === 'Open to opportunities') {
+      if (title === 'Open to work opportunities') {
         return !!window._gpOTW
           || ['paid', 'unpaidTime', 'unpaid', 'gig'].some(function(side){ return gpOtwList(side).length > 0; })
           || Object.keys(_gpWorkSkills || {}).some(function(k){ return _gpWorkSkills[k]; });
