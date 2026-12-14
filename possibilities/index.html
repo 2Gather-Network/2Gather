@@ -498,7 +498,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var on = !S.mailOff, open = !!S.mailHelp;
     return '<div class="ntf"><div class="sw"><span class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="Notifications" tabindex="0" data-act="mail"></span><span>Notifications ' + (on ? 'on' : 'off') + '</span><button type="button" class="ntf-i" data-act="mailhelp" aria-label="What notifications do" aria-expanded="' + (open ? 'true' : 'false') + '"><span>i</span></button></div>' + (open ? '<div class="ntf-help"><button type="button" class="ntf-x" data-act="mailhelp" aria-label="Close">\u00D7</button>When someone is interested in a possibility you published, we email you.<br><b>On</b> sends at most one email every six hours for each possibility.<br><b>Off</b> stops these emails. Interest still shows on your card.</div>' : '') + '</div>';
   }
-  function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div>' + notif() + '</div>'; }
+  function hideSw() {
+    if (!S.mm || !S.mm.findMe) return '';
+    var hid = S.mm.findMe !== 'on';
+    return '<div class="ntf"><div class="sw"><span class="tg' + (hid ? ' on' : '') + '" role="switch" aria-checked="' + (hid ? 'true' : 'false') + '" tabindex="0" data-act="findme"></span><span>Hide me from anonymous matches</span></div></div>';
+  }
+  function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div>' + notif() + hideSw() + '</div>'; }
   function mountFilters() {
     var host = document.getElementById('cwfhost');
     if (!host || !window.cwFilters) return;
@@ -790,7 +795,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     h += '<div class="mainhead"><h2>Possibilities</h2>' + upd(['posts', 'mm:mine', 'mm:anon', 'mm:groups']) + shareBtn() + '</div>';
     h += '<p class="cw-fhelp" style="margin:0 0 12px">Where you can find the people, work opportunities, and resources you want.</p>';
     if (S.list === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div></div>' + rail() + '</div>';
-    var body = people(); h += tabs() + (S.tab === 'new' && S.mm && S.mm.findMe ? '<div class="sw" style="margin:0 0 14px"><span class="tg' + (S.mm.findMe === 'on' ? '' : ' on') + '" role="switch" aria-checked="' + (S.mm.findMe === 'on' ? 'false' : 'true') + '" tabindex="0" data-act="findme"></span><span>Hide me from anonymous matches</span></div>' : '') + body;
+    var body = people(); h += tabs() + body;
     return h + '</div>' + otwCard() + '</div>' + rail() + '</div>';
   }
   function post() {
