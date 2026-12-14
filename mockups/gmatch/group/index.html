@@ -259,6 +259,25 @@
 #gp-tile-events:not([style*="none"]){display:flex !important;align-items:flex-start !important;flex-wrap:wrap !important;}
 input[type="checkbox"]{accent-color:#1F699E !important;width:18px !important;height:18px !important;}
 label:has(> input[type="checkbox"]){min-height:44px;}
+#gp-tile-intro .mp-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid #DDE4EE;}
+#gp-tile-intro .mp-row:first-of-type{border-top:none;padding-top:4px;}
+#gp-tile-intro .mp-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;}
+#gp-tile-intro .mp-photo-fallback{width:44px;height:44px;border-radius:50%;background:#EBF3FA;color:#185FA5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0;}
+#gp-tile-intro .mp-body{flex:1;min-width:0;}
+#gp-tile-intro .mp-name{font-size:14px;font-weight:700;color:#1A2E42;margin:0 0 8px;}
+#gp-tile-intro .mp-list{display:flex;flex-direction:column;gap:8px;}
+#gp-tile-intro .mp-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:#1A2E42;}
+#gp-tile-intro .mp-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:6px;display:inline-block;}
+#gp-tile-intro .mp-dot.share{background:#2E9E7A;}
+#gp-tile-intro .mp-dot.comp{background:#D9781A;}
+#gp-tile-intro .mp-dot.coseek{background:#7F77DD;}
+#gp-tile-intro .mp-actions{display:flex;flex-direction:column;gap:6px;flex-shrink:0;}
+#gp-tile-intro .mp-btn{font-family:'Nunito Sans','DM Sans',sans-serif;font-size:13px;font-weight:700;padding:7px 14px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;cursor:pointer;white-space:nowrap;text-decoration:none;display:inline-block;text-align:center;line-height:1.3;}
+#gp-tile-intro .mp-sub{font-size:13px;color:#6A8FAF;}
+#gp-tile-intro .mp-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:#6A8FAF;padding:8px 0 4px;}
+#gp-tile-intro .mp-key-item{display:inline-flex;align-items:center;gap:6px;}
+#gp-tile-intro .mp-key-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+#gp-tile-intro .mp-key-dot.share{background:#2E9E7A;}#gp-tile-intro .mp-key-dot.comp{background:#D9781A;}#gp-tile-intro .mp-key-dot.coseek{background:#7F77DD;}
 </style>
   <script src="/nav/share-panel.js?v=8"></script>
   <script src="/nav/join-questions.js?v=2"></script>
@@ -321,6 +340,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
               <div id="gp-tile-intro-head" style="font-size:15px;font-weight:800;color:#1A2E42;">Something in common</div>
               <div id="gp-tile-intro-sub" style="font-size:14px;color:#2F3D4F;margin-top:3px;">Loading…</div>
               <div id="gp-tile-intro-list" style="display:none;flex-direction:column;gap:8px;margin-top:10px;"></div>
+              <div id="gp-tile-intro-pop" style="display:none;margin-top:10px;"></div>
               <div id="gp-tile-intro-more" style="display:none;justify-content:flex-end;margin-top:10px;"><button class="btn" style="flex:none;" onclick="gpShow('feed')">Show more</button></div>
             </div>
             <div style="background:#F7FBFF;border:1.5px solid #C9DFF3;border-radius:12px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:nowrap;">
@@ -1664,7 +1684,7 @@ function pick(el, key){
       var d = _meNeedDetails[String(card.topic).toLowerCase()];
       if (d) topicText = card.topic + ': ' + d;
     }
-    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" onclick="return gpTopicGo(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
+    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
     return lbl.body.replace('{t}', _tl).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
   }
   function _personChipHTML(m) {
@@ -1681,6 +1701,56 @@ function pick(el, key){
     attrs += _gpPmAttrs(p);
     return '<' + el + ' class="who"' + attrs + ' style="text-decoration:none;color:inherit;cursor:' + (_pl ? 'pointer' : 'default') + ';">' + av + _escHtml(p.first || p.name || p.appearId) + '</' + el + '>';
   }
+  function titleCase(x){return String(x||'').replace(/\b([a-z])/g,function(c){return c.toUpperCase();});}
+  window.imgFallback=window.imgFallback||function(i){var d=document.createElement('div');d.className='mp-photo-fallback';d.textContent=i.getAttribute('data-initial')||'?';if(i.parentNode)i.parentNode.replaceChild(d,i);};
+  function _matchItems(m){
+    var out=[],seen={};
+    [['theyOfferYouNeed','comp'],['youOfferTheyNeed','comp'],['coseek','coseek'],['theyRelateYouNeed','comp'],['youRelateTheyNeed','comp'],['shared','share']].forEach(function(kc){
+      (m[kc[0]]||[]).forEach(function(x){var k=String(x.t||'').toLowerCase();if(!k||seen[k])return;seen[k]=1;out.push({t:x.t,cls:kc[1]});});
+    });
+    return out;
+  }
+  function _mpPhoto(p){
+    var ini=_escHtml(String(p.first||p.name||'?').charAt(0).toUpperCase());
+    return p.photo?'<img class="mp-photo" src="'+_escHtml(p.photo)+'" alt="" data-initial="'+ini+'" onerror="imgFallback(this)">':'<div class="mp-photo-fallback">'+ini+'</div>';
+  }
+  function _itemsHTML(m,pid){
+    return _matchItems(m).slice(0,5).map(function(i){
+      return '<div class="mp-item"><span class="mp-dot '+i.cls+'"></span><a role="link" tabindex="0" class="gp-topic" data-topic="'+_escHtml(i.t)+'" data-pid="'+_escHtml(pid)+'" onclick="return gpTopicOpen(this)" style="color:inherit;cursor:pointer;">'+_escHtml(titleCase(i.t))+'</a></div>';
+    }).join('');
+  }
+  function _tileRow(m){
+    var p=m.person,pm=_gpPmAttrs(p),pl=_personLink(p),nm=_escHtml(p.first||p.name||p.appearId||'');
+    var ph=_mpPhoto(p);
+    return '<div class="mp-row">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;display:contents">'+ph+'</span>':ph)
+      +'<div class="mp-body"><div class="mp-name">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer">'+nm+'</span>':nm)+'</div><div class="mp-list">'+_itemsHTML(m,p.appearId)+'</div></div>'
+      +(pl?'<div class="mp-actions"><a class="mp-btn" role="link" tabindex="0" data-nav="'+_escHtml(pl)+'" onclick="return _safeNavGo(this)">Visit profile</a></div>':'')+'</div>';
+  }
+  window.gpTopicClose = function(){
+    var pop=document.getElementById('gp-tile-intro-pop');if(pop){pop.style.display='none';pop.innerHTML='';}
+    ['gp-tile-intro-list','gp-tile-intro-more'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='';});
+    var l=document.getElementById('gp-tile-intro-list');if(l)l.style.display=l.children.length?'flex':'none';
+    var mo=document.getElementById('gp-tile-intro-more');if(mo)mo.style.display=_matchResults.length>3?'flex':'none';
+    return false;
+  };
+  window.gpTopicOpen = function(a){
+    var topic=a.getAttribute('data-topic')||'',pid=a.getAttribute('data-pid')||'';
+    var m=_matchResults.filter(function(x){return String(x.person.appearId)===pid;})[0];
+    var pop=document.getElementById('gp-tile-intro-pop');
+    if(!m||!pop||!_me)return window.gpTopicGo(a);
+    var k=topic.toLowerCase(),it=_matchItems(m).filter(function(i){return String(i.t).toLowerCase()===k;})[0],cls=it?it.cls:'share';
+    var dotRow='<div class="mp-item"><span class="mp-dot '+cls+'"></span>'+_escHtml(titleCase(topic))+'</div>';
+    var p=m.person,pm=_gpPmAttrs(p),pl=_personLink(p),ph=_mpPhoto(p),nm=_escHtml(p.first||p.name||'');
+    var me=_me;
+    pop.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;"><div><div style="font-size:16px;font-weight:700;color:#1A2E42;">'+_escHtml(titleCase(topic))+'</div><div class="mp-sub">You and '+nm+' share this</div></div>'
+      +'<button type="button" class="mp-btn" onclick="return gpTopicClose()" aria-label="Close">Close</button></div>'
+      +'<div class="mp-row" style="margin-top:8px;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;display:contents">'+ph+'</span>':ph)+'<div class="mp-body"><div class="mp-name">'+nm+'</div><div class="mp-list">'+dotRow+'</div></div>'+(pl?'<div class="mp-actions"><a class="mp-btn" role="link" tabindex="0" data-nav="'+_escHtml(pl)+'" onclick="return _safeNavGo(this)">Visit profile</a></div>':'')+'</div>'
+      +'<div class="mp-row">'+_mpPhoto(me)+'<div class="mp-body"><div class="mp-name">'+_escHtml(me.first||me.name||'You')+'</div><div class="mp-list">'+dotRow+'</div></div></div>'
+      +'<div style="margin-top:6px;"><button type="button" class="mp-btn" data-topic="'+_escHtml(topic)+'" onclick="return gpTopicGo(this)">Show everyone</button><div class="mp-sub" style="margin-top:6px;">Everyone in this group with '+_escHtml(titleCase(topic))+' in common</div></div>';
+    pop.style.display='block';
+    ['gp-tile-intro-list','gp-tile-intro-more'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});
+    return false;
+  };
   function _renderMatches() {
     var grid = document.getElementById('gp-matches-results');
     var empty = document.getElementById('gp-matches-empty');
@@ -1726,18 +1796,8 @@ function pick(el, key){
       if (!tl) return;
       tl.textContent = '';
       _matchResults.slice(0, 3).forEach(function(m){
-        var p = m.person, card = _groupByTopic([m])[0]; if (!card) return;
-        var init = String(p.first || p.name || '?').charAt(0).toUpperCase();
-        var row = document.createElement('div');
-        row.style.cssText = 'display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:8px 12px;min-width:0;';
-        var av = document.createElement('span');
-        av.style.cssText = 'width:34px;height:34px;border-radius:50%;background:#B7C4D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex:none;overflow:hidden;';
-        if (p.photo) { var im = document.createElement('img'); im.alt = ''; im.src = p.photo; im.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;'; im.onerror = function(){ im.remove(); av.textContent = init; }; av.appendChild(im); } else { av.textContent = init; }
-        var tx = document.createElement('div'); tx.style.cssText = 'min-width:0;flex:1;';
-        var nm = document.createElement('div'); nm.style.cssText = 'font-size:14px;font-weight:800;color:#1A2E42;';
-        var nl = document.createElement('span'); nl.innerHTML = '<span' + _gpPmAttrs(p) + ' style="cursor:pointer;color:#1F699E;">' + _escHtml(p.first || p.name || p.appearId || '') + '</span>'; nm.appendChild(nl);
-        var bd = document.createElement('div'); bd.innerHTML = _matchBody(card); bd.style.cssText = 'font-size:13px;color:#2F3D4F;line-height:1.35;overflow-wrap:anywhere;';
-        tx.appendChild(nm); tx.appendChild(bd); row.appendChild(av); row.appendChild(tx); tl.appendChild(row);
+        var p = m.person; if (!_matchItems(m).length) return;
+        tl.insertAdjacentHTML('beforeend', _tileRow(m));
       });
       tl.style.display = tl.children.length ? 'flex' : 'none';
       if (tm) tm.style.display = _matchResults.length > 3 ? 'flex' : 'none';
