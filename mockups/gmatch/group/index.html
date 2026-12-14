@@ -1685,7 +1685,7 @@ function pick(el, key){
       var d = _meNeedDetails[String(card.topic).toLowerCase()];
       if (d) topicText = card.topic + ': ' + d;
     }
-    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
+    var _tl = '<a role="link" tabindex="0" class="gp-topic" data-kind="' + card.kind + '" data-tok="' + _escHtml(JSON.stringify(card.people[0].shared||[])) + '" data-topic="' + _escHtml(card.topic) + '" data-pid="' + (card.people.length === 1 ? _escHtml(card.people[0].person.appearId) : '') + '" onclick="return gpTopicOpen(this)" style="color:#1F699E;text-decoration:none;cursor:pointer;">' + _escHtml(topicText) + '</a>';
     if (card.kind === 'shared_enjoy' && n === 1) return 'You both enjoy <b>' + _tl + '</b>';
     return lbl.body.replace('{t}', _tl).replace('{who}', whoText).replace('{is}', isText).replace('{s}', sText);
   }
