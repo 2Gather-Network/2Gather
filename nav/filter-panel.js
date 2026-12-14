@@ -21,6 +21,8 @@
     '.cwf-s[aria-checked="true"] .cwf-tr{background:#1F699E}',
     '.cwf-s[aria-checked="true"] .cwf-kn{left:19px}',
     '.cwf-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}.cwf-foot .cwf-reset{margin:0}',
+    '.cwf-fi{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid #1F699E;background:transparent;color:#1F699E;font:800 13px/1 "Nunito Sans",sans-serif;padding:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.cwf-fi[aria-expanded="true"]{background:#1F699E;color:#fff}',
+    '.cwf-fh{font-size:13px;color:#4A5A6B;background:#F7FBFF;border:1px solid #C9DFF3;border-radius:8px;padding:10px 12px;line-height:1.6}',
     '.cwf-fsw{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.cwf-fsw .cwf-s{gap:6px;padding:4px 0;font-size:12px;white-space:nowrap}',
     '.cwf-fsw .cwf-tr{width:30px;height:18px;border-radius:9px}.cwf-fsw .cwf-kn{width:12px;height:12px}.cwf-fsw .cwf-s[aria-checked="true"] .cwf-kn{left:15px}',
     '.cwf-reset{align-self:flex-start;border:1.5px solid #DCE3EA;background:#fff;color:#4A5A6B;border-radius:8px;padding:6px 11px;margin:4px 0 0;font:400 13px "Nunito Sans",sans-serif;cursor:pointer}',
@@ -132,7 +134,7 @@
       if (foot.length) {
         var fr = el('div', 'cwf-foot');
         fr.appendChild(rs);
-        var fsw = el('div', 'cwf-fsw');
+        var fsw = el('div', 'cwf-fsw'), fhelp = '';
         fr.appendChild(fsw);
         foot.forEach(function (f) {
           var fon = !!(f.on && f.on());
@@ -146,7 +148,17 @@
           ft.appendChild(ftr);
           ft.appendChild(document.createTextNode(typeof f.label === 'function' ? f.label() : f.label));
           fsw.appendChild(ft);
+          if (f.help) {
+            var fi = el('button', 'cwf-fi', 'i');
+            fi.type = 'button';
+            fi.setAttribute('aria-label', 'What this means');
+            fi.setAttribute('aria-expanded', st.fhelp ? 'true' : 'false');
+            fi.addEventListener('click', function () { st.fhelp = !st.fhelp; draw(); });
+            fsw.appendChild(fi);
+            if (st.fhelp) { fhelp = f.help; }
+          }
         });
+        if (fhelp) { fr.appendChild(el('div', 'cwf-fh', fhelp)); }
         body.appendChild(fr);
       } else {
         body.appendChild(rs);
