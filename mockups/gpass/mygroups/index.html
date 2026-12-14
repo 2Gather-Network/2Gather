@@ -968,6 +968,7 @@
     if (_as) { _starSay(card, 'Stars are saved for whoever is signed in. Switch back to your own view to star groups.'); return; }
     var on = !g.starred;
     g.starred = on;
+    _starNote(g.groupId, on);
     _paintStar(btn, on);
     try { _writeCachedList(_groups); } catch (e) {}
     if (_has('starred') || _sort === 'starfirst') renderRail();
@@ -976,6 +977,7 @@
       .then(function(d){ if (!d || d.status !== 'ok') throw new Error((d && d.message) || 'not saved'); })
       .catch(function(){
         g.starred = !on;
+        _starNote(g.groupId, null);
         _paintStar(btn, !on);
         _starSay(card, 'That star did not save. Try again in a moment.');
         try { _writeCachedList(_groups); } catch (e) {}
@@ -1205,13 +1207,31 @@
     return (kept && kept.length) ? kept : null;
   }
   function _writeCachedList(list){ if (window.cwSaved) cwSaved.put('mygroups', list); }
+  var _STAR_HOLD = 600000;
+  function _starKey(){ return 'cw-mg-star-' + String(meId || '').split('.').join('').toLowerCase(); }
+  function _starNotes(){
+    var out = {}, now = Date.now(), raw = null;
+    try { raw = JSON.parse(localStorage.getItem(_starKey()) || '{}'); } catch (e) { raw = {}; }
+    Object.keys(raw || {}).forEach(function(k){ if (raw[k] && now - raw[k].at < _STAR_HOLD) out[k] = raw[k]; });
+    return out;
+  }
+  function _starNote(id, on){
+    var n = _starNotes();
+    if (on === null) delete n[id]; else n[id] = { on: !!on, at: Date.now() };
+    try { localStorage.setItem(_starKey(), JSON.stringify(n)); } catch (e) {}
+  }
+  function _starApply(list){
+    var n = _starNotes();
+    (list || []).forEach(function(g){ if (g && n[g.groupId]) g.starred = n[g.groupId].on; });
+    return list;
+  }
   function _forgetCachedList(){ if (window.cwSaved) cwSaved.drop('mygroups'); }
   var _mgMarked = [];
   function _mgUnmark(){ _mgMarked.forEach(function(b){ cwSaved.mark(b, false); }); _mgMarked = []; }
   try {
     var _cached = _readCachedList();
     if (_cached && _cached.length) {
-      _groups = _cached;
+      _groups = _starApply(_cached);
       _haveList = true;
       renderRail();
       _drewCached = true;
@@ -1253,6 +1273,7 @@
         emptyPanel("You aren't part of any groups yet. Join one and it will show up here.");
         return;
       }
+      _starApply(d.groups);
       var _viewChanged = _takeView(d.view);
       var _sameAsSaved = !_viewChanged && _drewCached && JSON.stringify(_groups) === JSON.stringify(d.groups);
       _groups = d.groups;
