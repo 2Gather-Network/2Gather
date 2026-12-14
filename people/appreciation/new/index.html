@@ -38,6 +38,25 @@
   .pk-sub{font-size:13px;color:#4B5A6D;margin:2px 0 0}
   .ap-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:14px;color:#4B5A6D}
   .gr-lk{font:inherit;font-size:14px;font-weight:700;color:#1F699E;background:none;border:0;cursor:pointer;text-decoration:underline}
+  .gr-q{font-weight:800;font-size:15px;margin:14px 0 6px}
+  .gr-pills{display:flex;flex-wrap:wrap;gap:8px}
+  .gr-pill{font:inherit;font-size:14px;font-weight:600;line-height:1.3;padding:8px 16px;border-radius:22px;border:1.5px solid #DDE4EE;background:#fff;color:#1A2E42;cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
+  .gr-pill:hover{background:#EEF2F7}
+  .gr-pill[aria-pressed=true],.gr-pill[aria-pressed=true]:hover{background:#1F699E;color:#fff;border-color:#1F699E;font-weight:700}
+  .gr-pi{display:inline-block;vertical-align:-4px;margin-left:6px;line-height:0}
+  .gr-card textarea{width:100%;font:600 14px 'Nunito Sans',sans-serif;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;color:#1A2E42;resize:vertical;min-height:80px}
+  .gr-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1.5px solid #1F699E;background:#fff;border-radius:24px;font-weight:700;margin-bottom:8px}
+  .gr-chip.has-ph{padding-left:6px}
+  .gr-chip img{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none}
+  .gr-foot{display:flex;gap:12px;align-items:center;margin-top:16px}
+  .gr-btn{font:inherit;font-size:13px;font-weight:700;line-height:1.3;padding:7px 14px;border-radius:24px;border:1.5px solid #1F699E;background:#1F699E;color:#fff;cursor:pointer;min-height:34px}
+  .gr-btn[disabled]{opacity:.6;cursor:default}
+  .gr-msg{margin:10px 0 0;font-size:14px}
+  .gr-sending,.ap-upd{color:#1F699E;font-size:14px;animation:ap-breathe 1.6s ease-in-out infinite}
+  .gr-sending{font-weight:700;margin:10px 0 0;text-align:right}
+  .gr-sending{color:#1F699E;font-size:14px;animation:ap-breathe 1.6s ease-in-out infinite}
+  .gr-chg{margin-left:auto}
+  .pk-chosen{display:flex;gap:12px;align-items:center;margin-top:12px;padding:10px 12px;border:1.5px solid #1F699E;border-radius:14px;background:#fff}
   .ap-backrow{margin:18px 0 0}
   .cw-back{position:relative;display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans','DM Sans',sans-serif;cursor:pointer}
   .cw-back::after{content:"";position:absolute;inset:-5px}
@@ -57,6 +76,25 @@
       <input type="search" id="find" autocomplete="off" placeholder="Search by name&hellip;" aria-label="Search by name">
       <p class="ap-note" id="msg" role="status" hidden></p>
       <div class="pk-list" id="rows"></div>
+      <div id="chosen" hidden></div>
+      <div id="form" hidden>
+    <p class="gr-hint">Big or small. They get an email. It shows on their profile. Your private message does not.</p>
+    <p class="gr-q">How did they show up for you?</p>
+    <p class="gr-hint" style="margin:0 0 8px">Pick any that fit.</p>
+    <div class="gr-pills" data-gr="showedUpAs"></div>
+    <p class="gr-q">What came of it?</p>
+    <div class="gr-pills" data-gr="resultsCreated"></div>
+    <p style="margin:12px 0 0"><button class="gr-lk" type="button" id="more2">+ Add the role they played</button></p>
+    <div id="moreb" hidden>
+      <p class="gr-q">How did they show up for you in this instance?</p>
+      <div class="gr-pills" data-gr="roleThisTime"></div>
+    </div>
+    <p class="gr-q" id="notelbl">Private message - visible only to them:</p>
+    <textarea id="note" maxlength="1000" aria-labelledby="notelbl"></textarea>
+    <div class="gr-foot"><button class="gr-lk" type="button" id="cancel">Cancel</button><button class="gr-btn" type="button" id="send" style="margin-left:auto">Send</button></div>
+    <p class="gr-sending" id="sending" role="status" hidden>Sending...</p>
+    <p class="gr-msg" id="fmsg" role="status" hidden></p>
+      </div>
       <div class="ap-foot" id="foot" hidden><span id="count"></span><button class="gr-lk" type="button" id="more">More</button></div>
     </div>
     <div class="ap-backrow"><button type="button" class="cw-back" id="back">Back</button></div>
@@ -74,6 +112,27 @@
   var qp = new URLSearchParams(location.search);
   var C0 = String(qp.get('c') || '').replace(/^c:/i, '').trim().toLowerCase();
   if (/^[0-9a-z]{6}$/.test(C0)) { location.replace('/people/' + C0 + '/appreciate/'); return; }
+  var OPT = {
+    showedUpAs: ['Connector 🌐', 'Motivator 🎉', 'Guide ⭐️', 'Believer 🔥', 'Collaborator ✅', 'Challenger 🌱', 'Supporter 💛', 'Provider 🚀'],
+    resultsCreated: ['Clarity gained', 'Felt more settled', 'Inspired', 'Time saved', 'Skill built', 'Met someone new', 'Problem solved'],
+    roleThisTime: ['Mentor', 'Advisor', 'Feedback giver', 'Volunteer', 'Partner', 'Coach']
+  };
+  var IC = {"Connector": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#6BB3E6;stroke:#6BB3E6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"12\" cy=\"5\" r=\"2.5\"/><circle cx=\"5\" cy=\"18\" r=\"2.5\"/><circle cx=\"19\" cy=\"18\" r=\"2.5\"/><path d=\"M11 7.3L6 15.8M13 7.3l5 8.5M7.5 18h9\"/></svg>", "Motivator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#F26A10;stroke:#F26A10;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8\"/></svg>", "Guide": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:url(#gg);stroke:#E49B0F;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M9 18h6M10 21h4\" fill=\"none\"/><path d=\"M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z\"/></svg>", "Believer": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#E5482B;stroke:#E5482B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><g transform=\"translate(12 11.5) scale(1.3) translate(-12 -11.5)\"><path d=\"M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .5 1.5 1.5 2 2 2 0-3-1-5 1-8z\"/><path d=\"M12 17.2a2.4 2.4 0 0 1-2.4-2.4c0-1.3 1-2 1.7-3 .4 1 1.1 1.2 1.1 1.2.5-.5.6-1 .6-1.6 1 .8 1.4 1.8 1.4 3.4a2.4 2.4 0 0 1-2.4 2.4z\" fill=\"#F9C61F\" stroke=\"none\"/></g></svg>", "Collaborator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#2E7CB8;stroke:#2E7CB8;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"19.2\" cy=\"4.8\" r=\"3.5\"/><circle cx=\"4.8\" cy=\"19.2\" r=\"3.5\"/><circle cx=\"14.4\" cy=\"9.6\" r=\"1\" fill=\"#2E7CB8\" stroke=\"none\"/><circle cx=\"12\" cy=\"12\" r=\"1\" fill=\"#2E7CB8\" stroke=\"none\"/><circle cx=\"9.6\" cy=\"14.4\" r=\"1\" fill=\"#2E7CB8\" stroke=\"none\"/></svg>", "Challenger": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#1A1A1A;stroke:#1A1A1A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>", "Supporter": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:url(#gp);stroke:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><g transform=\"translate(12 12) scale(1.35 1.2) translate(-12 -12)\"><path d=\"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z\"/></g></svg>", "Provider": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#8B5A2B;stroke:#8B5A2B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M3 10v7l9 5 9-5v-7l-9 5z\"/><path d=\"M3 10l9-5 9 5-9 5z\"/><path d=\"M3 10L1 6l9-5 2 4z\"/><path d=\"M21 10l2-4-9-5-2 4z\"/><path d=\"M3 10l9 5 9-5M12 15v7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>"};
+  function paintPills() {
+    Object.keys(OPT).forEach(function (k) {
+      var el = document.querySelector('[data-gr="' + k + '"]'); if (!el) { return; }
+      el.innerHTML = '';
+      OPT[k].forEach(function (v) {
+        var b = document.createElement('button'); b.type = 'button'; b.className = 'gr-pill'; b.setAttribute('aria-pressed', 'false'); b.setAttribute('data-v', v); var nm = k === 'showedUpAs' ? v.replace(/[^\p{L}\s-]/gu, '').trim() : v; b.textContent = nm; if (k === 'showedUpAs' && IC[nm]) { var ic = document.createElement('span'); ic.className = 'gr-pi'; ic.innerHTML = IC[nm].replace('width="20" height="20"', 'width="18" height="18"'); b.appendChild(ic); }
+        b.onclick = function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); };
+        el.appendChild(b);
+      });
+    });
+  }
+  function pick(k) {
+    return Array.prototype.map.call(document.querySelectorAll('[data-gr="' + k + '"] .gr-pill[aria-pressed=true]'), function (b) { return b.getAttribute('data-v'); }).join('|');
+  }
+  var PICKED = null, BUSY = false;
   var CONTACTS = [], SHOWN = 10, ASKED = false;
   function crumb() {
     var c = $('crumb');
@@ -106,7 +165,7 @@
       var body = el('div', 'pk-body'); body.appendChild(el('p', 'pk-name', c.name || 'Someone'));
       if (c.metHow) { body.appendChild(el('p', 'pk-sub', c.metHow)); }
       b.appendChild(avatar(c)); b.appendChild(body);
-      b.onclick = function () { location.href = '/people/' + code + '/appreciate/'; };
+      b.onclick = function () { choose(c, code); };
       box.appendChild(b);
     });
     if (hits.length > SHOWN) { $('count').textContent = 'Showing ' + SHOWN + ' of ' + hits.length; $('foot').hidden = false; }
@@ -134,8 +193,42 @@
       }).catch(function () { $('wait').hidden = true; $('pick').hidden = false; $('upd').hidden = true; ASKED = true; if (!s) { say('That did not load. Reload the page and it will try again.'); } });
   }
   $('find').oninput = function () { SHOWN = 10; draw(); };
+  function sayf(t) { var s = $('fmsg'); s.textContent = t; s.hidden = !t; }
+  function choose(c, code) {
+    PICKED = { code: code, name: String(c.name || 'Someone') };
+    $('rows').textContent = ''; $('foot').hidden = true; say(''); $('find').hidden = true; $('pick').querySelector('.gr-hint').hidden = true;
+    var ch = $('chosen'); ch.textContent = ''; ch.className = 'pk-chosen';
+    var body = el('div', 'pk-body'); body.appendChild(el('p', 'pk-name', PICKED.name));
+    var chg = el('button', 'gr-lk gr-chg', 'Change'); chg.type = 'button'; chg.onclick = unchoose;
+    ch.appendChild(avatar(c)); ch.appendChild(body); ch.appendChild(chg); ch.hidden = false;
+    paintPills(); $('form').hidden = false; sayf('');
+  }
+  function unchoose() {
+    PICKED = null; $('chosen').hidden = true; $('form').hidden = true; $('find').hidden = false; $('pick').querySelector('.gr-hint').hidden = false; $('find').focus(); draw();
+  }
   $('more').onclick = function () { SHOWN += 10; draw(); };
   $('back').onclick = function () { var r = ''; try { r = new URL(document.referrer).origin; } catch (e) {} if (r === location.origin && history.length > 1) { history.back(); } else { location.href = '/people/appreciation/'; } };
+  $('more2').onclick = function () { $('moreb').hidden = false; $('more2').hidden = true; };
+  $('cancel').onclick = unchoose;
+  $('send').onclick = function () {
+    if (!PICKED || BUSY || viewing()) { return; }
+    if (!pick('showedUpAs')) { sayf('Pick how they showed up for you.'); return; }
+    BUSY = true; $('send').disabled = true; $('cancel').hidden = true; sayf(''); $('sending').hidden = false;
+    fetch(GS_URL + '?action=giveGratitude&t=' + Date.now(), {
+      method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'giveGratitude', appearId: ME, meToken: token(), receiverId: 'c:' + PICKED.code, showedUpAs: pick('showedUpAs'), resultsCreated: pick('resultsCreated'), roleThisTime: pick('roleThisTime'), expertiseShared: '', privateNote: $('note').value })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d && d.status === 'ok') {
+        if (d.key) { fetch(GS_URL + '?action=mailGratitude&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&receiverId=' + encodeURIComponent('c:' + PICKED.code) + '&key=' + encodeURIComponent(d.key) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' }).catch(function () {}); }
+        location.href = '/people/appreciation/?tab=sent';
+      } else {
+        var code = String((d && (d.code || (d.status === 'error' ? (d.error || d.reason) : d.status))) || '');
+        var words = { viewing: 'Appreciation can only be sent as yourself.', self: 'You can not send appreciation to yourself.', notFound: 'I could not find that person.', empty: 'Pick how they showed up for you.', limit: 'You have sent the most you can today. Try again tomorrow.', reload: 'Reload this page and try again.' };
+        sayf(words[code] || (d && d.message) || 'That did not send. Try again.'); $('send').disabled = false; $('sending').hidden = true; $('cancel').hidden = false;
+      }
+    }).catch(function () { sayf('That did not send. Try again.'); $('send').disabled = false; $('sending').hidden = true; $('cancel').hidden = false; })
+      .then(function () { BUSY = false; });
+  };
   start();
 })();
 </script>
