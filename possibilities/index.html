@@ -606,15 +606,18 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   var FKINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
   function fkOf(p) { var sb = String(p.sub || '').split('|'); return p.kind === 'Experience' && (sb.indexOf('Job') > -1 || sb.indexOf('Project') > -1) ? 'Opportunity' : String(p.kind || ''); }
-  var MAINROWS = [{ k: 'type', l: 'Type' }];
+  var MAINROWS = [{ k: 'type', l: 'Type' }, { k: 'match', l: 'Matches' }];
+  var MKINDS = [['m:need', 'comp', 'Matching need/offer'], ['m:seek', 'coseek', 'Both seek this'], ['m:common', 'share', 'In common']];
+  function mCat(r, v) { var c = r.cats || {}; return v === 'm:need' ? !!(c.theySeek || c.theyOffer) : v === 'm:seek' ? !!c.bothSeek : !!c.common; }
   function mainBox(key) {
     var pill = function (v, l, on, act) { return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(l) + '</button><span class="cat-n"></span></div>'; };
+    if (key === 'match') return MKINDS.map(function (k) { var c = (S.counts && S.counts.m && S.counts.m[k[0]]) || [0, 0], on = S.fSel.indexOf(k[0]) > -1; return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : c[0] ? '' : ' dim') + '" data-act="fkind" data-v="' + k[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="dot ' + k[1] + '" style="margin-right:8px;vertical-align:middle;' + (on ? 'box-shadow:0 0 0 2px #fff' : '') + '"></span>' + k[2] + '</button><span class="cat-n">' + nOf(c) + '</span></div>'; }).join('');
     if (key === 'from') return pill('', 'Show all', !S.fSel.length, 'fall2') + pill('mine', 'Show mine', S.fSel.indexOf('mine') > -1, 'fkind');
     return FKINDS.map(function (k) { var c = (S.counts && S.counts.type[k[0]]) || [0, 0], on = S.fSel.indexOf(k[0]) > -1; return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : c[0] ? '' : ' dim') + '" data-act="fkind" data-v="' + esc(k[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(k[1]) + '</button><span class="cat-n">' + nOf(c) + '</span></div>'; }).join('');
   }
   function mainVal(key) {
     if (key === 'from') return S.fSel.indexOf('mine') > -1 ? 'Show mine' : '';
-    var n = S.fSel.filter(function (x) { return x !== 'mine'; }).length;
+    var n = S.fSel.filter(function (x) { return x !== 'mine' && (x.indexOf('m:') === 0) === (key === 'match'); }).length;
     return n ? n + ' on' : '';
   }
   var TABS = [['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']], TAB_KEY = 'ao-poss-tab';
@@ -671,10 +674,13 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.tabN = { people: 0, groups: 0, new: 0, all: rows.length }; rows.forEach(function (r) { if (S.tabN[r.src] !== undefined) S.tabN[r.src]++; });
     rows = rows.filter(function (r) { return TB === 'all' || r.src === TB; });
     rows.forEach(function (r) { if (!r.cl) r.cl = catsOfWords(r.words); });
-    var typeOk = function (r) { return !S.fSel.length || S.fSel.indexOf(r.fk) > -1 || (r.fk === 'common' && S.fSel.some(function (x) { return x !== 'mine'; })); };
+    var fKs = S.fSel.filter(function (x) { return x.indexOf('m:') !== 0; }), fMs = S.fSel.filter(function (x) { return x.indexOf('m:') === 0; });
+    var kindOk = function (r) { return !fKs.length || fKs.indexOf(r.fk) > -1 || (r.fk === 'common' && fKs.some(function (x) { return x !== 'mine'; })); };
+    var matchOk = function (r) { return !fMs.length || fMs.some(function (v) { return mCat(r, v); }); };
+    var typeOk = function (r) { return kindOk(r) && matchOk(r); };
     var catOk = function (r) { return !S.fs.cat.length || r.cl.some(function (c) { return S.fs.cat.indexOf(c) > -1; }); };
     var restOk = function (r) { return r.okF !== false && (r.own || !S.gPick.length || (r.gr || []).some(function (g) { return S.gPick.indexOf(g) > -1; })); };
-    var n6 = { cat: {}, type: {}, all: [0, 0], f: { time: {}, fmt: {}, ex: {}, exg: {}, exp: {}, exx: {} } };
+    var n6 = { cat: {}, type: {}, m: {}, all: [0, 0], f: { time: {}, fmt: {}, ex: {}, exg: {}, exp: {}, exx: {} } };
     var inGroups = function (r) { return r.own || !S.gPick.length || (r.gr || []).some(function (g) { return S.gPick.indexOf(g) > -1; }); };
     rows.forEach(function (r) {
       if (!r.p) return;
@@ -687,7 +693,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var got = restOk(r) && typeOk(r) ? 1 : 0;
       n6.all[0] += got; n6.all[1]++;
       r.cl.forEach(function (c) { var x = n6.cat[c] || (n6.cat[c] = [0, 0]); x[0] += got; x[1]++; });
-      var t = n6.type[r.fk] || (n6.type[r.fk] = [0, 0]); t[0] += restOk(r) && catOk(r) ? 1 : 0; t[1]++;
+      var t = n6.type[r.fk] || (n6.type[r.fk] = [0, 0]); t[0] += restOk(r) && catOk(r) && matchOk(r) ? 1 : 0; t[1]++;
+      MKINDS.forEach(function (k) { if (!mCat(r, k[0])) return; var x = n6.m[k[0]] || (n6.m[k[0]] = [0, 0]); x[0] += restOk(r) && catOk(r) && kindOk(r) ? 1 : 0; x[1]++; });
     });
     S.counts = n6;
     rows = rows.filter(function (r) { if (restOk(r) && catOk(r)) return true; hidN++; return false; }).filter(typeOk);
@@ -884,7 +891,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function sortWrap(act, list, cur) {
     return '<span class="swrap"><button type="button" class="ficon" data-act="' + act + '" aria-label="Order them" aria-haspopup="true" aria-expanded="' + (S.msOpen ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>' + (S.msOpen ? '<div class="olist" role="listbox">' + list.map(function (o) { return '<button type="button" class="oopt" role="option" data-act="' + act + 'pick" data-v="' + o.k + '" aria-selected="' + (cur === o.k ? 'true' : 'false') + '">' + esc(o.l) + '</button>'; }).join('') + '</div>' : '') + '</span>';
   }
-  var MAIN_PICKS = FKINDS.map(function (k) { return k[0]; });
+  var MAIN_PICKS = FKINDS.map(function (k) { return k[0]; }).concat(MKINDS.map(function (k) { return k[0]; }));
   function strs(a, ok) { return (Array.isArray(a) ? a : []).filter(function (x) { return typeof x === 'string' && x.length < 80 && (!ok || ok(x)); }); }
   function vPut(which, o) {
     if (!o || typeof o !== 'object') return;
