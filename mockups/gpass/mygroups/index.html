@@ -962,6 +962,9 @@
     if (!m) { m = document.createElement('div'); m.className = 'gstarmsg'; m.style.cssText = 'font-size:13px;color:#7A2410;margin-top:8px;line-height:1.4;'; card.appendChild(m); }
     m.textContent = msg;
   }
+  var _leaving = false;
+  window.addEventListener('pagehide', function(){ _leaving = true; });
+  window.addEventListener('beforeunload', function(){ _leaving = true; });
   function _toggleStar(g, btn, card){
     var _as = '';
     try { _as = (window.CW && CW.viewingAs) ? String(CW.viewingAs() || '').trim() : ''; } catch (e) {}
@@ -972,10 +975,11 @@
     _paintStar(btn, on);
     try { _writeCachedList(_groups); } catch (e) {}
     if (_has('starred') || _sort === 'starfirst') renderRail();
-    fetch(GS_URL + '?action=setGroupStar&appearId=' + encodeURIComponent(meId) + '&groupId=' + encodeURIComponent(g.groupId) + '&on=' + (on ? 'true' : 'false') + '&nocache=1&t=' + Date.now())
+    fetch(GS_URL + '?action=setGroupStar&appearId=' + encodeURIComponent(meId) + '&groupId=' + encodeURIComponent(g.groupId) + '&on=' + (on ? 'true' : 'false') + '&nocache=1&t=' + Date.now(), { keepalive: true })
       .then(function(r){ return r.json(); })
       .then(function(d){ if (!d || d.status !== 'ok') throw new Error((d && d.message) || 'not saved'); })
       .catch(function(){
+        if (_leaving) return;
         g.starred = !on;
         _starNote(g.groupId, null);
         _paintStar(btn, !on);
