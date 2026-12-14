@@ -1781,11 +1781,30 @@
     }
     var F = function (l, v) { var f = el('div', 'cv-f'); f.appendChild(el('div', 'cv-l', l)); var vv = el('div', 'cv-v'); if (typeof v === 'string') { vv.textContent = v; } else { vv.appendChild(v); } f.appendChild(vv); return f; };
     var has = function (v) { return String(v == null ? '' : v).trim() !== ''; };
-    var sec = function (h, nodes, grid) { nodes = nodes.filter(Boolean); if (!nodes.length) { return; } var s = el('div', 'cv-sec'); s.appendChild(el('h3', '', h)); var g = grid ? el('div', 'cv-grid') : s; nodes.forEach(function (n) { g.appendChild(n); }); if (grid) { s.appendChild(g); } box.appendChild(s); };
+    var sec = function (h, nodes, grid, keep) { nodes = nodes.filter(Boolean); if (!nodes.length && !keep) { return null; } var s = el('div', 'cv-sec'); s.appendChild(el('h3', '', h)); var g = grid ? el('div', 'cv-grid') : s; nodes.forEach(function (n) { g.appendChild(n); }); if (grid) { s.appendChild(g); } box.appendChild(s); return g; };
     var link = function (href, txt) { var a = document.createElement('a'); a.href = href; a.rel = 'noopener noreferrer'; a.textContent = txt; return a; };
     var one = function (l, v) { return has(v) ? F(l, String(v)) : null; };
-    sec('About', [one('Role', c.roleOrg), one('Organization', c.organization), has(c.email) ? F('Email', link('mailto:' + c.email, c.email)) : null, has(c.phone) ? F('Phone', link('tel:' + c.phone, c.phone)) : null,
-      has(c.url) && /^https?:\/\//i.test(c.url) ? F('URL', link(c.url, c.url.replace(/^https?:\/\//i, ''))) : null], true);
+    var cvEm = has(c.email) ? F('Email', link('mailto:' + c.email, c.email)) : null, cvPh = has(c.phone) ? F('Phone', link('tel:' + c.phone, c.phone)) : null;
+    var shareOn = !!(c.person && CONNECTED[String(c.person)] && !bmViewing());
+    var abG = sec('About', [one('Role', c.roleOrg), one('Organization', c.organization), cvEm, cvPh,
+      has(c.url) && /^https?:\/\//i.test(c.url) ? F('URL', link(c.url, c.url.replace(/^https?:\/\//i, ''))) : null], true, shareOn);
+    if (shareOn && abG) {
+      var abS = abG.parentNode, abU = el('p', 'bm-wait', 'Updating...'); abU.style.textAlign = 'left'; abS.appendChild(abU);
+      var LK = { booking: 'Booking link', blog: 'Blog or newsletter', portfolio: 'Portfolio or website', video: 'Video intro', tipjar: 'Tip jar' };
+      var abDone = function () { abU.remove(); if (!abG.children.length) { abS.remove(); } };
+      send('getContactLinks', { to: String(c.person) }).then(function (d) {
+        if (VIEWING !== c) { return; }
+        ((d && d.status === 'ok' && !d.own && Array.isArray(d.links)) ? d.links : []).forEach(function (x) {
+          var k = String(x.kind || ''), v = String(x.value || '').trim(), nd = null;
+          if (!v) { return; }
+          if (k === 'workemail' && /^[^\s<>"']+@[^\s<>"']+$/.test(v)) { nd = F('Email', link('mailto:' + v, v)); if (cvEm) { cvEm.replaceWith(nd); cvEm = nd; return; } }
+          else if (k === 'phone') { nd = F('Phone', link('tel:' + v.replace(/[^\d+]/g, ''), v)); if (cvPh) { cvPh.replaceWith(nd); cvPh = nd; return; } }
+          else if (LK[k] && /^https:\/\//i.test(v)) { nd = F(LK[k], link(v, v.replace(/^https?:\/\//i, ''))); }
+          if (nd) { abG.appendChild(nd); }
+        });
+        abDone();
+      }, abDone);
+    }
     var know = [one('How you met', howLine(c))];
     var gn = []; (c.person ? (c.groupIds || []) : []).forEach(function (gid) { var g = GROUPS.filter(function (x) { return x.groupId === gid; })[0]; if (g && g.name && gn.indexOf(g.name) < 0) { gn.push(g.name); } });
     var cints = (c.person && Array.isArray(c.interests)) ? c.interests : [];
