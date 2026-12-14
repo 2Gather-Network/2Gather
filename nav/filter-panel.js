@@ -20,6 +20,7 @@
     '.cwf-kn{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}',
     '.cwf-s[aria-checked="true"] .cwf-tr{background:#1F699E}',
     '.cwf-s[aria-checked="true"] .cwf-kn{left:19px}',
+    '.cwf-foot{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;margin-top:4px}.cwf-foot .cwf-reset{margin:0}',
     '.cwf-reset{align-self:flex-start;border:1.5px solid #DCE3EA;background:#fff;color:#4A5A6B;border-radius:8px;padding:6px 11px;margin:4px 0 0;font:400 13px "Nunito Sans",sans-serif;cursor:pointer}',
     '@media (min-width:769px){.cwf-tog svg{display:none}.cwf-tog .cwf-t{font-size:14px}.cwf-tog{cursor:default;pointer-events:none}}',
     '@media (max-width:768px){.cwf-tog > svg:last-child{width:30px;height:30px;padding:5px;box-sizing:border-box;border:1.5px solid #1F699E;border-radius:50%;stroke-width:2.8}}',
@@ -48,6 +49,7 @@
     opts = opts || {};
     var rows = opts.rows || [];
     var sws = opts.switches || [];
+    var foot = opts.foot || [];
     var st = { open: opts.startOpen !== false, row: opts.startRow || null };
     var root = el('div', 'cwf');
     host.innerHTML = '';
@@ -125,7 +127,26 @@
       var rs = el('button', 'cwf-reset', 'Reset');
       rs.type = 'button';
       rs.addEventListener('click', function () { st.row = null; if (opts.onReset) { opts.onReset(); } draw(); if (opts.onChange) { opts.onChange(); } });
-      body.appendChild(rs);
+      if (foot.length) {
+        var fr = el('div', 'cwf-foot');
+        fr.appendChild(rs);
+        foot.forEach(function (f) {
+          var fon = !!(f.on && f.on());
+          var ft = el('button', 'cwf-s');
+          ft.type = 'button';
+          ft.setAttribute('role', 'switch');
+          ft.setAttribute('aria-checked', fon ? 'true' : 'false');
+          if (f.act) { ft.setAttribute('data-act', f.act); }
+          var ftr = el('span', 'cwf-tr');
+          ftr.appendChild(el('span', 'cwf-kn'));
+          ft.appendChild(ftr);
+          ft.appendChild(document.createTextNode(typeof f.label === 'function' ? f.label() : f.label));
+          fr.appendChild(ft);
+        });
+        body.appendChild(fr);
+      } else {
+        body.appendChild(rs);
+      }
       root.appendChild(body);
     }
     var api = {
