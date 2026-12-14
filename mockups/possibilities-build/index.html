@@ -356,7 +356,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var DOT = { need: '#D2822F', seek: '#7B6BD6', common: '#4F9F7A' };
-  var S = { gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
+  var S = { gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false, kept: {}, doneAsk: '' };
   var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Washington D.C."];
   var REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'];
   var COUNTRIES = ['United States', 'Canada', 'Mexico'];
@@ -750,7 +750,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function fresh(keys) { return keys.every(function (k) { return S.st[k] === 'ok'; }); }
   function needs(act) {
     var post = 'post:' + (S.post ? S.post.postId : ''), pid = S.mp ? S.mp.postId : '';
-    return ({ reach: ['mm:anon'], notnow: ['mm:anon'], findme: ['mm:mine'], interest: [post], withdraw: [post], ask: [post], sendq: [post], answer: ['resp:' + pid], report: ['qs:' + pid], del: ['mine'], delask: ['mine'], pubsaved: ['mine'], unpub: ['mine'], mail: ['mine'] })[act] || null;
+    return ({ reach: ['mm:anon'], notnow: ['mm:anon'], findme: ['mm:mine'], interest: [post], withdraw: [post], ask: [post], sendq: [post], answer: ['resp:' + pid], report: ['qs:' + pid], del: ['mine'], delask: ['mine'], pubsaved: ['mine'], unpub: ['mine'], mail: ['mine'], keep: ['mine'], cdone: ['mine'] })[act] || null;
   }
   function hold(st) {
     Array.prototype.forEach.call(st.querySelectorAll('[data-act]'), function (el) {
@@ -818,6 +818,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var mq = S.mq || '', picked = S.mine.filter(function (p) { return mPass(p) && (!mq || [p.title, p.needs, p.viaName].concat(mCats(p)).join(' ').toLowerCase().indexOf(mq) > -1); });
     var live = (mf.st.length ? picked : picked.filter(function (x) { return !isArch(x); })).sort(cmp), gone = mf.st.length ? [] : picked.filter(isArch).sort(cmp);
     var anyLive = S.mine.some(function (x) { return !isArch(x); });
+    if (S.note && S.screen === 'mine') h += '<div class="cw-status butter" style="margin:0 0 14px">' + esc(S.note) + '</div>';
+    if (S.doneAsk) h += S.doneAsk === 'ok' ? '' : '<div class="cw-status butter" style="margin:0 0 14px">Marked done: ' + esc(shortTitle(S.doneAsk)) + '. Would you like to send an appreciation card to someone who helped?<div class="row" style="margin-top:8px"><a class="cw-btn solid sm" href="/people/appreciation/new/">Send a card</a><a class="cw-btn ghost sm" data-act="donenot">Not now</a></div></div>';
     h += needsYou() + mTools(fN);
     var row = function (x) { return mineCard(x); };
     if (!anyLive && !fN && !mq) h += '<p class="cw-pq">You have not shared a possibility yet</p><a class="cw-btn solid sm" data-act="share">Share a possibility</a>';
@@ -840,14 +842,19 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     lm.forEach(function (x) { var nq = parseInt(x.questions, 10) || 0; if (x.status === 'open' && nq) rows.push([nq + (nq === 1 ? ' question' : ' questions') + ' waiting on ' + esc(shortTitle(x.title)), 'Answer', x.postId]); });
     var dr = lm.filter(function (x) { return x.status === 'draft'; }).length;
     if (dr) rows.push([dr + (dr === 1 ? ' draft' : ' drafts') + ' to finish', 'Finish', '']);
+    lm.forEach(function (x) { if (stillAge(x) >= 60 && !S.kept[x.postId]) rows.push([esc((x.dir === 'Needed' ? 'Still seeking ' : 'Still offering ') + shortTitle(x.title)) + '?', 'Check', x.postId, 'gostill']); });
     if (!rows.length) return '';
-    return '<div class="needs"><h3>Needs you</h3>' + rows.map(function (r) { return '<div class="nrow"><div class="t">' + r[0] + '</div><a class="cw-btn solid sm" ' + (r[2] ? 'data-act="openmine" data-id="' + esc(r[2]) + '"' : 'data-act="godrafts"') + '>' + r[1] + '</a></div>'; }).join('') + '</div>';
+    return '<div class="needs"><h3>Needs you</h3>' + rows.map(function (r) { return '<div class="nrow"><div class="t">' + r[0] + '</div><a class="cw-btn solid sm" ' + (r[3] ? 'data-act="' + r[3] + '" data-id="' + esc(r[2]) + '"' : r[2] ? 'data-act="openmine" data-id="' + esc(r[2]) + '"' : 'data-act="godrafts"') + '>' + r[1] + '</a></div>'; }).join('') + '</div>';
   }
   function mineCard(p, atTop) {
     var opens = !atTop && ((parseInt(p.responses, 10) || 0) + (parseInt(p.questions, 10) || 0)) > 0;
-    var id = esc(p.postId), arch = isArch(p), menu = S.cardMenu === p.postId ? '<div class="sm-menu" role="menu">' + (arch ? '<button type="button" class="sm-i" role="menuitem" data-act="cunarch" data-id="' + id + '">Put it back</button>' : '<button type="button" class="sm-i" role="menuitem" data-act="cedit" data-id="' + id + '">Edit</button>' + (p.status === 'draft' ? '<button type="button" class="sm-i" role="menuitem" data-act="cpub" data-id="' + id + '">Publish this</button>' : p.status === 'open' ? '<button type="button" class="sm-i" role="menuitem" data-act="cunpub" data-id="' + id + '">Unpublish this</button>' : '') + '<button type="button" class="sm-i" role="menuitem" data-act="carch" data-id="' + id + '">Archive this possibility</button>') + '</div>' : '';
+    var id = esc(p.postId), arch = isArch(p), menu = S.cardMenu === p.postId ? '<div class="sm-menu" role="menu">' + (arch ? '<button type="button" class="sm-i" role="menuitem" data-act="cunarch" data-id="' + id + '">Put it back</button>' : '<button type="button" class="sm-i" role="menuitem" data-act="cedit" data-id="' + id + '">Edit</button>' + (p.status === 'draft' ? '<button type="button" class="sm-i" role="menuitem" data-act="cpub" data-id="' + id + '">Publish this</button>' : p.status === 'open' ? (S.row3 ? '<button type="button" class="sm-i" role="menuitem" data-act="cdone" data-id="' + id + '">Mark it done</button>' : '') + '<button type="button" class="sm-i" role="menuitem" data-act="cunpub" data-id="' + id + '">Unpublish this</button>' : '') + '<button type="button" class="sm-i" role="menuitem" data-act="carch" data-id="' + id + '">Archive this possibility</button>') + '</div>' : '';
     var ask = S.cardConfirm === p.postId ? '<div class="row" style="margin-top:10px"><a class="cw-btn solid sm" data-act="cyes" data-id="' + id + '">Yes, archive it</a><a class="cw-btn ghost sm" data-act="cno">Keep it</a></div>' : '';
-    return '<div class="person sm-card"' + (opens ? ' data-act="openmine" data-id="' + id + '"' : ' style="cursor:default"') + '><button type="button" class="mp-btn dots sm-dots" data-act="cmenu" data-id="' + id + '" aria-label="More" aria-expanded="' + (menu ? 'true' : 'false') + '">\u22EF</button>' + menu + shareCard(p, true) + ask + '</div>';
+    var age = arch ? 0 : stillAge(p), still = '';
+    if (!atTop && age >= 60 && !S.kept[p.postId]) still = '<div class="cw-status butter" style="margin-top:10px">You shared this ' + age + ' days ago. ' + stillQ(p) + '<div class="row" style="margin-top:8px"><a class="cw-btn solid sm" data-act="keep" data-id="' + id + '">Yes</a><a class="cw-btn ghost sm" data-act="cyes" data-id="' + id + '">Archive</a></div></div>';
+    else if (!atTop && S.kept[p.postId] === 1) still = '<div class="cw-status butter" style="margin-top:10px">Kept. We will ask again in 60 days.</div>';
+    var doneLn = arch && p.doneAt && dday(p.doneAt) ? '<div class="sm-foot"><p class="sm-ct"><b>Marked done:</b> ' + esc(dday(p.doneAt)) + '</p></div>' : '';
+    return '<div class="person sm-card" id="smc-' + id + '"' + (opens ? ' data-act="openmine" data-id="' + id + '"' : ' style="cursor:default"') + '><button type="button" class="mp-btn dots sm-dots" data-act="cmenu" data-id="' + id + '" aria-label="More" aria-expanded="' + (menu ? 'true' : 'false') + '">\u22EF</button>' + menu + shareCard(p, true) + doneLn + still + ask + '</div>';
   }
   function isArch(p) { return /^archived/.test(String(p && p.status || '')); }
   var MSORTS = [
@@ -1040,12 +1047,15 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     saved('pp:' + code, function () { return fetch(GS_URL + '?action=publicProfile&p=' + encodeURIComponent(code) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) { if (d && d.found && d.data) return { found: true, data: { name: d.data.name, photo: d.data.photo, needs: d.data.needs, offerings: d.data.offerings } }; return d; }); }, function (d) { return !!(d && d.found && d.data); }, function (d) { if (S.person && S.person.code === code) S.person.prof = d.data; }, function () { if (S.person && S.person.code === code) S.person.prof = {}; });
     draw();
   }
+  function meFace(j) { if (j && j.posts && j.posts.length) S.row3 = Object.prototype.hasOwnProperty.call(j.posts[0], 'keptAt'); var c = myCode(); if (c && j && j.me && typeof j.me === 'object') FACE[c] = { photo: /^https:\/\//i.test(String(j.me.photo || '')) ? String(j.me.photo) : '', name: String(j.me.name || '') }; }
+  function stillAge(p) { if (!S.row3 || !p || p.status !== 'open') return 0; var t = Math.max(Date.parse(p.createdAt) || 0, Date.parse(p.keptAt) || 0); return t ? Math.floor((Date.now() - t) / 86400000) : 0; }
+  function stillQ(p) { return p.dir === 'Needed' ? 'Still seeking this?' : 'Still offering this?'; }
   function fetchMine() {
     S.err = '';
     var bad = function () { S.err = 'We could not load your possibilities. Please try again later.'; };
-    if (pcRead('mine') === null) ask('getMyOpportunities', { names: '0' }).then(function (j) { if (j && j.ok && S.mine === null) { S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j); draw(); } }).catch(function () {});
+    if (pcRead('mine') === null) ask('getMyOpportunities', { names: '0' }).then(function (j) { if (j && j.ok && S.mine === null) { meFace(j); S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j); draw(); } }).catch(function () {});
     saved('mine', function () { return ask('getMyOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) {
-      S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j);
+      meFace(j); S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j);
       if (S.screen === 'manage' && (S.mp || S.mpId)) { var mid = S.mp ? S.mp.postId : S.mpId, now = S.mine.filter(function (x) { return x.postId === mid; })[0]; if (now) S.mp = now; else if (!S.mp) { S.screen = 'mine'; } }
     }, bad);
   }
@@ -1136,6 +1146,21 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (a === 'cmore') { S.mineShow = (S.mineShow || 9) + 9; draw(); return; }
     if (a === 'mailhelp') { S.mailHelp = !S.mailHelp; draw(); return; }
     if (a === 'sharch') { S.showArch = !S.showArch; draw(); return; }
+    if (a === 'donenot') { S.doneAsk = 'ok'; draw(); return; }
+    if (a === 'gostill') { var gs = t.getAttribute('data-id'); S.mineShow = (S.mine || []).length; draw(); var ge = document.getElementById('smc-' + gs); if (ge) ge.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (a === 'keep' || a === 'cdone') {
+      var kid = t.getAttribute('data-id'), kp = (S.mine || []).filter(function (x) { return x.postId === kid; })[0], isDone = a === 'cdone';
+      S.cardMenu = ''; if (!kp || S.busy) return; S.busy = true; S.note = '';
+      var kfail = function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); };
+      send('archiveOpportunity', isDone ? { postId: kid, done: '1' } : { postId: kid, keep: '1' }).then(function (j) {
+        if (!(j && j.ok)) return kfail();
+        S.busy = false; pcDrop('mine'); S.list = null;
+        if (isDone) { kp.status = 'archived'; kp.doneAt = new Date().toISOString(); S.doneAsk = String(kp.title || ''); window.scrollTo(0, 0); }
+        else { kp.keptAt = new Date().toISOString(); S.kept[kid] = 1; }
+        fetchMine(); draw();
+      }).catch(kfail);
+      draw(); return;
+    }
     if (a === 'cedit' || a === 'cyes' || a === 'cunarch' || a === 'cpub' || a === 'cunpub') { var cp = (S.mine || []).filter(function (x) { return x.postId === t.getAttribute('data-id'); })[0]; S.cardMenu = ''; S.cardConfirm = ''; if (!cp) return; S.mp = cp; a = a === 'cedit' ? 'edit' : a === 'cyes' ? 'arch' : a === 'cpub' ? 'pubsaved' : a === 'cunpub' ? 'unpub' : 'unarch'; if (a === 'unarch') S.showArch = true; }
     if (a === 'list') { setPath('/possibilities/'); if (ON_MEMBERS && /[?&]mine=/.test(location.search)) { try { history.replaceState(null, '', '/possibilities/'); } catch (x) {} } S.screen = 'list'; S.note = ''; window.scrollTo(0, 0); if (S.list === null) load(); }
     else if (a === 'tab') { S.tab = v; S.pageN = 12; try { localStorage.setItem(TAB_KEY, v); } catch (x) {} }
