@@ -85,6 +85,11 @@
     no.textContent = toOn ? 'Stay offline' : 'Stay online';
     no.onclick = closeAsk;
     ask.appendChild(q); ask.appendChild(yes); ask.appendChild(no);
+    var nt = d.createElement('div'); nt.className = 'cwtb-ol-note';
+    nt.appendChild(d.createTextNode('Online shows only to your '));
+    var ln = d.createElement('a'); ln.href = 'https://2appear.network/people/connected/'; ln.textContent = 'connections'; nt.appendChild(ln);
+    nt.appendChild(d.createTextNode('.'));
+    ask.appendChild(nt);
     box.appendChild(ask);
   }
 
@@ -100,7 +105,8 @@
       '.cwtb-ol-on .cwtb-ol-knob{right:2px;background:#1F699E;}' +
       '.cwtb-ol-off{color:#C3CDD8;}.cwtb-ol-off .cwtb-ol-track{background:transparent;border-color:#C3CDD8;}' +
       '.cwtb-ol-off .cwtb-ol-knob{left:2px;background:#B4B2A9;}' +
-      '.cwtb-ol-ask{position:absolute;top:40px;right:0;background:#fff;color:#1F699E;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px;cursor:default;}' +
+      '.cwtb-ol-ask{position:absolute;top:40px;right:0;background:#fff;color:#1F699E;border-radius:12px;padding:10px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px;cursor:default;}' +
+      '.cwtb-ol-note{flex:0 0 100%;font-size:12px;line-height:1.35;color:#5A6878;font-weight:400;white-space:normal;}.cwtb-ol-note a{color:#1F699E;text-decoration:underline;}' +
       '.cwtb-ol-yes{background:#1F699E;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}' +
       '.cwtb-ol-no{background:none;color:#1F699E;border:0;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;padding:0;}' +
       '@media(max-width:700px){.cwtb-ol{gap:6px;font-size:13px;}.cwtb-ol-ask{position:fixed;top:56px;right:8px;}}';
