@@ -694,6 +694,19 @@
     document.body.insertBefore(el, document.body.firstChild);
     document.documentElement.className += ' cwtb-drawn';
 
+    // profiletop.online: the Online switch beside the name menu, a separate shared script loaded from the same folder.
+    if (!atDoor && me() && !_tkExpired) {
+      try {
+        var _ts = document.querySelector('script[src*="nav/topbar.js"]');
+        if (_ts && !window.CW_ONLINE_SWITCH) {
+          var _os = document.createElement('script');
+          _os.src = _ts.src.split('?')[0].replace('topbar.js', 'online-switch.js') + '?v=1';
+          _os.async = true;
+          document.head.appendChild(_os);
+        }
+      } catch (e) {}
+    }
+
     var triggers = el.querySelectorAll('[data-menu]');
     function place(t, r) {
       var bar = el.querySelector('.cwtb-bar');

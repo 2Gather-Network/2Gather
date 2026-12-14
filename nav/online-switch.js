@@ -1,0 +1,154 @@
+(function (w, d) {
+  'use strict';
+  if (w.CW_ONLINE_SWITCH) { return; }
+  w.CW_ONLINE_SWITCH = true;
+
+  var GS = 'https://cw-api-gate.jessieupp.workers.dev';
+  var BEAT = 120000;
+
+  function norm(x) { return String(x || '').split('.').join('').toLowerCase(); }
+  function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
+
+  function who() {
+    return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, '');
+  }
+  function viewing() {
+    return ls(function () { return !!(w.CW && w.CW.me && w.CW.me().viewing); }, false);
+  }
+  function token() {
+    return ls(function () {
+      var t = String(w.localStorage.getItem('cw-token') || '');
+      var x = parseInt(t.split('.')[1], 10);
+      return (t && x && x > Date.now()) ? t : '';
+    }, '');
+  }
+  function keyFor(id) { return 'cw-online-' + norm(id); }
+
+  var on = false, beat = null, bar = null, box = null, ask = null, me = '';
+
+  function send(flag, keep) {
+    var tk = token();
+    if (!me || !tk) { return Promise.resolve(false); }
+    return fetch(GS + '?action=setOnline&userID=' + encodeURIComponent(me) + '&available=' + (flag ? 'true' : 'false') +
+      '&editToken=' + encodeURIComponent(tk), { keepalive: !!keep, cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { return !!(j && j.status === 'ok'); })
+      .catch(function () { return false; });
+  }
+
+  function paint() {
+    if (!box) { return; }
+    box.className = 'cwtb-ol ' + (on ? 'cwtb-ol-on' : 'cwtb-ol-off');
+    box.setAttribute('aria-checked', on ? 'true' : 'false');
+    box.querySelector('.cwtb-ol-word').textContent = on ? 'Online' : 'Offline';
+  }
+  function stopBeat() { if (beat) { clearInterval(beat); beat = null; } }
+  function startBeat() {
+    stopBeat();
+    beat = setInterval(function () {
+      if (!on || viewing() || !token()) { return; }
+      send(true, false);
+    }, BEAT);
+  }
+  function closeAsk() { if (ask && ask.parentNode) { ask.parentNode.removeChild(ask); } ask = null; }
+
+  function set(flag) {
+    closeAsk();
+    var before = on;
+    on = flag;
+    paint();
+    ls(function () { w.localStorage.setItem(keyFor(me), flag ? '1' : '0'); });
+    if (flag) { startBeat(); } else { stopBeat(); }
+    send(flag, false).then(function (ok) {
+      if (ok || on !== flag) { return; }
+      on = before;
+      paint();
+      ls(function () { w.localStorage.setItem(keyFor(me), before ? '1' : '0'); });
+      if (before) { startBeat(); } else { stopBeat(); }
+      box.title = 'Could not change this. Try again.';
+    });
+  }
+
+  function openAsk() {
+    if (ask) { closeAsk(); return; }
+    var toOn = !on;
+    ask = d.createElement('div');
+    ask.className = 'cwtb-ol-ask';
+    var q = d.createElement('b'); q.textContent = toOn ? 'Go online?' : 'Go offline?';
+    var yes = d.createElement('button'); yes.type = 'button'; yes.className = 'cwtb-ol-yes';
+    yes.textContent = toOn ? 'Go online' : 'Go offline';
+    yes.onclick = function () { set(toOn); };
+    var no = d.createElement('button'); no.type = 'button'; no.className = 'cwtb-ol-no';
+    no.textContent = toOn ? 'Stay offline' : 'Stay online';
+    no.onclick = closeAsk;
+    ask.appendChild(q); ask.appendChild(yes); ask.appendChild(no);
+    box.appendChild(ask);
+  }
+
+  function css() {
+    if (d.getElementById('cwtb-ol-css')) { return; }
+    var s = d.createElement('style');
+    s.id = 'cwtb-ol-css';
+    s.textContent =
+      '.cwtb-ol{position:relative;display:inline-flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;font-weight:500;line-height:1;font-family:inherit;white-space:nowrap;flex:0 0 auto;-webkit-user-select:none;user-select:none;}' +
+      '.cwtb-ol-track{width:42px;height:23px;border-radius:20px;position:relative;box-sizing:border-box;border:2px solid;flex-shrink:0;}' +
+      '.cwtb-ol-knob{position:absolute;top:2px;width:15px;height:15px;border-radius:50%;}' +
+      '.cwtb-ol-on{color:#fff;}.cwtb-ol-on .cwtb-ol-track{background:#fff;border-color:#fff;}' +
+      '.cwtb-ol-on .cwtb-ol-knob{right:2px;background:#1F699E;}' +
+      '.cwtb-ol-off{color:#C3CDD8;}.cwtb-ol-off .cwtb-ol-track{background:transparent;border-color:#C3CDD8;}' +
+      '.cwtb-ol-off .cwtb-ol-knob{left:2px;background:#B4B2A9;}' +
+      '.cwtb-ol-ask{position:absolute;top:40px;right:0;background:#fff;color:#1F699E;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:12px;z-index:50;box-shadow:0 2px 10px rgba(0,0,0,.18);font-size:14px;cursor:default;}' +
+      '.cwtb-ol-yes{background:#1F699E;color:#fff;border:0;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;white-space:nowrap;}' +
+      '.cwtb-ol-no{background:none;color:#1F699E;border:0;font-size:13px;font-weight:500;font-family:inherit;cursor:pointer;white-space:nowrap;padding:0;}' +
+      '@media(max-width:700px){.cwtb-ol-word{display:none;}.cwtb-ol-ask{position:fixed;top:56px;right:8px;}}';
+    d.head.appendChild(s);
+  }
+
+  function build() {
+    if (box && box.parentNode) { return true; }
+    var tabs = d.querySelector('#cw-topbar .cwtb-tabs');
+    if (!tabs || !tabs.parentNode) { return false; }
+    css();
+    box = d.createElement('span');
+    box.setAttribute('role', 'switch');
+    box.setAttribute('tabindex', '0');
+    box.setAttribute('aria-label', 'Show whether you are online');
+    box.innerHTML = '<span class="cwtb-ol-word"></span><span class="cwtb-ol-track"><span class="cwtb-ol-knob"></span></span>';
+    box.addEventListener('click', function (ev) {
+      if (ev.target.closest && ev.target.closest('.cwtb-ol-ask')) { return; }
+      openAsk();
+    });
+    box.addEventListener('keydown', function (ev) {
+      if ((ev.key === 'Enter' || ev.key === ' ') && !(ev.target.closest && ev.target.closest('.cwtb-ol-ask'))) { ev.preventDefault(); openAsk(); }
+    });
+    tabs.parentNode.insertBefore(box, tabs.nextSibling);
+    paint();
+    return true;
+  }
+
+  function start() {
+    me = who();
+    if (!me || !token() || viewing()) { return; }
+    if (!build()) { return; }
+    on = ls(function () { return w.localStorage.getItem(keyFor(me)) === '1'; }, false);
+    paint();
+    if (on) { startBeat(); send(true, false); }
+  }
+
+  d.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (t && t.closest && t.closest('[data-signout]')) {
+      if (me && on) { send(false, true); }
+      stopBeat();
+      if (me) { ls(function () { w.localStorage.setItem(keyFor(me), '0'); }); }
+    }
+    if (ask && box && !(t && box.contains(t))) { closeAsk(); }
+  }, true);
+
+  start();
+  var tries = 0, tick = setInterval(function () {
+    if (box && box.parentNode) { clearInterval(tick); return; }
+    start();
+    if (++tries > 40) { clearInterval(tick); }
+  }, 500);
+})(window, document);
