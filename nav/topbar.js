@@ -694,7 +694,6 @@
     document.body.insertBefore(el, document.body.firstChild);
     document.documentElement.className += ' cwtb-drawn';
 
-    // profiletop.online: the Online switch beside the name menu, a separate shared script loaded from the same folder.
     if (!atDoor && me() && !_tkExpired) {
       try {
         var _ts = document.querySelector('script[src*="nav/topbar.js"]');
