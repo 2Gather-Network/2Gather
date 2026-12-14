@@ -138,7 +138,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .tg{width:44px;height:26px;border-radius:14px;background:#C9D3DE;position:relative;cursor:pointer;flex:0 0 44px}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff}
 .tg.on{background:#1F699E}.tg.on::after{left:21px}
-.ntf{margin:12px 4px 0}
+.ntf{margin:12px 4px 0}@media(max-width:768px){.railcol>.ntf{display:none}}
 .ntf .sw{margin:0;display:inline-flex;align-items:center;gap:10px;height:32px;padding:0 0 0 14px;background:#fff;border-radius:999px;color:#1F2D3D;font-size:15px;font-weight:700}
 .ntf .tg{width:38px;height:22px;flex:0 0 38px;border-radius:11px;background:#C9D3DE}
 .ntf .tg::after{width:16px;height:16px}
@@ -335,7 +335,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/post-job-place.js?v=2"></script>
 <script src="/nav/post-job.js?v=8"></script>
 <script src="/nav/add-flow.js?v=32"></script>
-<script src="https://2gather.network/nav/filter-panel.js?v=1"></script>
+<script src="https://2gather.network/nav/filter-panel.js?v=4"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
 (function () {
@@ -504,6 +504,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     return '<div class="ntf"><div class="sw"><span class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" data-act="findme"></span><span style="padding-right:14px">Matching with anyone on</span></div></div>';
   }
   function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div>' + notif() + hideSw() + '</div>'; }
+  function footSw() {
+    var f = [];
+    if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
+    if (S.mm && S.mm.findMe) f.push({ label: 'Matching with anyone on', help: 'Anonymous cards show what you have in common. Your name appears when you both say yes.', on: function () { return S.mm.findMe === 'on'; }, act: 'findme' });
+    return f;
+  }
   function mountFilters() {
     var host = document.getElementById('cwfhost');
     if (!host || !window.cwFilters) return;
@@ -511,6 +517,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.cwApi = cwFilters(host, {
       startOpen: S.cwOpen != null ? S.cwOpen : !narrow,
       rows: MAINROWS.map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
+      foot: narrow ? footSw() : [],
       onReset: function () { for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
     });
     if (S.cwRow) { var lab = (MAINROWS.concat(FILT, [{ k: 'grp', l: 'Groups' }]).filter(function (f) { return f.k === S.cwRow; })[0] || {}).l; Array.prototype.forEach.call(host.querySelectorAll('.cwf-row'), function (b) { if (lab && b.querySelector('.cwf-l').textContent === lab) b.click(); }); }
