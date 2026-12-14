@@ -21,6 +21,12 @@
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function ss(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   ls(function () { w.localStorage.removeItem('cw-view-as'); w.localStorage.removeItem('cw-view-as-name'); });
+  ss(function () {
+    if (w.sessionStorage.getItem('cw-view-out-from') !== 'profile') { return; }
+    if (/^\/(hi|me)(\/|$)/.test(String(w.location.pathname || ''))) { return; }
+    w.sessionStorage.removeItem(OUT_KEY);
+    w.sessionStorage.removeItem('cw-view-out-from');
+  });
   ls(function () {
     var L = w.localStorage, n = function (x) { return String(x || '').split('.').join('').toLowerCase().trim(); };
     var who = n(L.getItem('cw-id') || L.getItem('appear-id'));
@@ -870,16 +876,17 @@
     },
     viewingAs: viewingAs,
     signedOutView: signedOutView,
-    viewSignedOut: function () {
+    viewSignedOut: function (from) {
       ss(function () {
         w.sessionStorage.removeItem(VIEW_KEY);
         w.sessionStorage.removeItem('cw-view-as-name');
         w.sessionStorage.setItem(OUT_KEY, '1');
+        if (from === 'profile') { w.sessionStorage.setItem('cw-view-out-from', 'profile'); } else { w.sessionStorage.removeItem('cw-view-out-from'); }
       });
     },
     viewAs: function (id, name) {
       id = String(id || '').trim();
-      ss(function () { w.sessionStorage.removeItem(OUT_KEY); });
+      ss(function () { w.sessionStorage.removeItem(OUT_KEY); w.sessionStorage.removeItem('cw-view-out-from'); });
       if (!id) { clearViewMsgKeys(); }
       ls(function () {
         if (!id) { w.sessionStorage.removeItem(VIEW_KEY); w.sessionStorage.removeItem('cw-view-as-name'); }
@@ -893,6 +900,7 @@
         w.sessionStorage.removeItem(VIEW_KEY);
         w.sessionStorage.removeItem('cw-view-as-name');
         w.sessionStorage.removeItem(OUT_KEY);
+        w.sessionStorage.removeItem('cw-view-out-from');
       });
     },
     remember: function (id) { return remember(id); },

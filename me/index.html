@@ -40,7 +40,7 @@
     } catch (e) {}
   })();
 </script>
-<script src="https://2gather.network/nav/identity.js?v=88"></script>
+<script src="https://2gather.network/nav/identity.js?v=89"></script>
 <script src="https://2gather.network/nav/waiting-words.js?v=21"></script>
 <script src="https://2gather.network/nav/saved-copy.js?v=2"></script>
 <script src="https://2gather.network/nav/appreciation.js?v=4"></script>
@@ -2214,7 +2214,7 @@
         +'<button type="button" id="cw-vt-ot" aria-pressed="'+(out?'true':'false')+'" style="'+bs+(out?'background:#1F699E;color:#fff;':'background:#fff;color:#1F699E;')+'">As others see me</button></div>';
       if(inRow){ if(out) note.insertBefore(h,note.firstChild); else note.parentNode.insertBefore(h,note); } else pv.parentNode.insertBefore(h,pv);
       document.getElementById('cw-vt-me').onclick=function(){ if(!out) return; try{ CW.stopViewing(); }catch(e){} location.reload(); };
-      document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; try{ CW.viewSignedOut(); }catch(e){} location.reload(); };
+      document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; try{ CW.viewSignedOut('profile'); }catch(e){} location.reload(); };
     }catch(e){}
   }
   window.cwViewToggle=cwViewToggle;
