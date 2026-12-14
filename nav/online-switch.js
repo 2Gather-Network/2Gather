@@ -154,6 +154,12 @@
     if (ask && box && !(t && box.contains(t))) { closeAsk(); }
   }, true);
 
+  d.addEventListener('visibilitychange', function () {
+    if (d.visibilityState !== 'visible' || !on || !me || viewing() || !token()) { return; }
+    if (ls(function () { return w.localStorage.getItem(keyFor(me)) !== '1'; }, false)) { return; }
+    send(true, false);
+  });
+
   start();
   var tries = 0, tick = setInterval(function () {
     if (box && box.parentNode) { clearInterval(tick); return; }
