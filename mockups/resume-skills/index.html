@@ -28,36 +28,41 @@ textarea:focus{outline:2px solid #1F699E;outline-offset:1px}
 .cat select{font:600 13px 'Nunito Sans',sans-serif;border:1.5px solid #C9D3E0;border-radius:99px;padding:4px 8px;background:#fff;color:#1B2A41}
 .ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .x{width:28px;height:28px;border-radius:50%;border:1.5px solid #C9D3E0;background:#fff;color:#5B6778;font-size:16px;cursor:pointer}
+.lab{display:block;font-size:13px;font-weight:700;color:#5B6778;margin:12px 0 4px}
+.stg{font:600 14px 'Nunito Sans',sans-serif;border:1.5px solid #C9D3E0;border-radius:99px;padding:7px 12px;background:#fff;color:#1B2A41}
+.nocat{border-color:#1F699E!important;color:#1F699E!important}
 .ok{font-size:15px;font-weight:700;margin:12px 0 0}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap"><div class="card">
 <h1>Add skills from your resume</h1>
 <p class="sub">Paste your resume. We read it here and pull out skills only. Your resume is not saved.</p>
 <div id="s1"><textarea id="t" aria-label="Your resume" placeholder="Paste your resume or any keywords"></textarea>
-<div class="row"><button class="btn solid" id="go">Find my skills</button><button class="btn" id="smp">Use a sample</button></div></div>
+<label class="lab" for="stg">Your work stage</label><select id="stg" class="stg"></select>
+<div class="row"><button class="btn solid" id="go">Draw my skills</button><button class="btn" id="smp">Use a sample</button></div></div>
 <div id="s2" hidden>
-<div class="bar"><b id="cnt"></b><span class="seg" id="all" role="group" aria-label="Mark all as"><button type="button" data-v="Paid" aria-pressed="false">Paid</button><button type="button" data-v="Non-paid" aria-pressed="false">Non-paid</button><button type="button" data-v="Other" aria-pressed="true">Other</button></span></div>
+<div class="bar"><b id="cnt"></b><span class="note" style="margin:0" id="lvlnote"></span></div>
 <div id="list"></div>
 <div class="row"><button class="btn solid" id="add"></button><button class="btn" id="back">Back</button></div>
-<p class="note">Tap a name to leave it out. Change any row if the guess is off.</p>
+<p class="note">Tap a name to leave it out. Levels come from your work stage. Tap another level to change one.</p>
 </div>
 <p class="ok" id="done" hidden></p>
 </div></div>
 <script>
 var CATS=['Technology','Community & Culture','Food & Drink','Education','Business','Health & Wellness','Arts & Media','Outdoors','Animals','Transportation'];
 var DICT={'project management':'Business','facilitation':'Community & Culture','community development':'Community & Culture','conflict resolution':'Community & Culture','mediation':'Community & Culture','public speaking':'Education','curriculum development':'Education','teaching':'Education','workshops':'Education','coaching':'Health & Wellness','mindfulness':'Health & Wellness','nutrition':'Food & Drink','plant-based cooking':'Food & Drink','data analysis':'Technology','survey design':'Technology','figma':'Technology','javascript':'Technology','digital marketing':'Business','fundraising':'Business','budgeting':'Business','graphic design':'Arts & Media','video editing':'Arts & Media','writing':'Arts & Media','gardening':'Outdoors','dog training':'Animals','driving':'Transportation'};
-var SAMPLE='Community Development Lead, 2016 to present. Ran workshops and facilitation for 40 neighborhood groups. Public speaking at conferences, 10 years. Curriculum development for adult learners, 6 years. Survey design and data analysis for program evaluation. Plant-based cooking classes and nutrition coaching. Figma and project management for a small team. Beginner in video editing.';
+var SAMPLE='Community Development Lead, 2016 to present. Ran workshops and facilitation for 40 neighborhood groups. Public speaking at conferences, 10 years. Curriculum development for adult learners, 6 years. Survey design and data analysis for program evaluation. Plant-based cooking classes and nutrition coaching. Figma and project management for a small team. Video editing, Bee keeping, Grant writing';
+var STAGES={'Students':'Beginner','Early career':'Beginner','Mid-career':'Experienced','Professionals':'Experienced','Senior professionals':'Experienced','Late career / pre-retired':'Guide','Retired':'Guide'};
+var stg=document.getElementById('stg');Object.keys(STAGES).forEach(function(k){var o=document.createElement('option');o.textContent=k;if(k==='Mid-career')o.selected=true;stg.appendChild(o);});
 var rows=[];
-function guess(line){var m=line.match(/(\d+)\s*\+?\s*years/i);if(m){var n=+m[1];return n>=8?'Guide':n>=3?'Experienced':'Beginner';}if(/beginner|new to|learning/i.test(line))return 'Beginner';if(/lead|ran |led |managed/i.test(line))return 'Guide';return 'Experienced';}
 function cap(s){return s.replace(/\b\w/g,function(c){return c.toUpperCase();});}
-function parse(txt){var out=[],seen={},parts=txt.split(/[.\n;]+/);parts.forEach(function(ln){var low=ln.toLowerCase();Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1&&!seen[k]){seen[k]=1;out.push({n:cap(k),c:DICT[k],l:guess(ln),k:'Other',on:true});}});});return out;}
+function parse(txt){var out=[],seen={},low=txt.toLowerCase(),lv=STAGES[stg.value];Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1&&!seen[k]){seen[k]=1;out.push({n:cap(k),c:DICT[k],l:lv,on:true});}});
+txt.split(/[,\n;]+/).forEach(function(w){w=w.trim();var k=w.toLowerCase();if(w&&w.length<=30&&w.split(/\s+/).length<=3&&!seen[k]&&!Object.keys(seen).some(function(x){return k.indexOf(x)>-1||x.indexOf(k)>-1;})){seen[k]=1;out.push({n:cap(w),c:'',l:lv,on:true});}});return out;}
 function seg(opts,val,fn){var s=document.createElement('span');s.className='seg';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed',o===val?'true':'false');b.onclick=function(){[].forEach.call(s.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});fn(o);};s.appendChild(b);});return s;}
 function count(){var n=rows.filter(function(r){return r.on;}).length;document.getElementById('cnt').textContent=n+(n===1?' skill found':' skills found');var a=document.getElementById('add');a.textContent='Add '+n;a.disabled=!n;}
-function draw(){var L=document.getElementById('list');L.textContent='';rows.forEach(function(r){var d=document.createElement('div');d.className='skill'+(r.on?'':' off');var top=document.createElement('div');top.className='top';var nm=document.createElement('button');nm.className='nm';nm.type='button';nm.textContent=r.n;nm.onclick=function(){r.on=!r.on;d.classList.toggle('off',!r.on);count();};var cat=document.createElement('span');cat.className='cat';var sel=document.createElement('select');sel.setAttribute('aria-label','Category for '+r.n);CATS.forEach(function(c){var o=document.createElement('option');o.textContent=c;if(c===r.c)o.selected=true;sel.appendChild(o);});sel.onchange=function(){r.c=sel.value;};cat.appendChild(sel);top.appendChild(nm);top.appendChild(cat);var ctl=document.createElement('div');ctl.className='ctl';ctl.appendChild(seg(['Paid','Non-paid','Other'],r.k,function(v){r.k=v;}));ctl.appendChild(seg(['Beginner','Experienced','Guide'],r.l,function(v){r.l=v;}));d.appendChild(top);d.appendChild(ctl);L.appendChild(d);});count();}
+function draw(){var L=document.getElementById('list');L.textContent='';rows.forEach(function(r){var d=document.createElement('div');d.className='skill'+(r.on?'':' off');var top=document.createElement('div');top.className='top';var nm=document.createElement('button');nm.className='nm';nm.type='button';nm.textContent=r.n;nm.onclick=function(){r.on=!r.on;d.classList.toggle('off',!r.on);count();};var cat=document.createElement('span');cat.className='cat';var sel=document.createElement('select');sel.setAttribute('aria-label','Category for '+r.n);if(!r.c){sel.classList.add('nocat');var p=document.createElement('option');p.textContent='Add a category';p.value='';p.selected=true;sel.appendChild(p);}CATS.forEach(function(c){var o=document.createElement('option');o.textContent=c;if(c===r.c)o.selected=true;sel.appendChild(o);});sel.onchange=function(){r.c=sel.value;sel.classList.toggle('nocat',!r.c);};cat.appendChild(sel);top.appendChild(nm);top.appendChild(cat);var ctl=document.createElement('div');ctl.className='ctl';ctl.appendChild(seg(['Beginner','Experienced','Guide'],r.l,function(v){r.l=v;}));d.appendChild(top);d.appendChild(ctl);L.appendChild(d);});count();document.getElementById('lvlnote').textContent='Level set from: '+stg.value;}
 function show(a){document.getElementById('s1').hidden=a!==1;document.getElementById('s2').hidden=a!==2;document.getElementById('done').hidden=a!==3;}
 document.getElementById('smp').onclick=function(){document.getElementById('t').value=SAMPLE;};
 document.getElementById('go').onclick=function(){var t=document.getElementById('t').value.trim();if(!t){document.getElementById('t').focus();return;}rows=parse(t);if(!rows.length){rows=[];}draw();show(2);};
 document.getElementById('back').onclick=function(){show(1);};
-document.getElementById('all').onclick=function(e){var b=e.target.closest('button');if(!b)return;var v=b.getAttribute('data-v');[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});rows.forEach(function(r){r.k=v;});draw();};
 document.getElementById('add').onclick=function(){var n=rows.filter(function(r){return r.on;}).length;var d=document.getElementById('done');d.textContent='Added '+n+(n===1?' skill.':' skills.')+' This is a sample, so nothing was saved.';show(3);};
 </script></body></html>
