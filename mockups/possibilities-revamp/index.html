@@ -130,6 +130,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 .chip:hover{border-color:#1F699E}
 .qin{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font:400 16px 'Nunito Sans',sans-serif;color:var(--ink);resize:vertical}
 .qin:focus{outline:0;border-color:var(--brand)}
+.hd .nmw{flex:1;min-width:0}
+.src{display:inline-block;margin-top:3px;background:#fff;color:#5A6878;border:1px solid #DDE4EE;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.onw{position:relative;align-self:flex-start;flex:none}
+.onl{display:inline-block;background:#1F699E;color:#fff;border:0;border-radius:14px;padding:3px 10px;font:700 12px 'Nunito Sans',sans-serif;cursor:pointer;line-height:1.4}
+span.onl{cursor:default}
+.onw .menu{top:30px;right:0;width:180px;max-width:none}
+.ficon{position:relative;width:38px;min-width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid #1F699E;background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ficon svg{width:20px;height:20px;fill:none;stroke:#1F699E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .notes{color:#fff;margin-top:36px;font-size:14px;border-top:1.5px dashed rgba(255,255,255,.6);padding-top:18px}
 .notes h3{font-size:17px;margin:0 0 8px}
 .notes ol{margin:0;padding-left:20px}
@@ -143,11 +151,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 <script>
 (function () {
   var NARROW = window.matchMedia('(max-width:900px)').matches;
-  var TABS = [['mine', 'Mine'], ['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']];
-  var TAB_KEY = 'poss-revamp-mock:tab';
-  var startTab = 'all';
-  try { var t0 = localStorage.getItem(TAB_KEY); if (t0) startTab = t0; } catch (e) {}
-  var S = { tab: startTab, sort: 'common', sortOpen: false, q: '', fs: { type: [], fmt: [], cat: [], loc: [] }, fopen: {}, rail: !NARROW, pageN: 12, screen: 'list', post: null, asking: false, qtext: '', sentQ: {}, interested: {}, menu: null, note: '', share: false, hideMe: false, ld: { mine: 'ok', people: 'ok', groups: 'ok', new: 'ok' }, first: false, fresh: false, expand: {}, archived: {}, done: {}, kept: {}, published: {}, flash: '' };
+  var TABS = [['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']];
+  var TAB_KEY = 'poss-revamp-mock:tab2';
+  var startTab = 'people';
+  try { var t0 = localStorage.getItem(TAB_KEY); if (t0 && TABS.some(function (t) { return t[0] === t0; })) startTab = t0; } catch (e) {}
+  var S = { tab: startTab, sort: 'common', sortOpen: false, q: '', fs: { type: [], fmt: [], cat: [], loc: [], ex: [] }, fopen: {}, rail: !NARROW, pageN: 12, screen: 'list', post: null, asking: false, qtext: '', sentQ: {}, interested: {}, menu: null, note: '', share: false, hideMe: false, ld: { mine: 'ok', people: 'ok', groups: 'ok', new: 'ok' }, first: false, fresh: false, expand: {}, archived: {}, done: {}, kept: {}, published: {}, flash: '' };
 
   var MINE = [
     { id: 'm1', dir: 'Offering', title: 'Bike repair lessons', place: 'Edmonds, Washington', kind: 'Skill or service', fmt: 'In person', cat: 'Education', days: 12, interested: ['Someone on 2Appear', 'Maya Ruiz'], questions: [] },
@@ -188,9 +196,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     { k: 'loc', l: 'Location', o: ['Edmonds, Washington', 'Lynnwood, Washington', 'Shoreline, Washington', 'Seattle, Washington', 'Online'] },
     { k: 'cat', l: 'Category', o: ['Arts', 'Community', 'Education', 'Environment', 'Wellness'] },
     { k: 'fmt', l: 'Format', o: ['Virtual', 'In person', 'Hybrid'] },
+    { k: 'ex', l: 'Circulation', o: ['Gift', 'Paid', 'Exchange'] },
     { k: 'type', l: 'Type', o: KINDS.map(function (x) { return x[0]; }), lab: function (v) { return KINDS.filter(function (x) { return x[0] === v; })[0][1]; } }
   ];
-  var SORTS = [['common', 'Most in common'], ['newest', 'Newest first'], ['name', 'Name']];
+  var SORTS = [['common', 'Most in common'], ['name', 'Name A to Z'], ['newest', 'Newest to oldest'], ['oldest', 'Oldest to newest']];
+  var EXS = ['Gift', 'Exchange', 'Paid', 'Gift', 'Exchange'];
+  MINE.concat(OTHERS).forEach(function (p, i) { p.ex = EXS[i % EXS.length]; p.n = i; });
   var QS = {
     'Skill or service': { Offering: ['When are you free?', 'Is this in person or online?', 'What would you like in return?'], Seeking: ['What level are you at?', 'When do you need this by?', 'Would online work for you?'] },
     'Thing': { Offering: ['Can I pick it up this week?', 'How many do you have?', 'Is it a loan or to keep?'], Seeking: ['How many do you need?', 'When do you need it by?', 'Can you pick it up?'] },
@@ -233,13 +244,17 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     return '<div class="ri"><span class="dot ' + c + '"></span><div><b>' + w + '</b> ' + esc(r[1]) + '</div></div>';
   }
   function who(p) {
-    if (p.tab === 'new') return { nm: 'Someone on 2Appear', ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '' };
-    if (p.anon) return { nm: 'Someone in ' + p.group, ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '' };
-    return { nm: p.name, ph: '<span class="ph" aria-hidden="true">' + esc(p.ini) + '</span>', via: p.group ? 'In ' + p.group + ' with you' : 'In my people' };
+    var src = { people: 'My people', groups: 'My groups', new: 'Anonymous' }[p.tab];
+    if (p.tab === 'new') return { nm: 'Someone on 2Appear', ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '', src: src, anon: true };
+    if (p.anon) return { nm: 'Someone in ' + p.group, ph: '<span class="ph blank" aria-hidden="true">?</span>', via: '', src: src, anon: true };
+    return { nm: p.name, ph: '<span class="ph" aria-hidden="true">' + esc(p.ini) + '</span>', via: p.group ? 'In ' + p.group + ' with you' : '', src: src };
   }
   function otherCard(p) {
     var w = who(p);
-    return '<div class="pc" data-act="open" data-id="' + p.id + '" tabindex="0" role="link"><div class="hd">' + w.ph + '<div><div class="nm">' + esc(w.nm) + '</div>' + (w.via ? '<div class="via">' + esc(w.via) + '</div>' : '') + '</div></div><div class="ttl"><b>' + p.dir + ':</b> ' + esc(p.title) + '</div><div class="plc">' + esc(p.place) + '</div><div class="rs">' + p.rs.map(reasonLine).join('') + '</div></div>';
+    var online = p.place === 'Online', pill = '';
+    if (online) pill = '<div class="onw">' + (w.anon ? '<span class="onl">Online</span>' : '<button type="button" class="onl" data-act="onl" data-id="' + p.id + '" aria-expanded="' + (S.onl === p.id) + '">Online</button>' + (S.onl === p.id ? '<div class="menu" role="menu"><button type="button" class="mi" role="menuitem" data-act="nt" data-id="' + p.id + '" data-t="Chat opens with ' + esc(w.nm) + ' here (not in this mockup).">Chat</button><button type="button" class="mi" role="menuitem" data-act="nt" data-id="' + p.id + '" data-t="Their profile opens here (not in this mockup).">View profile</button></div>' : '')) + '</div>';
+    var note = S.note && S.note.id === p.id ? '<div class="cw-status grey" style="margin-top:6px">' + esc(S.note.t) + '</div>' : '';
+    return '<div class="pc" data-act="open" data-id="' + p.id + '" tabindex="0" role="link"><div class="hd">' + w.ph + '<div class="nmw"><div class="nm">' + esc(w.nm) + '</div><span class="src">' + w.src + '</span>' + (w.via ? '<div class="via">' + esc(w.via) + '</div>' : '') + '</div>' + pill + '</div><div class="ttl"><b>' + p.dir + ':</b> ' + esc(p.title) + '</div>' + (online ? '' : '<div class="plc">' + esc(p.place) + '</div>') + '<div class="rs">' + p.rs.map(reasonLine).join('') + '</div>' + note + '</div>';
   }
   function mineCard(p, inAll) {
     var isDraft = p.draft && !S.published[p.id];
@@ -293,14 +308,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     return h + '</div></div>';
   }
   function sortWrap() {
-    var cur = SORTS.filter(function (s) { return s[0] === S.sort; })[0];
-    return '<div class="swrap"><button type="button" class="sortb" data-act="sort" aria-haspopup="listbox" aria-expanded="' + S.sortOpen + '">' + cur[1] + ' <span class="car"></span></button>' + (S.sortOpen ? '<div class="olist" role="listbox">' + SORTS.map(function (s) { return '<button type="button" class="oopt" role="option" aria-selected="' + (s[0] === S.sort) + '" data-act="sortpick" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
+    return '<div class="swrap"><button type="button" class="ficon" data-act="sort" aria-label="Order them" aria-haspopup="listbox" aria-expanded="' + S.sortOpen + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button>' + (S.sortOpen ? '<div class="olist" role="listbox">' + SORTS.map(function (s) { return '<button type="button" class="oopt" role="option" aria-selected="' + (s[0] === S.sort) + '" data-act="sortpick" data-v="' + s[0] + '">' + s[1] + '</button>'; }).join('') + '</div>' : '') + '</div>';
   }
   function sorted(list) {
     var l = list.slice();
-    if (S.sort === 'common') l.sort(function (a, b) { return b.rs.length - a.rs.length; });
-    else if (S.sort === 'name') l.sort(function (a, b) { return who(a).nm.localeCompare(who(b).nm); });
-    else l.reverse();
+    if (S.sort === 'common') l.sort(function (a, b) { return (b.rs || []).length - (a.rs || []).length; });
+    else if (S.sort === 'name') l.sort(function (a, b) { return (a.rs ? who(a).nm : a.title).localeCompare(b.rs ? who(b).nm : b.title); });
+    else if (S.sort === 'newest') l.sort(function (a, b) { return (a.days || a.n) - (b.days || b.n); });
+    else l.sort(function (a, b) { return (b.days || b.n) - (a.days || a.n); });
     return l;
   }
   function mineTab() {
@@ -309,7 +324,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     var lm = liveMine();
     if (!lm.length) return '<p class="cw-pq">You have not shared a possibility yet</p><a class="cw-btn solid sm" data-act="share">Share a possibility</a>';
     h += needsYou();
-    var pub = lm.filter(function (p) { return !p.draft || S.published[p.id]; }), dr = lm.filter(function (p) { return p.draft && !S.published[p.id]; });
+    var q = S.q.toLowerCase().trim();
+    h += '<div class="tools"><input type="text" class="search" id="q" placeholder="\uD83D\uDD0D Search" aria-label="Search" value="' + esc(S.q) + '">' + sortWrap() + '</div>';
+    var fl = sorted(lm.filter(function (p) { return passF(p) && (!q || p.title.toLowerCase().indexOf(q) > -1); }));
+    if (!fl.length) h += '<p class="cw-fhelp" style="padding:20px 0">' + (q ? 'No matches for "' + esc(S.q) + '".' : 'No possibilities match these filters.') + '</p>';
+    var pub = fl.filter(function (p) { return !p.draft || S.published[p.id]; }), dr = fl.filter(function (p) { return p.draft && !S.published[p.id]; });
     h += '<div class="grid">' + pub.map(function (p) { return mineCard(p); }).join('') + '</div>';
     if (dr.length) h += '<p class="sec" id="drafts">Not published</p><div class="grid">' + dr.map(function (p) { return mineCard(p); }).join('') + '</div>';
     var arch = MINE.filter(function (p) { return S.archived[p.id] || S.done[p.id]; });
@@ -345,16 +364,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     return '<div style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:300px;max-width:calc(100vw - 32px);padding:6px">' + r('I&#39;m seeking something ...') + r('I&#39;m offering something ...') + r('I know someone seeking something...') + r('I know someone offering something...') + '</div>';
   }
   function listScreen() {
-    var isMine = S.tab === 'mine';
+    var isMine = S.screen === 'mine';
     var body, pool = [];
     if (isMine) body = mineTab(); else { var lt = listTab(); body = lt.html || lt; pool = lt.pool || []; }
-    var h = crumb(isMine ? 'My shares' : '');
-    h += '<div class="layout' + (isMine ? ' solo' : '') + '"><div><div class="cw-card">';
-    h += '<div class="mainhead"><h2>' + (isMine ? 'My shares' : 'Possibilities') + '</h2><div class="r">' + upd(partsFor(S.tab)) + '<div style="position:relative"><a class="cw-btn solid sm" data-act="share" aria-expanded="' + S.share + '">Share a possibility</a>' + shareMenu() + '</div></div></div>';
+    var h = isMine ? '<div class="cw-breadcrumb"><a data-act="home">Possibilities</a> / <span class="now">My shares</span></div>' : '<div class="cw-breadcrumb"><span class="now">Possibilities</span></div>';
+    h += '<div class="layout"><div><div class="cw-card">';
+    h += '<div class="mainhead"><h2>' + (isMine ? 'My shares' : 'Possibilities') + '</h2><div class="r">' + upd(isMine ? ['mine'] : partsFor(S.tab)) + (isMine ? '' : '<a class="cw-btn ghost sm" data-act="myshares">My shares</a>') + '<div style="position:relative"><a class="cw-btn solid sm" data-act="share" aria-expanded="' + S.share + '">+ Share a possibility</a>' + shareMenu() + '</div></div></div>';
     if (S.shareNote) h += '<div class="cw-status grey" style="margin:8px 0">The same share form as today opens here (not in this mockup).</div>';
     if (!isMine) h += '<p class="cw-fhelp">Where you can find the people, work opportunities, and resources you want.</p>';
-    h += tabs() + body;
-    h += '</div></div>' + (isMine ? '' : railHtml(pool)) + '</div>';
+    h += (isMine ? '' : tabs()) + body;
+    h += '</div>' + (isMine ? '<div style="margin-top:16px"><a class="backb" data-act="home">Back</a></div>' : '') + '</div>' + railHtml(isMine ? liveMine() : pool) + '</div>';
     return h;
   }
   function postScreen() {
@@ -376,12 +395,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
   }
   function notes() {
     return '<div class="notes"><h3>What this mockup shows (for Jessie, not member words)</h3><ol>' +
-      '<li><b>Tabs in one row:</b> Mine, My people, My groups, Not yet met, All, each with a count. The tab you pick is remembered next visit. They replace All / My people / Anonymous and the Show mine filter. On a phone they wrap onto two lines.</li>' +
+      '<li><b>Sort and filters as today:</b> the round sort button (Most in common, Name A to Z, Newest to oldest, Oldest to newest) and the filters in the right rail.</li>' +
+      '<li><b>Tabs in one row:</b> My people, My groups, Not yet met, All, each with a count. My people opens first; after that the tab you pick is remembered next visit. On a phone they wrap onto two lines.</li>' +
+      '<li><b>Each card says where it comes from</b> in a small chip under the name: My people, My groups or Anonymous.</li>' +
+      '<li><b>Online</b> is a small blue pill on the right beside the name, in place of the Online line. Clicking it opens Chat and View profile. On Anonymous cards it is only a label, because there is no name to chat with.</li>' +
       '<li><b>Key above the cards</b> with three colours: orange You can help / They can help, purple Seeking the same, green In common. Each card line starts with the same words.</li>' +
       '<li><b>Your own cards say Offering or Seeking</b> in words.</li>' +
       '<li><b>Loading:</b> the saved copy draws at once, "Updating..." breathes in blue, and buttons stay hidden until they work. Mine arrives first, then My people, then My groups and Not yet met together. Press Replay loading or First visit loading to watch it. Sending name and photo with the list (so the page stops asking once per card) is a server change and goes live only on your Deploy it.</li>' +
       '<li><b>Privacy as today:</b> Not yet met shows no names or photos. My groups shows a name only where that card allows it.</li>' +
-      '<li><b>Mine tab is My shares:</b> a Needs you strip at the top (interested people, questions, drafts, old shares), drafts in their own Not published row with Publish, no search or filters until about 15 shares, "Still seeking this?" on shares older than 60 days, Mark it done in the ⋯ menu offering an appreciation card, and ready questions under Ask a question (open any card in another tab).</li>' +
+      '<li><b>My shares button</b> beside Share a possibility opens your own shares: a Needs you strip at the top (interested people, questions, drafts, old shares), drafts in their own Not published row with Publish, the same search, sort and filters as the list, "Still seeking this?" on shares older than 60 days, Mark it done in the ⋯ menu offering an appreciation card, and ready questions under Ask a question (open any card in another tab).</li>' +
       '</ol><p style="margin:10px 0 0">Not touched and left out here: the open-to-work box and the email notice switch under the filters. They stay as they are.</p></div>';
   }
   function draw() {
@@ -402,7 +424,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
   function flashTo(id) { S.flash = id; draw(); var el = document.getElementById(id === 'drafts' ? 'drafts' : 'c-' + id); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' }); timers.push(setTimeout(function () { S.flash = ''; draw(); }, 1600)); }
   document.addEventListener('click', function (e) {
     var el = e.target.closest('[data-act]');
-    if (!el) { if (S.menu || S.sortOpen || S.share) { S.menu = null; S.sortOpen = false; S.share = false; draw(); } return; }
+    if (!el) { if (S.menu || S.sortOpen || S.share || S.onl) { S.menu = null; S.sortOpen = false; S.share = false; S.onl = null; draw(); } return; }
+    if (el.getAttribute('data-act') !== 'onl') S.onl = null;
     var a = el.getAttribute('data-act'), id = el.getAttribute('data-id'), v = el.getAttribute('data-v'), k = el.getAttribute('data-k');
     if (a !== 'menu') S.menu = null;
     if (a !== 'sort') S.sortOpen = false;
@@ -410,6 +433,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
     if (a !== 'share' && a !== 'sharepick') S.shareNote = false;
     if (a === 'tab') { S.tab = v; S.pageN = 12; S.screen = 'list'; try { localStorage.setItem(TAB_KEY, v); } catch (x) {} }
     else if (a === 'home') { S.screen = 'list'; S.asking = false; }
+    else if (a === 'myshares') { S.screen = 'mine'; window.scrollTo(0, 0); }
+    else if (a === 'onl') S.onl = S.onl === id ? null : id;
     else if (a === 'open') { S.screen = 'post'; S.post = id; S.asking = false; S.qtext = ''; window.scrollTo(0, 0); }
     else if (a === 'interest') S.interested[S.post] = 1;
     else if (a === 'withdraw') delete S.interested[S.post];
