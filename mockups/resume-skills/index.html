@@ -1,68 +1,122 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Add skills from your resume</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Work together and skills</title>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#EEF3F8;font-family:'Nunito Sans',sans-serif;color:#1B2A41}
-.wrap{max-width:560px;margin:0 auto;padding:16px}
+.wrap{max-width:640px;margin:0 auto;padding:16px}
 .card{background:#fff;border:1.5px solid #DDE4EE;border-radius:18px;padding:18px}
 h1{font-size:22px;margin:0 0 4px;font-weight:800}
 .sub{font-size:14px;color:#5B6778;margin:0 0 14px}
-textarea{width:100%;min-height:150px;border:1.5px solid #C9D3E0;border-radius:14px;padding:12px;font:400 14px/1.45 'Nunito Sans',sans-serif;color:#1B2A41;background:#fff;resize:vertical}
-textarea:focus{outline:2px solid #1F699E;outline-offset:1px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.q{font-size:17px;font-weight:800;color:#1A2E42;margin:18px 0 10px}
+.q.s{font-size:15px}
+.blk{margin:14px 0 0;padding:0 0 0 14px;border-left:3px solid #C9DFF3}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:700 14px 'Nunito Sans',sans-serif;padding:8px 16px;border-radius:99px;border:1.5px solid #DDE4EE;background:#fff;color:#1F699E;cursor:pointer}
+.chip[aria-pressed=true]{background:#1F699E;border-color:#1F699E;color:#fff}
 .btn{height:36px;padding:0 18px;border-radius:18px;border:1.5px solid #1F699E;font:700 14px 'Nunito Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:#fff;color:#1F699E}
 .btn.solid{background:#1F699E;color:#fff}
 .btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+textarea,.srch{width:100%;border:1.5px solid #C9D3E0;border-radius:14px;padding:12px;font:400 14px/1.45 'Nunito Sans',sans-serif;color:#1B2A41;background:#fff}
+textarea{min-height:150px;resize:vertical}
+textarea:focus,.srch:focus{outline:2px solid #1F699E;outline-offset:1px}
 .note{font-size:13px;color:#5B6778;margin:10px 0 0}
-.seg{display:inline-flex;border:1.5px solid #1F699E;border-radius:24px;overflow:hidden;background:#fff}
-.seg button{font:700 13px 'Nunito Sans',sans-serif;padding:7px 12px;border:0;border-radius:24px;background:transparent;color:#1F699E;cursor:pointer;white-space:nowrap}
-.seg button[aria-pressed=true]{background:#1F699E;color:#fff}
-.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between;margin:0 0 12px}
-.bar b{font-size:14px}
-.skill{border:1.5px solid #DDE4EE;border-radius:16px;padding:12px;margin:0 0 10px}
+.skill{border:1.5px solid #DDE4EE;border-radius:16px;margin:0 0 10px;overflow:hidden}
 .skill.off{opacity:.45}
-.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.nm{font-size:16px;font-weight:800;background:none;border:0;padding:0;text-align:left;cursor:pointer;color:#1B2A41;font-family:inherit}
-.cat{font-size:13px;color:#5B6778}
-.cat select{font:600 13px 'Nunito Sans',sans-serif;border:1.5px solid #C9D3E0;border-radius:99px;padding:4px 8px;background:#fff;color:#1B2A41}
-.ctl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.x{width:28px;height:28px;border-radius:50%;border:1.5px solid #C9D3E0;background:#fff;color:#5B6778;font-size:16px;cursor:pointer}
-.lab{display:block;font-size:13px;font-weight:700;color:#5B6778;margin:12px 0 4px}
-.stg{font:600 14px 'Nunito Sans',sans-serif;border:1.5px solid #C9D3E0;border-radius:99px;padding:7px 12px;background:#fff;color:#1B2A41}
-.nocat{border-color:#1F699E!important;color:#1F699E!important}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;cursor:pointer;width:100%;background:#fff;border:0;text-align:left;font-family:inherit;color:#1B2A41}
+.hd b{font-size:16px;font-weight:800}
+.hd span{font-size:13px;color:#5B6778}
+.ed{padding:2px 14px 16px;border-top:1.5px solid #EEF3F8}
+.tagbox{border:1.5px solid #C9DFF3;border-radius:16px;padding:14px;margin:12px 0 0}
+.tagbox .q{margin-top:0}
+.tagbox .srch{border-radius:99px;margin:0 0 10px;padding:9px 14px}
+.x{background:none;border:0;color:#5B6778;font:600 13px 'Nunito Sans',sans-serif;cursor:pointer;text-decoration:underline;padding:0 0 0 10px}
+.pill{display:inline-flex;align-items:center;gap:8px;font:700 14px 'Nunito Sans',sans-serif;padding:8px 14px;border-radius:99px;border:1.5px solid #DDE4EE;background:#fff;color:#1B2A41}
+.pill.on{background:#1F699E;border-color:#1F699E;color:#fff}
+.pill button{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit;line-height:1}
+.pill .nm{font-weight:700}
 .ok{font-size:15px;font-weight:700;margin:12px 0 0}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap"><div class="card">
-<h1>Add skills from your resume</h1>
-<p class="sub">Paste your resume. We read it here and pull out skills only. Your resume is not saved.</p>
-<div id="s1"><textarea id="t" aria-label="Your resume" placeholder="Paste your resume or any keywords"></textarea>
-<label class="lab" for="stg">Your work stage</label><select id="stg" class="stg"></select>
-<div class="row"><button class="btn solid" id="go">Draw my skills</button><button class="btn" id="smp">Use a sample</button></div></div>
+<div id="p1">
+<h1>Work together</h1>
+<p class="sub">Answer what you like now and add the rest whenever.</p>
+<div id="wq"></div>
+<div class="row"><button class="btn solid" id="n1">Next</button><button class="btn" id="sk1">Skip this</button></div>
+</div>
+<div id="p2" hidden>
+<div id="h2"><h1>Add skills from your resume</h1>
+<p class="sub">Add your resume, portfolio, or any keywords here and we&rsquo;ll parse skills out for you to select for your profile.</p></div>
+<div id="s1"><textarea id="t" aria-label="Your resume, portfolio or keywords"></textarea>
+<div class="row" style="margin-top:12px"><button class="btn solid" id="go">Draw my skills</button><button class="btn" id="smp">Use a sample</button><button class="btn" id="b1">Back</button></div></div>
 <div id="s2" hidden>
-<div class="bar"><b id="cnt"></b><span class="note" style="margin:0" id="lvlnote"></span></div>
-<div id="list"></div>
-<div class="row"><button class="btn solid" id="add"></button><button class="btn" id="back">Back</button></div>
-<p class="note">Tap a name to leave it out. Levels come from your work stage. Tap another level to change one.</p>
+<p class="sub">Only you can see these. Pick the ones to add to your skills.</p>
+<div class="row" style="margin:0 0 12px"><button class="btn" id="sa">Select all</button><button class="btn" id="sn">Select none</button></div>
+<div class="chips" id="pl"></div>
+<div class="row" style="justify-content:space-between"><button class="btn" id="b2">Back</button><button class="btn solid" id="dn">Done</button></div>
+</div>
+<div id="s4" hidden>
+<h1>Your skills</h1>
+<p class="sub" id="fcnt"></p>
+<div class="chips" id="fl"></div>
+<div id="lat" hidden><div class="q s" style="margin-top:22px">Saved for later</div><p class="note" style="margin:0 0 10px">Only you can see these. They are not searchable on your profile. Tap one to add it back.</p><div class="chips" id="ll"></div></div>
+<div class="row"><button class="btn solid" id="fin">Save</button><button class="btn" id="b4">Back</button></div>
+</div>
+<div id="s5" hidden>
+<label class="q s" for="ti" style="margin-top:0">Skill name</label><input class="srch" id="ti" maxlength="40" style="border-radius:14px"><p class="note" id="tc"></p>
+<div id="eb"></div>
+<div class="row"><button class="btn solid" id="ok5">Done</button></div>
+</div>
 </div>
 <p class="ok" id="done" hidden></p>
 </div></div>
 <script>
-var CATS=['Technology','Community & Culture','Food & Drink','Education','Business','Health & Wellness','Arts & Media','Outdoors','Animals','Transportation'];
-var DICT={'project management':'Business','facilitation':'Community & Culture','community development':'Community & Culture','conflict resolution':'Community & Culture','mediation':'Community & Culture','public speaking':'Education','curriculum development':'Education','teaching':'Education','workshops':'Education','coaching':'Health & Wellness','mindfulness':'Health & Wellness','nutrition':'Food & Drink','plant-based cooking':'Food & Drink','data analysis':'Technology','survey design':'Technology','figma':'Technology','javascript':'Technology','digital marketing':'Business','fundraising':'Business','budgeting':'Business','graphic design':'Arts & Media','video editing':'Arts & Media','writing':'Arts & Media','gardening':'Outdoors','dog training':'Animals','driving':'Transportation'};
-var SAMPLE='Community Development Lead, 2016 to present. Ran workshops and facilitation for 40 neighborhood groups. Public speaking at conferences, 10 years. Curriculum development for adult learners, 6 years. Survey design and data analysis for program evaluation. Plant-based cooking classes and nutrition coaching. Figma and project management for a small team. Video editing, Bee keeping, Grant writing';
-var STAGES={'Students':'Beginner','Early career':'Beginner','Mid-career':'Experienced','Professionals':'Experienced','Senior professionals':'Experienced','Late career / pre-retired':'Guide','Retired':'Guide'};
-var stg=document.getElementById('stg');Object.keys(STAGES).forEach(function(k){var o=document.createElement('option');o.textContent=k;if(k==='Mid-career')o.selected=true;stg.appendChild(o);});
-var rows=[];
+var STAGES=["Students", "Early career", "Mid-career", "Professionals", "Senior professionals", "Late career / pre-retired", "Retired"],LV={'Students':'Beginner','Early career':'Beginner','Mid-career':'Experienced','Professionals':'Experienced','Senior professionals':'Experienced','Late career / pre-retired':'Guide','Retired':'Guide'};
+var CATS=[["🥘", "Food & Drink"], ["🌀", "Movement"], ["🏓", "Play"], ["✈️", "Travel"], ["🎉", "Community & Culture"], ["🎭", "Arts & Expression"], ["🌲", "Outdoors"], ["🏡", "Home Life"], ["🐶", "Animals"], ["📱", "Technology"], ["💛", "Rest & Recovery"], ["🪮", "Personal Care & Beauty"], ["🌿", "Belief & Meaning"], ["💼", "Professional"], ["💬", "Communications"], ["🔨", "Building & Repurposing"], ["🚊", "Transportation"], ["📊", "Finance"], ["🔬", "Science"], ["🩺", "Medical"], ["☮️", "Personal security"]];
+var UNPAID=["Mentor", "Advisor", "Board member", "Tutor", "Volunteer", "Intern", "Host a job shadow"],PROJ=['Coaching','Mentoring','Consulting','Facilitating','Training','Hosting','Building','Speaking','Fundraising','Volunteering','Board seat'];
+var A={stage:'Mid-career',pay:{},kind:{},jobT:{},jobW:{},jobH:{},projK:{},projH:{},paidH:{},unp:{},exch:{}};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
+function pick(host,list,map,multi,after){var r=el('div','chips');list.forEach(function(v){var b=el('button','chip',v);b.type='button';b.setAttribute('aria-pressed',map[v]?'true':'false');b.onclick=function(){if(!multi){Object.keys(map).forEach(function(k){delete map[k];});}if(map[v]&&multi)delete map[v];else map[v]=1;[].forEach.call(r.children,function(x){x.setAttribute('aria-pressed',map[x.textContent]?'true':'false');});if(after)after();};r.appendChild(b);});host.appendChild(r);}
+function q(host,t,s){host.appendChild(el('div','q'+(s?' s':''),t));}
+function box(host){var b=el('div','blk');host.appendChild(b);return b;}
+function wq(){var h=document.getElementById('wq');h.textContent='';
+q(h,'What is your work stage?');var st={};st[A.stage]=1;pick(h,STAGES,st,false,function(){A.stage=Object.keys(st)[0];});
+q(h,'Are you open to paid, unpaid, or exchange work?');pick(h,['Paid','Unpaid','Exchange'],A.pay,true,wq);
+if(A.pay.Paid){var b=box(h);q(b,'What kind of work are you open to?',1);pick(b,['Jobs','Projects'],A.kind,true,wq);
+ if(A.kind.Jobs){var j=box(b);q(j,'What type of jobs are you open to?',1);pick(j,['Full-time','Part-time'],A.jobT,true);q(j,'Where do you prefer working?',1);pick(j,['Onsite','Hybrid','Remote'],A.jobW,true);q(j,'How would you work?',1);pick(j,['Freelance/gig work','Subcontractor work','Through my own entity'],A.jobH,true);}
+ if(A.kind.Projects){var p=box(b);q(p,'What kind of project?',1);pick(p,PROJ,A.projK,true);q(p,'How would you work?',1);pick(p,['Solo work','Collaborative work','Both'],A.projH,true);}
+ q(b,'How do you prefer being paid?',1);pick(b,['Hourly','Salary','Per project'],A.paidH,true);}
+if(A.pay.Unpaid){var u=box(h);q(u,'What kind of unpaid work?',1);pick(u,UNPAID,A.unp,true);}
+if(A.pay.Exchange){var x=box(h);q(x,'What kind of exchange?',1);pick(x,['Trade','Time bank','Gift'],A.exch,true);}}
+var DICT={'project management':'Professional','facilitation':'Community & Culture','community development':'Community & Culture','conflict resolution':'Community & Culture','mediation':'Community & Culture','public speaking':'Communications','curriculum development':'Professional','teaching':'Professional','workshops':'Community & Culture','coaching':'Professional','mindfulness':'Rest & Recovery','nutrition':'Food & Drink','plant-based cooking':'Food & Drink','data analysis':'Technology','survey design':'Science','figma':'Technology','javascript':'Technology','digital marketing':'Communications','fundraising':'Finance','budgeting':'Finance','graphic design':'Arts & Expression','video editing':'Arts & Expression','writing':'Communications','gardening':'Outdoors','dog training':'Animals','driving':'Transportation'};
+var SAMPLE='Community Development Lead, 2016 to present. Ran workshops and facilitation for 40 neighborhood groups. Public speaking at conferences. Curriculum development for adult learners. Survey design and data analysis for program evaluation. Plant-based cooking classes and nutrition coaching. Figma and project management for a small team. Video editing, Bee keeping, Grant writing';
+var rows=[],open=null;
 function cap(s){return s.replace(/\b\w/g,function(c){return c.toUpperCase();});}
-function parse(txt){var out=[],seen={},low=txt.toLowerCase(),lv=STAGES[stg.value];Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1&&!seen[k]){seen[k]=1;out.push({n:cap(k),c:DICT[k],l:lv,on:true});}});
-txt.split(/[,\n;]+/).forEach(function(w){w=w.trim();var k=w.toLowerCase();if(w&&w.length<=30&&w.split(/\s+/).length<=3&&!seen[k]&&!Object.keys(seen).some(function(x){return k.indexOf(x)>-1||x.indexOf(k)>-1;})){seen[k]=1;out.push({n:cap(w),c:'',l:lv,on:true});}});return out;}
-function seg(opts,val,fn){var s=document.createElement('span');s.className='seg';opts.forEach(function(o){var b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed',o===val?'true':'false');b.onclick=function(){[].forEach.call(s.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});fn(o);};s.appendChild(b);});return s;}
-function count(){var n=rows.filter(function(r){return r.on;}).length;document.getElementById('cnt').textContent=n+(n===1?' skill found':' skills found');var a=document.getElementById('add');a.textContent='Add '+n;a.disabled=!n;}
-function draw(){var L=document.getElementById('list');L.textContent='';rows.forEach(function(r){var d=document.createElement('div');d.className='skill'+(r.on?'':' off');var top=document.createElement('div');top.className='top';var nm=document.createElement('button');nm.className='nm';nm.type='button';nm.textContent=r.n;nm.onclick=function(){r.on=!r.on;d.classList.toggle('off',!r.on);count();};var cat=document.createElement('span');cat.className='cat';var sel=document.createElement('select');sel.setAttribute('aria-label','Category for '+r.n);if(!r.c){sel.classList.add('nocat');var p=document.createElement('option');p.textContent='Add a category';p.value='';p.selected=true;sel.appendChild(p);}CATS.forEach(function(c){var o=document.createElement('option');o.textContent=c;if(c===r.c)o.selected=true;sel.appendChild(o);});sel.onchange=function(){r.c=sel.value;sel.classList.toggle('nocat',!r.c);};cat.appendChild(sel);top.appendChild(nm);top.appendChild(cat);var ctl=document.createElement('div');ctl.className='ctl';ctl.appendChild(seg(['Beginner','Experienced','Guide'],r.l,function(v){r.l=v;}));d.appendChild(top);d.appendChild(ctl);L.appendChild(d);});count();document.getElementById('lvlnote').textContent='Level set from: '+stg.value;}
-function show(a){document.getElementById('s1').hidden=a!==1;document.getElementById('s2').hidden=a!==2;document.getElementById('done').hidden=a!==3;}
+function parse(txt){var out=[],seen={},low=txt.toLowerCase(),lv=LV[A.stage];Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1){seen[k]=1;var c={};c[DICT[k]]=1;out.push({n:cap(k),lv:lv,cat:c,sup:{'Work with others':1},on:true});}});
+txt.split(/[,\n;]+/).forEach(function(w){w=w.trim();var k=w.toLowerCase();if(w&&w.length<=30&&w.split(/\s+/).length<=3&&!Object.keys(seen).some(function(x){return k.indexOf(x)>-1||x.indexOf(k)>-1;})){seen[k]=1;out.push({n:cap(w),lv:lv,cat:{},sup:{'Work with others':1},on:true});}});return out;}
+var cur=0,from=0;
+function sumTxt(r){return r.lv+' · '+(Object.keys(r.cat).join(', ')||'No category yet');}
+function pill(host,r,i,withEdit,toggle){var p=el('span','pill'+(r.on?' on':''));var n=el('button','nm',r.n);n.type='button';n.onclick=function(){if(toggle){r.on=!r.on;toggle();}else edit(i);};p.appendChild(n);if(withEdit){var e=el('button',null,'\u270e');e.type='button';e.setAttribute('aria-label','Edit '+r.n);e.onclick=function(){edit(i);};p.appendChild(e);}var x=el('button',null,'\u00d7');x.type='button';x.setAttribute('aria-label','Remove '+r.n);x.onclick=function(){rows.splice(i,1);redraw();};p.appendChild(x);host.appendChild(p);}
+function drawP(){var h=document.getElementById('pl');h.textContent='';rows.forEach(function(r,i){pill(h,r,i,true,drawP);});}
+function drawF(){var f=document.getElementById('fl'),l=document.getElementById('ll');f.textContent='';l.textContent='';var n=0,m=0;rows.forEach(function(r,i){if(r.on){n++;pill(f,r,i,true,null);}else{m++;var p=el('span','pill');var b=el('button','nm',r.n);b.type='button';b.onclick=function(){r.on=true;drawF();};p.appendChild(b);var x=el('button',null,'\u00d7');x.type='button';x.setAttribute('aria-label','Remove '+r.n);x.onclick=function(){rows.splice(i,1);drawF();};p.appendChild(x);l.appendChild(p);}});document.getElementById('fcnt').textContent=n+(n===1?' skill on your profile':' skills on your profile');document.getElementById('lat').hidden=!m;}
+function redraw(){if(!document.getElementById('s2').hidden)drawP();else drawF();}
+function edit(i){cur=i;var r=rows[i];from=!document.getElementById('s4').hidden?4:3;var ti=document.getElementById('ti');ti.value=r.n;var tc=document.getElementById('tc');tc.textContent=r.n.length+' of 40 characters';ti.oninput=function(){r.n=ti.value;tc.textContent=ti.value.length+' of 40 characters';};
+var e=document.getElementById('eb');e.textContent='';q(e,'What is your level?');var m={};m[r.lv]=1;pick(e,['Beginner','Experienced','Guide'],m,false,function(){r.lv=Object.keys(m)[0];});
+var tb=el('div','tagbox');tb.appendChild(el('div','q s','Tag this skill with any categories so people can find you:'));var sr=el('input','srch');sr.placeholder='\ud83d\udd0d Search categories';sr.setAttribute('aria-label','Search categories');tb.appendChild(sr);var cr=el('div','chips');
+CATS.forEach(function(c){var bt=el('button','chip',c[0]+' '+c[1]);bt.type='button';bt.setAttribute('aria-pressed',r.cat[c[1]]?'true':'false');bt.onclick=function(){if(r.cat[c[1]])delete r.cat[c[1]];else r.cat[c[1]]=1;bt.setAttribute('aria-pressed',r.cat[c[1]]?'true':'false');};cr.appendChild(bt);});
+sr.oninput=function(){var v=sr.value.toLowerCase();[].forEach.call(cr.children,function(c){c.hidden=v&&c.textContent.toLowerCase().indexOf(v)<0;});};tb.appendChild(cr);e.appendChild(tb);
+q(e,'Would you like to find people to connect with on this skill? If so, select which apply.');pick(e,['Experience with others','Learn with others','Work with others'],r.sup,true);
+['s2','s4'].forEach(function(x){document.getElementById(x).hidden=true;});document.getElementById('s5').hidden=false;document.getElementById('s1').hidden=true;}
+function show(n){document.getElementById('p1').hidden=n!==1;document.getElementById('p2').hidden=n<2;['s1','s2','s4','s5'].forEach(function(x){document.getElementById(x).hidden=true;});document.getElementById('h2').hidden=n>=4;
+var id={2:'s1',3:'s2',4:'s4'}[n];if(id)document.getElementById(id).hidden=false;document.getElementById('done').hidden=n!==6;if(n===3)drawP();if(n===4)drawF();}
+document.getElementById('n1').onclick=function(){show(2);};document.getElementById('sk1').onclick=function(){show(2);};
+document.getElementById('b1').onclick=function(){show(1);};document.getElementById('b2').onclick=function(){show(2);};document.getElementById('b4').onclick=function(){show(3);};
 document.getElementById('smp').onclick=function(){document.getElementById('t').value=SAMPLE;};
-document.getElementById('go').onclick=function(){var t=document.getElementById('t').value.trim();if(!t){document.getElementById('t').focus();return;}rows=parse(t);if(!rows.length){rows=[];}draw();show(2);};
-document.getElementById('back').onclick=function(){show(1);};
-document.getElementById('add').onclick=function(){var n=rows.filter(function(r){return r.on;}).length;var d=document.getElementById('done');d.textContent='Added '+n+(n===1?' skill.':' skills.')+' This is a sample, so nothing was saved.';show(3);};
+document.getElementById('go').onclick=function(){var t=document.getElementById('t').value.trim();if(!t){document.getElementById('t').focus();return;}rows=parse(t);show(3);};
+document.getElementById('sa').onclick=function(){rows.forEach(function(r){r.on=true;});drawP();};document.getElementById('sn').onclick=function(){rows.forEach(function(r){r.on=false;});drawP();};
+document.getElementById('dn').onclick=function(){show(4);};
+document.getElementById('ok5').onclick=function(){var r=rows[cur];if(!r.n.trim())r.n='Untitled skill';show(from);};
+document.getElementById('fin').onclick=function(){var n=rows.filter(function(r){return r.on;}).length,m=rows.length-n;var d=document.getElementById('done');d.textContent=n+(n===1?' skill':' skills')+' on your profile'+(m?', '+m+' saved for later.':'.')+' This is a sample, so nothing was saved.';show(6);document.getElementById('p2').hidden=true;};
+wq();
 </script></body></html>
