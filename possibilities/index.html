@@ -839,9 +839,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (pi) rows.push([(pi === 1 ? '1 person is' : pi + ' people are') + ' interested in ' + (ni.length === 1 ? esc(shortTitle(ni[0].title)) : ni.length + ' of your shares'), 'See who', ni[0].postId]);
     lm.forEach(function (x) { var nq = parseInt(x.questions, 10) || 0; if (x.status === 'open' && nq) rows.push([nq + (nq === 1 ? ' question' : ' questions') + ' waiting on ' + esc(shortTitle(x.title)), 'Answer', x.postId]); });
     var dr = lm.filter(function (x) { return x.status === 'draft'; }).length;
-    if (dr) rows.push([dr + (dr === 1 ? ' draft' : ' drafts') + ' to finish', 'Finish', '']);
-    if (!rows.length) return '';
-    return '<div class="needs"><h3>Needs you</h3>' + rows.map(function (r) { return '<div class="nrow"><div class="t">' + r[0] + '</div><a class="cw-btn solid sm" ' + (r[2] ? 'data-act="openmine" data-id="' + esc(r[2]) + '"' : 'data-act="godrafts"') + '>' + r[1] + '</a></div>'; }).join('') + '</div>';
+    var db = dr ? '<div class="row" style="margin:14px 0 4px"><a class="cw-btn solid sm" data-act="godrafts">Drafts (' + dr + ')</a></div>' : '';
+    if (!rows.length) return db;
+    return db + '<div class="needs"><h3>Needs you</h3>' + rows.map(function (r) { return '<div class="nrow"><div class="t">' + r[0] + '</div><a class="cw-btn solid sm" ' + (r[2] ? 'data-act="openmine" data-id="' + esc(r[2]) + '"' : 'data-act="godrafts"') + '>' + r[1] + '</a></div>'; }).join('') + '</div>';
   }
   function mineCard(p, atTop) {
     var opens = !atTop && ((parseInt(p.responses, 10) || 0) + (parseInt(p.questions, 10) || 0)) > 0;
@@ -906,11 +906,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     ['main', 'mine'].forEach(function (w) { if (j.view[w] && !V_TOUCHED[w]) { vPut(w, j.view[w]); pcWrite('view-' + w, JSON.stringify(vNow(w))); } });
   }
   (function () {
-    S.ms = 'newest'; S.mf = { dir: [], who: [], st: [], cat: [] }; S.mfOpen = true; S.mfNote = true;
+    S.ms = 'newest'; S.mf = { dir: [], who: [], st: [], cat: [] }; S.mfOpen = false; S.mfNote = false;
     try {
       ['main', 'mine'].forEach(function (w) { try { localStorage.removeItem('ao-' + w + '-view'); vPut(w, JSON.parse(pcRead('view-' + w) || 'null')); } catch (e) {} });
-      var fo = localStorage.getItem('ao-mine-filters');
-      if (fo !== null) { S.mfNote = false; S.mfOpen = fo !== 'closed'; }
     } catch (e) {}
   })();
   function nday(v) { var t = new Date(v); return (t.getMonth() + 1) + '/' + t.getDate() + '/' + String(t.getFullYear()).slice(-2); }
@@ -1123,7 +1121,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (ma === 'msort' || ma === 'psort') { S.msOpen = !S.msOpen; draw(); return; }
     if (ma === 'msortpick') { S.ms = t.getAttribute('data-v'); S.msOpen = false; S.mineShow = 9; vSave('mine'); draw(); return; }
     if (ma === 'psortpick') { var pv = t.getAttribute('data-v'); S.ps = S.ps === pv ? '' : pv; S.msOpen = false; S.pageN = 12; vSave('main'); draw(); return; }
-    if (ma === 'mfopen') { S.mfOpen = !S.mfOpen; S.mfNote = false; try { localStorage.setItem('ao-mine-filters', S.mfOpen ? 'open' : 'closed'); } catch (e) {} draw(); return; }
+    if (ma === 'mfopen') { S.mfOpen = !S.mfOpen; S.mfNote = false; draw(); return; }
     if (ma === 'mfc') { var mk = t.getAttribute('data-k'), mv = t.getAttribute('data-v'), mi = S.mf[mk].indexOf(mv); if (mi > -1) S.mf[mk].splice(mi, 1); else S.mf[mk].push(mv); S.mineShow = 9; vSave('mine'); draw(); return; }
     if (ma === 'mfreset') { S.mf = { dir: [], who: [], st: [], cat: [] }; S.mineShow = 9; vSave('mine'); draw(); return; }
     var nd = needs(t.getAttribute('data-act')); if (nd && !fresh(nd)) { e.preventDefault(); return; }
