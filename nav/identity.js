@@ -193,7 +193,7 @@
         }
         if (url.indexOf(GATE) > -1 && url.indexOf('action=') > -1) {
           carries = url.indexOf('meToken=') > -1;
-          if (!carries && url.length < 6000) {
+          if (!carries && (url.length < 6000 || typeof input === 'string')) {
             var t = ls(function () { return w.localStorage.getItem('cw-token') || ''; }, '');
             if (t) {
               var joined = url + (url.indexOf('?') > -1 ? '&' : '?') + 'meToken=' + encodeURIComponent(t);
@@ -209,6 +209,11 @@
               out = (typeof out === 'string') ? j2 : new Request(j2, out);
             }
           }
+          if (carries && typeof out === 'string') {
+            var moved = movePass(out, init);
+            if (moved) { out = moved.url; init = moved.init; }
+            else if (out.length >= 6000 && url.indexOf('meToken=') === -1) { out = url; carries = false; }
+          }
         }
       } catch (e) { out = input; }
       var p = orig.call(this, out, init);
@@ -220,6 +225,31 @@
         return r;
       });
     };
+    function movePass(u, init0) {
+      var q = u.indexOf('?');
+      if (q < 0) { return null; }
+      var hash = '', rest = u.slice(q + 1), hi = rest.indexOf('#');
+      if (hi > -1) { hash = rest.slice(hi); rest = rest.slice(0, hi); }
+      var keep = [], pass = [];
+      rest.split('&').forEach(function (part) {
+        var k = part.split('=')[0];
+        try { k = decodeURIComponent(k); } catch (e) {}
+        if (k === 'meToken' || k === 'editToken') { pass.push(part); } else if (part) { keep.push(part); }
+      });
+      if (!pass.length) { return null; }
+      var how = String((init0 && init0.method) || 'GET').toUpperCase();
+      var body = init0 ? init0.body : undefined;
+      var next = {};
+      if (init0) { for (var key in init0) { if (Object.prototype.hasOwnProperty.call(init0, key)) { next[key] = init0[key]; } } }
+      if (how === 'GET') {
+        next.method = 'POST';
+        next.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+        next.body = 'CWPASS1G ' + pass.join('&');
+      } else if (how === 'POST' && (body === undefined || body === null || typeof body === 'string')) {
+        next.body = 'CWPASS1P ' + pass.join('&') + '\n' + (body || '');
+      } else { return null; }
+      return { url: u.slice(0, q) + (keep.length ? '?' + keep.join('&') : '') + hash, init: next };
+    }
     function namesMe(u) {
       var mine = normalise(ls(function () { return w.localStorage.getItem('cw-id') || w.localStorage.getItem('appear-id') || ''; }, ''));
       if (!mine) { return false; }
@@ -257,7 +287,8 @@
       }
       if (who && tok) {
         w.setTimeout(function () {
-          orig.call(w, 'https://cw-api-gate.jessieupp.workers.dev?action=getPermissions&appearId=' + encodeURIComponent(who) + '&meToken=' + encodeURIComponent(tok) + '&nocache=' + Date.now(), { referrerPolicy: 'no-referrer' })
+          var pm = movePass('https://cw-api-gate.jessieupp.workers.dev?action=getPermissions&appearId=' + encodeURIComponent(who) + '&meToken=' + encodeURIComponent(tok) + '&nocache=' + Date.now(), { referrerPolicy: 'no-referrer' });
+          orig.call(w, pm.url, pm.init)
             .then(function (r2) {
               if (r2 && r2.headers && r2.headers.get('X-CW-Signin') === '1') {
                 jumpLog('the sign-in the service gave was refused twice; signing out');
