@@ -862,11 +862,14 @@
   function filterOpen() {
     var box = $('f-sets'); box.innerHTML = '';
     var live = ALL.filter(function (c) { return !c.archived; });
-    var bmr = document.createElement('div'); bmr.className = 'bmsw'; bmr.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px';
-    var bml = document.createElement('span'); bml.id = 'bm-lbl'; bml.textContent = 'Show bookmarks';
-    var bms = document.createElement('button'); bms.type = 'button'; bms.className = 'sw'; bms.setAttribute('role', 'switch'); bms.setAttribute('aria-labelledby', 'bm-lbl'); bms.setAttribute('aria-checked', BMON ? 'true' : 'false');
-    bms.onclick = function () { BMON = bms.getAttribute('aria-checked') !== 'true'; bms.setAttribute('aria-checked', BMON ? 'true' : 'false'); draw(); };
-    bmr.appendChild(bml); bmr.appendChild(bms); box.appendChild(bmr);
+    var bmr = document.createElement('div'); bmr.className = 'pills'; bmr.style.cssText = 'margin:0 0 12px';
+    var bmE = document.createElement('button'), bmB = document.createElement('button');
+    [bmE, bmB].forEach(function (b) { b.type = 'button'; b.className = 'pill'; b.style.flex = '1'; });
+    bmE.textContent = 'Everyone'; bmB.textContent = 'Bookmarked only';
+    function bmPaint() { bmE.setAttribute('aria-pressed', BMON ? 'false' : 'true'); bmB.setAttribute('aria-pressed', BMON ? 'true' : 'false'); }
+    bmPaint();
+    bmE.onclick = function () { BMON = false; bmPaint(); draw(); }; bmB.onclick = function () { BMON = true; bmPaint(); draw(); };
+    bmr.appendChild(bmE); bmr.appendChild(bmB); box.appendChild(bmr);
     ['ev', 'grp'].forEach(function (k) {
       var vals = [];
       if (k === 'ev') { PASTEV.forEach(function (e) { vals.push(e.eventId); }); }
