@@ -1205,7 +1205,7 @@
   function popMenu(dots, pm) {
     var nm = pm.querySelector('.pmn');
     var nodes = Array.prototype.filter.call(pm.children, function (x) { return x.classList && x.classList.contains('pmi'); });
-    if (dots.closest('#pane.stale,#bm-list.was,#cview.was')) { nodes = nodes.filter(function (x) { return x.tagName === 'A'; }); }
+    if (dots.closest('#pane.stale,#bm-list.was,#cview.was')) { nodes = nodes.filter(function (x) { return x.tagName === 'A' || x.hasAttribute('data-view'); }); }
     dots.setAttribute('data-pm-own', '1');
     if (window.cwPersonMenu && cwPersonMenu.show) { cwPersonMenu.show(dots, nm ? nm.textContent : '', nodes); return; }
     var mu = pm.parentNode; if (mu) { var open = mu.hidden; mu.hidden = !open; dots.setAttribute('aria-expanded', open ? 'true' : 'false'); }
