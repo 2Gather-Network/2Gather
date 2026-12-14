@@ -894,8 +894,9 @@
     if (st.n < total && 'IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (en) {
         if (!en[0].isIntersecting) { return; }
-        io.disconnect(); st.n += 10;
-        try { draw(); } catch (e) {}
+        io.disconnect();
+        var nx = document.createElement('p'); nx.className = 'bm-wait pg-load'; nx.textContent = 'Loading next 10'; ft.appendChild(nx);
+        setTimeout(function () { st.n += 10; try { draw(); } catch (e) {} }, 1500);
       }, { rootMargin: '300px' });
       io.observe(ft);
     }
