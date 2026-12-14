@@ -203,6 +203,8 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 @media(max-width:768px){.vt a{padding:8.5px 10px}}
 @media(max-width:600px){.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
 .src{display:table;margin-top:3px;background:#fff;color:#5A6878;border:1px solid #DDE4EE;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.src.on{color:#1F699E;border-color:#1F699E}
+.src.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1F699E;margin-right:5px;vertical-align:1px}
 .needs{background:#F3F5F8;border-radius:14px;padding:14px 16px;margin:14px 0 4px}
 .needs h3{margin:0 0 6px;font-size:16px;font-weight:800}
 .nrow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #DDE4EE;font-size:14px}
@@ -632,12 +634,13 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     ((S.mmg && S.mmg.known) || []).forEach(function (k) { if (k.person) viaOf[k.person] = (k.via || []).map(String); });
     if (S.wcat === undefined || S.wcat === null) loadRef();
     var catsOfWords = function (ws) { var m = S.wcat && S.wcat !== 'loading' ? S.wcat : {}, out = {}; (ws || []).forEach(function (w) { Object.keys(m[w] || {}).forEach(function (c) { out[c] = 1; }); }); return Object.keys(out); };
+    askOnline(knownAll);
     knownAll.forEach(function (k, ki) {
       if (k.person) { if (seenP[k.person]) return; seenP[k.person] = 1; }
       var rs = (k.reasons || []).filter(keep);
       if (!rs.length) return;
       var name = String(k.name || '').trim() || 'Someone';
-      var g6 = sort6(rs), via = (k.via || []).filter(Boolean), viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (k.person && mineP[k.person]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + srcChip(ksrc) + viaHtml;
+      var g6 = sort6(rs), via = (k.via || []).filter(Boolean), viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (k.person && mineP[k.person]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + srcChip(ksrc) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
       rows.push({ src: ksrc, gr: (k.person && viaOf[k.person]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
     });
     var AN = S.mma && S.mma.anon ? S.mma.anon : [];
@@ -757,8 +760,17 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (S.screen === 'list' && !fresh(['mm:mine', 'mm:groups'])) Array.prototype.forEach.call(st.querySelectorAll('.mp-btn.dots:not(.sm-dots)'), function (el) { el.disabled = true; el.classList.add('cw-hold'); });
     if (S.screen === 'word' && !fresh(['word:' + S.word])) Array.prototype.forEach.call(st.querySelectorAll('.mp-btn.dots:not(.sm-dots)'), function (el) { el.disabled = true; el.classList.add('cw-hold'); });
   }
+  function askOnline(ks) {
+    if (!ME || !token() || S.st['mm:mine'] !== 'ok' || !(S.grpHide || S.st['mm:groups'] === 'ok' || S.st['mm:groups'] === 'fail')) return;
+    var cs = {}; ks.forEach(function (k) { var c = String(k.person || '').trim().toLowerCase(); if (/^[a-z0-9]{4,12}$/.test(c)) cs[c] = 1; });
+    var key = Object.keys(cs).sort().slice(0, 60).join(',');
+    if (!key || key === S.onKey) return;
+    S.onKey = key; var mine = key;
+    readGet('getOnline', { codes: key }).then(function (r) { if (S.onKey !== mine) return; S.on = r && r.status === 'ok' && r.online ? r.online : {}; draw(); }, function () {});
+  }
   function loadPeople() {
     S.mm = null; S.mmg = null; S.mma = null;
+    S.on = {}; S.onKey = '';
     S.usedCache = pcRead('mm:mine') !== null;
     var ok = function (d) { return d && d.status === 'ok'; };
     [['mine', 'mm'], ['anon', 'mma'], ['groups', 'mmg']].forEach(function (x) {
