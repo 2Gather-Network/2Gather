@@ -213,6 +213,8 @@
     if (!window._gpRd && !window.gpSfPaint._wait) { window.gpSfPaint._wait = 1; var n = 0, t = setInterval(function () { if (window._gpRd || ++n > 40) { clearInterval(t); if (window._gpRd) { gpWqPaint(); } } }, 250); }
   };
 
+  setTimeout(function () { try { if (document.getElementById('gp-work-q') && typeof gpWqPaint === 'function') { gpWqPaint(); } } catch (e) {} }, 0);
+
   function viewHost() {
     var ws = document.getElementById('gp-work-step'); if (!ws) { return null; }
     var v = document.getElementById('gp-sf-view');
