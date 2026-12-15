@@ -420,6 +420,7 @@
   #pane .row.ct.nmtop{flex-wrap:wrap;row-gap:6px;}
   #pane .row.ct.nmtop > .name{flex:0 0 100%;min-width:0;font-size:15px;font-weight:400;color:var(--ink);overflow-wrap:anywhere;}
   @media(max-width:600px){#pane .row.ct.nmtop > .name{grid-column:1 / 3;grid-row:1;align-self:center;}#pane .row.ct.nmtop > .av{grid-row:2;align-self:start;}}
+  @media(max-width:600px){#pane .row.ct.nmtop > .av{grid-column:1;}#pane .row.ct.nmtop .who > .more-line{grid-column:2 / -1;grid-row:2;margin:0;align-self:center;}}
   .stat-link .stat-w{color:#1F699E;}
   .fabox{background:#EEF4FA;border:1.5px solid #C9DFF3;border-radius:12px;padding:10px 14px;margin:4px 0 6px;font-size:14px;line-height:1.5;color:#1A2E42;}
   .fabox[hidden]{display:none;}
@@ -1027,7 +1028,7 @@
       var nt0 = String(c.notes || '').replace(/\s+/g, ' ').trim();
       if (nt0) { var nl0 = document.createElement('div'); nl0.className = 'line'; nl0.textContent = 'Note: ' + (nt0.length > 200 ? nt0.slice(0, 200) + '\u2026' : nt0); who.appendChild(nl0); }
       var more = [c.roleOrg, c.organization, c.phone].filter(Boolean).join(' · ');
-      if (more) { var ml = document.createElement('div'); ml.className = 'line'; ml.textContent = more; who.appendChild(ml); }
+      if (more) { var ml = document.createElement('div'); ml.className = 'line more-line'; ml.textContent = more; who.appendChild(ml); }
       if (c.person) {
         EVNOTES.forEach(function (n) {
           if (n.person !== c.person || !n.note) { return; }
@@ -1812,6 +1813,7 @@
     if (!FORM_FIRST) { FORM_FIRST = Array.prototype.slice.call(parent.children).filter(function (n) { return n.classList.contains('field') || n.classList.contains('bbox') || n.id === 'fill'; }); }
     var keys = FORM_KEYS.slice();
     if (editing) { keys.splice(EDIT && EDIT.facePhoto ? 1 : 0, 0, 'face-pick'); }
+    if (editing && EDIT && EDIT.cardPhoto) { keys.splice(EDIT.facePhoto ? 2 : 1, 0, 'card-field'); }
     var order = editing ? keys.map(formBox).filter(Boolean) : FORM_FIRST;
     FORM_FIRST.forEach(function (n) { if (order.indexOf(n) < 0) { order.push(n); } });
     order.forEach(function (n) { parent.insertBefore(n, anchor); if (/^bx-/.test(n.id || '')) { var sm = parent.querySelector(':scope > .bsum[data-s="' + n.id.slice(3) + '"]'); if (sm) { parent.insertBefore(sm, anchor); } } });
