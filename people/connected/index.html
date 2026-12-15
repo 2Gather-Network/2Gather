@@ -547,12 +547,11 @@
     <p class="line" id="edit-added" hidden></p>
     <p class="fill-msg" id="form-say" hidden></p>
     <div id="csum" hidden></div>
-    <p class="line" id="edit-first" hidden></p>
-    <div class="field" id="face-field"><span class="q">Their photo <span class="opt">(only you can see it)</span></span>
-      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="face-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="face-img" alt="Additional photo" hidden></span><span class="itxt" id="face-hint">Only you can see it. Take a photo of someone only with their OK.</span></div>
-        <div class="iunder"><button class="btn-o" type="button" id="face-drop" hidden>Remove the photo</button><button class="btn-o" type="button" id="face-pick">Add image</button><button class="btn-o solid" type="button" id="save-top">Save</button></div>
+    <div class="field" id="face-field" hidden><span class="q">Their photo <span class="opt">(only you can see it)</span></span>
+      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="face-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="face-img" alt="Additional photo" hidden></span><span class="itxt" id="face-hint">Their photo</span></div>
+        <div class="iunder"><button class="btn-o" type="button" id="face-drop" hidden>Remove the photo</button><button class="btn-o solid" type="button" id="face-pick">Upload</button><button class="btn-o solid" type="button" id="save-top">Save</button></div>
         <div class="photo-two" id="face-two" hidden><button class="btn-o solid" type="button" id="face-take">Take a photo</button><button class="btn-o" type="button" id="face-choose">Choose a photo</button></div>
-        <input type="file" id="face-file" accept="image/*" capture="user" hidden>
+        <p class="qsub" id="face-note">Only you can see it. Take a photo of someone only with their OK.</p><input type="file" id="face-file" accept="image/*" capture="user" hidden>
         <input type="file" id="face-file2" accept="image/*" hidden>
     </div>
     <div class="fill" id="fill">
@@ -568,8 +567,7 @@
       </div>
     </div>
     <div class="field" id="card-field" hidden><span class="q">Business card <span class="opt">(only you can see it)</span></span>
-      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="card-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="card-img" alt="Their business card" hidden></span><span class="itxt" id="card-hint">A photo of their card</span></div>
-        <div class="iunder"><button class="btn-o" type="button" id="card-drop" hidden>Remove the card</button><button class="btn-o" type="button" id="card-pick">Add image</button></div>
+      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="card-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="card-img" alt="Their business card" hidden></span><span class="itxt" id="card-hint">A photo of their card</span><button class="btn-o" type="button" id="card-drop" hidden style="height:32px;min-width:0;padding:0 14px;margin-left:auto;">Delete image</button></div>
         <input type="file" id="card-file" accept="image/*" capture="environment" hidden>
     </div>
     <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" maxlength="120" autocomplete="off"></div>
@@ -645,6 +643,7 @@
       <div class="acts" style="margin-top:10px"><button class="btn ghost" type="button" id="confirm-no">Keep it</button><button class="btn danger" type="button" id="confirm-yes">Yes, delete it</button></div>
     </div>
     <p class="msg" id="msg" hidden></p>
+    <span class="q" id="edit-first-q" hidden style="display:block;font-size:15px;font-weight:700;margin:14px 0 6px;">When they appeared</span><p class="line" id="edit-first" hidden></p>
     <div class="acts">
       <button class="btn danger left" type="button" id="del" hidden>Delete</button>
       <button class="btn ghost" type="button" id="cancel">Cancel</button>
@@ -1616,8 +1615,14 @@
       }).catch(function () { done(); $(slot + '-hint').textContent = 'The picture did not send. Try again.'; });
   }
   ['card', 'face'].forEach(function (slot) {
-    $(slot + '-pick').onclick = slot === 'face' ? function () { $('face-file2').click(); } : function () { $(slot + '-file').click(); };
-    $(slot + '-drop').onclick = function () { showPic(slot, ''); };
+    if ($(slot + '-pick')) { $(slot + '-pick').onclick = function () { $('face-file2').click(); }; }
+    $(slot + '-drop').onclick = slot === 'face' ? function () { showPic(slot, ''); } : function () {
+      var id = PIC.card.id; if (!id) { return; }
+      $('card-drop').disabled = true;
+      fetch(PHOTOS + '/c/' + encodeURIComponent(id), { method: 'DELETE', headers: { 'x-cw-id': ME, 'x-cw-token': token() } })
+        .then(function (r) { $('card-drop').disabled = false; if (r.ok) { showPic('card', ''); $('card-field').hidden = true; if (EDIT && EDIT.contactId) { $('save').click(); } } else { $('card-hint').textContent = 'That did not delete. Try again.'; } })
+        .catch(function () { $('card-drop').disabled = false; $('card-hint').textContent = 'That did not delete. Try again.'; });
+    };
     $(slot + '-file').onchange = function () {
       var f = this.files && this.files[0];
       this.value = '';
@@ -1744,7 +1749,7 @@
     pills();
     EDIT = c || null;
     $('edit-h').textContent = c ? 'Edit person' : 'Add person';
-    var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0;
+    var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0; $('edit-first-q').hidden = !fa0;
     $('f-name').value = c ? (c.name || '') : '';
     $('f-name').disabled = !!(c && c.person);
     $('f-role').value = c ? (c.roleOrg || '') : '';
@@ -1790,7 +1795,7 @@
     fillGroups(c ? (c.groupId || '') : '');
     $('arch-wrap').hidden = !c || !c.contactId;
     $('f-arch').checked = !!(c && c.archived);
-    $('del').hidden = !c || !c.contactId;
+    $('del').hidden = !c || !c.contactId || !c.archived;
     $('confirm').hidden = true;
     $('fill-url').value = ''; fillSay('');
     msg('');
@@ -1813,7 +1818,7 @@
     var anchor = $('arch-wrap'), parent = anchor.parentNode;
     if (!FORM_FIRST) { FORM_FIRST = Array.prototype.slice.call(parent.children).filter(function (n) { return n.classList.contains('field') || n.classList.contains('bbox') || n.id === 'fill'; }); }
     var keys = FORM_KEYS.slice();
-    if (editing) { keys.splice(EDIT && EDIT.facePhoto ? 1 : 0, 0, 'face-pick'); }
+    if (editing) { keys = ['@fu', 'bx-fu'].concat(keys.filter(function (k) { return k !== '@fu' && k !== 'bx-fu'; })); keys.splice(EDIT && EDIT.facePhoto ? 3 : 2, 0, 'face-pick'); }
     if (editing && EDIT && EDIT.cardPhoto) { keys.splice(EDIT.facePhoto ? 2 : 1, 0, 'card-field'); }
     var order = editing ? keys.map(formBox).filter(Boolean) : FORM_FIRST;
     FORM_FIRST.forEach(function (n) { if (order.indexOf(n) < 0) { order.push(n); } });
@@ -1893,7 +1898,7 @@
     var face = PIC.face && PIC.face.url ? PIC.face.url : (EDIT && /^https:\/\//i.test(String(EDIT.photo || '')) ? EDIT.photo : '');
     if (face) { var im = document.createElement('img'); im.alt = ''; im.src = face; ph.appendChild(im); } else { ph.textContent = initials(nm || 'New contact'); ph.className += ' ini'; }
     var kind = EDIT && EDIT.person ? (EDIT.sourceKind === 'connect' ? 'plant' : '') : 'plus';
-    if (kind) { var mk = document.createElement('span'); mk.className = 'csmk'; mk.innerHTML = kind === 'tree' ? treeSvg() : MARK[kind]; ph.appendChild(mk); }
+    if (kind) { var mk = document.createElement('span'); mk.className = 'csmk'; mk.innerHTML = kind === 'tree' ? treeSvg() : (kind === 'plus' ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F699E"/><path d="M8 16l.6-2.6 5.6-5.6a1.4 1.4 0 012 2L10.6 15.4 8 16z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>' : MARK[kind]); if (kind === 'plus') { mk.setAttribute('role', 'button'); mk.setAttribute('tabindex', '0'); mk.setAttribute('aria-label', 'Add or change their photo'); mk.style.cursor = 'pointer'; var ptog = function (ev) { ev.preventDefault(); $('face-field').hidden = !$('face-field').hidden; }; mk.onclick = ptog; mk.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ptog(ev); } }; } ph.appendChild(mk); }
     var rt = document.createElement('div'); rt.className = 'csr';
     var nn = document.createElement('div'); nn.className = 'csn'; nn.textContent = nm || 'New contact'; rt.appendChild(nn);
     var pl = document.createElement('div'); pl.className = 'cspills';
@@ -2495,7 +2500,7 @@
   };
 
   $('del').onclick = function () {
-    $('confirm-text').textContent = 'Delete ' + (EDIT && EDIT.name ? EDIT.name : 'this contact') + ' for good? This cannot be undone. To keep them out of your list without deleting, tick Archive this contact instead.';
+    $('confirm-text').textContent = 'Delete ' + (EDIT && EDIT.name ? EDIT.name : 'this contact') + ' for good? This cannot be undone.';
     $('confirm').hidden = false;
   };
   $('confirm-no').onclick = function () { $('confirm').hidden = true; };
