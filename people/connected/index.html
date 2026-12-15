@@ -112,6 +112,8 @@
   }
 
   .stat{display:inline-block;margin-left:4px;font-size:14px;font-weight:600;color:var(--ink);white-space:nowrap;}
+  .onl{display:inline-block;margin-left:8px;background:#fff;color:#1F699E;border:1px solid #1F699E;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700;white-space:nowrap;vertical-align:1px;}
+  .onl::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1F699E;margin-right:5px;vertical-align:1px;}
   .stat .mk{margin-right:2px;}
   .pending.acc{background:#1F699E;border-color:#1F699E;color:#fff;}
   .pending{display:inline-block;margin-left:auto;flex:none;border:1.5px solid #9AA9B8;color:var(--ink);background:#fff;border-radius:22px;padding:4px 12px;font-size:13px;font-weight:600;}
@@ -955,7 +957,7 @@
       }
       nm.className = 'name plain';
       { var tn = Array.prototype.filter.call(nm.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0]; if (tn) { var nma = document.createElement('a'); nma.href = '#'; nma.className = 'nmlink'; nma.textContent = tn.nodeValue; nma.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openView(c); }; nm.replaceChild(nma, tn); } }
-      if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); }
+      if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); var onl0 = onlineEl(c.person); if (onl0) { nm.appendChild(onl0); } }
       who.appendChild(nm);
       var ak = c.person ? ASKED[String(c.person)] : null;
       if (ak && ak.answeredAt) {
@@ -2033,7 +2035,7 @@
     if (/^https:\/\//i.test(String(c.photo || ''))) { var im = document.createElement('img'); im.alt = ''; im.src = String(c.photo); im.onerror = function () { av.textContent = initials(c.name || ''); im.remove(); }; av.textContent = ''; av.appendChild(im); }
     else if (c.facePhoto || c.cardPhoto) { ownPhoto(av, String(c.facePhoto || c.cardPhoto)); }
     var who = el('div', 'cv-who'); var nm = el('div', 'cv-name', c.name || 'No name'); who.appendChild(nm);
-    if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); }
+    if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); var onl1 = onlineEl(c.person); if (onl1) { nm.appendChild(onl1); } }
     head.appendChild(av); head.appendChild(who);
     var ed = el('button', 'btn cv-edit'); ed.type = 'button'; ed.innerHTML = cvIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'); ed.appendChild(document.createTextNode('Edit contact'));
     ed.onclick = function () { openForm(c); };
@@ -2874,6 +2876,24 @@
   document.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('stat-link')) { ev.preventDefault(); ev.target.click(); } });
   var TREE_N = 0;
   function treeSvg() { TREE_N += 1; return MARK.tree.split('id="tg"').join('id="tg' + TREE_N + '"').split('url(#tg)').join('url(#tg' + TREE_N + ')'); }
+  // profiletop.online: an Online pill beside a connected person who has their switch on. The server answers only for people
+  // I am connected with, and never when or where; nothing shows when the answer is missing.
+  var ONLINE = {}, ONKEY = '';
+  function onlineEl(code) {
+    if (!CONNECTED[String(code)] || !ONLINE[String(code).toLowerCase()]) { return null; }
+    var o = document.createElement('span'); o.className = 'onl'; o.textContent = 'Online'; return o;
+  }
+  function askOnline() {
+    var cs = {}; Object.keys(CONNECTED).forEach(function (k) { var c = String(k).trim().toLowerCase(); if (/^[a-z0-9]{4,12}$/.test(c)) { cs[c] = 1; } });
+    var key = Object.keys(cs).sort().slice(0, 60).join(',');
+    if (!key || key === ONKEY || !ME || !token()) { return; }
+    ONKEY = key;
+    ask('getOnline', { codes: key }).then(function (r) {
+      if (ONKEY !== key) { return; }
+      ONLINE = (r && r.status === 'ok' && r.online) ? r.online : {};
+      draw();
+    }, function () {});
+  }
   function statusEl(conn) {
     var st = document.createElement('span'); st.className = 'stat';
     var ic = document.createElement('span'); ic.className = 'mk'; ic.setAttribute('role', 'img'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = conn ? treeSvg() : MARK.plant;
@@ -2907,6 +2927,7 @@
   }
   function drawTabs() {
     CONNECTED = {}; TABS.connected.forEach(function (r) { if (r.person) { CONNECTED[String(r.person)] = 1; } });
+    try { askOnline(); } catch (err) {}
     var live = ALL.filter(function (c) { return !c.archived && bmPass(c); });
     $('tn-contacts').textContent = CONTACTS_LOADED ? live.length : '';
     var bk = $('bm-list'); bk.innerHTML = '';
