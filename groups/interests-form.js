@@ -129,6 +129,7 @@
       + '.cwpk-all{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;}'
       + '.cwpk:not(.on){background:#fff;}.cwpk:not(.on):hover{background:#EEF2F7;}'
       + '.cwpk.cwpk-all{border:2px solid #1F699E;color:#1F699E;font-weight:700;}.cwpk.cwpk-all.on{color:#fff;}'
+      + '.cwchip{background:#fff;border:1.5px solid #C9D6E2;border-radius:22px;cursor:pointer;font-family:inherit;}.cwchip.on{background:#1F699E;border-color:#1F699E;}'
       + '.cwpk:not(.cwpk-all){color:#1A2E42;font-weight:400;}.cwpk:not(.cwpk-all):not(.on){border-color:#C9D6E2;}.cwpk:not(.cwpk-all).on{color:#fff;}';
     document.head.appendChild(st);
   }
@@ -456,7 +457,7 @@
         });
         heads.appendChild(h);
       });
-      if (!(sec.steps && tree.some(function(n){ return openN[n.name]; }))) cats.appendChild(addBox(tree.map(function(n){ return n.name; })));
+      if (!sec.bare && !(sec.steps && tree.some(function(n){ return openN[n.name]; }))) cats.appendChild(addBox(tree.map(function(n){ return n.name; })));
       if (sec.steps) cats.appendChild(recentRow());
       cats.appendChild(heads);
       tree.forEach(function(n){
@@ -471,7 +472,7 @@
         var r = el('div', 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;');
         var kidKeys = n.kids.map(function(kd){ return n.name + SEP + kd.name; });
         var allOn = !!on[n.name] || (kidKeys.length > 0 && kidKeys.every(function(k){ return !!on[k]; }));
-        if (!sec.steps) r.appendChild(pill(ANY_LABEL[n.name] || ('All of ' + n.name), allOn, function(){
+        if (!sec.steps && !sec.bare) r.appendChild(pill(ANY_LABEL[n.name] || ('All of ' + n.name), allOn, function(){
           order.slice().forEach(function(x){ if (x.indexOf(n.name + SEP) === 0) unmark(x); });
           if (allOn) unmark(n.name); else mark(n.name);
           draw(); onChange();
@@ -491,10 +492,16 @@
           draw(); onChange();
         }));
         r.appendChild(otherPill([n.name]));
+        if (sec.onDone) {
+          var dnB = document.createElement('div'); dnB.className = chip + ' cwpk cwpk-all';
+          dnB.textContent = 'Done';
+          dnB.addEventListener('click', function(){ sec.onDone(); });
+          r.appendChild(dnB);
+        }
         cats.appendChild(r);
         var none = el('div', 'font-size:13px;color:var(--muted,#6B7A8D);margin:6px 0 0;', 'Nothing matches. Tap + Other to add it.');
         cats.appendChild(none);
-        var kidPills = Array.prototype.slice.call(r.children, sec.steps ? 0 : 1, (sec.steps ? 0 : 1) + n.kids.length);
+        var kidPills = Array.prototype.slice.call(r.children, (sec.steps || sec.bare) ? 0 : 1, ((sec.steps || sec.bare) ? 0 : 1) + n.kids.length);
         var filt = function(){
           var q = String(sq.value || '').trim().toLowerCase(), seen = 0;
           accFind[n.name] = sq.value;
@@ -717,6 +724,12 @@
     build();
     return { btn: btn, box: box };
   }
+
+  window.cwCaresPicker = function(host, o){
+    o = o || {};
+    var sec = { key: 'cares', title: 'Interests', head: '', sub: '', own: 'Something else?', accordion: true, noFind: true, bare: true, onDone: o.onDone || null };
+    return makePicker(host, sec, 'cwchip', o.onChange || function(){}, false);
+  };
 
   window.cwGroupSections = function(o){
     var root = document.getElementById(o.root);
