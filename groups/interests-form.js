@@ -925,7 +925,7 @@
         if (forOne && k.key !== 'joys') return;
         var b = document.createElement('button'); b.type = 'button'; b.className = chip + (chosen[k.label] ? ' on' : ''); b.textContent = k.label; b.style.cssText = 'height:36px;padding:0 16px;font-family:inherit;font-size:13.5px;box-sizing:border-box;';
         b.setAttribute('aria-pressed', chosen[k.label] ? 'true' : 'false');
-        b.addEventListener('click', function(){ chosen[k.label] = !chosen[k.label]; if (forOne && chosen[k.label] && typeof stepStage === 'number') stepStage = chosenList().indexOf(k); paintKindPills(); syncKindPills(); paintKinds(); layout(); });
+        b.addEventListener('click', function(){ if (o.steps && !forOne && stepStage === 'review' && chosen[k.label] && picksOf(k).length) return; chosen[k.label] = !chosen[k.label]; if (forOne && chosen[k.label] && typeof stepStage === 'number') stepStage = chosenList().indexOf(k); paintKindPills(); syncKindPills(); paintKinds(); layout(); });
         pillRow.appendChild(b);
       });
     }
@@ -1014,7 +1014,7 @@
         var hp = el('div', 'margin:0 0 8px;', 'When new members join, they will select their interests from your selected group topics below. They can also add their interests for joining the group.'); hp.style.cssText = 'font-size:13.5px;color:#1A2E42;margin:0 0 4px;line-height:1.5;';
         rev.appendChild(hp);
         rev.appendChild(tagsBlock(chosenList(), true));
-        var rest = forOne ? [] : KINDS.filter(function(k){ return !chosen[k.label]; });
+        var rest = [];
         if (rest.length) {
           var more = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0;');
           rest.forEach(function(k){
@@ -1084,7 +1084,7 @@
       var isPick = stepStage === 'pick', isRev = stepStage === 'review', isKind = !isPick && !isRev;
       q.style.display = isPick || forOne ? '' : 'none';
       help.style.display = isPick || forOne ? '' : 'none';
-      if (pillRow) pillRow.style.display = isPick || forOne ? 'flex' : 'none';
+      if (pillRow) pillRow.style.display = isPick || isRev || forOne ? 'flex' : 'none';
       [find, found, kinds].forEach(function(x){ x.style.display = 'none'; });
       holder.style.display = isKind ? '' : 'none';
       prev.style.display = 'none';
@@ -1109,7 +1109,7 @@
       } else if (!(isRev && (o.reviewRestarts || !forOne))) {
         foot.style.justifyContent = 'space-between';
         foot.appendChild(stepBtn('Back', false, false, function(){ if (forOne) { o.back(); return; } if (addedKind) { var k = list[stepStage]; if (k && !picksOf(k).length) { chosen[k.label] = false; paintKindPills(); } addedKind = ''; goStage('review'); return; } goStage(isRev ? (n > 0 ? n - 1 : 'pick') : (stepStage > 0 ? stepStage - 1 : 'pick')); }));
-        foot.appendChild(stepBtn('Continue', true, false, function(){ if (isKind && !forOne && !picksOf(list[stepStage]).length) { if (!foot.previousSibling.cwAsk) { var next = !addedKind && stepStage + 1 < n ? stepStage + 1 : 'review'; var ask = askRow(list[stepStage], function(){ addedKind = ''; goStage(next); }, function(){ ask.remove(); }); ask.cwAsk = true; ask.style.margin = '14px 0 0'; root.insertBefore(ask, foot); } return; } if (isRev) nextQ(); else if (forOne && stepStage + 1 >= n) o.done(); else { var back = !!addedKind; addedKind = ''; goStage(!back && stepStage + 1 < n ? stepStage + 1 : 'review'); } }));
+        foot.appendChild(stepBtn('Continue', true, false, function(){ if (isKind && !forOne && !picksOf(list[stepStage]).length) { if (!foot.previousSibling.cwAsk) { var next = !addedKind && stepStage + 1 < n ? stepStage + 1 : 'review'; var ask = askRow(list[stepStage], function(){ addedKind = ''; goStage(next); }, function(){ ask.remove(); }); ask.cwAsk = true; ask.style.margin = '14px 0 0'; root.insertBefore(ask, foot); } return; } if (isRev) { var fresh = -1; list.forEach(function(k, i){ if (fresh < 0 && !picksOf(k).length) fresh = i; }); if (fresh > -1) goStage(fresh); else nextQ(); } else if (forOne && stepStage + 1 >= n) o.done(); else { var back = !!addedKind; addedKind = ''; goStage(!back && stepStage + 1 < n ? stepStage + 1 : 'review'); } }));
       }
     }
     paintKindPills(); syncKindPills();
