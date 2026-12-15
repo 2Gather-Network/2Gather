@@ -23,7 +23,7 @@
     '.cwf-foot{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:4px}.cwf-foot .cwf-reset{margin:0}',
     '.cwf-fi{width:24px;height:24px;flex:none;border-radius:50%;border:1.5px solid #1F699E;background:transparent;color:#1F699E;font:800 13px/1 "Nunito Sans",sans-serif;padding:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.cwf-fi[aria-expanded="true"]{background:#1F699E;color:#fff}',
     '.cwf-fh{font-size:13px;color:#4A5A6B;background:#F7FBFF;border:1px solid #C9DFF3;border-radius:8px;padding:10px 12px;line-height:1.6}',
-    '.cwf-fsw{display:flex;align-items:center;gap:10px;flex-wrap:nowrap}.cwf-fsw .cwf-s{gap:6px;padding:4px 0;font-size:12px;white-space:nowrap}',
+    '.cwf-fsw{display:flex;align-items:center;gap:10px;flex-wrap:nowrap;width:100%}.cwf-fsw.cwf-fr{justify-content:flex-end}.cwf-fsw .cwf-reset{margin:0 4px 0 0}.cwf-fsw .cwf-s{gap:6px;padding:4px 0;font-size:12px;white-space:nowrap}',
     '.cwf-fsw .cwf-tr{width:30px;height:18px;border-radius:9px}.cwf-fsw .cwf-kn{width:12px;height:12px}.cwf-fsw .cwf-s[aria-checked="true"] .cwf-kn{left:15px}',
     '.cwf-reset{align-self:flex-start;border:1.5px solid #DCE3EA;background:#fff;color:#4A5A6B;border-radius:8px;padding:6px 11px;margin:4px 0 0;font:400 13px "Nunito Sans",sans-serif;cursor:pointer}',
     '@media (min-width:769px){.cwf-tog svg{display:none}.cwf-tog .cwf-t{font-size:14px}.cwf-tog{cursor:default;pointer-events:none}}',
@@ -133,10 +133,11 @@
       rs.addEventListener('click', function () { st.row = null; if (opts.onReset) { opts.onReset(); } draw(); if (opts.onChange) { opts.onChange(); } });
       if (foot.length) {
         var fr = el('div', 'cwf-foot');
-        fr.appendChild(rs);
         var fsw = el('div', 'cwf-fsw'), fhelp = '';
+        fsw.appendChild(rs);
         fr.appendChild(fsw);
-        foot.forEach(function (f) {
+        foot.forEach(function (f, fi0) {
+          if (fi0 > 0) { fsw = el('div', 'cwf-fsw cwf-fr'); fr.appendChild(fsw); }
           var fon = !!(f.on && f.on());
           var ft = el('button', 'cwf-s');
           ft.type = 'button';

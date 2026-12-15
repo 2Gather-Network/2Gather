@@ -211,6 +211,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#EBF3FA;color:#185FA5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;overflow:hidden}
 .mp-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .mp-photo.blank{background:#DDE4EE}
+.cw-loadmid{display:flex;align-items:center;justify-content:center;min-height:70vh}
 .mp-star{background:none;border:0;padding:0 2px;margin-left:4px;font-size:12px;cursor:pointer;line-height:1}
 .mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 @media(max-width:900px){.mm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -318,7 +319,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 </head>
 <body>
 <div class="page wrap">
-  <div id="stage"><span class="cw-loading">Loading information...</span></div>
+  <div id="stage"><div class="cw-loadmid"><span class="cw-loading">Loading information...</span></div></div>
 </div>
 <script src="/nav/identity.js?v=84"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
@@ -328,7 +329,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/post-job-place.js?v=2"></script>
 <script src="/nav/post-job.js?v=8"></script>
 <script src="/nav/add-flow.js?v=32"></script>
-<script src="https://2gather.network/nav/filter-panel.js?v=4"></script>
+<script src="https://2gather.network/nav/filter-panel.js?v=5"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
 (function () {
@@ -496,11 +497,11 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var on = S.mm.findMe === 'on';
     return '<div class="ntf"><div class="sw"><span class="tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" tabindex="0" data-act="findme"></span><span style="padding-right:14px">Matching with anyone on</span></div></div>';
   }
-  function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div>' + notif() + hideSw() + '</div>'; }
+  function rail() { return '<div class="railcol"><div class="rail" id="cwfrail"><div id="cwfhost"></div></div></div>'; }
   function footSw() {
     var f = [];
-    if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
     if (S.mm && S.mm.findMe) f.push({ label: 'Matching with anyone on', help: 'Anonymous cards show what you have in common. Your name appears when you both say yes.', on: function () { return S.mm.findMe === 'on'; }, act: 'findme' });
+    if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Email notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
     return f.concat(revFoot());
   }
   function revFoot() { return S.mma && (S.mma.anon || []).some(function (x) { return x.staff && x.staff.initials; }) ? [{ label: '\u2B50 Names and faces', on: function () { return S.revAll; }, act: 'revall' }] : []; }
@@ -518,7 +519,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.cwApi = cwFilters(host, {
       startOpen: S.cwOpen != null ? S.cwOpen : !narrow,
       rows: MAINROWS.map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
-      foot: narrow ? footSw() : revFoot(),
+      foot: footSw(),
       onReset: function () { for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
     });
     if (S.cwRow) { var lab = (MAINROWS.concat(FILT, [{ k: 'grp', l: 'Groups' }]).filter(function (f) { return f.k === S.cwRow; })[0] || {}).l; Array.prototype.forEach.call(host.querySelectorAll('.cwf-row'), function (b) { if (lab && b.querySelector('.cwf-l').textContent === lab) b.click(); }); }
@@ -637,7 +638,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   S.tab = 'people'; try { var t0 = localStorage.getItem(TAB_KEY); if (TABS.some(function (t) { return t[0] === t0; })) S.tab = t0; } catch (e) {}
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
-  function tabs() { return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
+  function tabsReady() { var w = function (k) { return S.st[k] === 'wait' || S.st[k] === undefined; }; return !w('mm:mine') && (S.grpHide || !w('mm:groups')) && !(S.mm && S.mm.findMe === 'on' && w('mm:anon')); }
+  function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating...</span></p>'; return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
   function people() {
     var d = S.mm;
     if (d === null) return '<p style="margin:0 0 12px"><span class="cw-inload">Loading information...</span></p>';
@@ -668,7 +670,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting' && !boxShown) { box = '<div class="cw-status info" style="margin:6px 0 0">' + esc(FP_BOX) + '</div>'; boxShown = true; }
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + srcChip('new') + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : 'Someone on 2Appear' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : 'Someone on 2Appear' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -1077,7 +1079,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var st = document.getElementById('stage');
     if (!ME) { st.innerHTML = signedOut(); return; }
     endBoot();
-    if (S.boot && S.screen === 'list') { if (!st.querySelector('.cw-loading')) st.innerHTML = '<span class="cw-loading">Loading information...</span>'; return; }
+    if (S.boot && S.screen === 'list') { if (!st.querySelector('.cw-loading')) st.innerHTML = '<div class="cw-loadmid"><span class="cw-loading">Loading information...</span></div>'; return; }
     var top = '<div class="cw-tabs"><button type="button" data-act="list" class="' + (S.screen === 'list' ? 'on' : '') + '">Possibilities</button><button type="button" data-act="mine" class="' + (S.screen === 'mine' || S.screen === 'manage' ? 'on' : '') + '">My possibilities</button><button type="button" data-act="share" class="' + (S.screen === 'share' ? 'on' : '') + '">Share a possibility</button></div>';
     if (S.screen === 'share') { if (!document.getElementById('addroot')) { var EP = S.editP; st.innerHTML = (EP ? '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/dashboard/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1" data-act="mine">My shares</a> / <a href="/possibilities/?mine=' + encodeURIComponent(EP.postId) + '" data-act="openmine" data-id="' + esc(EP.postId) + '">' + esc(shortTitle(EP.title)) + '</a></div>' : crumb('', 'Share a possibility')) + '<div class="cw-card" id="addroot"></div><div style="margin-top:16px" id="addbackw"><a class="backb" id="addback">Back</a></div>'; S.addm = CWAdd.start(document.getElementById('addroot'), { onWhat: EP ? null : function (w) { var n = st.querySelector('.cw-breadcrumb .now'); if (!n) return; if (!n.hasAttribute('data-what')) { n.insertAdjacentHTML('beforebegin', '<a href="/possibilities/" data-act="share">Share a possibility</a> / '); n.setAttribute('data-what', '1'); } n.textContent = w; }, edit: EP || null, onEdited: function () { var id = EP.postId; S.editP = null; pcForget(); openMine(id); if (!S.mp) S.mp = EP; fetchMine(); draw(); }, dir: S.addDir, someone: !!S.addSome, gs: GS_URL, send: send, read: readGet, group: S.group, onExit: function () { if (EP) { S.editP = null; openMine(EP.postId); if (!S.mp) S.mp = EP; draw(); return; } setPath('/possibilities/'); S.screen = 'list'; if (S.list === null) load(); else draw(); }, onSaved: function () { S.list = null; }, onMine: function () { setPath('/possibilities/'); S.screen = 'mine'; S.note = ''; loadMine(); }, onList: function () { setPath('/possibilities/'); S.screen = 'list'; S.note = ''; if (S.list === null) load(); else draw(); }, onChange: function (sc) { var w = document.getElementById('addbackw'); if (w) w.style.display = sc === 'done' ? 'none' : ''; } }); document.getElementById('addback').addEventListener('click', function () { if (S.addm) S.addm.back(); }); } return; }
     try { var fmn = document.getElementById('fm-notice'); if (fmn) fmn.style.display = S.screen === 'share' ? 'none' : ''; } catch (e) {}
