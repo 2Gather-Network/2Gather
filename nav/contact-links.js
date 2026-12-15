@@ -12,7 +12,8 @@
     { k: 'tipjar', btn: 'Tip jar', lab: 'Tip jar', ex: 'Ex: a Venmo, PayPal or Ko-fi link', ico: '<path d="M7 4h10M8 4v3a5 5 0 0 0-3 4.6V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.4A5 5 0 0 0 16 7V4"/><path d="M12 11v5M10 13.5h4"/>' }
   ];
   var S = { key: null, opts: {}, links: null, own: false, stale: false, editing: false, failed: false };
-  var box = null;
+  var box = null, wbox = null;
+  var WORK = { blog: 1, portfolio: 1 };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function tok() { try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
@@ -66,6 +67,7 @@
       + '#cwl-box .cwl-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;margin:12px 0 0;}'
       + '#cwl-box .cwl-upd{color:#1F699E;font-size:14px;animation:cwlB 1.6s ease-in-out infinite;}'
       + '@keyframes cwlB{0%,100%{opacity:1}50%{opacity:.62}}';
+    st.textContent = st.textContent + st.textContent.replace(/#cwl-box/g, '#cwl-work');
     document.head.appendChild(st);
   }
 
@@ -76,15 +78,17 @@
       box.addEventListener('click', onClick);
       box.addEventListener('change', function () { save(); });
     }
+    if (!wbox) { wbox = document.createElement('div'); wbox.id = 'cwl-work'; wbox.className = 'v2-box'; wbox.style.display = 'none'; }
   }
 
   function place() {
     var slot = document.querySelector('#profile-view .cwl-slot'); if (slot && box.parentNode !== slot) slot.appendChild(box);
+    var wg = document.querySelector('#profile-view .v2-g2[data-wp="a"]'); if (wg && wbox.parentNode !== wg) wg.appendChild(wbox);
   }
 
   function paintTab() {
     var pill = document.querySelector('#profile-view .v2-pill[data-w="d"]'); if (!pill) return;
-    pill.hidden = !(S.own ? (S.links !== null || S.failed) : !!(S.links && S.links.length));
+    pill.hidden = !(S.own ? (S.links !== null || S.failed) : !!(S.links && S.links.filter(function (l) { return !WORK[l.kind]; }).length));
     try { if (pill.hidden && (S.links !== null || S.failed)) { var _g = document.querySelector('#profile-view [data-wp="d"]'), _c = document.querySelector('#profile-view .v2-pill[data-w="c"]'); if (_g && !_g.hidden && _c) _c.click(); } } catch (e) {}
     var row = pill.parentNode;
     row.style.display = row.querySelectorAll('.v2-pill:not([hidden])').length > 1 ? '' : 'none';
@@ -140,12 +144,14 @@
       else if (!S.failed) act = '<button type="button" class="cw-btn solid sm" data-do="edit">' + (list.length ? 'Edit' : 'Add links') + '</button>';
     }
     var ex = extras(list);
+    var conn = list.filter(function (l) { return !WORK[l.kind]; });
     var h = '<div class="cwl-head"><h3>Ways to connect</h3>' + act + '</div>';
     if (S.failed && !list.length) h += '<p class="cwl-hint">This did not load. Reload the page to try again.</p>';
-    else if (!list.length && !(ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
+    else if (!conn.length && !(ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
     else {
       h += '<div class="cwl-list">';
       KINDS.forEach(function (K) {
+        if (WORK[K.k]) return;
         var x = list.filter(function (l) { return l.kind === K.k; })[0]; if (!x) return;
         var u = href(K.k, x.value); if (!u) return;
         h += '<a class="cwl-link" href="' + esc(u) + '"' + (/^https/i.test(u) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
@@ -157,6 +163,14 @@
       h += ex.rest + '</div>';
     }
     box.innerHTML = h;
+    var wh = '';
+    KINDS.forEach(function (K) {
+      if (!WORK[K.k]) return;
+      var x = list.filter(function (l) { return l.kind === K.k; })[0]; if (!x) return;
+      var u = href(K.k, x.value); if (!u) return;
+      wh += '<a class="cwl-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer nofollow">' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
+    });
+    if (wbox) { wbox.innerHTML = wh ? '<div class="cwl-list">' + wh + '</div>' : ''; wbox.style.display = wh ? '' : 'none'; }
   }
 
   function form() {
