@@ -654,12 +654,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (d.findMe === 'on') AN.forEach(function (x) {
       var ars = (x.reasons || []).filter(keep);
       if (!ars.length) return;
-      var sv = x.staff && x.staff.name ? x.staff : null;
+      var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '';
       var acts = x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting' && !boxShown) { box = '<div class="cw-status info" style="margin:6px 0 0">' + esc(FP_BOX) + '</div>'; boxShown = true; }
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: sv ? sv.name : 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ((sv ? sv.name : 'someone on 2appear') + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (sv ? photo(sv.name, sv.photo, false) : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (sv ? esc(sv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : 'Someone on 2Appear' + srcChip('new')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + 'Someone on 2Appear' + srcChip('new') + (sv ? ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
