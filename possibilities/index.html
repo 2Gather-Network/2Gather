@@ -195,6 +195,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 @media(max-width:768px){.vt a{padding:8.5px 10px}}
 @media(max-width:600px){.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
 .src{display:table;margin-top:3px;background:#fff;color:#5A6878;border:1px solid #DDE4EE;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.srcrow{display:flex;align-items:center;gap:6px;margin-top:3px}.srcrow .src{margin-top:0}.srcrow .mp-star{margin-left:0}
 .src.on{color:#1F699E;border-color:#1F699E}
 .src.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#1F699E;margin-right:5px;vertical-align:1px}
 .needs{background:#F3F5F8;border-radius:14px;padding:14px 16px;margin:14px 0 4px}
@@ -224,7 +225,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mm-grid .mp-body>*{grid-column:1/-1;text-align:left}
 .mm-grid .mp-body>.mp-name{grid-column:2;grid-row:1;margin:0}
 .mm-grid .mp-row:has(.mp-actions .mp-btn+.mp-btn)>.mp-body>.mp-name{grid-column:2/-1}
-.mm-grid .mp-row>.mp-actions:has(.mp-btn+.mp-btn){grid-column:1/-1;grid-row:auto;justify-content:flex-start}
+.mm-grid .mp-row>.mp-actions:has(.mp-btn+.mp-btn){grid-column:1/-1;grid-row:auto;justify-content:flex-end}
 .sm-card .aof .scard{border:0;padding-left:0;padding-right:0;box-shadow:none;position:static}
 .sm-card .aof .scard .ico{position:absolute;top:10px;right:62px;height:34px;display:flex;align-items:center}
 .sm-card .sm-who{padding-right:88px}
@@ -638,11 +639,11 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     return n ? n + ' on' : '';
   }
   var TABS = [['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']], TAB_KEY = 'ao-poss-tab';
-  S.tab = 'people'; try { var t0 = localStorage.getItem(TAB_KEY); if (TABS.some(function (t) { return t[0] === t0; })) S.tab = t0; } catch (e) {}
+  S.tab = 'all'; try { var t0 = localStorage.getItem(TAB_KEY); if (TABS.some(function (t) { return t[0] === t0; })) S.tab = t0; } catch (e) {}
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
   function tabsReady() { var w = function (k) { return S.st[k] === 'wait' || S.st[k] === undefined; }; return !w('mm:mine') && (S.grpHide || !w('mm:groups')) && !(S.mm && S.mm.findMe === 'on' && w('mm:anon')); }
-  function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating...</span></p>'; return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
+  function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating latest possibilities...</span></p>'; return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
   function people() {
     var d = S.mm;
     if (d === null) return '<p style="margin:0 0 12px"><span class="cw-inload">Loading information...</span></p>';
@@ -673,7 +674,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -687,8 +688,6 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var p6 = sort6(prs.map(function (r) { return r.text; }));
       rows.push({ src: psrc, p: p, gr: named && p.poster.group ? [String(p.poster.group)] : [], okF: pass(p), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), n: prs.length, nm: nm, cats: p6.cats, words: prs.map(function (r) { return String(r.word || '').toLowerCase().trim(); }).filter(Boolean), hay: (nm + ' ' + (p.title || '') + ' ' + prs.map(function (r) { return r.word; }).join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(nm, named ? p.poster.photo : '', !named) + '<div class="mp-body"><div class="mp-name">' + esc(nm) + (named && p.poster.staff ? '<span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + srcChip(psrc) + '</div>' + (where ? '<div class="mp-where">' + esc(where) + '</div>' : '') + '<div class="mp-where">' + esc(niceTitle(p.title)) + '</div>' + (p.place ? '<div class="mp-where">' + esc(p.place) + '</div>' : '') + p6.html + '</div><div class="mp-actions"><a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a></div></div>' });
     });
-    var own = (S.mine || []).filter(function (p) { return p.status === 'open'; }).sort(function (a, b) { return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0); });
-    rows = own.map(function (p) { return { src: 'mine', p: p, okF: fits(p, OWNKEYS, []), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), own: true, n: 0, nm: nameOf(p), cats: {}, words: [], hay: ((p.title || '') + ' ' + (p.needs || '')).toLowerCase(), html: mineCard(p) }; }).concat(rows);
     S.tabN = { people: 0, groups: 0, new: 0, all: rows.length }; rows.forEach(function (r) { if (S.tabN[r.src] !== undefined) S.tabN[r.src]++; });
     rows = rows.filter(function (r) { return TB === 'all' || r.src === TB; });
     rows.forEach(function (r) { if (!r.cl) r.cl = catsOfWords(r.words); });
@@ -914,7 +913,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function strs(a, ok) { return (Array.isArray(a) ? a : []).filter(function (x) { return typeof x === 'string' && x.length < 80 && (!ok || ok(x)); }); }
   function vPut(which, o) {
     if (!o || typeof o !== 'object') return;
-    if (which === 'main') { S.ps = PSORTS.some(function (x) { return x.k === o.s; }) ? o.s : ''; S.fSel = strs(o.f, function (x) { return MAIN_PICKS.indexOf(x) > -1; }); }
+    if (which === 'main') { S.ps = PSORTS.some(function (x) { return x.k === o.s; }) ? o.s : 'newest'; S.fSel = strs(o.f, function (x) { return MAIN_PICKS.indexOf(x) > -1; }); }
     else { if (MSORTS.some(function (x) { return x.k === o.s; })) S.ms = o.s; if (o.f) Object.keys(S.mf).forEach(function (k) { S.mf[k] = strs(o.f[k]); }); }
   }
   function vNow(which) { return which === 'main' ? { s: S.ps, f: S.fSel } : { s: S.ms, f: S.mf }; }
@@ -932,7 +931,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     ['main', 'mine'].forEach(function (w) { if (j.view[w] && !V_TOUCHED[w]) { vPut(w, j.view[w]); pcWrite('view-' + w, JSON.stringify(vNow(w))); } });
   }
   (function () {
-    S.ms = 'newest'; S.mf = { dir: [], who: [], st: [], cat: [] }; S.mfOpen = false; S.mfNote = false;
+    S.ms = 'newest'; S.ps = 'newest'; S.mf = { dir: [], who: [], st: [], cat: [] }; S.mfOpen = false; S.mfNote = false;
     try {
       ['main', 'mine'].forEach(function (w) { try { localStorage.removeItem('ao-' + w + '-view'); vPut(w, JSON.parse(pcRead('view-' + w) || 'null')); } catch (e) {} });
     } catch (e) {}
