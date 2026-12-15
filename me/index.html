@@ -3459,7 +3459,7 @@
   if(!_pubCode || window._guestGate) return;
   document.documentElement.classList.add('cw-pub');
   var pv=document.getElementById('profile-view');
-  pv.innerHTML='<div style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;"><span class="pe-loading">Loading this profile…</span></div>';
+  pv.innerHTML='<div style="position:fixed;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;pointer-events:none;"><span class="pe-loading cw-loading">Loading this profile…</span></div>';
   try { window._earlyOff && window._earlyOff(); } catch (e) {}
 
   function tag(text,sub){
@@ -5012,7 +5012,7 @@
     });
   }
   function later(){ if(!busy){ busy=1; setTimeout(pass,250); } }
-  function start(){ var pv=document.getElementById('profile-view'); if(!pv) return; try{ new MutationObserver(later).observe(pv,{childList:true,subtree:true}); }catch(e){} later(); }
+  function start(){ var pv=document.getElementById('profile-view'); if(!pv) return; try{ new MutationObserver(later).observe(pv,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']}); }catch(e){} later(); }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
