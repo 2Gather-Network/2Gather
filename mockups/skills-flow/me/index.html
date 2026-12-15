@@ -2157,7 +2157,7 @@
         : ''); })())
       +'<div class="pv-q4">'
       +pvSection("What I'm seeking",0,seeking,pvSaid('need',_pillsNeeds))
-      +pvSection('What I can do',2,'',window.cwOfferStrip(_offerObjs, [], window.cwSkPhoto(_profilePhoto, _profileName))+window.cwWorkText(window._profRaw,_langs,_noCats(_SKILLS_V,function(x){return x.t;}).map(function(x){ return x.t; }))+pvSaid('skills',_pillsSkills))
+      +pvSection('What I can do',2,'',window.cwOfferStrip(_offerObjs, [], window.cwSkPhoto(_profilePhoto, _profileName))+window.cwWorkText(window._profRaw,_langs,_noCats(_SKILLS_V,function(x){return x.t;}).map(function(x){ return x.t; }))+pvSaid('skills',_pillsSkills)+pvWrap(_oppWrap(GIG_WORK.map(function(w){ return {w:w,g:1}; }).concat(OPPORTUNITIES.map(function(w){ return {w:w,g:0}; })),function(o){ return pvTag(o.w,{cats:pvCats(o.w),noSub:true,cls:(o.g?'pv-gig':'')}); }), 'Open to work opportunities'))
       +pvSection('What I enjoy',1,enjoy,pvSaid('enjoy',_pillsEnjoy)+expr)
       +pvSection('What I care about',3,'',vals+doms+purposeHtml+pvSaid('values',_noCats(VALUES_ADDED,function(x){return x.t;}).map(function(x){return x.t;}).concat(_noCats(DOMAINS_ADDED,function(x){return x.t;}).map(function(x){return x.t;}),WORK_VALUES_ADDED||[])))
       +'</div>'
@@ -3541,7 +3541,7 @@
           +'<div class="pv-head-right">'+face(d)+'</div></div>')
       +'<div class="pv-q4">'
       +section("What I'm seeking",wrap(tags(d.needs),''))
-      +section('What I can do',offerStrip+window.cwWorkText(d,(d.languages||[]).filter(Boolean),(d.skills||[]).map(function(x){ return String((x&&typeof x==='object')?(x.text||x.t||x.name||''):x).split(':')[0].trim(); }).filter(Boolean)))
+      +section('What I can do',offerStrip+window.cwWorkText(d,(d.languages||[]).filter(Boolean),(d.skills||[]).map(function(x){ return String((x&&typeof x==='object')?(x.text||x.t||x.name||''):x).split(':')[0].trim(); }).filter(Boolean))+havesInner)
       +section('What I enjoy',wrap(tags(d.enjoy),''))
       +section('What I care about',careInner)
       +'</div>'
