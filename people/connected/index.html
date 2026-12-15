@@ -199,7 +199,7 @@
   .sh h2{margin:0;}
   .x{background:none;border:0;font-size:20px;line-height:1;color:var(--soft);cursor:pointer;padding:6px;}
   .field{margin:14px 0 0;}
-  .field label,.field .q{display:block;font-size:14px;font-weight:700;margin:0 0 6px;color:var(--ink);}
+  .field label,.field .q{display:block;font-size:15px;font-weight:700;margin:0 0 6px;color:var(--ink);}
   .field .opt{font-weight:400;color:var(--soft);}
   .pills{display:flex;flex-wrap:wrap;gap:8px;}
   .pill{background:#fff;border:1.5px solid #9AA9B8;color:var(--ink);border-radius:22px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
@@ -262,6 +262,7 @@
   .card-box [hidden],.acts [hidden],.check[hidden]{display:none;}
   .pill.other{background:#fff;border:1.5px solid #1F699E;color:#1F699E;font-weight:700;}
   .pill.other[aria-pressed="true"]{background:#1F699E;color:#fff;}
+  .pill,.pill.other{box-sizing:border-box;height:32px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
   .field.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   @media(max-width:600px){.field.two{grid-template-columns:1fr;}}
   .bbox[hidden],.bq[hidden]{display:none;}
@@ -270,7 +271,7 @@
   #veil .bq + .bbox:not([hidden]){border:1.5px solid #DDE4EE;border-top:0;border-radius:0 0 14px 14px;background:#fff;padding:18px 14px 12px;margin:0 0 4px;}
   #veil .bbox .bq,#veil .bbox .bbox{border:0;border-radius:0;background:transparent;padding:0;margin:14px 0 0;}
   #veil .bbox .bq + .bbox:not([hidden]){border:0;padding:0;margin:18px 0 0;border-left:2px solid #C9DFF3;padding-left:12px;border-radius:0;}
-  #veil .bq .addq{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0 0 2px;font-family:inherit;font-size:14px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;}
+  #veil .bq .addq{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0 0 2px;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;}
   #veil .bq .addq-i{color:#1F699E;font-size:20px;line-height:1;flex:none;}
   #veil .bq .addq[aria-expanded="false"] + .qsub{display:none;}
   #veil .bbox .bq:has(+ .bbox:not([hidden])){padding-bottom:0;}
