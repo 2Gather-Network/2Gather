@@ -212,6 +212,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .mp-photo.blank{background:#DDE4EE}
 .cw-loadmid{display:flex;align-items:center;justify-content:center;min-height:70vh}
+.uc-i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1.5px solid #1F699E;background:transparent;color:#1F699E;font:800 13px/1 'Nunito Sans',sans-serif;padding:0;cursor:pointer}.uc-i[aria-expanded="true"]{background:#1F699E;color:#fff}
 .mp-star{background:none;border:0;padding:0 2px;margin-left:4px;font-size:12px;cursor:pointer;line-height:1}
 .mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 @media(max-width:900px){.mm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -506,7 +507,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Email notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
     return f.concat(revFoot());
   }
-  function revFoot() { return S.mma && (S.mma.anon || []).some(function (x) { return x.staff && x.staff.initials; }) ? [{ label: '\u2B50 Names and faces', on: function () { return S.revAll; }, act: 'revall' }] : []; }
+  function revFoot() { return S.mma && (S.mma.anon || []).some(function (x) { return x.staff && x.staff.initials; }) ? [{ label: '\u2B50', on: function () { return S.revAll; }, act: 'revall' }] : []; }
   function reveal(ids) {
     ids = ids.filter(function (id) { return id && !S.rev[id] && !S.revBusy[id]; }).slice(0, 60);
     if (!ids.length) return;
@@ -670,9 +671,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '', rv = sv && S.rev[x.card] ? S.rev[x.card] : null;
       var acts = x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
-      if (x.state !== 'waiting' && !boxShown) { box = '<div class="cw-status info" style="margin:6px 0 0">' + esc(FP_BOX) + '</div>'; boxShown = true; }
+      if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : 'Someone on 2Appear' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -725,8 +726,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
     if (none) return out + (waiting ? '' : '<p class="cw-statement">No matches or people in common yet.</p>');
     var shownN = Math.min(S.pageN || 12, list.length);
-    var ucl = '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
-    out += ucl;
+    var fpI = boxShown && (TB === 'new' || TB === 'all');
+    var ucl = '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (fpI ? ' <button type="button" class="uc-i" data-act="fphelp" aria-label="What this means" aria-expanded="' + (S.fpHelp ? 'true' : 'false') + '">i</button>' : '') + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
+    out += ucl + (fpI && S.fpHelp ? '<div class="cw-status info" style="margin:0 0 10px">' + esc(FP_BOX) + '</div>' : '');
     out += list.length ? '<div class="mm-grid">' + list.slice(0, shownN).map(function (r) { return r.html; }).join('') + '</div>' : q ? '<p class="mp-sub" style="padding:20px 0">No matches for "' + esc(q) + '".</p>' : '<p class="mp-sub" style="padding:20px 0">No one matches these filters.</p>';
     if (list.length) out += ucl;
     return out;
@@ -1156,6 +1158,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'gall') { S.gPick = []; S.pageN = 12; }
     else if (a === 'gpick') { var gi = S.gPick.indexOf(v); if (gi > -1) S.gPick.splice(gi, 1); else S.gPick.push(v); S.pageN = 12; }
     else if (a === 'gretry') { S.groups = undefined; }
+    else if (a === 'fphelp') { S.fpHelp = !S.fpHelp; }
     else if (a === 'reveal') { reveal([t.getAttribute('data-id')]); }
     else if (a === 'revall') { S.revAll = !S.revAll; if (S.revAll) revealAll(); else { S.rev = {}; S.revBusy = {}; } }
     else if (a === 'reach' || a === 'notnow') {
