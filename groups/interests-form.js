@@ -485,11 +485,16 @@
             draw(); onChange();
           }));
         });
+        if (sec.steps && ANY_LABEL[n.name]) r.appendChild(pill('Select all', allOn, function(){
+          order.slice().forEach(function(x){ if (x.indexOf(n.name + SEP) === 0) unmark(x); });
+          if (allOn) unmark(n.name); else mark(n.name);
+          draw(); onChange();
+        }));
         r.appendChild(otherPill([n.name]));
         cats.appendChild(r);
         var none = el('div', 'font-size:13px;color:var(--muted,#6B7A8D);margin:6px 0 0;', 'Nothing matches. Tap + Other to add it.');
         cats.appendChild(none);
-        var kidPills = Array.prototype.slice.call(r.children, sec.steps ? 0 : 1, r.children.length - 1);
+        var kidPills = Array.prototype.slice.call(r.children, sec.steps ? 0 : 1, (sec.steps ? 0 : 1) + n.kids.length);
         var filt = function(){
           var q = String(sq.value || '').trim().toLowerCase(), seen = 0;
           accFind[n.name] = sq.value;
