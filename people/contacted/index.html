@@ -239,6 +239,7 @@
   .ai-ask p{margin:0 0 10px;}
   #fill[hidden]{display:none;}
   .name > .mk{margin:0 0 0 6px;}
+  #edit-first-q:not([hidden]){display:block;}
   .mk{display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-3px;}
   .mk svg{width:100%;height:100%;display:block;}
   .qsub{font-size:13px;color:var(--soft);margin:-2px 0 8px;}
@@ -646,7 +647,7 @@
       <div class="acts" style="margin-top:10px"><button class="btn ghost" type="button" id="confirm-no">Keep it</button><button class="btn danger" type="button" id="confirm-yes">Yes, delete it</button></div>
     </div>
     <p class="msg" id="msg" hidden></p>
-    <span class="q" id="edit-first-q" hidden style="display:block;font-size:15px;font-weight:700;margin:14px 0 6px;">When they appeared</span><p class="line" id="edit-first" hidden></p>
+    <span class="q" id="edit-first-q" hidden style="font-size:15px;font-weight:700;margin:14px 0 6px;">When they appeared</span><p class="line" id="edit-first" hidden></p>
     <div class="acts">
       <button class="btn danger left" type="button" id="del" hidden>Delete</button>
       <button class="btn ghost" type="button" id="cancel">Cancel</button>
