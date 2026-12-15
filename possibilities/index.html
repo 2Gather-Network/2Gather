@@ -211,6 +211,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-photo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex-shrink:0;background:#EBF3FA;color:#185FA5;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;overflow:hidden}
 .mp-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .mp-photo.blank{background:#DDE4EE}
+.mp-star{background:none;border:0;padding:0 2px;margin-left:4px;font-size:12px;cursor:pointer;line-height:1}
 .mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 @media(max-width:900px){.mm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.mm-grid{grid-template-columns:1fr}}
@@ -348,7 +349,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var DOT = { need: '#D2822F', seek: '#7B6BD6', common: '#4F9F7A' };
-  var S = { gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
+  var S = { rev: {}, revBusy: {}, revAll: false, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
   var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Washington D.C."];
   var REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'];
   var COUNTRIES = ['United States', 'Canada', 'Mexico'];
@@ -500,8 +501,16 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var f = [];
     if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
     if (S.mm && S.mm.findMe) f.push({ label: 'Matching with anyone on', help: 'Anonymous cards show what you have in common. Your name appears when you both say yes.', on: function () { return S.mm.findMe === 'on'; }, act: 'findme' });
-    return f;
+    return f.concat(revFoot());
   }
+  function revFoot() { return S.mma && (S.mma.anon || []).some(function (x) { return x.staff && x.staff.initials; }) ? [{ label: '\u2B50 Names and faces', on: function () { return S.revAll; }, act: 'revall' }] : []; }
+  function reveal(ids) {
+    ids = ids.filter(function (id) { return id && !S.rev[id] && !S.revBusy[id]; }).slice(0, 60);
+    if (!ids.length) return;
+    ids.forEach(function (id) { S.revBusy[id] = 1; });
+    ask('myMatches57b', { reveal: ids.join(',') }).then(function (j) { ids.forEach(function (id) { delete S.revBusy[id]; }); var pp = (j && j.people) || {}; Object.keys(pp).forEach(function (id) { if (pp[id] && pp[id].name) S.rev[id] = { name: String(pp[id].name), photo: String(pp[id].photo || '') }; }); draw(); }).catch(function () { ids.forEach(function (id) { delete S.revBusy[id]; }); draw(); });
+  }
+  function revealAll() { if (S.revAll) reveal(((S.mma && S.mma.anon) || []).filter(function (x) { return x.staff && x.staff.initials; }).map(function (x) { return x.card; })); }
   function mountFilters() {
     var host = document.getElementById('cwfhost');
     if (!host || !window.cwFilters) return;
@@ -509,7 +518,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.cwApi = cwFilters(host, {
       startOpen: S.cwOpen != null ? S.cwOpen : !narrow,
       rows: MAINROWS.map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
-      foot: narrow ? footSw() : [],
+      foot: narrow ? footSw() : revFoot(),
       onReset: function () { for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
     });
     if (S.cwRow) { var lab = (MAINROWS.concat(FILT, [{ k: 'grp', l: 'Groups' }]).filter(function (f) { return f.k === S.cwRow; })[0] || {}).l; Array.prototype.forEach.call(host.querySelectorAll('.cwf-row'), function (b) { if (lab && b.querySelector('.cwf-l').textContent === lab) b.click(); }); }
@@ -654,12 +663,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (d.findMe === 'on') AN.forEach(function (x) {
       var ars = (x.reasons || []).filter(keep);
       if (!ars.length) return;
-      var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '';
+      var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '', rv = sv && S.rev[x.card] ? S.rev[x.card] : null;
       var acts = x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting' && !boxShown) { box = '<div class="cw-status info" style="margin:6px 0 0">' + esc(FP_BOX) + '</div>'; boxShown = true; }
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + 'Someone on 2Appear' + srcChip('new') + (sv ? ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + srcChip('new') + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : 'Someone on 2Appear' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '')) + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -786,7 +795,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.usedCache = pcRead('mm:mine') !== null;
     var ok = function (d) { return d && d.status === 'ok'; };
     [['mine', 'mm'], ['anon', 'mma'], ['groups', 'mmg']].forEach(function (x) {
-      saved('mm:' + x[0], function () { return ask('myMatches57b', { part: x[0] }); }, ok, function (d) { S[x[1]] = d; }, function () { S[x[1]] = false; });
+      saved('mm:' + x[0], function () { return ask('myMatches57b', { part: x[0] }); }, ok, function (d) { S[x[1]] = d; if (x[1] === 'mma') setTimeout(revealAll, 0); }, function () { S[x[1]] = false; });
     });
   }
   function list() {
@@ -1143,6 +1152,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'gall') { S.gPick = []; S.pageN = 12; }
     else if (a === 'gpick') { var gi = S.gPick.indexOf(v); if (gi > -1) S.gPick.splice(gi, 1); else S.gPick.push(v); S.pageN = 12; }
     else if (a === 'gretry') { S.groups = undefined; }
+    else if (a === 'reveal') { reveal([t.getAttribute('data-id')]); }
+    else if (a === 'revall') { S.revAll = !S.revAll; if (S.revAll) revealAll(); else { S.rev = {}; S.revBusy = {}; } }
     else if (a === 'reach' || a === 'notnow') {
       var cid = t.getAttribute('data-id'); S.busy = true;
       send(a === 'reach' ? 'reachOut57b' : 'fpNotNow57b', { card: cid }).then(function (y) {
