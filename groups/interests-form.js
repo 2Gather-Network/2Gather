@@ -462,7 +462,7 @@
       cats.appendChild(heads);
       tree.forEach(function(n){
         if (!openN[n.name]) return;
-        cats.appendChild(el('div', 'font-size:' + (sec.bare ? '16' : '14') + 'px;font-weight:700;color:var(--ink,#1A2E42);margin:' + (sec.bare ? '24px 0 10px' : '8px 0 6px') + ';', sec.bare ? 'Select your ' + n.name.toLowerCase() + ' interests:' : n.name));
+        cats.appendChild(el('div', 'font-size:' + ((sec.bare || sec.steps) ? '16' : '14') + 'px;font-weight:700;color:var(--ink,#1A2E42);margin:' + ((sec.bare || sec.steps) ? '24px 0 10px' : '8px 0 6px') + ';', (sec.bare || sec.steps) ? 'Select your ' + n.name.toLowerCase() + ' interests' + (sec.steps ? ' for this group' : '') + ':' : n.name));
         var sq = document.createElement('input');
         sq.type = 'text'; sq.maxLength = 60; sq.value = accFind[n.name] || '';
         sq.placeholder = 'Search ' + (ANY_LABEL[n.name] ? n.name.toLowerCase() + ' causes' : n.name.toLowerCase());
@@ -885,7 +885,7 @@
     }
     SECTIONS.forEach(function(s){
       var wrap = el('div', 'padding:2px 0 6px;');
-      var head = el('div', 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;');
+      var head = el('div', 'display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;' + (s.key === 'cares' ? 'margin-bottom:12px;' : ''));
       var headEl = el('div', 'font-size:16px;font-weight:700;color:var(--ink,#1A2E42);', s.key === 'cares' ? 'Ideas for eco and social cause groups' : s.head);
       head.appendChild(headEl);
       boxes[s.key] = { head: headEl };
