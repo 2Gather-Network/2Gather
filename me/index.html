@@ -4432,7 +4432,7 @@
           }
           window.cwExprSync=function(sec,fr){
             var ta=fr.contentDocument&&fr.contentDocument.getElementById('gp-intro-introExpression'); if(!ta) return;
-            var ws=String(ta.value||'').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
+            var ws=String(ta.value||'').split(',').map(function(x){ return x.trim().split('\u201A').join(','); }).filter(Boolean);
             window._v2Expr=ws;
             var hd=sec.querySelector('.pv-section-header'); if(!hd) return;
             var t=hd.querySelector('.v2-exprtext');

@@ -1070,7 +1070,9 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     'Animal Welfare':'\u{1F43F}\uFE0F', 'Water Security':'\u{1F6B0}', 'Land Security':'\u{1F5FA}\uFE0F', 'Eco Values':'\u267B\uFE0F'
   };
   var _gpEmojiLow = null;
-  function gpChipLabel(word){ if (!_gpEmojiLow) { _gpEmojiLow = {}; Object.keys(GP_EMOJI).forEach(function(k){ _gpEmojiLow[k.toLowerCase()] = GP_EMOJI[k]; }); } var e = GP_EMOJI[word] || _gpEmojiLow[String(word).toLowerCase()]; return e ? (e + ' ' + word) : word; }
+  function gpExEnc(k, v){ return k === 'introExpression' ? String(v).split(',').join('\u201A') : v; }
+  function gpExDec(k, v){ return k === 'introExpression' ? String(v).split('\u201A').join(',') : v; }
+  function gpChipLabel(word){ word = gpExDec('introExpression', word); if (!_gpEmojiLow) { _gpEmojiLow = {}; Object.keys(GP_EMOJI).forEach(function(k){ _gpEmojiLow[k.toLowerCase()] = GP_EMOJI[k]; }); } var e = GP_EMOJI[word] || _gpEmojiLow[String(word).toLowerCase()]; return e ? (e + ' ' + word) : word; }
 
   function gpChipBtn(key, word, ta, opt){
     var b = document.createElement('button');
@@ -2592,7 +2594,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       var oShut = function(){ oRow.style.display = 'none'; oInp.value = ''; };
       oCan.onclick = oShut;
       var oSave = function(){
-        var v = String(oInp.value || '').trim();
+        var v = gpExEnc(key, String(oInp.value || '').trim());
         if (!v) { oShut(); return; }
         if (!(_gpChipsPicked[key] && _gpChipsPicked[key][v])) {
           var nb = gpChipBtn(key, v, ta, { x: true, drop: !cfg.words.some(function(x){ return String(x).toLowerCase() === v.toLowerCase(); }) });
@@ -5820,10 +5822,10 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var tagFor = function(k){
       var el = document.getElementById('gp-intro-' + k);
       var orig = _gpOrig[k] || {};
-      return String((el && el.value) || '').split(',').map(function(x){ return x.trim(); })
+      return gpExDec(k, String((el && el.value) || '').split(',').map(function(x){ return x.trim(); })
         .filter(Boolean)
         .map(function(w){ return orig[w.toLowerCase()] || w; })
-        .join('|');
+        .join('|'));
     };
     var qs = 'action=saveIntro&appearId=' + encodeURIComponent(meId) + (window.CW && CW.passParam ? CW.passParam() : '')
       + (window._gpLoaded ? '&tagsMode=replace' : '')
@@ -5867,10 +5869,10 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var tagFor = function(k){
       var el = document.getElementById('gp-intro-' + k);
       var orig = _gpOrig[k] || {};
-      return String((el && el.value) || '').split(',').map(function(x){ return x.trim(); })
+      return gpExDec(k, String((el && el.value) || '').split(',').map(function(x){ return x.trim(); })
         .filter(Boolean)
         .map(function(w){ return orig[w.toLowerCase()] || w; })
-        .join('|');
+        .join('|'));
     };
     var _u = gpSaveUrl();
     if (GP_SAVE_WHY) {
@@ -7505,8 +7507,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       var v = box(k);
       if (v === null) { return null; }
       var orig = _gpOrig[k] || {};
-      return v.split(',').map(function(x){ return x.trim(); }).filter(Boolean)
-        .map(function(w){ return orig[w.toLowerCase()] || w; }).join('|');
+      return gpExDec(k, v.split(',').map(function(x){ return x.trim(); }).filter(Boolean)
+        .map(function(w){ return orig[w.toLowerCase()] || w; }).join('|'));
     };
     var set = function(col, v){ if (v !== null && v !== undefined) { d[col] = v; } };
     set('needs', tag('introNeed'));
@@ -7590,7 +7592,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
            [q.key === 'introOffer' ? String(have.haves || '') : '', '|'],   
            ['', ',']].forEach(function(pair){
             pair[0].split(pair[1]).forEach(function(part){
-              var w = clean(part);
+              var w = gpExEnc(q.key, clean(part));
               if (!w) return;
               var kw = w.toLowerCase();
               var raw = String(part).trim();
