@@ -1069,7 +1069,7 @@
       if (pillRow) pillRow.style.display = isPick || forOne ? 'flex' : 'none';
       [find, found, kinds].forEach(function(x){ x.style.display = 'none'; });
       holder.style.display = isKind ? '' : 'none';
-      prev.style.display = isKind ? '' : 'none';
+      prev.style.display = 'none';
       prog.style.display = isKind ? '' : 'none';
       rev.style.display = isRev ? '' : 'none';
       prevSay.style.display = 'none';
