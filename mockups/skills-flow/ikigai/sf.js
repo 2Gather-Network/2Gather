@@ -81,8 +81,10 @@
     var b = E('button', 'width:22px;height:22px;border-radius:50%;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:4px;', 'i');
     b.type = 'button'; b.setAttribute('aria-label', 'What each option means'); b.setAttribute('aria-pressed', 'false');
     h.appendChild(b);
-    var d = E('div', 'font-size:13.5px;color:' + SOFT + ';line-height:1.45;margin:0 0 10px;'); d.hidden = true;
-    defs.forEach(function (x) { var p = E('p', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); d.appendChild(p); });
+    var d = E('div', 'background:#E8F2F9;border:0;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;margin:0 0 10px;'); d.hidden = true;
+    var ul = E('ul', 'margin:0;padding:0 0 0 20px;list-style:disc;');
+    defs.forEach(function (x) { var p = E('li', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); ul.appendChild(p); });
+    d.appendChild(ul);
     b.addEventListener('click', function () { d.hidden = !d.hidden; b.setAttribute('aria-pressed', d.hidden ? 'false' : 'true'); b.style.background = d.hidden ? '#fff' : BLUE; b.style.color = d.hidden ? BLUE : '#fff'; });
     host.appendChild(d);
   }
