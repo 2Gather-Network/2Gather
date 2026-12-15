@@ -333,7 +333,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/post-job-place.js?v=2"></script>
 <script src="/nav/post-job.js?v=8"></script>
 <script src="/nav/add-flow.js?v=32"></script>
-<script src="https://2gather.network/nav/filter-panel.js?v=5"></script>
+<script src="https://2gather.network/nav/filter-panel.js?v=6"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
 (function () {
@@ -505,15 +505,16 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function footSw() {
     var f = [];
     if (S.mm && S.mm.findMe) f.push({ label: 'Matching with anyone on', help: 'Anonymous cards show what you have in common. Your name appears when you both say yes.', on: function () { return S.mm.findMe === 'on'; }, act: 'findme' });
-    if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) f.push({ label: function () { return 'Email notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail' });
-    return f.concat(revFoot());
+    var rf = revFoot();
+    if (S.mine && S.mine.some(function (x) { return x.status === 'open'; })) rf.push({ label: function () { return 'Email notifications ' + (S.mailOff ? 'off' : 'on'); }, on: function () { return !S.mailOff; }, act: 'mail', join: rf.length > 0 });
+    return f.concat(rf);
   }
   function revFoot() { return S.mma && (S.mma.anon || []).some(function (x) { return x.staff && x.staff.initials; }) ? [{ label: '\u2B50', on: function () { return S.revAll; }, act: 'revall' }] : []; }
   function reveal(ids) {
     ids = ids.filter(function (id) { return id && !S.rev[id] && !S.revBusy[id]; }).slice(0, 60);
     if (!ids.length) return;
     ids.forEach(function (id) { S.revBusy[id] = 1; });
-    ask('myMatches57b', { reveal: ids.join(',') }).then(function (j) { ids.forEach(function (id) { delete S.revBusy[id]; }); var pp = (j && j.people) || {}; Object.keys(pp).forEach(function (id) { if (pp[id] && pp[id].name) S.rev[id] = { name: String(pp[id].name), photo: String(pp[id].photo || '') }; }); draw(); }).catch(function () { ids.forEach(function (id) { delete S.revBusy[id]; }); draw(); });
+    ask('myMatches57b', { reveal: ids.join(',') }).then(function (j) { ids.forEach(function (id) { delete S.revBusy[id]; }); var pp = (j && j.people) || {}; Object.keys(pp).forEach(function (id) { if (pp[id] && pp[id].name) S.rev[id] = { name: String(pp[id].name), photo: String(pp[id].photo || ''), code: /^[0-9a-z]{6}$/.test(String(pp[id].code || '')) ? String(pp[id].code) : '' }; }); draw(); }).catch(function () { ids.forEach(function (id) { delete S.revBusy[id]; }); draw(); });
   }
   function revealAll() { if (S.revAll) reveal(((S.mma && S.mma.anon) || []).filter(function (x) { return x.staff && x.staff.initials; }).map(function (x) { return x.card; })); }
   function mountFilters() {
@@ -674,7 +675,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? photo(rv.name, rv.photo, false) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? esc(rv.name) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false) + '</a>' : photo(rv.name, rv.photo, false)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {

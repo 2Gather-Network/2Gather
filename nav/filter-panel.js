@@ -137,7 +137,7 @@
         fsw.appendChild(rs);
         fr.appendChild(fsw);
         foot.forEach(function (f, fi0) {
-          if (fi0 > 0) { fsw = el('div', 'cwf-fsw cwf-fr'); fr.appendChild(fsw); }
+          if (fi0 > 0 && !f.join) { fsw = el('div', 'cwf-fsw cwf-fr'); fr.appendChild(fsw); }
           var fon = !!(f.on && f.on());
           var ft = el('button', 'cwf-s');
           ft.type = 'button';
