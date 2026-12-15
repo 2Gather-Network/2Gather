@@ -137,7 +137,7 @@
       }
       pills.innerHTML = '';
       var isGlobal = state.level === 'region' && (state.edit || state.saved) && state.v.region === 'Global';
-      var gp = el('div', '', 'Global');
+      var gp = el('div', 'display:inline-flex;align-items:center;box-sizing:border-box;height:36px;padding:0 16px;font-size:13.5px;', 'Global');
       gp.className = chip + (isGlobal ? ' on' : '');
       gp.addEventListener('click', function () {
         state.level = 'region'; state.saved = true; state.edit = false;
@@ -146,7 +146,7 @@
       });
       pills.appendChild(gp);
       LEVELS.forEach(function (k) {
-        var p = el('div', '', LABELS[k]);
+        var p = el('div', 'display:inline-flex;align-items:center;box-sizing:border-box;height:36px;padding:0 16px;font-size:13.5px;', LABELS[k]);
         p.className = chip + (state.level === k && !isGlobal ? ' on' : '');
         p.addEventListener('click', function () { state.level = k; draw(); });
         pills.appendChild(p);
