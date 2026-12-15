@@ -84,7 +84,7 @@
   .hacts{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
   @media(max-width:600px){.hrow .hacts{margin-left:auto;justify-content:flex-end;}}
   .rqn[hidden]{display:none;}
-  #pane.stale .row button:not(.ibtn),#bm-list.was .row button:not(.ibtn),#cview.was button:not(.cv-back):not(.ibtn),#pane.stale .row .ibtn[data-nolink],#bm-list.was .row .ibtn[data-nolink],#cview.was .ibtn[data-nolink]{visibility:hidden;}
+  #pane.stale .row button:not(.ibtn):not(.ed-btn),#bm-list.was .row button:not(.ibtn):not(.ed-btn),#cview.was button:not(.cv-back):not(.ibtn),#pane.stale .row .ibtn[data-nolink],#bm-list.was .row .ibtn[data-nolink],#cview.was .ibtn[data-nolink]{visibility:hidden;}
   #pane.stale .row button.pmi:not([data-view]),#bm-list.was .row button.pmi:not([data-view]){display:none;}
   #pane.stale .row button.pmi[data-view],#bm-list.was .row button.pmi[data-view]{visibility:visible;}
   #pane.stale .row.ct .actions-row:has(> .ibtn[data-nolink]),#bm-list.was .row.ct .actions-row:has(> .ibtn[data-nolink]){position:relative;}
@@ -240,6 +240,7 @@
   .ai-ask[hidden],#fill-ai[hidden]{display:none;}
   .ai-ask p{margin:0 0 10px;}
   #fill[hidden]{display:none;}
+  .name > .mk{margin:0 0 0 6px;}
   .mk{display:inline-block;width:18px;height:18px;margin-right:4px;vertical-align:-3px;}
   .mk svg{width:100%;height:100%;display:block;}
   .qsub{font-size:13px;color:var(--soft);margin:-2px 0 8px;}
@@ -1006,10 +1007,10 @@
       if (!c.person) {
         mk.title = 'Not on 2Appear'; mk.setAttribute('role', 'img'); mk.setAttribute('aria-label', 'Not on 2Appear');
         mk.innerHTML = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F699E"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>';
-        nm.insertBefore(mk, nm.firstChild);
       }
       nm.className = 'name plain';
       { var tn = Array.prototype.filter.call(nm.childNodes, function (x) { return x.nodeType === 3 && x.nodeValue.trim(); })[0]; if (tn) { var nma = document.createElement('a'); nma.href = '#'; nma.className = 'nmlink'; nma.textContent = tn.nodeValue; nma.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openView(c); }; nm.replaceChild(nma, tn); } }
+      if (!c.person) { nm.appendChild(mk); }
       if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); var onl0 = onlineEl(c.person); if (onl0) { nm.appendChild(onl0); } }
       who.appendChild(nm);
       var ak = c.person ? ASKED[String(c.person)] : null;
