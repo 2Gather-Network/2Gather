@@ -164,6 +164,7 @@
       w.__cwCarryText = '';
       chip.textContent = carry || chipLine((firstText && firstText.get(src[0])) || src[0].textContent);
       d.body.appendChild(chip);
+      start(chip);
     }
     for (var k = 0; k < src.length; k++) { src[k].style.visibility = 'hidden'; }
   }
