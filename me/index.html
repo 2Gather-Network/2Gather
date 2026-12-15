@@ -247,6 +247,7 @@
   .v2card .pv-sk-chip.v2-nolevel::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#B9C3D0;}
   .v2card .v2-countbtn{background:none;border:0;padding:0;font:inherit;font-size:13px;font-weight:600;color:#1F699E;text-decoration:none;cursor:pointer;}
   .v2card .v2-countplain{font-size:13px;font-weight:600;color:#5A6878;}
+  .v2card .v2-countbtn,.v2card .pv-countlink{font-weight:700 !important;text-decoration:none !important;color:#1F699E !important;}
   .v2card .pv-tag[hidden],.v2card .pv-sk-chip[hidden]{display:none !important;}
   .v2card .pv-line,.v2card .pv-line .pv-tags{max-height:none !important;overflow:visible !important;}
   .v2card .pv-q4 .pv-tags .pv-tag{min-height:36px;}
@@ -4993,3 +4994,25 @@
 .v2card .v2-qe-btn.cw-done{box-sizing:border-box !important;height:32px !important;min-height:0 !important;padding:0 18px !important;border-radius:24px !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}.v2card .v2-sk-chip{height:32px !important;box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;padding:0 14px !important;line-height:1 !important;}.v2card .v2-qe-open .v2-sk .v2-qe-acts .v2-qe-btn:not(.v2-sk-done){height:32px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:13px;padding:0 16px;}</style>
 <script src="https://2gather.network/nav/topbar.js?v=8.36" defer></script>
 <style id="cw-unbold">html body button,html body button *,html body input[type=button],html body input[type=submit],html body a.mh-btn,html body a.pv-pill,html body a.pv-pill *{font-weight:400!important;}</style>
+
+<script>
+(function(){
+  // profiletop.counts: a section's count shows only when it is more than the items on screen (her words, 15 Dec).
+  var busy=0;
+  function pass(){
+    busy=0;
+    document.querySelectorAll('#profile-view .pv-section').forEach(function(sec){
+      var c=sec.querySelector('.pv-section-header .v2-countbtn, .pv-section-header .v2-countplain, .pv-section-header .pv-countlink'); if(!c) return;
+      if(c.getAttribute('aria-expanded')==='true'||sec.classList.contains('pv-open')) return;
+      var m=String(c.textContent||'').match(/\d+/); if(!m) return;
+      var n=[].slice.call(sec.querySelectorAll('.pv-tag, .pv-sk-chip')).filter(function(t){ return !t.classList.contains('v2-qe-add')&&!t.classList.contains('v2-qe-new')&&t.offsetParent!==null; }).length;
+      if(!n) return;
+      if(parseInt(m[0],10)<=n){ if(c.style.display!=='none'){ c.style.display='none'; c.setAttribute('data-cwspare','1'); } }
+      else if(c.getAttribute('data-cwspare')){ c.style.display=''; c.removeAttribute('data-cwspare'); }
+    });
+  }
+  function later(){ if(!busy){ busy=1; setTimeout(pass,250); } }
+  function start(){ var pv=document.getElementById('profile-view'); if(!pv) return; try{ new MutationObserver(later).observe(pv,{childList:true,subtree:true}); }catch(e){} later(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
