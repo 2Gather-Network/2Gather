@@ -125,7 +125,8 @@
   function pickerStyle(){
     if (document.getElementById('cw-pk-style')) return;
     var st = document.createElement('style'); st.id = 'cw-pk-style';
-    st.textContent = '.cwpk-all{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;}'
+    st.textContent = '.cwpk{display:inline-flex;align-items:center;box-sizing:border-box;height:32px;padding:0 16px;font-size:13.5px;line-height:1.2;}.cwpk.cwpk-cat{height:36px;}'
+      + '.cwpk-all{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;}'
       + '.cwpk:not(.on){background:#fff;}.cwpk:not(.on):hover{background:#EEF2F7;}'
       + '.cwpk.cwpk-all{border:2px solid #1F699E;color:#1F699E;font-weight:700;}.cwpk.cwpk-all.on{color:#fff;}'
       + '.cwpk:not(.cwpk-all){color:#1A2E42;font-weight:400;}.cwpk:not(.cwpk-all):not(.on){border-color:#C9D6E2;}.cwpk:not(.cwpk-all).on{color:#fff;}';
@@ -447,7 +448,7 @@
       if (sec.steps && catBox) { cats.appendChild(catBoxEl()); return; }
       var heads = el('div', 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:4px 0 10px;');
       tree.forEach(function(n){
-        var h = document.createElement('div'); h.className = chip + ' cwpk' + (openN[n.name] ? ' on' : '');
+        var h = document.createElement('div'); h.className = chip + ' cwpk cwpk-cat' + (openN[n.name] ? ' on' : '');
         h.textContent = n.name;
         h.addEventListener('click', function(){
           openN[n.name] = !openN[n.name];
@@ -455,14 +456,6 @@
         });
         heads.appendChild(h);
       });
-      if (sec.steps) {
-        var every = tree.length && tree.every(function(n){ return !!on[n.name] || (n.kids.length && n.kids.every(function(kd){ return !!on[n.name + SEP + kd.name]; })); });
-        heads.appendChild(pill('Select all', every, function(){
-          order.slice().forEach(unmark);
-          if (!every) tree.forEach(function(n){ mark(n.name); });
-          draw(); onChange();
-        }));
-      }
       if (!(sec.steps && tree.some(function(n){ return openN[n.name]; }))) cats.appendChild(addBox(tree.map(function(n){ return n.name; })));
       if (sec.steps) cats.appendChild(recentRow());
       cats.appendChild(heads);
@@ -912,7 +905,7 @@
       pillRow.innerHTML = '';
       KINDS.forEach(function(k){
         if (forOne && k.key !== 'joys') return;
-        var b = document.createElement('button'); b.type = 'button'; b.className = chip + (chosen[k.label] ? ' on' : ''); b.textContent = k.label;
+        var b = document.createElement('button'); b.type = 'button'; b.className = chip + (chosen[k.label] ? ' on' : ''); b.textContent = k.label; b.style.cssText = 'height:36px;padding:0 16px;font-family:inherit;font-size:13.5px;box-sizing:border-box;';
         b.setAttribute('aria-pressed', chosen[k.label] ? 'true' : 'false');
         b.addEventListener('click', function(){ chosen[k.label] = !chosen[k.label]; if (forOne && chosen[k.label] && typeof stepStage === 'number') stepStage = chosenList().indexOf(k); paintKindPills(); syncKindPills(); paintKinds(); layout(); });
         pillRow.appendChild(b);
@@ -963,8 +956,8 @@
         head.appendChild(el('div', 'font-size:14px;font-weight:800;color:#1A2E42;', k.label));
         if (o.steps && !forOne && idx > -1) {
           var ed = stepBtn('Edit', true, false, function(){ goStage(idx); });
-          ed.style.padding = '3px 14px';
-          ed.style.fontSize = '13px';
+          ed.style.height = '32px';
+          ed.style.padding = '0 14px';
           ed.setAttribute('aria-label', 'Edit ' + k.label);
           head.appendChild(ed);
         }
@@ -1020,7 +1013,7 @@
     }
     function stepBtn(text, solid, dim, fn){
       var b = document.createElement('button'); b.type = 'button'; b.textContent = text;
-      b.style.cssText = 'font-family:inherit;border-radius:22px;padding:8px 16px;font-size:14px;font-weight:700;line-height:1.5;margin:0;border:1.5px solid #1F699E;' + (solid ? 'background:#1F699E;color:#fff;' : 'background:#fff;color:#1F699E;') + 'cursor:' + (dim ? 'default;opacity:.5;' : 'pointer;');
+      b.style.cssText = 'font-family:inherit;border-radius:22px;height:36px;padding:0 16px;font-size:13.5px;font-weight:700;line-height:1.2;margin:0;border:1.5px solid #1F699E;' + (solid ? 'background:#1F699E;color:#fff;' : 'background:#fff;color:#1F699E;') + 'cursor:' + (dim ? 'default;opacity:.5;' : 'pointer;');
       if (dim) b.setAttribute('aria-disabled', 'true');
       b.addEventListener('click', function(){ if (!dim) fn(); });
       return b;
