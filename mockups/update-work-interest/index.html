@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Update work interest: where the button goes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Nunito Sans','DM Sans',system-ui,sans-serif;color:#1A2E42;background:#fff}
+.w{max-width:760px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:22px;margin:0 0 6px}p.s{font-size:14px;color:#2F3D4F;margin:0 0 16px}
+.st{display:flex;flex-direction:column;gap:8px;margin:0 0 20px}
+.st button{font:inherit;font-size:14px;text-align:left;padding:10px 14px;border-radius:12px;border:1.5px solid #DDE4EE;background:#fff;color:#1F699E;font-weight:600;cursor:pointer}
+.st button[aria-pressed=true]{border-color:#1F699E;background:#fff;box-shadow:inset 0 0 0 1px #1F699E}
+.box{border:1.5px solid #DDE4EE;border-radius:14px;padding:16px;margin:0 0 16px;background:#fff}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hd b{font-size:16px}
+.go{font:inherit;font-size:14px;font-weight:700;color:#fff;background:#1F699E;border:0;border-radius:20px;padding:9px 18px;cursor:pointer}
+.line{font-size:14px;color:#2F3D4F;margin:10px 0 0}
+.scr h2{font-size:20px;margin:0 0 4px}.scr .q{font-size:16px;font-weight:800;margin:16px 0 8px}
+.scr p{font-size:14px;color:#2F3D4F;margin:0 0 12px}
+.pl{display:flex;flex-wrap:wrap;gap:7px}
+.pl span{font-size:13.5px;padding:7px 14px;border-radius:6px;border:1px solid #C9DFF3;color:#1F699E;font-weight:600;background:#fff}
+.pl span.on{background:#1F699E;border-color:#1F699E;color:#fff;font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#1F699E;border:1px solid #C9DFF3;border-radius:6px;padding:3px 8px;margin:0 0 10px}
+.note{font-size:13px;color:#2F3D4F;margin:18px 0 0}
+</style></head><body><div class="w">
+<h1>Update work interest: where the button goes</h1>
+<p class="s">Pick what is already on the profile, press the button, and see the screen it opens. Mockup only, nothing here is saved.</p>
+<div class="st" id="st" role="group" aria-label="What is on the profile">
+<button type="button" data-s="0" aria-pressed="true">1 · Nothing filled in yet</button>
+<button type="button" data-s="1" aria-pressed="false">2 · Work answers filled in, no resume added</button>
+<button type="button" data-s="2" aria-pressed="false">3 · Resume skills already there</button>
+</div>
+<div class="box"><div class="hd"><b>Open to work opportunities</b><button class="go" id="go" type="button">Update work interest</button></div>
+<p class="line" id="ln"></p></div>
+<div class="box scr" id="scr" hidden></div>
+<p class="note">Each screen opens ready to edit, with every pill square. Back returns to the profile.</p>
+</div>
+<script>
+(function(){
+var ST=['Student','Early career','Mid-career','Professional','Senior professional','Late career / pre-retired','Retired','Transitioning professional'];
+var LN=['English','Spanish','Mandarin','Hindi','Arabic','Portuguese'];
+function pills(a,on){return '<div class="pl">'+a.map(function(x,i){return '<span'+(on&&on.indexOf(i)>-1?' class="on"':'')+'>'+x+'</span>';}).join('')+'</div>';}
+var SC=[
+function(){return '<span class="tag">Opens: stage question and languages</span><h2>What stage are you in your professional life right now?</h2><p>Select all that apply.</p>'+pills(ST)+'<div class="q">Which languages do you speak?</div>'+pills(LN);},
+function(){return '<span class="tag">Opens: paid, unpaid, or exchange work</span><div class="q" style="margin-top:0">Are you open to paid, unpaid, or exchange work?</div>'+pills(['Paid','Unpaid','Exchange'],[0,2])+'<div class="q">The questions under your answer</div>'+pills(['Mentor','Advisor','Tutor','Volunteer','Gift','Trade','Skill share'],[0,4])+'<p style="margin-top:12px">Your resume is not added yet. <b style="color:#1F699E">Add skills from your resume</b> sits below these questions.</p>';},
+function(){return '<span class="tag">Opens: your resume skills, ready to pick</span><h2>Add skills from your resume</h2><p>Only you can see these. Pick the ones to add to your skills.</p>'+pills(['Facilitating','Project planning','Grant writing','Public speaking','Bookkeeping','Mentoring'],[0,2,5]);}
+];
+var L=['Nothing is filled in yet.','Open to paid and exchange work. No resume added.','Open to paid and exchange work. Skills from your resume are saved.'];
+var cur=0,scr=document.getElementById('scr'),ln=document.getElementById('ln');
+function set(i){cur=i;[].forEach.call(document.querySelectorAll('#st button'),function(b){b.setAttribute('aria-pressed',String(+b.getAttribute('data-s')===i));});ln.textContent=L[i];scr.hidden=true;scr.innerHTML='';}
+document.getElementById('st').addEventListener('click',function(e){var b=e.target.closest('button');if(b)set(+b.getAttribute('data-s'));});
+document.getElementById('go').addEventListener('click',function(){scr.innerHTML=SC[cur]();scr.hidden=false;scr.scrollIntoView({block:'nearest'});});
+set(0);
+})();
+</script></body></html>
