@@ -462,7 +462,7 @@
       cats.appendChild(heads);
       tree.forEach(function(n){
         if (!openN[n.name]) return;
-        cats.appendChild(el('div', 'font-size:' + (sec.bare ? '16' : '14') + 'px;font-weight:700;color:var(--ink,#1A2E42);margin:8px 0 6px;', sec.bare ? 'Select your ' + n.name.toLowerCase() + ' interests:' : n.name));
+        cats.appendChild(el('div', 'font-size:' + (sec.bare ? '16' : '14') + 'px;font-weight:700;color:var(--ink,#1A2E42);margin:' + (sec.bare ? '24px 0 10px' : '8px 0 6px') + ';', sec.bare ? 'Select your ' + n.name.toLowerCase() + ' interests:' : n.name));
         var sq = document.createElement('input');
         sq.type = 'text'; sq.maxLength = 60; sq.value = accFind[n.name] || '';
         sq.placeholder = 'Search ' + (ANY_LABEL[n.name] ? n.name.toLowerCase() + ' causes' : n.name.toLowerCase());
