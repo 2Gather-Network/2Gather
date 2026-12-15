@@ -151,7 +151,7 @@ document.getElementById('ok5').onclick=function(){var r=rows[cur];if(!r.n.trim()
 document.getElementById('fin').onclick=function(){var d=document.getElementById('done');d.textContent='';d.className='prof';var P=function(t){var p=el('p',null,t);d.appendChild(p);};var k=function(o){return Object.keys(o).join(', ');};
 var h=el('h1',null,'Work together');h.style.marginBottom='12px';d.appendChild(h);
 var stg=Object.keys(A.stage).filter(function(x){return x!=='Late career / pre-retired';});if(stg.length)P(stg.join(', '));P('Languages: '+k(A.lang));P('Open to: '+k(A.pay));if(Object.keys(A.exch).length)P('Exchange: '+k(A.exch));
-var on=rows.filter(function(r){return r.on;}).map(function(r){return r.n;});if(on.length)P(on.join('|'));
+var seenC={},cl=[];rows.forEach(function(r){if(r.on)Object.keys(r.cat).forEach(function(c){if(!seenC[c]){seenC[c]=1;cl.push(c);}});});if(cl.length)P('Services: '+cl.join(', '));var on=rows.filter(function(r){return r.on;}).map(function(r){return r.n;});if(on.length)P(on.join('|'));
 var n=el('p','note','This is a sample, so nothing was saved.');d.appendChild(n);show(6);document.getElementById('p2').hidden=true;};
 wq();
 </script></body></html>
