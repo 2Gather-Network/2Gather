@@ -19,10 +19,10 @@
   var EXCH = [
     ['Gift', 'Offer without needing a transaction. This opens the gift economy section of 2Appear.'],
     ['Trade', 'Swap what you offer for something you need, one to one.'],
-    ['Time banks', 'Trade hours of service, such as plumbing for graphic design, pet sitting for tax prep or gardening for translation services.'],
-    ['Care cooperatives', 'Rotating childcare and eldercare support.'],
-    ['Repair cafés', 'Community members fix things together.'],
-    ['Skill shares', 'Teach each other skills such as cooking, languages, crafts or tech.']
+    ['Time bank', 'Trade hours of service, such as plumbing for graphic design, pet sitting for tax prep or gardening for translation services.'],
+    ['Care rotation', 'Rotate care for children or elder support.'],
+    ['Skill share', 'Teach skills such as cooking, languages, crafts or tech.'],
+    ['Repair', 'Fix something for someone such as house repair.']
   ];
   var SUP = [['Experiencing with others', 'Experience with others'], ['Learning with others', 'Learn with others'], ['Working with others', 'Work with others']];
   var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Host a job shadow'];
@@ -81,11 +81,11 @@
     var b = E('button', 'width:22px;height:22px;border-radius:50%;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:4px;', 'i');
     b.type = 'button'; b.setAttribute('aria-label', 'What each option means'); b.setAttribute('aria-pressed', 'false');
     h.appendChild(b);
-    var d = E('div', 'background:#E8F2F9;border:0;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;margin:0 0 10px;'); d.hidden = true;
+    var d = E('div', 'background:#E8F2F9;border:0;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;margin:0 0 10px;'); d.hidden = true; d.style.display = 'none';
     var ul = E('ul', 'margin:0;padding:0 0 0 20px;list-style:disc;');
     defs.forEach(function (x) { var p = E('li', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); ul.appendChild(p); });
     d.appendChild(ul);
-    b.addEventListener('click', function () { d.hidden = !d.hidden; b.setAttribute('aria-pressed', d.hidden ? 'false' : 'true'); b.style.background = d.hidden ? '#fff' : BLUE; b.style.color = d.hidden ? BLUE : '#fff'; });
+    b.addEventListener('click', function () { d.hidden = !d.hidden; d.style.display = d.hidden ? 'none' : ''; b.setAttribute('aria-pressed', d.hidden ? 'false' : 'true'); b.style.background = d.hidden ? '#fff' : BLUE; b.style.color = d.hidden ? BLUE : '#fff'; });
     host.appendChild(d);
   }
   function boxIn(host) { var b = E('div', 'margin:14px 0 0;padding:0 0 0 14px;border-left:3px solid ' + EDGE + ';'); host.appendChild(b); return b; }
@@ -135,7 +135,7 @@
     var W = _gpWq, wk = W.workKinds, steps = [];
     var rd = window._gpRd || {};
     var arr = function (k, d) { return Array.isArray(rd[k]) && rd[k].length ? rd[k].map(function (x) { return String(x).trim(); }).filter(Boolean) : d; };
-    if (W.unpaidHow['Time bank']) { delete W.unpaidHow['Time bank']; W.unpaidHow['Time banks'] = true; }
+    [['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
     if (!_gpWqPay.Paid && (wk.Jobs || wk.Projects || any(W.paidHow))) { _gpWqPay.Paid = true; }
     var exNames = EXCH.map(function (x) { return x[0]; });
     var unpaidOnly = function () { return keys(W.unpaidHow).filter(function (v) { return exNames.indexOf(v) < 0; }); };

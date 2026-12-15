@@ -1822,7 +1822,7 @@
     return h;
   }
   window._cwOppWrap=_oppWrap;
-  var _WT_EXCH=['Gift','Trade','Time banks','Time bank','Care cooperatives','Repair cafés','Skill shares'];
+  var _WT_EXCH=['Gift','Trade','Time bank','Care rotation','Skill share','Repair','Time banks','Care cooperatives','Repair cafés','Skill shares'];
   function _wtList(v){ return (typeof v==='string'?v.split('|'):(v||[])).map(function(x){ return String(x||'').split(':')[0].trim(); }).filter(Boolean); }
   window.cwWorkText=function(d,langs,skillNames){
     d=d||{}; var out=[], seen={};
@@ -1831,7 +1831,7 @@
     var kinds=_wtList(d.workKinds), how=_wtList(d.unpaidHow), open=[];
     if(kinds.indexOf('Paid')>-1||_wtList(d.openToPaidWork).length||_wtList(d.paidHow).length) open.push('Paid');
     if(kinds.indexOf('Unpaid')>-1||_wtList(d.openToUnpaidWork).length||_wtList(d.openToUnpaidTime).length||how.some(function(v){ return _WT_EXCH.indexOf(v)<0; })) open.push('Unpaid');
-    var exch=how.filter(function(v){ return _WT_EXCH.indexOf(v)>-1; }).map(function(v){ return v==='Time bank'?'Time banks':v; });
+    var exch=how.filter(function(v){ return _WT_EXCH.indexOf(v)>-1; }).map(function(v){ return ({'Time banks':'Time bank','Care cooperatives':'Care rotation','Repair cafés':'Repair','Skill shares':'Skill share'})[v]||v; });
     if(kinds.indexOf('Exchange')>-1||exch.length) open.push('Exchange');
     line('Open to',open); line('Exchange',exch);
     var cats=[]; (skillNames||[]).forEach(function(n){ pvCats(n).forEach(function(c){ var k=String(c).toLowerCase(); if(!seen[k]){ seen[k]=1; cats.push(String(c).replace(/^[^A-Za-z0-9]+/,'').trim()); } }); });
