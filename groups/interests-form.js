@@ -492,12 +492,6 @@
           draw(); onChange();
         }));
         r.appendChild(otherPill([n.name]));
-        if (sec.onDone) {
-          var dnB = document.createElement('div'); dnB.className = chip + ' cwpk cwpk-all';
-          dnB.textContent = 'Done';
-          dnB.addEventListener('click', function(){ sec.onDone(); });
-          r.appendChild(dnB);
-        }
         cats.appendChild(r);
         var none = el('div', 'font-size:13px;color:var(--muted,#6B7A8D);margin:6px 0 0;', 'Nothing matches. Tap + Other to add it.');
         cats.appendChild(none);
@@ -512,6 +506,13 @@
         sq.addEventListener('keydown', function(ev){ if (ev.key === 'Enter') ev.preventDefault(); });
         filt();
       });
+      if (sec.onDone && tree.some(function(n){ return openN[n.name]; })) {
+        var dnRow = el('div', 'display:flex;justify-content:flex-end;margin:24px 0 0;', '');
+        var dnB = document.createElement('div'); dnB.className = chip + ' cwpk cwpk-all';
+        dnB.style.fontSize = '16px'; dnB.textContent = 'Done';
+        dnB.addEventListener('click', function(){ sec.onDone(); });
+        dnRow.appendChild(dnB); cats.appendChild(dnRow);
+      }
     }
     function allNodes(list, path, out){
       (list || []).forEach(function(n){
