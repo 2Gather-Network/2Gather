@@ -36,6 +36,14 @@ textarea:focus,.srch:focus{outline:2px solid #1F699E;outline-offset:1px}
 .pill.on{background:#1F699E;border-color:#1F699E;color:#fff}
 .pill button{background:none;border:0;padding:0;color:inherit;cursor:pointer;font:inherit;line-height:1}
 .pill .nm{font-weight:700}
+.ib{width:22px;height:22px;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:800 12px 'Nunito Sans',sans-serif;cursor:pointer;padding:0;margin-left:4px}
+.ib[aria-pressed=true]{background:#1F699E;color:#fff}
+.opt{display:inline-flex;align-items:center}
+.def{font-size:13.5px;color:#2F3D4F;line-height:1.45;margin:10px 0 0}
+.cl{display:block;font-size:11.5px;font-weight:600;opacity:.85;margin-top:1px}
+.pill .nm{text-align:left}
+.prof{font-size:16px;line-height:1.7;color:#4A5568}
+.prof p{margin:0 0 14px}
 .ok{font-size:15px;font-weight:700;margin:12px 0 0}
 [hidden]{display:none!important}
 </style></head><body><div class="wrap"><div class="card">
@@ -43,7 +51,7 @@ textarea:focus,.srch:focus{outline:2px solid #1F699E;outline-offset:1px}
 <h1>Work together</h1>
 <p class="sub">Answer what you like now and add the rest whenever.</p>
 <div id="wq"></div>
-<div class="row"><button class="btn solid" id="n1">Next</button><button class="btn" id="sk1">Skip this</button></div>
+<div class="row"><button class="btn solid" id="n1" hidden>Next</button></div>
 </div>
 <div id="p2" hidden>
 <div id="h2"><h1>Add skills from your resume</h1>
@@ -61,7 +69,7 @@ textarea:focus,.srch:focus{outline:2px solid #1F699E;outline-offset:1px}
 <p class="sub" id="fcnt"></p>
 <div class="chips" id="fl"></div>
 <div id="lat" hidden><div class="q s" style="margin-top:22px">Saved for later</div><p class="note" style="margin:0 0 10px">Only you can see these. They are not searchable on your profile. Tap one to add it back.</p><div class="chips" id="ll"></div></div>
-<div class="row"><button class="btn solid" id="fin">Save</button><button class="btn" id="b4">Back</button></div>
+<div class="row"><button class="btn solid" id="fin">Done</button><button class="btn" id="b4">Back</button></div>
 </div>
 <div id="s5" hidden>
 <label class="q s" for="ti" style="margin-top:0">Skill name</label><input class="srch" id="ti" maxlength="40" style="border-radius:14px"><p class="note" id="tc"></p>
@@ -69,54 +77,71 @@ textarea:focus,.srch:focus{outline:2px solid #1F699E;outline-offset:1px}
 <div class="row"><button class="btn solid" id="ok5">Done</button></div>
 </div>
 </div>
-<p class="ok" id="done" hidden></p>
+<div id="done" hidden></div>
 </div></div>
 <script>
 var STAGES=["Students", "Early career", "Mid-career", "Professionals", "Senior professionals", "Late career / pre-retired", "Retired"],LV={'Students':'Beginner','Early career':'Beginner','Mid-career':'Experienced','Professionals':'Experienced','Senior professionals':'Experienced','Late career / pre-retired':'Guide','Retired':'Guide'};
 var CATS=[["🥘", "Food & Drink"], ["🌀", "Movement"], ["🏓", "Play"], ["✈️", "Travel"], ["🎉", "Community & Culture"], ["🎭", "Arts & Expression"], ["🌲", "Outdoors"], ["🏡", "Home Life"], ["🐶", "Animals"], ["📱", "Technology"], ["💛", "Rest & Recovery"], ["🪮", "Personal Care & Beauty"], ["🌿", "Belief & Meaning"], ["💼", "Professional"], ["💬", "Communications"], ["🔨", "Building & Repurposing"], ["🚊", "Transportation"], ["📊", "Finance"], ["🔬", "Science"], ["🩺", "Medical"], ["☮️", "Personal security"]];
 var UNPAID=["Mentor", "Advisor", "Board member", "Tutor", "Volunteer", "Intern", "Host a job shadow"],PROJ=['Coaching','Mentoring','Consulting','Facilitating','Training','Hosting','Building','Speaking','Fundraising','Volunteering','Board seat'];
-var A={stage:'Mid-career',pay:{},kind:{},jobT:{},jobW:{},jobH:{},projK:{},projH:{},paidH:{},unp:{},exch:{}};
+var NAT={"English": "English", "Mandarin": "普通话", "Cantonese": "廣東話", "Hindi": "हिन्दी", "Spanish": "Español", "Arabic": "العربية", "Bengali": "বাংলা", "Portuguese": "Português", "French": "Français", "Urdu": "اردو", "Russian": "Русский", "Indonesian": "Bahasa Indonesia", "German": "Deutsch", "Japanese": "日本語", "Swahili": "Kiswahili", "Marathi": "मराठी", "Telugu": "తెలుగు", "Turkish": "Türkçe", "Tamil": "தமிழ்", "Vietnamese": "Tiếng Việt", "Korean": "한국어", "Italian": "Italiano", "Thai": "ไทย", "Persian (Farsi)": "فارسی", "Polish": "Polski", "Pashto": "پښتو", "Punjabi": "ਪੰਜਾਬੀ", "Ukrainian": "Українська", "Malayalam": "മലയാളം", "Kannada": "ಕನ್ನಡ", "Romanian": "Română", "Dutch": "Nederlands", "Greek": "Ελληνικά", "Czech": "Čeština", "Hungarian": "Magyar", "Gujarati": "ગુજરાતી", "Somali": "Soomaali", "Swedish": "Svenska", "Norwegian": "Norsk", "Hebrew": "עברית", "Danish": "Dansk", "Finnish": "Suomi", "Albanian": "Shqip", "Croatian": "Hrvatski", "Lithuanian": "Lietuvių", "Nepali": "नेपाली", "Khmer (Cambodian)": "ខ្មែរ", "Hmong": "Hmoob", "Estonian": "Eesti", "Laotian": "ລາວ", "Sign Language": "Sign Language"};
+var STAGEDEF={'Student':'Currently studying and not yet working in your field full time.','Early career':'Your first few years working in your field.','Mid-career':'Several years of experience, building depth and taking on more responsibility.','Professional':'Established in your field and working on your own.','Senior professional':'Leading others, setting direction, or known as an expert in your field.','Late career / pre-retired':'Nearing the end of your working years and thinking about what comes next.','Retired':'No longer working full time. You may still share what you have learned.'};
+var STAGELV={'Student':0,'Early career':0,'Mid-career':1,'Professional':1,'Senior professional':1,'Late career / pre-retired':2,'Retired':2};
+var EXDEF={'Gift':'Offer without needing a transaction. This opens the gift economy section of 2Appear.','Trade':'Swap what you offer for something you need, one to one.','Time banks':'Trade hours of service, such as plumbing for graphic design, pet sitting for tax prep or gardening for translation services.','Care cooperatives':'Rotating childcare and eldercare support.','Repair cafés':'Community members fix things together.','Skill shares':'Teach each other skills such as cooking, languages, crafts or tech.'};
+var LEVELS=['Beginner','Experienced','Guide'];
+function stageLevel(){var m=-1;Object.keys(A.stage).forEach(function(k){m=Math.max(m,STAGELV[k]);});return LEVELS[m<0?1:m];}
+var A={stage:{},lang:{},pay:{},kind:{},jobT:{},jobW:{},jobH:{},projK:{},projH:{},paidH:{},unp:{},exch:{}};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function pick(host,list,map,multi,after){var r=el('div','chips');list.forEach(function(v){var b=el('button','chip',v);b.type='button';b.setAttribute('aria-pressed',map[v]?'true':'false');b.onclick=function(){if(!multi){Object.keys(map).forEach(function(k){delete map[k];});}if(map[v]&&multi)delete map[v];else map[v]=1;[].forEach.call(r.children,function(x){x.setAttribute('aria-pressed',map[x.textContent]?'true':'false');});if(after)after();};r.appendChild(b);});host.appendChild(r);}
+function pick(host,list,map,multi,after,labels){var r=el('div','chips');list.forEach(function(v){var b=el('button','chip',labels&&labels[v]||v);b.type='button';b.dataset.v=v;b.setAttribute('aria-pressed',map[v]?'true':'false');b.onclick=function(){if(!multi){Object.keys(map).forEach(function(k){delete map[k];});}if(map[v]&&multi)delete map[v];else map[v]=1;[].forEach.call(r.children,function(x){x.setAttribute('aria-pressed',map[x.dataset.v]?'true':'false');});if(after)after();};r.appendChild(b);});host.appendChild(r);return r;}
+function pickInfo(host,defs,map,after){var r=el('div','chips'),d=el('div','def');d.hidden=true;var cur=null;Object.keys(defs).forEach(function(v){var w=el('span','opt');var b=el('button','chip',v);b.type='button';b.setAttribute('aria-pressed',map[v]?'true':'false');b.onclick=function(){if(map[v])delete map[v];else map[v]=1;b.setAttribute('aria-pressed',map[v]?'true':'false');if(after)after();};var i=el('button','ib','i');i.type='button';i.setAttribute('aria-label','What '+v+' means');i.setAttribute('aria-pressed','false');i.onclick=function(){var on=cur!==v;[].forEach.call(r.querySelectorAll('.ib'),function(x){x.setAttribute('aria-pressed','false');});cur=on?v:null;d.hidden=!on;if(on){i.setAttribute('aria-pressed','true');d.textContent=v+': '+defs[v];}};w.appendChild(b);w.appendChild(i);r.appendChild(w);});host.appendChild(r);host.appendChild(d);}
 function q(host,t,s){host.appendChild(el('div','q'+(s?' s':''),t));}
 function box(host){var b=el('div','blk');host.appendChild(b);return b;}
+function ready(){var ok=Object.keys(A.stage).length&&Object.keys(A.lang).length&&Object.keys(A.pay).length;document.getElementById('n1').hidden=!ok;}
+function langs(h){var wrap=el('div'),row=el('div');row.style.cssText='display:flex;gap:12px;align-items:center;margin:0 0 10px';var sr=el('input','srch');sr.placeholder='Search or add a language';sr.setAttribute('aria-label','Search or add a language');sr.style.cssText+=';padding:10px 14px';var add=el('button','x','Add');add.style.cssText='font-weight:800;font-size:15px;text-decoration:none;color:#2F6BA3';add.type='button';row.appendChild(sr);row.appendChild(add);wrap.appendChild(row);var cr=el('div','chips');wrap.appendChild(cr);
+var list=["English", "Mandarin", "Cantonese", "Hindi", "Spanish", "Arabic", "Bengali", "Portuguese", "French", "Urdu", "Russian", "Indonesian", "German", "Japanese", "Swahili", "Marathi", "Telugu", "Turkish", "Tamil", "Vietnamese", "Korean", "Italian", "Thai", "Persian (Farsi)", "Polish", "Pashto", "Punjabi", "Ukrainian", "Malayalam", "Kannada", "Romanian", "Dutch", "Greek", "Czech", "Hungarian", "Gujarati", "Somali", "Swedish", "Norwegian", "Hebrew", "Danish", "Finnish", "Albanian", "Croatian", "Lithuanian", "Nepali", "Khmer (Cambodian)", "Hmong", "Estonian", "Laotian", "Sign Language"].slice();function paint(){cr.textContent='';list.forEach(function(v){var b=el('button','chip',NAT[v]||v);b.type='button';b.dataset.v=v;b.setAttribute('aria-pressed',A.lang[v]?'true':'false');b.hidden=!!sr.value&&(v+' '+(NAT[v]||'')).toLowerCase().indexOf(sr.value.toLowerCase())<0;b.onclick=function(){if(A.lang[v])delete A.lang[v];else A.lang[v]=1;paint();ready();};cr.appendChild(b);});}
+sr.oninput=paint;add.onclick=function(){var v=sr.value.trim();if(!v)return;var f=list.filter(function(x){return x.toLowerCase()===v.toLowerCase();})[0];if(!f){f=v;list.push(v);}A.lang[f]=1;sr.value='';paint();ready();};paint();h.appendChild(wrap);}
 function wq(){var h=document.getElementById('wq');h.textContent='';
-q(h,'What is your work stage?');var st={};st[A.stage]=1;pick(h,STAGES,st,false,function(){A.stage=Object.keys(st)[0];});
-q(h,'Are you open to paid, unpaid, or exchange work?');pick(h,['Paid','Unpaid','Exchange'],A.pay,true,wq);
+q(h,'What stage are you in your professional life right now? Select all that apply.');pickInfo(h,STAGEDEF,A.stage,ready);
+q(h,'What language(s) do you speak fluently, including sign language? Check all that apply.');langs(h);
+q(h,'Are you open to paid, unpaid, or exchange work?');pick(h,['Paid','Unpaid','Exchange'],A.pay,true,function(){wq();ready();});
 if(A.pay.Paid){var b=box(h);q(b,'What kind of work are you open to?',1);pick(b,['Jobs','Projects'],A.kind,true,wq);
  if(A.kind.Jobs){var j=box(b);q(j,'What type of jobs are you open to?',1);pick(j,['Full-time','Part-time'],A.jobT,true);q(j,'Where do you prefer working?',1);pick(j,['Onsite','Hybrid','Remote'],A.jobW,true);q(j,'How would you work?',1);pick(j,['Freelance/gig work','Subcontractor work','Through my own entity'],A.jobH,true);}
  if(A.kind.Projects){var p=box(b);q(p,'What kind of project?',1);pick(p,PROJ,A.projK,true);q(p,'How would you work?',1);pick(p,['Solo work','Collaborative work','Both'],A.projH,true);}
  q(b,'How do you prefer being paid?',1);pick(b,['Hourly','Salary','Per project'],A.paidH,true);}
 if(A.pay.Unpaid){var u=box(h);q(u,'What kind of unpaid work?',1);pick(u,UNPAID,A.unp,true);}
-if(A.pay.Exchange){var x=box(h);q(x,'What kind of exchange?',1);pick(x,['Trade','Time bank','Gift'],A.exch,true);}}
+if(A.pay.Exchange){var x=box(h);q(x,'Instead of people paying for your solutions, what exchange options are you open to?',1);pickInfo(x,EXDEF,A.exch);}
+ready();}
 var DICT={'project management':'Professional','facilitation':'Community & Culture','community development':'Community & Culture','conflict resolution':'Community & Culture','mediation':'Community & Culture','public speaking':'Communications','curriculum development':'Professional','teaching':'Professional','workshops':'Community & Culture','coaching':'Professional','mindfulness':'Rest & Recovery','nutrition':'Food & Drink','plant-based cooking':'Food & Drink','data analysis':'Technology','survey design':'Science','figma':'Technology','javascript':'Technology','digital marketing':'Communications','fundraising':'Finance','budgeting':'Finance','graphic design':'Arts & Expression','video editing':'Arts & Expression','writing':'Communications','gardening':'Outdoors','dog training':'Animals','driving':'Transportation'};
 var SAMPLE='Community Development Lead, 2016 to present. Ran workshops and facilitation for 40 neighborhood groups. Public speaking at conferences. Curriculum development for adult learners. Survey design and data analysis for program evaluation. Plant-based cooking classes and nutrition coaching. Figma and project management for a small team. Video editing, Bee keeping, Grant writing';
 var rows=[],open=null;
 function cap(s){return s.replace(/\b\w/g,function(c){return c.toUpperCase();});}
-function parse(txt){var out=[],seen={},low=txt.toLowerCase(),lv=LV[A.stage];Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1){seen[k]=1;var c={};c[DICT[k]]=1;out.push({n:cap(k),lv:lv,cat:c,sup:{'Work with others':1},on:true});}});
+function parse(txt){var out=[],seen={},low=txt.toLowerCase(),lv=stageLevel();Object.keys(DICT).forEach(function(k){if(low.indexOf(k)>-1){seen[k]=1;var c={};c[DICT[k]]=1;out.push({n:cap(k),lv:lv,cat:c,sup:{'Work with others':1},on:true});}});
 txt.split(/[,\n;]+/).forEach(function(w){w=w.trim();var k=w.toLowerCase();if(w&&w.length<=30&&w.split(/\s+/).length<=3&&!Object.keys(seen).some(function(x){return k.indexOf(x)>-1||x.indexOf(k)>-1;})){seen[k]=1;out.push({n:cap(w),lv:lv,cat:{},sup:{'Work with others':1},on:true});}});return out;}
 var cur=0,from=0;
 function sumTxt(r){return r.lv+' · '+(Object.keys(r.cat).join(', ')||'No category yet');}
-function pill(host,r,i,withEdit,toggle){var p=el('span','pill'+(r.on?' on':''));var n=el('button','nm',r.n);n.type='button';n.onclick=function(){if(toggle){r.on=!r.on;toggle();}else edit(i);};p.appendChild(n);if(withEdit){var e=el('button',null,'\u270e');e.type='button';e.setAttribute('aria-label','Edit '+r.n);e.onclick=function(){edit(i);};p.appendChild(e);}var x=el('button',null,'\u00d7');x.type='button';x.setAttribute('aria-label','Remove '+r.n);x.onclick=function(){rows.splice(i,1);redraw();};p.appendChild(x);host.appendChild(p);}
+function pill(host,r,i,withEdit,toggle){var p=el('span','pill'+(r.on?' on':''));var n=el('button','nm',r.n);n.type='button';var cl=el('span','cl',Object.keys(r.cat).join(', ')||'Add a category');n.appendChild(cl);n.onclick=function(){if(toggle){r.on=!r.on;toggle();}else edit(i);};p.appendChild(n);if(withEdit){var e=el('button',null,'\u270e');e.type='button';e.setAttribute('aria-label','Edit '+r.n);e.onclick=function(){edit(i);};p.appendChild(e);}var x=el('button',null,'\u00d7');x.type='button';x.setAttribute('aria-label','Remove '+r.n);x.onclick=function(){rows.splice(i,1);redraw();};p.appendChild(x);host.appendChild(p);}
 function drawP(){var h=document.getElementById('pl');h.textContent='';rows.forEach(function(r,i){pill(h,r,i,true,drawP);});}
 function drawF(){var f=document.getElementById('fl'),l=document.getElementById('ll');f.textContent='';l.textContent='';var n=0,m=0;rows.forEach(function(r,i){if(r.on){n++;pill(f,r,i,true,null);}else{m++;var p=el('span','pill');var b=el('button','nm',r.n);b.type='button';b.onclick=function(){r.on=true;drawF();};p.appendChild(b);var x=el('button',null,'\u00d7');x.type='button';x.setAttribute('aria-label','Remove '+r.n);x.onclick=function(){rows.splice(i,1);drawF();};p.appendChild(x);l.appendChild(p);}});document.getElementById('fcnt').textContent=n+(n===1?' skill on your profile':' skills on your profile');document.getElementById('lat').hidden=!m;}
 function redraw(){if(!document.getElementById('s2').hidden)drawP();else drawF();}
-function edit(i){cur=i;var r=rows[i];from=!document.getElementById('s4').hidden?4:3;var ti=document.getElementById('ti');ti.value=r.n;var tc=document.getElementById('tc');tc.textContent=r.n.length+' of 40 characters';ti.oninput=function(){r.n=ti.value;tc.textContent=ti.value.length+' of 40 characters';};
+function edit(i){window.scrollTo(0,0);cur=i;var r=rows[i];from=!document.getElementById('s4').hidden?4:3;var ti=document.getElementById('ti');ti.value=r.n;var tc=document.getElementById('tc');tc.textContent=r.n.length+' of 40 characters';ti.oninput=function(){r.n=ti.value;tc.textContent=ti.value.length+' of 40 characters';};
 var e=document.getElementById('eb');e.textContent='';q(e,'What is your level?');var m={};m[r.lv]=1;pick(e,['Beginner','Experienced','Guide'],m,false,function(){r.lv=Object.keys(m)[0];});
 var tb=el('div','tagbox');tb.appendChild(el('div','q s','Tag this skill with any categories so people can find you:'));var sr=el('input','srch');sr.placeholder='\ud83d\udd0d Search categories';sr.setAttribute('aria-label','Search categories');tb.appendChild(sr);var cr=el('div','chips');
 CATS.forEach(function(c){var bt=el('button','chip',c[0]+' '+c[1]);bt.type='button';bt.setAttribute('aria-pressed',r.cat[c[1]]?'true':'false');bt.onclick=function(){if(r.cat[c[1]])delete r.cat[c[1]];else r.cat[c[1]]=1;bt.setAttribute('aria-pressed',r.cat[c[1]]?'true':'false');};cr.appendChild(bt);});
 sr.oninput=function(){var v=sr.value.toLowerCase();[].forEach.call(cr.children,function(c){c.hidden=v&&c.textContent.toLowerCase().indexOf(v)<0;});};tb.appendChild(cr);e.appendChild(tb);
 q(e,'Would you like to find people to connect with on this skill? If so, select which apply.');pick(e,['Experience with others','Learn with others','Work with others'],r.sup,true);
 ['s2','s4'].forEach(function(x){document.getElementById(x).hidden=true;});document.getElementById('s5').hidden=false;document.getElementById('s1').hidden=true;}
-function show(n){document.getElementById('p1').hidden=n!==1;document.getElementById('p2').hidden=n<2;['s1','s2','s4','s5'].forEach(function(x){document.getElementById(x).hidden=true;});document.getElementById('h2').hidden=n>=4;
+function show(n){window.scrollTo(0,0);document.getElementById('p1').hidden=n!==1;document.getElementById('p2').hidden=n<2;['s1','s2','s4','s5'].forEach(function(x){document.getElementById(x).hidden=true;});document.getElementById('h2').hidden=n>=4;
 var id={2:'s1',3:'s2',4:'s4'}[n];if(id)document.getElementById(id).hidden=false;document.getElementById('done').hidden=n!==6;if(n===3)drawP();if(n===4)drawF();}
-document.getElementById('n1').onclick=function(){show(2);};document.getElementById('sk1').onclick=function(){show(2);};
+document.getElementById('n1').onclick=function(){show(2);};
 document.getElementById('b1').onclick=function(){show(1);};document.getElementById('b2').onclick=function(){show(2);};document.getElementById('b4').onclick=function(){show(3);};
 document.getElementById('smp').onclick=function(){document.getElementById('t').value=SAMPLE;};
 document.getElementById('go').onclick=function(){var t=document.getElementById('t').value.trim();if(!t){document.getElementById('t').focus();return;}rows=parse(t);show(3);};
 document.getElementById('sa').onclick=function(){rows.forEach(function(r){r.on=true;});drawP();};document.getElementById('sn').onclick=function(){rows.forEach(function(r){r.on=false;});drawP();};
 document.getElementById('dn').onclick=function(){show(4);};
 document.getElementById('ok5').onclick=function(){var r=rows[cur];if(!r.n.trim())r.n='Untitled skill';show(from);};
-document.getElementById('fin').onclick=function(){var n=rows.filter(function(r){return r.on;}).length,m=rows.length-n;var d=document.getElementById('done');d.textContent=n+(n===1?' skill':' skills')+' on your profile'+(m?', '+m+' saved for later.':'.')+' This is a sample, so nothing was saved.';show(6);document.getElementById('p2').hidden=true;};
+document.getElementById('fin').onclick=function(){var d=document.getElementById('done');d.textContent='';d.className='prof';var P=function(t){var p=el('p',null,t);d.appendChild(p);};var k=function(o){return Object.keys(o).join(', ');};
+var h=el('h1',null,'Work together');h.style.marginBottom='12px';d.appendChild(h);
+P(k(A.stage));P('Languages: '+k(A.lang));P('Open to: '+k(A.pay));if(Object.keys(A.exch).length)P('Exchange: '+k(A.exch));
+var on=rows.filter(function(r){return r.on;}).map(function(r){return r.n;});if(on.length)P(on.join('|'));
+var n=el('p','note','This is a sample, so nothing was saved.');d.appendChild(n);show(6);document.getElementById('p2').hidden=true;};
 wq();
 </script></body></html>
