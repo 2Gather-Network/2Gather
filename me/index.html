@@ -258,7 +258,7 @@
   .v2card .v2-box .pv-tag.pv-focus-tag{border:1px solid #F4A35C !important;position:relative !important;overflow:hidden !important;padding-bottom:12px !important;}
   .v2card .v2-box .pv-tag.pv-focus-tag::after{content:'' !important;display:block !important;position:absolute;left:0;right:0;bottom:0;height:3px;background:#F4A35C;}
   .v2card .v2-purpose{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--ink);font-weight:400;max-width:640px;}
-  .v2card .v2-who-t .v2-sub.cw-pub-place{font-weight:400;}
+  .v2card .v2-who-t .v2-sub.cw-pub-place{font-weight:400;font-size:14px;}
   .v2card .v2-purp-row{display:flex;align-items:center;gap:8px;margin-top:6px;}
   .v2card .v2-purp-row .v2-purpose{margin:0;}
   .v2card .v2-onbal{max-width:420px;margin:14px 0 0;border:1px solid #DDE4EE;border-radius:16px;padding:16px 18px;background:#fff;font-size:14px;line-height:1.5;color:var(--ink);}
@@ -2372,7 +2372,7 @@
     var on=_pubSwitchNow();
     if(!note||on===null) return;
     var pill='position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:32px;padding:0 12px;margin:4px 0;border:0;border-radius:18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;background:'+(on?'#1F699E':'#C9D3DE')+';color:'+(on?'#fff':'#1A2E42')+';';
-    var pen='<span aria-hidden="true" style="position:relative;flex:none;left:2px;width:38px;height:22px;border-radius:11px;background:#fff;"><span style="position:absolute;top:3px;left:'+(on?'19px':'3px')+';width:16px;height:16px;border-radius:50%;background:'+(on?'#1F699E':'#7A8796')+';"></span></span>';
+    var pen='<span aria-hidden="true" style="position:relative;flex:none;left:4px;width:38px;height:22px;border-radius:11px;background:#fff;"><span style="position:absolute;top:3px;left:'+(on?'19px':'3px')+';width:16px;height:16px;border-radius:50%;background:'+(on?'#1F699E':'#7A8796')+';"></span></span>';
     var h='<button type="button" aria-expanded="'+_pubOpen+'" aria-label="'+(on?'Public':'Visible signed in')+', change who sees this profile page" style="'+pill+'"><span>'+(on?'Public':'Visible signed in')+'</span>'+pen+'</button>';
     if(_pubOpen){
       h+='<div style="position:relative;box-sizing:border-box;background:#fff;border:1px solid #DDE3EA;border-radius:12px;padding:12px 44px 12px 12px;font-size:13px;line-height:1.5;color:#1A2E42;text-align:left;"><button type="button" data-pubx="1" aria-label="Close" style="position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border:1px solid #DDE3EA;border-radius:50%;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A2E42" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
