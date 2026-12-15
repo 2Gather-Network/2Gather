@@ -11,9 +11,10 @@
     ['Professional', 'Established in your field and working on your own.'],
     ['Senior professional', 'Leading others, setting direction, or known as an expert in your field.'],
     ['Late career / pre-retired', 'Nearing the end of your working years and thinking about what comes next.'],
-    ['Retired', 'No longer working full time. You may still share what you have learned.']
+    ['Retired', 'No longer working full time. You may still share what you have learned.'],
+    ['Transitioning professional', 'Changing careers or moving into a new field.']
   ];
-  var STAGELV = { 'Student': 0, 'Early career': 0, 'Mid-career': 1, 'Professional': 1, 'Senior professional': 1, 'Late career / pre-retired': 2, 'Retired': 2 };
+  var STAGELV = { 'Student': 0, 'Early career': 0, 'Mid-career': 1, 'Professional': 1, 'Senior professional': 1, 'Late career / pre-retired': 2, 'Retired': 2, 'Transitioning professional': 1 };
   var LEVELS = ['Beginner', 'Experienced', 'Guide'];
   var EXCH = [
     ['Gift', 'Offer without needing a transaction. This opens the gift economy section of 2Appear.'],
