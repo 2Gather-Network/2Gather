@@ -1582,7 +1582,7 @@
     if (slot === 'card') { try { var ft = $('fill-tile'), fi = ft.querySelector('img'); if (fi) { fi.remove(); } ft.querySelector('svg').hidden = false; } catch (e) {} }
     $(slot + '-drop').hidden = !P.id;
     if (slot === 'face') { $('face-two').hidden = true; $('face-pick').hidden = false; }
-    $(slot + '-pick').textContent = P.id ? 'Change image' : 'Add image';
+    if ($(slot + '-pick')) { $(slot + '-pick').textContent = P.id ? 'Change image' : 'Add image'; }
     $(slot + '-hint').textContent = P.id ? 'Loading the picture' : P.blank;
     if (!P.id) { return; }
     fetch(PHOTOS + '/c/' + encodeURIComponent(P.id), { cache: 'no-store', headers: { 'x-cw-id': ME, 'x-cw-token': token() } })
