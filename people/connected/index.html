@@ -2892,8 +2892,6 @@
   document.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('stat-link')) { ev.preventDefault(); ev.target.click(); } });
   var TREE_N = 0;
   function treeSvg() { TREE_N += 1; return MARK.tree.split('id="tg"').join('id="tg' + TREE_N + '"').split('url(#tg)').join('url(#tg' + TREE_N + ')'); }
-  // profiletop.online: an Online pill beside a connected person who has their switch on. The server answers only for people
-  // I am connected with, and never when or where; nothing shows when the answer is missing.
   var ONLINE = {}, ONKEY = '';
   function onlineEl(code) {
     if (!CONNECTED[String(code)] || !ONLINE[String(code).toLowerCase()]) { return null; }
