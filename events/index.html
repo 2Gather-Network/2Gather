@@ -680,6 +680,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-q { display:block; margin:16px 0 6px; }
 #post-modal .efb-box .field > .efb-q:first-child, #post-modal .efb-box .field > .field-label:first-child { margin-top:0; }
 #post-modal .efb-follow { border-left:3px solid #C9DFF3; padding:0 0 2px 14px; margin:8px 0 0 4px; }
+#post-modal #efb-grp-slot:empty { display:none; }
 #post-modal .efb-hide, #post-modal #vm-boxes, #post-modal #more-options-btn, #post-modal #more-options-intro { display:none !important; }
 #post-modal #more-options-section { display:block !important; }
 #post-modal .field-help { font-size:13.5px !important; line-height:1.5; color:#4B5A6D !important; }
@@ -1523,6 +1524,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div id="more-options-section">
     <section class="efb-box" id="s-extras">
       <div class="efb-bh"><h2 id="s-extras-h">Extras</h2> <span class="efb-tag">Skip any that don’t fit</span></div>
+    <div class="field"><label class="cw-q field-label efb-q">Would you like to see event extras?</label><div class="pills efb-yn" data-ui="extras"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
+    <div id="efb-extras-body" data-ui-show="extras" style="display:none;">
     <div class="field">
       
       <div style="display:none;">
@@ -1639,6 +1642,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </label>
       </div>
       <p id="detail-file-name" style="font-size:12px;color:var(--muted);margin:6px 0 0;"></p>
+    </div>
     </div>
     </div>
     </section>
@@ -11305,6 +11309,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
 
   function uiState(k) {
     switch (k) {
+      case "extras": return !!ui.extras;
       case "web": return !!ui.web || has("f-cooplink");
       case "pay": return !!ui.pay || has("efb-paylink");
       case "contact": return !!ui.contact || has("f-contact-email") || has("f-contact-phone");
