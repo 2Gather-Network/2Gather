@@ -331,7 +331,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 .eco-list button:hover{background:#EEF3F8}
 .eco-list button.pick{color:#1F699E;font-weight:800}
 .eco-q{box-sizing:border-box;width:100%;font:inherit;font-size:13px;padding:7px 10px;border:1.5px solid #DDE4EE;border-radius:8px;color:#2C3A47;background:#fff}
-.eco-sel{font-size:14px;font-weight:600;color:var(--ink);margin:0 0 14px}.eco-f{font-weight:400;color:var(--soft)}.eco-x{color:#1F699E;font-weight:800;cursor:pointer;text-decoration:none}.eco-clear{font-weight:700;font-size:13px}
+.eco-sel b{font-weight:800}.eco-sel{font-size:15px;font-weight:400;line-height:1.7;color:var(--ink);margin:0 0 14px}.eco-f{font-weight:400;color:var(--soft)}.eco-x{color:#1F699E;font-weight:800;cursor:pointer;text-decoration:none}.eco-clear{font-weight:700;font-size:13px}
 .eco-note{font-size:13px;color:var(--soft);margin:6px 0 0}
 </style>
 </head>
@@ -359,8 +359,15 @@ function draw(){var r=results(),o=document.getElementById('out');
  if(r===null){o.innerHTML='<p class="cw-statement">Search above to see who matches.</p>';return}
  if(!r.length){o.innerHTML='<p class="cw-statement">No one found.</p>';return}
  o.innerHTML='<div class="uc-line">Showing '+r.length+' of '+r.length+'</div><div class="mm-grid">'+r.map(function(p){return CARD(p.i,shown(p),p.c)}).join('')+'</div>'}
-function selLine(){var el=document.getElementById('sel'),ks=Object.keys(SEL),h=[];ks.forEach(function(f){SEL[f].forEach(function(v){h.push(esc(v)+' <span class="eco-f">('+(f==='Name'?'name':esc(f.toLowerCase()))+')</span> <a class="eco-x" data-f="'+esc(f)+'" data-v="'+esc(v)+'" aria-label="Remove '+esc(v)+'">\u00D7</a>')})});
- if(!h.length){el.classList.add('hid');return}el.classList.remove('hid');el.innerHTML='Looking for: '+h.join(' &middot; ')+' &nbsp; <a class="eco-x eco-clear">Clear all</a>';
+function selLine(){var el=document.getElementById('sel');
+ function list(f){var v=(SEL[f]||[]).map(function(x){return '<b>'+esc(f==='Location'||f==='Name'||f==='Sector'&&0?x:x.charAt(0).toLowerCase()+x.slice(1))+'</b> <a class="eco-x" data-f="'+esc(f)+'" data-v="'+esc(x)+'" aria-label="Remove '+esc(x)+'">\u00D7</a>'});return v.length>1?v.slice(0,-1).join(', ')+' and '+v[v.length-1]:v.join('')}
+ var cl=[],loc=SEL['Location']?' in '+list('Location'):'',locDone=false;
+ function add(f,pre){if(SEL[f]){cl.push(pre+' '+list(f)+(!locDone&&loc&&f!=='Location'?(locDone=true,loc):''))}}
+ add('Cares about','who care about');add('Offers','who offer');add('Seeks','who are seeking');add('Enjoys','who enjoy');add('Sector','who work in');add('Category','involved in');add('Format','meeting');add('Circulation','as');add('Time','for');
+ var nm=SEL['Name']?'named '+list('Name'):'';
+ var out='';if(nm)out=nm;else{out='Those '+cl.join(', ')+(!locDone&&loc?loc:'');if(!cl.length&&loc)out='Those'+loc}
+ if(!Object.keys(SEL).length){el.classList.add('hid');return}el.classList.remove('hid');
+ el.innerHTML='Looking for: '+(nm?'People ':'')+out+' &nbsp; <a class="eco-x eco-clear">Clear all</a>';
  el.querySelectorAll('.eco-x[data-f]').forEach(function(a){a.addEventListener('click',function(){tog(a.getAttribute('data-f'),a.getAttribute('data-v'));selLine();draw()})});
  el.querySelector('.eco-clear').addEventListener('click',function(){SEL={};selLine();draw()})}
 selLine();draw();
