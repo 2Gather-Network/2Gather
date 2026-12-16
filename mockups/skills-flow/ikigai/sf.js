@@ -138,7 +138,7 @@
       sb = E('div', 'margin:0 0 14px;padding:16px 18px;border:1.5px solid ' + EDGE + ';border-radius:14px;background:#fff;'); sb.id = 'gp-sf-skills';
       sb.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 10px;', 'Your skills'));
       var tb = document.getElementById('gp-tagbox-introSkills');
-      if (tb) { tb.style.margin = '0'; tb.style.maxHeight = '460px'; tb.style.overflowY = 'auto'; tb.style.paddingRight = '4px'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
+      if (tb) { tb.style.margin = '0'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
       var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills from your resume');
       rb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
       rr.appendChild(rb); sb.appendChild(rr);
