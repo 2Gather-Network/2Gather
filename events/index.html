@@ -3134,6 +3134,7 @@ function sheetToEv(row) {
     interestedEnabled: row.interestedEnabled || "off", interested: row.interested || "", intakeRedirect: row.intakeRedirect || "",
     sharedNotesEnabled: row.sharedNotesEnabled === "true" || row.sharedNotesEnabled === true || false, sharedNotes: row.sharedNotes || "",
     host_note: row.host_note || "",
+    lifeEvent: row.lifeEvent || "", lifeKind: row.lifeKind || "", lifeUntil: row.lifeUntil ? String(row.lifeUntil).slice(0, 10) : "", payLink: row.payLink || "", shareOnProfile: row.shareOnProfile == null ? "" : String(row.shareOnProfile),
     cancelled: row.cancelled === "true" || row.cancelled === true || false,
     hostRegMail: String(row.hostRegMail == null ? "" : row.hostRegMail).trim().toLowerCase() === "false" ? "false" : "true",
   };
@@ -11407,6 +11408,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       var yesv = function (x) { return /^(true|yes|1)$/i.test(String(x == null ? "" : x).trim()); };
       ui = {}; extra = { lifeKind: L ? String(L.lifeKind || "") : "", lifeOtherOn: false };
       if (L) { if (String(L.shareOnProfile || "").trim()) ui.onprof = yesv(L.shareOnProfile); }
+      if (L && (L.groupId || L.sharedNotesEnabled || L.hasHub || String(L.cooplink || L.payLink || L.contactEmail || L.contactPhone || L.detailImageUrl || L.lifeKind || L.lifeEvent || "").trim() || /(^|,\s*)Life event(\s*,|$)/i.test(String(L.keywords || "")))) ui.extras = true;
       var lo = $("efb-life-other"); if (lo) lo.value = (L && _otherKind(L.lifeKind) && String(L.lifeKind) !== "Other") ? String(L.lifeKind) : "";
       var u = $("efb-life-until"); if (u) u.value = L ? String(L.lifeUntil || "").slice(0, 10) : "";
       var pl = $("efb-paylink"); if (pl) pl.value = L ? String(L.payLink || "") : "";
@@ -11442,7 +11444,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
     disp($("efb-grp-slot"), !(ui.grp !== undefined && !grpOn));
     var vn = visNow(), vAns = pubAnswered();
-    root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && p.getAttribute("data-vis") === vn); });
+    root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && (p.getAttribute("data-vis") === vn || (vn === "grp" && p.getAttribute("data-vis") === "priv"))); });
     var _ct = $("efb-closed-tg");
     if (_ct) { disp(_ct, !noGroups || vn === "grp"); tog(_ct, "on", vn === "grp"); _ct.setAttribute("aria-checked", vn === "grp" ? "true" : "false"); }
     disp($("efb-closed-say"), vn === "grp");
