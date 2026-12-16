@@ -124,6 +124,12 @@
   .gpcols a{display:flex;align-items:center;gap:12px;min-height:40px;font-size:14px;font-weight:600;color:#1A2E42;cursor:pointer;text-decoration:none;border-radius:10px;}
   .gpcols a:hover{background:#F1F7FC;}
   .gpcols a:focus-visible{outline:2px solid #1F699E;}
+  .gpassoc{margin-top:8px;padding-top:8px;border-top:1.5px solid #DDE4EE;}
+  .gpassoc .gpar{display:flex;align-items:center;gap:12px;padding:6px 0;}
+  .gpassoc .gpar img{width:32px;height:32px;border-radius:8px;border:1px solid #DDE4EE;background:#fff;flex:none;object-fit:cover;}
+  .gpassoc .gpar .gpan{flex:1;min-width:0;font-size:14px;font-weight:700;color:#1A2E42;overflow-wrap:anywhere;}
+  .gpassoc .gpar a{flex:none;font-size:13px;font-weight:700;padding:6px 14px;border-radius:20px;background:#1F699E;border:1.5px solid #1F699E;color:#fff;text-decoration:none;cursor:pointer;}
+  .gpassoc .gpupd{font-size:13px;font-weight:700;color:#1F699E;animation:cw-breathe 1.6s ease-in-out infinite;}
   .gpcols svg{flex:none;width:20px;height:20px;fill:none;stroke:#1F699E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .gcard .gstar{position:absolute;top:18px;right:20px;width:26px;height:26px;box-sizing:border-box;border:1.5px solid #B9D3EA;border-radius:50%;background:#fff;color:#6B7A8D;font-size:17px;line-height:22px;text-align:center;cursor:pointer;padding:0;}
   .gcard .gstar.on{color:#D99A00;}
@@ -295,7 +301,7 @@
   function gmenuItems(g) {
     var r = String(g.role || '').toLowerCase(), host = r === 'host' || r === 'cohost';
     var left = [['View members', groupUrl(g, 'members'), 'user'], ['View board', groupUrl(g, 'board'), 'board'], ['View matches', groupUrl(g, 'matches'), 'circles'], ['View group events', groupUrl(g, 'events'), 'cal']];
-    if (g.associated) left.push(['View associated groups', groupUrl(g, 'group') + '#associated', 'link']);
+    if (g.associated) left.push(['View associated groups', groupUrl(g, 'group') + '#associated', 'link', 'assoc']);
     var right = [['Open group', groupUrl(g, 'group'), 'fire']];
     if (host) right.push(['Edit group', groupUrl(g, 'admin'), 'pen'], ['Post an event', 'https://2appear.network/myevents/?groupId=' + encodeURIComponent(g.groupId) + '#new', 'calplus'], ['Invite people', groupUrl(g, 'invite'), 'mail']);
     return [left, right];
@@ -340,6 +346,41 @@
     }
     for (var i = 0; i < atOnce; i++) next();
   }
+  function gpaintAssoc(g, box, list) {
+    box.textContent = '';
+    if (!list.length) { var none = document.createElement('div'); none.className = 'gpupd'; none.style.animation = 'none'; none.textContent = 'None of the associated groups are ones you belong to yet.'; box.appendChild(none); return; }
+    list.forEach(function (x) {
+      var row = document.createElement('div'); row.className = 'gpar';
+      var img = document.createElement('img'); img.alt = ''; img.src = x.image || 'https://2appear.network/logo.png';
+      img.onerror = function () { img.onerror = null; img.src = 'https://2appear.network/logo.png'; };
+      var nm = document.createElement('div'); nm.className = 'gpan'; nm.textContent = x.name || 'Group';
+      var go = document.createElement('a'); go.textContent = 'Open'; go.setAttribute('role', 'link'); go.setAttribute('tabindex', '0');
+      go.setAttribute('data-nav', 'https://2appear.network/group/' + (x.slug ? encodeURIComponent(x.slug) : '?id=' + encodeURIComponent(x.groupId)));
+      go.setAttribute('onclick', 'return _safeNavGo(this)');
+      go.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+      row.appendChild(img); row.appendChild(nm); row.appendChild(go); box.appendChild(row);
+    });
+  }
+  function gtoggleAssoc(g, panel, link) {
+    var box = panel.querySelector('.gpassoc');
+    if (box) { box.remove(); link.setAttribute('aria-expanded', 'false'); return; }
+    box = document.createElement('div'); box.className = 'gpassoc';
+    panel.appendChild(box); link.setAttribute('aria-expanded', 'true');
+    var id = String(g.groupId || ''), name = 'gp-bundle-' + id;
+    function mine(d) { return ((d && d.group && d.group.associated) || []).filter(function (x) { return x && x.mine; }); }
+    var saved = (window.cwSaved && cwSaved.allowed()) ? cwSaved.get(name) : null;
+    var drawn = !!(saved && saved.group);
+    if (drawn) gpaintAssoc(g, box, mine(saved));
+    else { var w = document.createElement('div'); w.className = 'gpupd'; w.textContent = 'Updating...'; box.appendChild(w); }
+    fetch(GS_URL + '?action=getGroupBundle&assoc=1&groupId=' + encodeURIComponent(id) + '&me=' + encodeURIComponent(meId))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!box.isConnected) return;
+        if (!d || d.status === 'error' || !d.group) { if (!drawn) { box.textContent = ''; var e = document.createElement('div'); e.className = 'gpupd'; e.style.animation = 'none'; e.textContent = 'The associated groups did not load. Press View associated groups again to retry.'; box.appendChild(e); } return; }
+        gpaintAssoc(g, box, mine(d));
+      })
+      .catch(function () { if (box.isConnected && !drawn) { box.textContent = ''; var e = document.createElement('div'); e.className = 'gpupd'; e.style.animation = 'none'; e.textContent = 'The associated groups did not load. Press View associated groups again to retry.'; box.appendChild(e); } });
+  }
   function gopenMenu(g, card, btn) {
     var was = btn.getAttribute('aria-expanded') === 'true';
     gcloseMenus();
@@ -357,6 +398,10 @@
         a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + GICON[x[2]] + '</svg>';
         a.appendChild(document.createTextNode(x[0]));
         a.addEventListener('keydown', function (e) { if (e.key === 'Enter') a.click(); });
+        if (x[3] === 'assoc') {
+          a.removeAttribute('data-nav'); a.removeAttribute('onclick'); a.setAttribute('role', 'button'); a.setAttribute('aria-expanded', 'false');
+          a.addEventListener('click', function () { gtoggleAssoc(g, p, a); });
+        }
         col.appendChild(a);
       });
       cols.appendChild(col);
