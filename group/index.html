@@ -234,7 +234,7 @@
 #gp-intro-copy,#gp-intro-copy *{font-size:14px !important;}
 #gp-onboard-status{font-size:14px !important;}
 .gp-waiting #gp-layout,.gp-waiting #gp-page-header{display:none !important;}
-#gp-updating{display:none;color:#fff;font-size:14px;font-weight:400;margin:0 0 16px;}.gp-waiting:not(.gp-slow) #gp-updating{display:block;animation:gp-breathe 1.6s ease-in-out infinite;}@keyframes gp-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+#gp-updating{display:none;}.gp-waiting:not(.gp-slow) #gp-updating{display:block;}
 #gp-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}#gp-tiles>div{min-width:0;}@media (max-width:640px){#gp-tiles{grid-template-columns:minmax(0,1fr) !important;}}.gp-rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}.gp-rs-sec{margin-top:10px;padding:12px;border:1.5px solid #DDE4EE;border-radius:14px;}
 .gp-rs-ring{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #1F699E;flex:0 0 28px;}
 #gp-share-say:empty{display:none !important;}
@@ -312,7 +312,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
         <span id="gp-myprofile-name">My profile</span>
       </a>
     </div>
-    <div id="gp-updating" role="status">Updating...</div>
+    <span id="gp-updating" class="cw-loading">Looking up this group</span>
     <div id="gp-moved" style="display:none;background:#fff;border-radius:12px;padding:12px 16px;margin:-8px 0 20px;font-size:14px;color:#1A2E42;line-height:1.5;"></div>
 
     <div id="gp-page-header" style="display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;">
