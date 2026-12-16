@@ -680,7 +680,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-q { display:block; margin:16px 0 6px; }
 #post-modal .efb-box .field > .efb-q:first-child, #post-modal .efb-box .field > .field-label:first-child { margin-top:0; }
 #post-modal .efb-follow { border-left:3px solid #C9DFF3; padding:0 0 2px 14px; margin:8px 0 0 4px; }
-#post-modal #efb-grp-slot:empty { display:none; }
+#post-modal #efb-grp-slot:empty, #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display: none"]), #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display:none"]) { display:none; }
 #post-modal .efb-hide, #post-modal #vm-boxes, #post-modal #more-options-btn, #post-modal #more-options-intro { display:none !important; }
 #post-modal #more-options-section { display:block !important; }
 #post-modal .field-help { font-size:13.5px !important; line-height:1.5; color:#4B5A6D !important; }
@@ -11519,11 +11519,13 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (!t || !t.offsetParent) return;
     if (t.style.overflow !== "hidden") t.style.overflow = "hidden";
     if (t.style.resize !== "none") t.style.resize = "none";
+    if (t.__fitKey === t.value + "|" + t.clientWidth + "|" + t.style.height) return;
     var cur = t.style.height;
     t.style.height = "auto";
     var want = t.scrollHeight + 2 + "px";
     t.style.height = want;
     t.__fitBusy = (cur !== want);
+    t.__fitKey = t.value + "|" + t.clientWidth + "|" + want;
   }
   function all() { ids.forEach(function (id) { fit(document.getElementById(id)); }); }
   ids.forEach(function (id) {
@@ -11531,7 +11533,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (t) t.addEventListener("input", function () { fit(t); });
     if (t && oneLine[id]) t.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); } });
   });
-  setInterval(function () { ids.forEach(function (id) { var t = document.getElementById(id); if (t && t.offsetParent && t.scrollHeight + 2 !== parseInt(t.style.height || "0", 10)) { fit(t); } }); }, 700);
+  setInterval(function () { ids.forEach(function (id) { var t = document.getElementById(id); if (t && t.offsetParent && t.__fitKey !== t.value + "|" + t.clientWidth + "|" + t.style.height) { fit(t); } }); }, 700);
   var root = document.getElementById("post-modal");
   if (root) {
     var q = false;
