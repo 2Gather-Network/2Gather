@@ -139,7 +139,7 @@
       sb.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 10px;', 'Your skills'));
       var tb = document.getElementById('gp-tagbox-introSkills');
       if (tb) { tb.style.margin = '0'; tb.style.maxHeight = '560px'; tb.style.overflowY = 'auto'; tb.style.paddingRight = '4px'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
-      var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills from your resume');
+      var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills');
       rb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
       rr.appendChild(rb); sb.appendChild(rr);
     }
@@ -316,7 +316,7 @@
   function catLine(r) { return keys(r.cat).join(', ') || 'Add a category'; }
 
   function viewText(v) {
-    v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills from your resume'));
+    v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Add your resume, portfolio, or any keywords here and we’ll parse skills out for you to select for your profile.'));
     var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:150px;resize:vertical;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
     ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); ta.value = S.text; ta.addEventListener('input', function () { S.text = ta.value; });
@@ -370,7 +370,7 @@
   function smallBtn(t) { var b = E('button', 'font:inherit;font-size:13px;font-weight:600;padding:6px 14px;border-radius:20px;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';cursor:pointer;', t); b.type = 'button'; return b; }
 
   function viewPick(v) {
-    v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills from your resume'));
+    v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Only you can see these. Pick the ones to add to your skills.'));
     var tb = E('div', 'display:flex;gap:10px;margin:0 0 12px;'), sa = smallBtn('Select all'), sn = smallBtn('Select none'); tb.appendChild(sa); tb.appendChild(sn); v.appendChild(tb);
     var list = E('div', 'display:flex;flex-wrap:wrap;gap:8px;'); v.appendChild(list);
