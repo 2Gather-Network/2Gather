@@ -681,6 +681,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-box .field > .efb-q:first-child, #post-modal .efb-box .field > .field-label:first-child { margin-top:0; }
 #post-modal .efb-follow { border-left:3px solid #C9DFF3; padding:0 0 2px 14px; margin:8px 0 0 4px; }
 #post-modal #efb-life-box.on { border:1.5px solid #DDE4EE; border-radius:14px; padding:16px; margin:0 0 14px; }
+#post-modal #efb-grp-slot.efb-follow { border-left:0; padding:0; margin:8px 0 0 0; }
 #post-modal #efb-life-box.on .efb-follow { border-left:0; padding-left:0; margin-left:0; }
 #post-modal .cw-q, #post-modal label.cw-q, #post-modal .efb-q { font-family:inherit !important; font-size:16px !important; font-weight:700 !important; color:#1A2E42 !important; line-height:1.4 !important; letter-spacing:0 !important; text-transform:none !important; }
 #post-modal #efb-grp-slot:empty, #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display: none"]), #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display:none"]) { display:none; }
@@ -1509,7 +1510,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </label>
         <button type="button" class="efb-i" data-help="group-info" aria-label="What does associating a group do?"><span>i</span></button>
       </div>
-      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within a group?</label>
+      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within your group(s)?</label>
       <div class="pills efb-yn" id="efb-grp-yn" data-grp="1"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
       <p id="group-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
       <div id="efb-grp-slot" class="efb-follow"></div>
@@ -11430,6 +11431,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var gr = $("vm-grp-row"), noGroups = gr ? !shown(gr) : false, grpOn = false;
     try { grpOn = !!_vmGrpOn; } catch (e) {}
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
+    disp($("efb-grp-slot"), !(ui.grp !== undefined && !grpOn));
     var vn = visNow(), vAns = pubAnswered();
     root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && p.getAttribute("data-vis") === vn); });
     disp(root.querySelector('#efb-vis [data-vis="grp"]'), !noGroups || vn === "grp");
