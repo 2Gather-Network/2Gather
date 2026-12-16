@@ -64,7 +64,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .slot.paused{background:repeating-linear-gradient(45deg,#fff,#fff 6px,var(--grey) 6px,var(--grey) 12px);color:var(--muted);cursor:default;}
 .kind{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--brand);}
 .kind svg{width:17px;height:17px;stroke:var(--brand);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
-.days{margin:0 0 6px;}.views{margin:0 0 10px;}.row.else{margin:4px 0 10px;}.rmchoice{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);}.item .nm{flex:1 1 200px;font-weight:700;font-size:15px;}.item .meta{flex:1 0 100%;order:3;font-size:13.5px;color:var(--soft);margin:0;}.item.other .nm{font-weight:400;color:var(--soft);}.quick{display:flex;gap:10px;padding:12px 0 0;border-top:1px solid var(--line);}.quick .fld{flex:1 1 auto;min-width:0;}
+.days{margin:0 0 6px;}.views{margin:0 0 10px;}.row.else{margin:4px 0 10px;}.amenu{position:absolute;right:0;top:40px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:260px;max-width:calc(100vw - 32px);padding:6px;}.amrow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:#fff;font:700 14px inherit;font-family:inherit;color:#1A2E42;cursor:pointer;text-align:left;}.amrow:hover{background:#F2F5F9;}.rmchoice{flex:1 0 100%;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line);}.item .nm{flex:1 1 200px;font-weight:700;font-size:15px;}.item .meta{flex:1 0 100%;order:3;font-size:13.5px;color:var(--soft);margin:0;}.item.other .nm{font-weight:400;color:var(--soft);}.quick{display:flex;gap:10px;padding:12px 0 0;border-top:1px solid var(--line);}.quick .fld{flex:1 1 auto;min-width:0;}
 .bring{margin:10px 0 0;padding:10px 12px;border:1.5px dashed var(--line);border-radius:12px;}
 .cal{overflow-x:auto;border:1.5px solid var(--line);border-radius:14px;}
 .cal table{border-collapse:collapse;width:100%;min-width:640px;font-size:13px;}
@@ -106,7 +106,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   var me = '', real = '', tok = '', viewing = false;
   try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
   try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
-  var S = { sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null };
+  var S = { sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
   var W = document.querySelector('.wrap');
   function wait(on) { try { if (window.cwSaved) { cwSaved.mark(W, on); } } catch (e) {} }
   if (id) { var evUrl = '/event/?id=' + encodeURIComponent(id); $('crev').href = evUrl; $('back').href = evUrl; $('back').hidden = false; }
@@ -245,7 +245,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     var x = S.add, d = S.sheet, title = x.text.trim(), thing = x.kind === 'Thing', cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
     var body = { title: title, kind: x.kind, spots: x.kind === 'Thing' ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: x.kind === 'Thing' ? '' : timeText(x) };
     var day = thing ? openCol(d, cols) : S.day, take = x.from === 'else' && !d.host && cols.indexOf(day) > -1;
-    S.view = thing ? 'things' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
+    S.view = (thing || S.view === 'help') ? 'help' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
     var tmp = { id: 'tmp', temp: true, title: title, kind: body.kind, spots: body.spots, cols: cols, detail: body.detail, taken: {}, mine: {} };
     if (take) showMine(tmp, day, true);
     d.needs.push(tmp); S.add = null; S.msg = ''; draw(); wait(true);
@@ -265,24 +265,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     }).join('') + '</div>';
   }
   document.addEventListener('error', function (e) { var el = e.target; if (el && el.tagName === 'IMG' && el.parentNode && el.parentNode.className === 'face') el.parentNode.removeChild(el); }, true);
-  function dayCard(d, canAdd) {
-    if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
-    if (!S.view && d.needs.length) S.view = d.needs.every(function (n) { return n.kind === 'Thing'; }) ? 'things' : 'day';
-    var things = S.view === 'things', c = S.day, pz = !things && d.paused.indexOf(c) > -1, mineAny = false;
-    var h = '<div class="cw-card"><div class="cw-fchips views">' + chip(things ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(things ? 'on' : '', 'view', 'things', 'Things') + '</div>' +
-      (things ? '' : '<div class="cw-fchips days">' + d.cols.map(function (x) { return chip(x === c ? 'on' : '', 'day', x, short(x)); }).join('') + '</div>');
-    if (canAdd && !pz && !viewing) {
-      var els = !!(S.add && S.add.from === 'else');
-      h += '<div class="row else"><button type="button" class="cw-btn ghost sm" data-act="mine" aria-expanded="' + els + '">+ Something else</button></div>';
-      if (els) h += '<div class="addbox">' + (S.add.step === 2 ? '<p class="cw-fq" style="font-size:18px">' + esc(S.add.text.trim()) + '</p>' : '') + addBody(d) + '</div>';
-    }
-    d.needs.forEach(function (n) {
-      if ((n.kind === 'Thing') !== things || (!things && n.cols.indexOf(c) < 0)) return;
-      var mineCol = things ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c;
-      if (things) pz = !mineCol && !openCol(d, n.cols);
+  var KINDS = [['Skill or service', 'Skill or service'], ['Thing', 'Thing'], ['Experience', 'Experience']];
+  var KIC = { 'Skill or service': '<path d="M7 10h3v-3l-3.5-3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8l3.5 3.5"/>', 'Thing': '<path d="M12 3l8 4.5v9l-8 4.5l-8-4.5v-9l8-4.5"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12l-8-4.5"/>', 'Experience': '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m-7 12a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6"/>' };
+  var ADDWORD = { 'Skill or service': 'Share a skill/service', 'Thing': 'Share a thing', 'Experience': 'Share an experience' };
+  function addMenu(canAdd) {
+    if (!canAdd || viewing) return '';
+    var rows = KINDS.map(function (k) { return '<button type="button" class="amrow" data-act="addkind" data-v="' + esc(k[0]) + '"><span style="display:inline-flex;flex:none;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KIC[k[0]] + '</svg></span>' + ADDWORD[k[0]] + '</button>'; }).join('');
+    return '<div style="position:relative;margin-left:auto"><button type="button" class="cw-btn solid sm" data-act="addmenu" aria-expanded="' + !!S.menu + '">Add something</button>' + (S.menu ? '<div class="amenu">' + rows + '</div>' : '') + '</div>';
+  }
+  function itemRow(d, n, c, things, dayName) {
+      var rk = n.id + '|' + (c || ''), mineCol = things ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
       var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, c), full = t >= n.spots, word = n.kind === 'Thing' ? "I'll bring this" : "I'll do this";
       var label = pz ? 'Paused' : (mine ? "You're in" : (full ? 'Full' : word));
-      if (mine) mineAny = true;
+      if (mine) S.mineAny = true;
       var own = !n.temp && (d.host || (d.mayAdd && n.added)), ren = own && !viewing && S.ren === n.id, who = (n.people && n.people[sc]) || [], names = (n.names && n.names[sc]) || [];
       if (things) {
         var seen = {}; who = []; names = [];
@@ -291,14 +286,36 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
       }
       var head = ren ? '<span class="editrow"><input class="fld" id="rn" maxlength="80" aria-label="Item" value="' + esc(S.rentext) + '"><button type="button" class="cw-btn solid sm" data-act="rensave" data-v="' + esc(n.id) + '">Save</button><button type="button" class="cw-btn ghost sm" data-act="rencancel">Cancel</button><span style="flex:1 0 100%">' + kindChips(S.ed.kind, 'ekind') + (timed(S.ed.kind) ? timeAsk(S.ed, 'ewhen') : '') + '</span></span>'
         : '<span class="entry"><span class="nm">' + esc(n.title) + '</span>' + (own && !viewing ? '<button type="button" class="pen" data-act="ren" data-v="' + esc(n.id) + '" aria-label="Edit ' + esc(n.title) + '">' + PEN + '</button>' : '') + '</span>';
-      h += '<div class="item">' + head + (n.spots > 1 && !pz && !full ? '<span class="cw-fhelp" style="margin:0">' + (n.spots - t) + ' open</span>' : '') +
+      return '<div class="item">' + head + (dayName ? '<span class="cw-fhelp" style="margin:0">' + esc(dayName) + '</span>' : '') + (n.spots > 1 && !pz && !full ? '<span class="cw-fhelp" style="margin:0">' + (n.spots - t) + ' open</span>' : '') +
         '<button type="button" class="cw-btn ' + (mine ? 'solid' : 'ghost') + ' sm"' + (pz || (full && !mine) || viewing ? ' disabled' : '') + ' data-act="slot" data-n="' + esc(n.id) + '" data-c="' + esc(sc) + '">' + label + '</button>' +
-        (own ? '<button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" aria-expanded="' + (S.rmv === n.id) + '">Remove</button>' : '') +
-        (own && !viewing && S.rmv === n.id ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (things ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '">Remove from here</button>' + (things ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') +
+        (own ? '<button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' : '') +
+        (own && !viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (things ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (things ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') +
         (n.detail ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
         (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : '')) + '</div>';
-    });
-    if (mineAny) h += '<p class="cw-fhelp" style="margin:10px 0 0">Tap a spot again to give it back. It opens for someone else.</p>';
+  }
+  function dayCard(d, canAdd) {
+    if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
+    var view = S.view, menu = addMenu(canAdd), h;
+    if (!view) return '<div class="cw-card"><div class="row" style="justify-content:flex-end">' + menu + '</div><p class="cw-fq" style="margin:4px 0 10px">How would you like to see how to help?</p><div class="cw-fchips">' + chip('', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip('', 'view', 'help', 'By help') + '</div></div>';
+    var help = view === 'help', c = S.day;
+    h = '<div class="cw-card"><div class="row views" style="align-items:flex-start"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
+      (help ? '' : '<div class="cw-fchips days">' + d.cols.map(function (x) { return chip(x === c ? 'on' : '', 'day', x, short(x)); }).join('') + '</div>');
+    if (S.add && S.add.from === 'else' && !help && !(d.paused.indexOf(c) > -1)) h += '<div class="addbox">' + (S.add.step === 2 ? '<p class="cw-fq" style="font-size:18px">' + esc(S.add.text.trim()) + '</p>' : '') + addBody(d) + '</div>';
+    S.mineAny = false;
+    if (!help) {
+      d.needs.forEach(function (n) { if (n.kind !== 'Thing' && n.cols.indexOf(c) > -1) h += itemRow(d, n, c, false, ''); });
+    } else {
+      KINDS.forEach(function (k) {
+        var list = d.needs.filter(function (n) { return n.kind === k[0] || (k[0] === 'Skill or service' && n.kind !== 'Thing' && n.kind !== 'Experience'); });
+        if (!list.length) return;
+        h += '<p class="cw-fq" style="margin:14px 0 0">' + esc(k[1]) + '</p>';
+        list.forEach(function (n) {
+          if (n.kind === 'Thing') { h += itemRow(d, n, '', true, ''); return; }
+          n.cols.forEach(function (cc) { h += itemRow(d, n, cc, false, cc); });
+        });
+      });
+    }
+    if (S.mineAny) h += '<p class="cw-fhelp" style="margin:10px 0 0">Tap a spot again to give it back. It opens for someone else.</p>';
     return h + '</div>';
   }
   function showMine(n, c, on) {
@@ -310,9 +327,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (on && me1) list.push({ n: me1.n, p: me1.p, me: true });
     n.people[c] = list;
   }
-  function rmNeed(id, all) {
+  function rmNeed(id, all, col) {
     var d = S.sheet, n = d && d.needs.filter(function (x) { return x.id === id; })[0]; if (!n) return;
-    var rest = all ? [] : n.cols.filter(function (c) { return c !== S.day; });
+    var rest = all ? [] : n.cols.filter(function (c) { return c !== (col || S.day); });
     var body = rest.length ? { needId: n.id, title: n.title, kind: n.kind, spots: n.spots, cols: rest, detail: n.detail, postId: n.postId } : { needId: n.id, remove: '1' };
     S.rmv = ''; S.msg = '';
     if (rest.length) n.cols = rest; else d.needs = d.needs.filter(function (x) { return x !== n; });
@@ -353,7 +370,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     return '<div class="cw-card"><h3 style="margin:0 0 8px">' + esc(S.add.step === 2 ? S.add.text.trim() : 'Add a need') + '</h3>' + addBody(d) + '</div>';
   }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-act]'); if (!t) return;
+    var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), d = S.sheet;
     if (a === 'setup') { S.setup = !S.setup; if (d && d.cols.length && S.setup) { S.f.n = d.cols.length; S.f.unit = d.unit; S.f.anchor = d.anchor; } if (S.setup) prefill(); draw(); return; }
     if (a === 'addneed') { startAdd('card'); S.setup = false; S.meal = null; draw(); return; }
@@ -362,9 +379,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'mall' && S.meal && d) { S.meal.days = S.meal.days.length === d.cols.length ? [] : d.cols.slice(); draw(); return; }
     if (a === 'mcancel') { S.meal = null; draw(); return; }
     if (a === 'mgo') { mealSave(); return; }
+    if (S.menu && a !== 'addmenu' && a !== 'addkind') S.menu = false;
+    if (a === 'addmenu') { S.menu = !S.menu; draw(); return; }
+    if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); return; }
     if (a === 'view') { S.view = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
-    if (a === 'day') { S.day = v; S.ren = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
-    if (a === 'mine') { if (S.add && S.add.from === 'else') S.add = null; else startAdd('else'); draw(); return; }
+    if (a === 'day') { S.day = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'akind') { S.add.kind = v; draw(); var at = $('at'); if (at) at.focus(); return; }
     if (a === 'addnext') { if (!S.add.text.trim()) { var q = $('at'); if (q) q.focus(); return; } if (S.add.kind === 'Thing') { addSave(); return; } S.add.step = 2; draw(); return; }
     if (a === 'awhen') { S.add.when = S.add.when === v ? '' : v; S.add.clock = ''; draw(); return; }
@@ -396,8 +415,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'allcols') { S.add.cols = S.add.cols.length === d.cols.length ? [] : d.cols.slice(); draw(); return; }
     if (a === 'pcol') { var i = S.add.cols.indexOf(v); if (i > -1) S.add.cols.splice(i, 1); else S.add.cols.push(v); draw(); return; }
     if (a === 'saveneed') { addSave(); return; }
-    if (a === 'rm') { S.rmv = S.rmv === v ? '' : v; draw(); return; }
-    if (a === 'rmday' || a === 'rmall') { rmNeed(v, a === 'rmall'); return; }
+    if (a === 'rm') { var rkey = v + '|' + (t.getAttribute('data-c') || ''); S.rmv = S.rmv === rkey ? '' : rkey; draw(); return; }
+    if (a === 'rmday' || a === 'rmall') { rmNeed(v, a === 'rmall', t.getAttribute('data-c')); return; }
     if (a === 'slot') {
       if (t.disabled || viewing) return;
       var n = d.needs.filter(function (x) { return x.id === t.getAttribute('data-n'); })[0], c = t.getAttribute('data-c'); if (!n) return;
