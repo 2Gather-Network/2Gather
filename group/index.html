@@ -282,6 +282,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 #gp-tile-intro .mp-key-dot.share{background:#2E9E7A;}#gp-tile-intro .mp-key-dot.comp{background:#D9781A;}#gp-tile-intro .mp-key-dot.coseek{background:#7F77DD;}
 </style>
   <script src="/nav/share-panel.js?v=8"></script>
+  <script src="/nav/online-status.js?v=1"></script>
   <script src="/nav/join-questions.js?v=2"></script>
   <script src="/group/share-invite.js?v=21"></script>
 <script src="/nav/identity.js?v=85"></script>
@@ -2654,6 +2655,7 @@ function pick(el, key){
       var ml = document.getElementById('gp-members-list');
       if (ml) {
         ml.innerHTML = '';
+        var _onItems = [];
         attendees.forEach(function(p){
           var a = document.createElement('a');
           a.setAttribute('role','link'); a.setAttribute('tabindex','0');
@@ -2662,8 +2664,13 @@ function pick(el, key){
           if (p.photo) { var img = document.createElement('img'); img.src = p.photo; img.setAttribute('style','width:100%;height:100%;object-fit:cover;'); a.appendChild(img); }
           else { a.textContent = (p.first||p.name||'?').charAt(0).toUpperCase(); }
           gpFaceGoes(a, p);
-          ml.appendChild(a);
+          var _hold = document.createElement('span');
+          _hold.setAttribute('style', 'position:relative;display:inline-block;width:44px;height:44px;');
+          _hold.appendChild(a);
+          ml.appendChild(_hold);
+          _onItems.push({ code: String(p.code || '').replace(/^c:/i, '') || _pubCodeFor(p.appearId), holder: _hold });
         });
+        try { if (window.cwOnlineStatus && meId) { window.cwOnlineStatus.show(meId, _onItems); } } catch (e) {}
       }
       var st = computeStats(attendees);
       var _plu = function(n, one, many){ return n + ' ' + (n === 1 ? one : many); };
