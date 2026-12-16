@@ -1099,6 +1099,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             : 'background:#fff;border:1px solid #C9DFF3;color:#1F699E;font-weight:600;');
     };
     paint();
+    b._paint = paint; b._word = word; b._drop = !!(opt && opt.drop);
     b.addEventListener('click', function(){
       if (!_gpChipsPicked[key]) _gpChipsPicked[key] = {};
       var on = !_gpChipsPicked[key][word];
@@ -2566,7 +2567,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       }));
     }
     if (cfg.other) {
-      ta.style.display = 'none';
+      ta.style.display = key === 'introExpression' ? '' : 'none';
+      if (key === 'introExpression') { ta.style.border = '1.5px solid #1F699E'; ta.style.borderRadius = '12px'; ta.style.background = '#fff'; ta.setAttribute('aria-label', 'What expresses you the most'); }
       String(ta.value || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean).forEach(function(w){
         if (cfg.words.some(function(x){ return String(x).toLowerCase() === w.toLowerCase(); })) { return; }
         if (!_gpChipsPicked[key]) _gpChipsPicked[key] = {};
@@ -2609,6 +2611,24 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       oInp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); oSave(); } });
       oPill.onclick = function(){ oRow.style.display = 'flex'; gpAutoFocus(oInp); };
       row.appendChild(oPill);
+      if (key === 'introExpression' && !ta._gpExprWired) {
+        ta._gpExprWired = 1;
+        ta.addEventListener('change', function(){
+          var parts = String(ta.value || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean), low = parts.map(function(x){ return x.toLowerCase(); });
+          _gpChipsPicked[key] = {}; parts.forEach(function(w){ _gpChipsPicked[key][w] = true; });
+          [].slice.call(row.children).forEach(function(b){
+            if (b._word === undefined) { return; }
+            var at = low.indexOf(String(b._word).toLowerCase());
+            if (at > -1) { delete _gpChipsPicked[key][b._word]; _gpChipsPicked[key][parts[at]] = true; b._paint(); }
+            else if (b._drop && b.parentNode) { b.parentNode.removeChild(b); } else { b._paint(); }
+          });
+          parts.forEach(function(w){
+            var have = [].slice.call(row.children).some(function(b){ return b._word !== undefined && String(b._word).toLowerCase() === w.toLowerCase(); });
+            if (!have) { row.insertBefore(gpChipBtn(key, w, ta, { x: true, drop: true }), oPill); }
+          });
+          try { gpTouchSave(); } catch (e) {}
+        });
+      }
       box.appendChild(row);
       box.appendChild(oRow);
       return box;
