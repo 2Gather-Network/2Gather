@@ -1499,47 +1499,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field"><label class="cw-q field-label efb-q">Would you like to see event extras?</label><div class="pills efb-yn" data-ui="extras"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
     <div id="efb-extras-body" data-ui-show="extras" style="display:none;">
     <div class="field">
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event?</label>
-        <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button>
-      </div>
-      <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one’s life that brings people together. Examples include a graduation, housewarming, wedding, surgery, or a retirement.<br><br>Your event is tagged as a "Life event" and gives you the ability to create a customized sign up sheet with a group of people to plan, help, or celebrate over a specific amount of time.</p>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
-        <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
-      </div>
-      <div id="life-priv" style="display:none;margin-top:12px;">
-        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Do you want this to be a private event? <button type="button" class="efb-i" data-help="i-priv" aria-label="What does this mean?"><span>i</span></button></label>
-      <p class="field-help efb-help" id="i-priv" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="format-chip" id="life-priv-yes" onclick="lifePrivPick(true)">Yes</button>
-          <button type="button" class="format-chip" id="life-priv-no" onclick="lifePrivPick(false)">No</button>
-        </div>
-      </div>
-      <div id="evtpl-save" style="display:none;margin-top:12px;border:1.5px solid #DDE4EE;border-radius:12px;padding:12px 14px;background:#fff;">
-        <label class="field-label cw-q efb-q" for="evtpl-label">Save these answers as a template <button type="button" class="efb-i" data-help="i-tpl" aria-label="What does this mean?"><span>i</span></button></label>
-      <p class="field-help efb-help" id="i-tpl" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Starts your next event with these answers filled in.</p>
-        <input class="input" id="evtpl-label" maxlength="60" placeholder="Ex: Baby shower" style="height:38px;padding:0 12px;border-radius:12px;font-size:14px;">
-        <div id="evtpl-cats" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
-        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px;">
-          <button type="button" class="btn btn-outline" onclick="evtplSave(this)">Save template</button>
-          <span id="evtpl-msg" style="font-size:13px;color:var(--muted);"></span>
-        </div>
-      </div>
-    </div>
-    <div class="field efb-follow" id="efb-life-more" data-ui-show="life">
-      <label class="cw-q field-label efb-q">What kind of life event?</label>
-      <div class="pills" data-pick="lifeKind"><span class="pill">Retirement</span><span class="pill">Serious illness or recovery</span><span class="pill">Grief and loss</span><span class="pill">Moving</span><span class="pill">Graduation</span><span class="pill">First place of my own</span><span class="pill">Housewarming</span><span class="pill">Wedding</span><span class="pill" data-other="1">+ Other</span></div>
-      <div id="efb-life-other-wrap" data-ui-show="lifeother" style="display:none;margin-top:8px;"><input class="input" id="efb-life-other" maxlength="60" placeholder="What kind of life event is it?"></div>
-      <label class="cw-q field-label efb-q">Does it run for a stretch of time?</label>
-      <div class="pills efb-yn" data-ui="lifelen"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-      <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p>
-        <label class="cw-q field-label efb-q" style="margin:16px 0 6px;">Do you want to turn on a sign up sheet?</label>
-        <div class="pills efb-yn" data-ui="signup"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-        <p data-ui-show="signup" class="field-help" style="margin:8px 0 0;">Sign up sheets are coming soon.</p></div>
-    </div>
-    <div class="field">
-      
       <div style="display:none;">
         <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;flex:1;">
           <input type="checkbox" id="show-group" onchange="toggleGroupPick()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
@@ -1561,6 +1520,39 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           </label>
           <p id="gjr-note" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:4px 0 0;line-height:1.5;">A group that lets anyone with its group password join shows the group password to everyone who RSVPs, with no approval. Anyone who copies it keeps it, so reset the group's password if you need to.</p>
         </div>
+    </div>
+    <div class="field">
+      <div style="display:flex;align-items:baseline;gap:6px;">
+        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event?</label>
+        <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button>
+      </div>
+      <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one’s life that brings people together. Examples include a graduation, housewarming, wedding, surgery, or a retirement.<br><br>Your event is tagged as a "Life event" and gives you the ability to create a customized sign up sheet with a group of people to plan, help, or celebrate over a specific amount of time.</p>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
+        <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
+      </div>
+    </div>
+    <div class="field efb-follow" id="efb-life-more" data-ui-show="life">
+      <label class="cw-q field-label efb-q">What kind of life event?</label>
+      <div class="pills" data-pick="lifeKind"><span class="pill">Retirement</span><span class="pill">Serious illness or recovery</span><span class="pill">Grief and loss</span><span class="pill">Moving</span><span class="pill">Graduation</span><span class="pill">First place of my own</span><span class="pill">Housewarming</span><span class="pill">Wedding</span><span class="pill" data-other="1">+ Other</span></div>
+      <div id="efb-life-other-wrap" data-ui-show="lifeother" style="display:none;margin-top:8px;"><input class="input" id="efb-life-other" maxlength="60" placeholder="What kind of life event is it?"></div>
+      <label class="cw-q field-label efb-q">Does it run for a stretch of time?</label>
+      <div class="pills efb-yn" data-ui="lifelen"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+      <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p>
+        <label class="cw-q field-label efb-q" style="margin:16px 0 6px;">Do you want to turn on a sign up sheet?</label>
+        <div class="pills efb-yn" data-ui="signup"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+        <p data-ui-show="signup" class="field-help" style="margin:8px 0 0;">Sign up sheets are coming soon.</p></div>
+      <div id="life-priv" style="display:none;margin-top:16px;">
+        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Do you want this to be a private event? <button type="button" class="efb-i" data-help="i-priv" aria-label="What does this mean?"><span>i</span></button></label>
+      <p class="field-help efb-help" id="i-priv" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="format-chip" id="life-priv-yes" onclick="lifePrivPick(true)">Yes</button>
+          <button type="button" class="format-chip" id="life-priv-no" onclick="lifePrivPick(false)">No</button>
+        </div>
+      </div>
+    </div>
+    <div class="field">
+      
 
       <div style="display:flex;flex-direction:column;gap:8px;margin-top:6px;">
         <input type="checkbox" id="show-paymentlink" style="display:none;">
@@ -6340,7 +6332,7 @@ function _vmSync() {
   if (g) g.checked = !!_vmGrpOn;
   var _vr = document.getElementById("vm-grp-row");
   if (_vr) { var _hasG = false; try { _hasG = _formGroups ? !!_formGroups.length : _vmKnownHasGroups() === "1"; } catch (e) {} _vr.style.display = (_hasG || priv) ? "flex" : "none"; }
-  var box = document.getElementById("share-opt-group"); if (box) box.style.display = _vmGrpOn ? "flex" : "none";
+  var box = document.getElementById("share-opt-group"); if (box) box.style.display = (_vmGrpOn || _vmHasGroups()) ? "flex" : "none";
   var lbl = document.getElementById("vis-group-label");
   if (lbl) { lbl.style.display = _vmGrpOn ? "" : "none"; lbl.textContent = priv ? "Which of your groups?" : "Which of your groups? (optional)"; }
 }
@@ -6362,6 +6354,13 @@ function _vmChange() {
   try { saveDraft(); } catch (e) {}
   if (p && g) { p.checked = !!p.checked; }
 }
+function _vmPicked() {
+  var any = document.querySelectorAll("#f-group-checks .grp-check:checked").length > 0;
+  try { if (window._efbGrpAsk) window._efbGrpAsk(); } catch (e) {}
+  var g = document.getElementById("vm-grp");
+  if (g && any && !g.checked) { g.checked = true; _vmChange(); }
+  try { _vmSync(); } catch (e) {}
+}
 function _vmDD(open) {
   var dd = document.getElementById("vm-dd"); if (!dd) return;
   var show = (open === undefined) ? dd.style.display === "none" : !!open;
@@ -6382,7 +6381,7 @@ function _vmSummary() {
     var sp = c.parentElement ? c.parentElement.querySelector(".vm-nm") : null;
     names.push(sp ? sp.textContent : c.value);
   });
-  b.textContent = !names.length ? "Select which group(s)" : (names.length <= 2 ? names.join(", ") : names.length + " groups picked");
+  b.textContent = !names.length ? "" : (names.length <= 2 ? names.join(", ") : names.length + " groups picked");
 }
 function _paintGroupMock(host, known, want) {
   if (want.length) { _vmGrpOn = true; }
@@ -6390,24 +6389,20 @@ function _paintGroupMock(host, known, want) {
   var cbSt = 'width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;';
   var allOn = known.length > 0 && known.every(function (g) { return want.indexOf(g.id) > -1; });
   var rows = '<label class="vm-row" data-name="" style="' + rowSt + 'font-weight:700;"><input type="checkbox" id="grp-check-all"' + (allOn ? ' checked' : '')
-    + ' onchange="onGroupPickAll(this); _vmSummary()" style="' + cbSt + '"><span>All groups <span style="color:var(--muted);font-weight:400;">(every group you are in)</span></span></label>'
+    + ' onchange="onGroupPickAll(this); _vmSummary(); _vmPicked()" style="' + cbSt + '"><span>All groups <span style="color:var(--muted);font-weight:400;">(every group you are in)</span></span></label>'
     + known.map(function (g) {
       return '<label class="vm-row" data-name="' + esc(g.name.toLowerCase()) + '" style="' + rowSt + '">'
            + '<input type="checkbox" class="grp-check" value="' + esc(g.id) + '"' + (want.indexOf(g.id) > -1 ? ' checked' : '')
-           + ' onchange="onGroupPick(); _vmSummary()" style="' + cbSt + '">'
+           + ' onchange="onGroupPick(); _vmSummary(); _vmPicked()" style="' + cbSt + '">'
            + '<span><span class="vm-nm">' + esc(g.name) + '</span>' + (g.hosts ? ' <span style="color:var(--muted);font-weight:400;">(Host)</span>' : '') + '</span></label>';
     }).join("");
-  if (known.length <= 5) {
-    host.innerHTML = rows + '<p id="grp-mock-err" style="display:none;font-size:13px;color:#c0392b;font-weight:600;margin:6px 0 0;"></p>';
-  } else {
-    host.innerHTML = '<button type="button" id="vm-dd-btn" onclick="_vmDD()" style="display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;text-align:left;cursor:pointer;background:#1F699E;color:#fff;border:1.5px solid #1F699E;border-radius:10px;padding:11px 14px;font-family:inherit;font-size:15px;font-weight:700;"><span id="vm-dd-txt">Select which group(s)</span><span aria-hidden="true" style="font-size:12px;">&#9660;</span></button>'
-      + '<div id="vm-dd" style="display:none;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:6px;background:#fff;">'
-      + '<input class="input" id="vm-q" type="search" placeholder="Search your groups" oninput="_vmFilter(this.value)" style="margin:0 0 8px;">'
-      + '<div style="max-height:260px;overflow:auto;">' + rows + '</div>'
-      + '<button type="button" onclick="_vmDD(false)" class="format-chip selected" style="margin-top:8px;width:100%;">Done</button></div>'
-      + '<p id="grp-mock-err" style="display:none;font-size:13px;color:#c0392b;font-weight:600;margin:6px 0 0;"></p>';
-    _vmSummary();
-  }
+  host.innerHTML = '<input class="input" id="vm-q" type="search" placeholder="Search my groups" aria-label="Search my groups" autocomplete="off" onfocus="_vmDD(true)" oninput="_vmDD(true); _vmFilter(this.value)" style="margin:0 0 8px;">'
+    + '<div id="vm-dd" style="display:none;border:1.5px solid var(--border);border-radius:10px;padding:10px 12px;margin-top:2px;background:#fff;">'
+    + '<div style="max-height:260px;overflow:auto;">' + rows + '</div>'
+    + '<button type="button" onclick="_vmDD(false)" class="format-chip selected" style="margin-top:8px;width:100%;">Done</button></div>'
+    + '<p id="vm-dd-txt" style="font-size:13px;color:var(--cw-blue);font-weight:600;margin:6px 0 0;"></p>'
+    + '<p id="grp-mock-err" style="display:none;font-size:13px;color:#c0392b;font-weight:600;margin:6px 0 0;"></p>';
+  _vmSummary();
   _vmSync();
 }
 function _loadFormGroups(preferId, preferName) {
@@ -6434,7 +6429,7 @@ function _loadFormGroups(preferId, preferName) {
     var _fromGroup = false;
     try { _fromGroup = !!new URLSearchParams(location.search).get('groupId'); } catch (e) {}
     var _allOn = _allIds.length > 0 && _allIds.every(function (id) { return want.indexOf(id) > -1; });
-    if (_grpMock) { _paintGroupMock(host, known, want); onGroupPick(); box.style.display = _vmGrpOn ? "flex" : "none"; return; }
+    if (_grpMock) { _paintGroupMock(host, known, want); onGroupPick(); box.style.display = "flex"; return; }
     host.innerHTML =
       '<label style="display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer;padding:6px 0;font-weight:700;">'
       + '<input type="checkbox" id="grp-check-all"' + (_allOn ? ' checked' : '')
@@ -11322,6 +11317,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   var LIFE_FIXED = ["Retirement", "Serious illness or recovery", "Grief and loss", "Moving", "Graduation", "First place of my own", "Housewarming", "Wedding"];
   function _otherKind(k) { k = String(k || ""); return !!k && LIFE_FIXED.indexOf(k) < 0; }
   function pubAnswered() { var L = null; try { L = _evLoaded; } catch (e) {} var v = visNow(); return !!ui.pubpriv || !!L || v !== "pub"; }
+  window._efbGrpAsk = function () { ui.grp = true; };
   window._efbPubAnswered = function () { try { return pubAnswered(); } catch (e) { return true; } };
   function uiState(k) {
     switch (k) {
@@ -11370,7 +11366,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       else { extra.lifeOtherOn = true; extra.lifeKind = "Other"; }
     }
     else if (g.hasAttribute("data-pick")) { extra.lifeOtherOn = false; var lo1 = $("efb-life-other"); if (lo1) lo1.value = ""; extra[g.getAttribute("data-pick")] = (extra[g.getAttribute("data-pick")] === p.textContent) ? "" : p.textContent; }
-    else if (g.id === "efb-grp-yn") { setGroups(yes); }
+    else if (g.id === "efb-grp-yn") { ui.grp = true; setGroups(yes); }
     else if (g.id === "efb-vis") { ui.pubpriv = true; setVis(p.getAttribute("data-vis")); }
     else if (g.id === "efb-cancel-yn") {
       ui.cancel = yes;
@@ -11408,7 +11404,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       else if (g.hasAttribute("data-radio")) { var r = document.querySelector('input[name="' + g.getAttribute("data-radio") + '"]:checked'); on = r ? r.value === g.getAttribute("data-yes") : null; }
       else if (g.hasAttribute("data-ui")) on = uiState(g.getAttribute("data-ui"));
       else if (g.hasAttribute("data-multiday")) on = shown($("f-end-date-wrap"));
-      else if (g.id === "efb-grp-yn") { try { on = !!_vmGrpOn; } catch (e) { on = !!($("show-group") || {}).checked; } }
+      else if (g.id === "efb-grp-yn") { try { on = (ui.grp === undefined && !_vmGrpOn) ? null : !!_vmGrpOn; } catch (e) { on = !!($("show-group") || {}).checked; } }
       else if (g.id === "efb-cancel-yn") on = !!(($("f-cancelled") || {}).checked || ($("f-cancel-occurrence") || {}).checked || ui.cancel);
       g.querySelectorAll(".pill").forEach(function (p) { tog(p, "on", on !== null && (p.getAttribute("data-v") === "yes") === on); });
     });
