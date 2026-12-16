@@ -138,7 +138,7 @@
       sb = E('div', 'margin:0 0 14px;padding:16px 18px;border:1.5px solid ' + EDGE + ';border-radius:14px;background:#fff;'); sb.id = 'gp-sf-skills';
       sb.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 10px;', 'Your skills'));
       var tb = document.getElementById('gp-tagbox-introSkills');
-      if (tb) { tb.style.margin = '0'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
+      if (tb) { tb.style.margin = '0'; tb.style.maxHeight = '560px'; tb.style.overflowY = 'auto'; tb.style.paddingRight = '4px'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
       var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills from your resume');
       rb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
       rr.appendChild(rb); sb.appendChild(rr);
@@ -154,6 +154,12 @@
     if (rt === 'auto') { rt = !(any(window._gpStage) || any(_gpLangPicked) || any(_gpWqPay)) ? '0' : (S.later.length ? '2' : '1'); }
     if (rt === '2') { rt = '1'; S.skillsFirst = true; }
     skillsBlock(g);
+    if (!S._auto) {
+      S._auto = 1;
+      if (/[?&]resume=1(&|$)/.test(location.search)) { S.view = 's1'; S.back = 'q'; gpSfShow(); return; }
+      var fm = location.search.match(/[?&]focus=([^&]*)/);
+      if (fm) { var fw = decodeURIComponent(fm[1]).trim().toLowerCase(), tries = 0, hunt = function () { var sbx = document.getElementById('gp-sf-skills'), hit = null; if (sbx) { var tw = document.createTreeWalker(sbx, NodeFilter.SHOW_TEXT); while (tw.nextNode()) { var tn = tw.currentNode; if (String(tn.nodeValue || '').trim().toLowerCase() === fw) { hit = tn.parentNode; break; } } } if (hit) { try { hit.scrollIntoView({ block: 'center' }); hit.style.outline = '2px solid ' + BLUE; } catch (e) {} } else if (tries++ < 30) { setTimeout(hunt, 300); } }; setTimeout(hunt, 300); }
+    }
     var rd = window._gpRd || {};
     var arr = function (k, d) { return Array.isArray(rd[k]) && rd[k].length ? rd[k].map(function (x) { return String(x).trim(); }).filter(Boolean) : d; };
     [['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
