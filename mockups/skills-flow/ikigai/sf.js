@@ -335,6 +335,22 @@
       infoAsk(d, 'Instead of people paying for your solutions, what exchange options are you open to?', EXCH, true);
       pickRow(d, exNames, W.unpaidHow, true, plain);
     }
+    d = step(g, function () { return true; });
+    ask(d, 'Select which of the following apply to you.');
+    d.appendChild(E('div', 'font-size:13px;color:' + SOFT + ';margin:-4px 0 10px;', 'These will provide matches to people seeking these roles.'));
+    if (!S.rolesSeeded && window._gpRd && !any(W.workRoles) && gpPickedWords('introSkills').length) {
+      S.rolesSeeded = 1;
+      try { gpPickedWords('introSkills').forEach(function (w) { (gpRolesOf('introSkills', w) || []).concat(gpPracticeOf('introSkills', w) || []).forEach(function (r) { r = gpCleanRole(r); if (r) { W.workRoles[r] = true; } }); }); } catch (e) {}
+    }
+    var roleList = withSaved(GP_PRACTICE_ROLES.concat(GP_GUIDE_ROLES), W.workRoles), roleRow = pickRow(d, roleList, W.workRoles, true, plain);
+    var oth = E('button', chipCss(false), '+ Other'); oth.type = 'button'; oth.style.border = '1.5px solid ' + BLUE; roleRow.appendChild(oth);
+    var othLine = E('div', 'display:none;gap:6px;margin:8px 0 0;'), othIn = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:' + INK + ';');
+    othIn.type = 'text'; othIn.placeholder = 'Your own word'; othIn.setAttribute('aria-label', 'Your own word');
+    var othAdd = E('button', chipCss(true), 'Add'); othAdd.type = 'button';
+    var othGo = function () { var v = gpCleanRole(othIn.value); if (!v) { othIn.focus(); return; } W.workRoles[v] = true; keep(); gpWqPaint(); };
+    othAdd.addEventListener('click', othGo); othIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); othGo(); } });
+    oth.addEventListener('click', function () { othLine.style.display = othLine.style.display === 'none' ? 'flex' : 'none'; if (othLine.style.display === 'flex') { othIn.focus(); } });
+    othLine.appendChild(othIn); othLine.appendChild(othAdd); d.appendChild(othLine);
     nextBtn.addEventListener('click', function () { S.view = 's1'; S.back = 's1'; gpSfShow(); });
     var foot = E('div', 'display:flex;justify-content:flex-end;margin:18px 0 0;'); foot.appendChild(nextBtn); g.appendChild(foot);
     ready();
