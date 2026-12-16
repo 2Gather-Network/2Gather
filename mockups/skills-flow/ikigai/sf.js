@@ -29,7 +29,6 @@
   var PROJ = ['Coaching', 'Mentoring', 'Consulting', 'Facilitating', 'Training', 'Hosting', 'Building', 'Speaking', 'Fundraising', 'Volunteering', 'Board seat'];
 
   var RT = String((location.search.match(/[?&]route=([^&]*)/) || [])[1] || '');
-  var RTSAMPLE = ['Facilitating', 'Project planning', 'Grant writing', 'Public speaking', 'Mentoring'];
   window._gpStage = window._gpStage || {};
   var S = window._gpSf = { view: 'q', rows: [], cur: -1, back: 's2', agreed: false, text: '', later: [], cats: null, words: null };
 
@@ -132,17 +131,29 @@
     paint(); host.appendChild(wrap);
   }
 
+  function skillsBlock(g) {
+    var ws = document.getElementById('gp-work-step'); if (!ws) { return; }
+    var sb = document.getElementById('gp-sf-skills');
+    if (!sb) {
+      sb = E('div', 'margin:0 0 14px;padding:16px 18px;border:1.5px solid ' + EDGE + ';border-radius:14px;background:#fff;'); sb.id = 'gp-sf-skills';
+      sb.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 10px;', 'Your skills'));
+      var tb = document.getElementById('gp-tagbox-introSkills');
+      if (tb) { tb.style.margin = '0'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
+      var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills from your resume');
+      rb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
+      rr.appendChild(rb); sb.appendChild(rr);
+    }
+    var q = g && g.closest ? (g.closest('#gp-work-q') || g) : g;
+    if (S.skillsFirst) { ws.insertBefore(sb, q); } else if (q && q.nextSibling !== sb) { ws.insertBefore(sb, q.nextSibling); }
+  }
+
   window.gpSfPaint = function (g) {
     if (S.view !== 'q') { return; }
     var W = _gpWq, wk = W.workKinds, steps = [];
     var rt = RT;
     if (rt === 'auto') { rt = !(any(window._gpStage) || any(_gpLangPicked) || any(_gpWqPay)) ? '0' : (S.later.length ? '2' : '1'); }
-    if (rt === '2' && !S.routed) {
-      S.routed = 1;
-      var src = S.later.length ? S.later : RTSAMPLE;
-      S.rows = src.map(function (n) { return { n: n, lv: stageLevel(), cat: {}, sup: { 'Working with others': true }, on: true }; });
-      S.view = 's2'; S.back = 'q'; gpSfShow(); return;
-    }
+    if (rt === '2') { rt = '1'; S.skillsFirst = true; }
+    skillsBlock(g);
     var rd = window._gpRd || {};
     var arr = function (k, d) { return Array.isArray(rd[k]) && rd[k].length ? rd[k].map(function (x) { return String(x).trim(); }).filter(Boolean) : d; };
     [['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
