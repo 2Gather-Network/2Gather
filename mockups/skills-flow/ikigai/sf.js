@@ -93,10 +93,12 @@
     host.appendChild(d);
   }
   function boxIn(host) { var b = E('div', 'margin:14px 0 0;padding:0 0 0 14px;border-left:3px solid ' + EDGE + ';'); host.appendChild(b); return b; }
-  function btnSolid(text) { var b = E('button', null, text); b.type = 'button'; b.className = 'btn'; return b; }
-  function btnBack(text) {
-    var b = E('button', 'font:inherit;font-size:14px;font-weight:600;padding:10px 18px;border-radius:24px;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';cursor:pointer;', text || 'Back'); b.type = 'button'; return b;
-  }
+  var LIBB = 'font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 18px;border-radius:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;';
+  function btnSolid(text) { var b = E('button', LIBB + 'border:1.5px solid ' + BLUE + ';background:' + BLUE + ';color:#fff;', text); b.type = 'button'; return b; }
+  (function () { var st = document.createElement('style'); st.textContent = 'button[hidden]{display:none !important;} button[disabled]{opacity:.6;cursor:default !important;}'; document.head.appendChild(st); })();
+  function solidSmall(text) { return btnSolid(text); }
+  function ghostBtn(text) { var b = E('button', LIBB + 'border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';', text); b.type = 'button'; return b; }
+  function btnBack(text) { return ghostBtn(text || 'Back'); }
   function barRow(left, right) {
     var r = E('div', 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 0;');
     var l = E('span', 'display:flex;gap:10px;'); if (left) { left.forEach(function (x) { l.appendChild(x); }); }
@@ -145,7 +147,8 @@
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] > [data-sf-line]{display:none !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]{background:#fff !important;border-color:' + EDGE + ' !important;}'
         + '[data-sf-hd]{display:flex !important;align-items:flex-start !important;gap:6px !important;}'
-        + '[data-sf-hd] > :first-child{flex:1 !important;}';
+        + '[data-sf-hd] > :first-child{flex:1 !important;}'
+        + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) [data-sf-done]{display:none !important;}';
       document.head.appendChild(st);
     }
     [].forEach.call(host.children, function (c) {
@@ -163,7 +166,14 @@
         ln = E('div', 'font-size:12.5px;color:' + SOFT + ';margin:4px 0 0;'); ln.setAttribute('data-sf-line', '1'); hd.parentNode.insertBefore(ln, hd.nextSibling);
         if (sel) { sel.addEventListener('change', function () { setTimeout(compactCards, 0); }); }
       }
-      var want = (sel && sel.value) || 'Add a category'; if (ln.textContent !== want) { ln.textContent = want; }
+      var cb = c.querySelector('[data-sf-cat]'), cl = [];
+      if (cb) { [].forEach.call(cb.children, function (d) { if (d.tagName === 'DIV' && !d.style.borderTop) { cl.push(String(d.textContent || '').trim()); } }); }
+      var want = (sel && sel.value) || cl.filter(Boolean).join(', ') || 'Add a category'; if (ln.textContent !== want) { ln.textContent = want; }
+      if (!c.querySelector('[data-sf-done]')) {
+        var dn = E('div', 'display:flex;justify-content:flex-end;margin:12px 0 0;'); dn.setAttribute('data-sf-done', '1');
+        var db = solidSmall('Done'); db.addEventListener('click', function () { var cur = String(hd.firstElementChild.textContent || '').trim(); SFOPEN[cur] = false; compactCards(); });
+        dn.appendChild(db); c.appendChild(dn);
+      }
       if (SFOPEN[nm]) { c.setAttribute('data-sf-open', '1'); } else { c.removeAttribute('data-sf-open'); }
     });
   }
@@ -173,19 +183,18 @@
     var sb = document.getElementById('gp-sf-skills');
     if (!sb) {
       sb = E('div', 'margin:0 0 14px;padding:16px 18px;border:1.5px solid ' + EDGE + ';border-radius:14px;background:#fff;'); sb.id = 'gp-sf-skills';
-      sb.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 10px;', 'Your skills'));
+      var hrow = E('div', 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;'), kb = ghostBtn('Keywords ✎');
+      kb.setAttribute('aria-label', 'Keywords'); kb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
+      hrow.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';', 'My skills')); hrow.appendChild(kb); sb.appendChild(hrow);
       var tb = document.getElementById('gp-tagbox-introSkills');
-      if (tb) { tb.style.margin = '0'; tb.style.maxHeight = '560px'; tb.style.overflowY = 'auto'; tb.style.paddingRight = '4px'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
+      if (tb) { tb.style.margin = '0'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
       var one = E('div', 'display:flex;gap:8px;align-items:center;margin:0 0 12px;'), oi = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';background:#fff;border-radius:20px;padding:8px 14px;font:inherit;font-size:14px;color:' + INK + ';outline:none;'), ob = smallBtn('Add');
       oi.type = 'text'; oi.placeholder = 'Add one skill'; oi.setAttribute('aria-label', 'Add one skill');
       var addOne = function () { var w = clean(oi.value); if (w.length < 2) { return; } var ta1 = document.getElementById('gp-intro-introSkills'); if (!ta1) { return; } try { gpAddWord('introSkills', (typeof gpTitle === 'function') ? gpTitle(w) : w, '', ta1); } catch (e) {} oi.value = ''; keep(); };
       ob.addEventListener('click', addOne); oi.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addOne(); } });
-      one.appendChild(oi); one.appendChild(ob); sb.insertBefore(one, sb.children[1] || null);
+      one.appendChild(oi); one.appendChild(ob); sb.insertBefore(one, sb.children[1] || null); one.parentNode.insertBefore(one, sb.children[1]);
       try { new MutationObserver(function () { clearTimeout(S._cmp); S._cmp = setTimeout(compactCards, 30); }).observe(sb, { childList: true, subtree: true }); } catch (e) {}
       setTimeout(compactCards, 0);
-      var rr = E('div', 'margin:14px 0 0;'), rb = smallBtn('Add skills');
-      rb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
-      rr.appendChild(rb); sb.appendChild(rr);
     }
     var q = g && g.closest ? (g.closest('#gp-work-q') || g) : g;
     if (S.skillsFirst) { ws.insertBefore(sb, q); } else if (q && q.nextSibling !== sb) { ws.insertBefore(sb, q.nextSibling); }
@@ -363,7 +372,7 @@
     v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Add your resume, portfolio, or any keywords here and we’ll parse skills out for you to select for your profile.'));
     var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:150px;resize:vertical;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
-    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); if (!S.text) { S.text = textLoad(); } ta.value = S.text; ta.addEventListener('input', function () { S.text = ta.value; });
+    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); if (!S.text) { S.text = textLoad(); } ta.value = S.text; ta.addEventListener('input', function () { textSave(ta.value); });
     v.appendChild(ta);
     var say = E('div', 'font-size:13.5px;color:' + SOFT + ';margin:10px 0 0;'); say.setAttribute('role', 'status'); v.appendChild(say);
     var consent = E('div', 'border:1.5px solid ' + EDGE + ';border-radius:10px;padding:10px 14px;margin-top:10px;'); consent.hidden = true;

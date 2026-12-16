@@ -4961,7 +4961,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   }
   function gpTagCatLine(key, word){
     if (key === 'introEnjoy') { return gpEnjoyCatLine(key, word); }
-    if (key === 'introSkills' && (function(){ try { return localStorage.getItem('cw-skillcats-test') === '1'; } catch (e) { return false; } })()) { return gpEnjoyCatLine(key, word); }
+    if (key === 'introSkills') { return gpEnjoyCatLine(key, word); }
     var cats = gpCatList(key);
     var have = gpCatOf(key, word);
     if (!cats.length) { return null; }
@@ -5121,7 +5121,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       if (cat && cat._pen) {
         var tools = document.createElement('div');
         tools.style.cssText = 'display:flex;align-items:center;gap:9px;flex:0 0 auto;';
-        top.replaceChild(tools, x); tools.appendChild(cat._pen); tools.appendChild(x);
+        if (key === 'introSkills') { cat.setAttribute('data-sf-cat', '1'); cat.appendChild(cat._pen); } else { top.replaceChild(tools, x); tools.appendChild(cat._pen); tools.appendChild(x); }
       }
       if (cat) { card.appendChild(cat); } else { var sp = document.createElement('div'); sp.style.cssText = 'height:9px;'; card.appendChild(sp); }
       if (key === 'introEnjoy' || key === 'introSkills') {
@@ -5149,7 +5149,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       });
       card.appendChild(pills);
       }
-      if (key === 'introSkills') {
+      if (key === 'introSkills' && GP_DO_LEVELS.some(function(v){ return on.indexOf(v) > -1; })) {
         var howHead = document.createElement('div');
         howHead.style.cssText = 'font-size:11.5px;font-weight:700;color:#2F3D4F;margin:9px 0 5px;';
         howHead.textContent = 'How I know this';
@@ -7743,6 +7743,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="sf.js?v=5"></script>
+<script src="sf.js?v=6"></script>
 </body>
 </html>
