@@ -332,7 +332,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/bioregion.js?v=1"></script>
 <script src="/nav/post-job-place.js?v=2"></script>
 <script src="/nav/post-job.js?v=8"></script>
-<script src="/mockups/possibilities-sensitive/add-flow.js?v=1"></script>
+<script src="/mockups/possibilities-sensitive/add-flow.js?v=2"></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=6"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
@@ -825,7 +825,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       return 'In common: ' + w + '.';
     });
     mt.forEach(function (x) { h += '<p class="cw-statement" style="margin:0 0 8px">' + esc(x) + '</p>'; });
-    var sensTx = p.isMine ? ({ seek: 'Only you see this post. It shows you who is offering this, and you can reach out to them. Your name and photo show only after you both say yes.', offer: 'Your post shows without your name or photo. People seeking this can reach out to you. You can\u2019t reach out to them. Names and photos show only after you both say yes.' })[p.sens || ''] : (p.nameHidden ? 'Their name and photo are hidden, and so are yours. You can reach out. Names and photos show only after you both say yes.' : '');
+    var sensTx = p.isMine ? ({ seek: 'Only you see this post. It shows you who is offering this, and you can reach out to them. Your name and photo show only after you both say yes.', offer: 'People in your My people see your name and photo. For everyone else, your post shows without them. People seeking this can reach out to you. You can\u2019t reach out to them. Other names and photos show only after you both say yes.' })[p.sens || ''] : (p.nameHidden ? 'Their name and photo are hidden, and so are yours. You can reach out. Names and photos show only after you both say yes.' : '');
     if (sensTx) h += '<div class="cw-status info" style="margin-bottom:8px">' + esc(sensTx) + '</div>';
     (p.gaps || []).forEach(function (g) { h += '<div class="cw-status info" style="margin-bottom:8px">' + esc(g) + '</div>'; });
     if (p.both) {
