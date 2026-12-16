@@ -318,18 +318,20 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 .lnk{font-size:12px;font-weight:600;color:var(--soft)}
 .lnpen{display:inline-flex;line-height:0}
 
-.eco-box{margin:0 0 14px}
-.eco-row{display:flex;gap:10px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
-.eco-lab{flex:0 0 74px;font-size:13.5px;font-weight:700;color:var(--soft);padding-top:8px}
-.eco-chips{flex:1;display:flex;gap:8px;flex-wrap:wrap;min-width:200px}
-.eco-chip{font:600 13px 'Nunito Sans',sans-serif;padding:6px 14px;border-radius:22px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.eco-chip.on{border-color:#1F699E;color:#1F699E;background:#fff;box-shadow:0 0 0 2px #DDE4EE}
-.eco-or{font-size:13px;color:var(--soft);margin:14px 0 0;font-weight:700}
-.eco-name{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
-.eco-name input{flex:1;min-width:200px;max-width:360px;font:inherit;font-size:14px;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:999px;background:#fff;outline:0}
-.eco-name input:focus{border-color:#1F699E}
-.eco-help{font-size:13px;color:var(--soft);margin:6px 0 0}
-.hid{display:none}
+.eco-bar{position:relative;margin:0 0 12px;max-width:520px}
+.eco-bar input{width:100%;font:inherit;font-size:14px;padding:10px 16px;border:1.5px solid #DDE4EE;border-radius:999px;background:#fff;outline:0}
+.eco-bar input:focus{border-color:#1F699E}
+.eco-sug{position:absolute;left:0;right:0;top:46px;z-index:5;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;max-height:280px;overflow-y:auto;box-shadow:0 6px 18px rgba(26,46,66,.12)}
+.eco-sug .g{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding:8px 14px 2px}
+.eco-sug button{display:block;width:100%;text-align:left;font:inherit;font-size:14px;font-weight:600;color:#2C3A47;background:#fff;border:0;padding:7px 14px;cursor:pointer}
+.eco-sug button:hover{background:#EEF3F8}
+.eco-sug .none{padding:10px 14px;font-size:13px;color:var(--soft)}
+.eco-list{margin:6px 0 4px;max-height:200px;overflow-y:auto;border:1px solid #DDE4EE;border-radius:8px;background:#fff}
+.eco-list button{display:flex;justify-content:space-between;width:100%;text-align:left;font:inherit;font-size:13px;font-weight:600;color:#2C3A47;background:#fff;border:0;padding:7px 10px;cursor:pointer}
+.eco-list button:hover{background:#EEF3F8}
+.eco-list button.pick{color:#1F699E;font-weight:800}
+.eco-q{box-sizing:border-box;width:100%;font:inherit;font-size:13px;padding:7px 10px;border:1.5px solid #DDE4EE;border-radius:8px;color:#2C3A47;background:#fff}
+.eco-note{font-size:13px;color:var(--soft);margin:6px 0 0}
 </style>
 </head>
 <body>
@@ -337,27 +339,44 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <div class="mainhead"><h2>Possibilities</h2><div><a class="cw-btn ghost sm" style="border-color:#fff;color:#fff">My shares</a> <a class="cw-btn sm">+ Share a possibility</a></div></div>
 <div class="cw-card">
 <nav class="vt" aria-label="Show possibilities from"><a>My people <span class="n">(66)</span></a><a>My groups <span class="n">(23)</span></a><a>Not yet met <span class="n">(70)</span></a><a>All <span class="n">(159)</span></a><a class="on" aria-current="true">Ecosystem</a></nav>
-<div class="cw-fbox eco-box">
-<p class="cw-fq">Search everyone who has said they can be found</p>
-<p class="cw-fhelp">Results are anonymous. Your names show only when you both say yes.</p>
-<div class="eco-row"><span class="eco-lab">Cares about</span><div class="eco-chips" id="care"><button type="button" class="eco-chip on">Animal welfare</button><button type="button" class="eco-chip">Housing</button><button type="button" class="eco-chip">Watersheds</button><button type="button" class="eco-chip">Youth mentoring</button><button type="button" class="eco-chip">Food access</button><button type="button" class="eco-chip">+ More</button></div></div>
-<div class="eco-row"><span class="eco-lab">Offers</span><div class="eco-chips" id="offer"><button type="button" class="eco-chip on">Finance services</button><button type="button" class="eco-chip">Legal help</button><button type="button" class="eco-chip">Web design</button><button type="button" class="eco-chip">Bookkeeping</button><button type="button" class="eco-chip">Grant writing</button><button type="button" class="eco-chip">+ More</button></div></div>
-<p class="eco-or">Or search by name</p>
-<div class="eco-name"><input id="nm" type="text" placeholder="Type a name" aria-label="Type a name"><a class="cw-btn solid sm" id="go">Search</a></div>
-<p class="eco-help">Only people who agreed to be found by name show here.</p>
-</div>
+<p class="cw-fhelp">Search everyone who has said they can be found. Results are anonymous. Names show only when you both say yes.</p>
+<div class="eco-bar"><input id="q" type="text" autocomplete="off" placeholder="&#128269; Search any filter or profile word, or a name" aria-label="Search any filter or profile word, or a name"><div class="eco-sug hid" id="sug"></div></div>
+<div id="fhost"></div>
 <div id="out"></div>
 </div>
 </div>
-<div class="mock-note" style="position:fixed;left:0;right:0;bottom:0;background:#FFF8E0;color:#1A2E42;font:600 13px 'Nunito Sans',sans-serif;padding:10px 16px;text-align:center">Mockup with made-up people. Nothing here is saved or sent. Words on this tab are proposals.</div>
+<div style="position:fixed;left:0;right:0;bottom:0;background:#FFF8E0;color:#1A2E42;font:600 13px 'Nunito Sans',sans-serif;padding:10px 16px;text-align:center">Mockup with made-up people. Nothing here is saved or sent. Words on this tab are proposals.</div>
+<script src="https://2gather.network/nav/filter-panel.js?v=6"></script>
 <script>
-var CARDS={"both": "<div class=\"mp-row\"><span class=\"mp-photo\">AK</span><div class=\"mp-body\"><div class=\"mp-name\"><span class=\"srcrow\"><span class=\"src\">Anonymous</span></span></div><div class=\"mp-where\">Pacific Northwest</div><ul style=\"list-style:none;margin:6px 0 0;padding:0\"><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Cares about animal welfare</span></li><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Offers finance services</span></li></ul></div><div class=\"mp-actions\"><a class=\"mp-btn primary\">Reach out</a><a class=\"mp-btn\">Not now</a></div></div><div class=\"mp-row\"><span class=\"mp-photo\">RM</span><div class=\"mp-body\"><div class=\"mp-name\"><span class=\"srcrow\"><span class=\"src\">Anonymous</span></span></div><div class=\"mp-where\">Seattle, WA</div><ul style=\"list-style:none;margin:6px 0 0;padding:0\"><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Cares about animal welfare</span></li><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Offers finance services</span></li><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Both in Seattle</span></li></ul></div><div class=\"mp-actions\"><a class=\"mp-btn primary\">Reach out</a><a class=\"mp-btn\">Not now</a></div></div><div class=\"mp-row\"><span class=\"mp-photo\">JT</span><div class=\"mp-body\"><div class=\"mp-name\"><span class=\"srcrow\"><span class=\"src\">Anonymous</span></span></div><div class=\"mp-where\">Portland, OR</div><ul style=\"list-style:none;margin:6px 0 0;padding:0\"><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Cares about animal welfare</span></li><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Offers finance services</span></li></ul></div><div class=\"mp-actions\"><a class=\"mp-btn primary\">Reach out</a><a class=\"mp-btn\">Not now</a></div></div>", "name": "<div class=\"mp-row\"><span class=\"mp-photo\">SL</span><div class=\"mp-body\"><div class=\"mp-name\"><span class=\"srcrow\"><span class=\"src\">Anonymous</span></span></div><div class=\"mp-where\">Pacific Northwest</div><ul style=\"list-style:none;margin:6px 0 0;padding:0\"><li class=\"mp-item\"><span class=\"dot\"></span><span class=\"mp-item-text\">Matches your search by name</span></li></ul></div><div class=\"mp-actions\"><a class=\"mp-btn primary\">Reach out</a><a class=\"mp-btn\">Not now</a></div></div>"};
-var out=document.getElementById('out');
-function chips(id){return Array.prototype.slice.call(document.querySelectorAll('#'+id+' .eco-chip.on'))}
-function showBoth(){var n=chips('care').length+chips('offer').length;out.innerHTML=n?'<div class="uc-line">Showing 3 of 3</div><div class="mm-grid">'+CARDS.both+'</div>':'<p class="cw-statement">Pick something someone cares about or offers, or type a name, then press Search.</p>'}
-document.querySelectorAll('.eco-chip').forEach(function(b){b.addEventListener('click',function(){if(b.textContent.indexOf('+')===0)return;b.classList.toggle('on');showBoth()})});
-document.getElementById('go').addEventListener('click',function(){var v=document.getElementById('nm').value.trim().toLowerCase();if(!v){showBoth();return}out.innerHTML=v.indexOf('sam')===0?'<div class="uc-line">Showing 1 of 1</div><div class="mm-grid">'+CARDS.name+'</div>':'<p class="cw-statement">No one found.</p>'});
-showBoth();
+var F={"Location": ["Pacific Northwest", "Seattle, WA", "Portland, OR", "Canada", "United States", "Washington", "Oregon", "California", "Europe", "Global"], "Category": ["Finance", "Animals", "Housing", "Education", "Food", "Water", "Health", "Technology", "Arts"], "Format": ["Virtual", "In person", "Hybrid"], "Circulation": ["Gift", "Paid", "Exchange", "Volunteer", "Hourly", "Trade", "Time bank"], "Time": ["One-time", "Ongoing", "Weekends", "Evenings"], "Cares about": ["Animal welfare", "Housing", "Watersheds", "Youth mentoring", "Food access", "Climate", "Arts education"], "Offers": ["Finance services", "Legal help", "Web design", "Bookkeeping", "Grant writing", "Photography", "Translation"], "Seeks": ["Funding", "Volunteers", "Mentors", "Office space", "Board members"], "Enjoys": ["Hiking", "Gardening", "Board games", "Cooking", "Choir"], "Sector": ["Nonprofit", "Finance", "Education", "Agriculture", "Technology", "Health care"]},PEOPLE=[{"i": "AK", "c": "Pacific Northwest", "f": {"Location": ["Pacific Northwest"], "Cares about": ["Animal welfare", "Watersheds"], "Offers": ["Finance services", "Bookkeeping"], "Sector": ["Finance"], "Format": ["Virtual"]}}, {"i": "RM", "c": "Seattle, WA", "f": {"Location": ["Seattle, WA"], "Cares about": ["Animal welfare", "Housing"], "Offers": ["Finance services", "Grant writing"], "Sector": ["Nonprofit"], "Enjoys": ["Hiking"]}}, {"i": "JT", "c": "Portland, OR", "f": {"Location": ["Portland, OR"], "Cares about": ["Animal welfare"], "Offers": ["Finance services"], "Sector": ["Finance"], "Enjoys": ["Gardening"]}}, {"i": "SL", "c": "Pacific Northwest", "f": {"Location": ["Pacific Northwest"], "Cares about": ["Youth mentoring"], "Offers": ["Web design"], "Sector": ["Technology"], "Name": ["Sam L."]}}, {"i": "DP", "c": "Canada", "f": {"Location": ["Canada"], "Cares about": ["Food access", "Climate"], "Offers": ["Legal help"], "Seeks": ["Volunteers"], "Sector": ["Nonprofit"]}}, {"i": "MC", "c": "Oregon", "f": {"Location": ["Oregon"], "Cares about": ["Watersheds"], "Offers": ["Photography", "Web design"], "Seeks": ["Funding"], "Enjoys": ["Choir"]}}, {"i": "TN", "c": "Europe", "f": {"Location": ["Europe"], "Cares about": ["Arts education"], "Offers": ["Translation"], "Seeks": ["Mentors"], "Sector": ["Education"]}}, {"i": "LB", "c": "Seattle, WA", "f": {"Location": ["Seattle, WA"], "Cares about": ["Housing", "Climate"], "Offers": ["Bookkeeping", "Finance services"], "Seeks": ["Board members"], "Sector": ["Nonprofit"]}}],CARD=function(i,rs,c){var r=rs.map(function(x){return '<li class="mp-item"><span class="dot"></span><span class="mp-item-text">'+esc(x)+'</span></li>'}).join("");return '<div class="mp-row"><span class="mp-photo">'+i+'</span><div class="mp-body"><div class="mp-name"><span class="srcrow"><span class="src">Anonymous</span></span></div><div class="mp-where">'+esc(c)+'</div><ul style="list-style:none;margin:6px 0 0;padding:0">'+r+'</ul></div><div class="mp-actions"><a class="mp-btn primary">Reach out</a><a class="mp-btn">Not now</a></div></div>'},SEL={},FQ={},api=null,NAMES=['Sam L.'];
+var FIELDS=Object.keys(F);
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function has(f,v){return (SEL[f]||[]).indexOf(v)>-1}
+function tog(f,v){var a=SEL[f]||(SEL[f]=[]),i=a.indexOf(v);if(i>-1)a.splice(i,1);else a.push(v);if(!a.length)delete SEL[f]}
+function results(){var ks=Object.keys(SEL);if(!ks.length)return null;return PEOPLE.filter(function(p){return ks.every(function(f){return (SEL[f]||[]).some(function(v){return (p.f[f]||[]).indexOf(v)>-1})})})}
+function shown(p){var rs=[];Object.keys(SEL).forEach(function(f){(SEL[f]||[]).forEach(function(v){if((p.f[f]||[]).indexOf(v)>-1)rs.push(f==='Name'?'Matches your search by name':f+': '+v)})});return rs.slice(0,4)}
+function draw(){var r=results(),o=document.getElementById('out');
+ if(r===null){o.innerHTML='<p class="cw-statement">Pick a filter or search above to see who matches.</p>';return}
+ if(!r.length){o.innerHTML='<p class="cw-statement">No one found.</p>';return}
+ o.innerHTML='<div class="uc-line">Showing '+r.length+' of '+r.length+'</div><div class="mm-grid">'+r.map(function(p){return CARD(p.i,shown(p),p.c)}).join('')+'</div>'}
+function rowOpen(f){return function(box){
+ box.innerHTML='<input class="eco-q" type="text" placeholder="Search '+esc(f.toLowerCase())+'" aria-label="Search '+esc(f.toLowerCase())+'" value="'+esc(FQ[f]||'')+'"><div class="eco-list"></div>';
+ var inp=box.querySelector('input'),ls=box.querySelector('.eco-list');
+ function fill(){var q=(FQ[f]||'').toLowerCase(),l=F[f].filter(function(v){return v.toLowerCase().indexOf(q)>-1});ls.innerHTML=l.length?l.map(function(v,i){return '<button type="button" data-i="'+i+'" class="'+(has(f,v)?'pick':'')+'">'+esc(v)+(has(f,v)?'<span>Selected</span>':'')+'</button>'}).join(''):'<div class="eco-note" style="padding:8px 10px">Nothing matches.</div>';
+  ls.querySelectorAll('button').forEach(function(b,i){b.addEventListener('click',function(){tog(f,l[i]);api.redraw();draw()})})}
+ inp.addEventListener('input',function(){FQ[f]=inp.value;fill()});fill()}}
+function val(f){return function(){return (SEL[f]||[]).join(', ')}}
+var rows=FIELDS.map(function(f){return {key:f,label:f,value:val(f),open:rowOpen(f)}});
+api=cwFilters(document.getElementById('fhost'),{rows:rows,startOpen:true,onReset:function(){SEL={};FQ={};draw()},onChange:function(){}});
+draw();
+var q=document.getElementById('q'),sug=document.getElementById('sug');
+function sugg(){var t=q.value.trim().toLowerCase();if(!t){sug.classList.add('hid');return}
+ var h='',any=0;FIELDS.forEach(function(f){var l=F[f].filter(function(v){return v.toLowerCase().indexOf(t)>-1}).slice(0,5);if(l.length){any=1;h+='<div class="g">'+esc(f)+'</div>'+l.map(function(v){return '<button type="button" data-f="'+esc(f)+'" data-v="'+esc(v)+'">'+esc(v)+'</button>'}).join('')}});
+ var nm=NAMES.filter(function(n){return n.toLowerCase().indexOf(t)===0});if(nm.length){any=1;h+='<div class="g">Name (only people who agreed to be found by name)</div>'+nm.map(function(v){return '<button type="button" data-f="Name" data-v="'+esc(v)+'">'+esc(v)+'</button>'}).join('')}
+ sug.innerHTML=any?h:'<div class="none">No one found.</div>';sug.classList.remove('hid');
+ sug.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){var f=b.getAttribute('data-f'),v=b.getAttribute('data-v');if(!has(f,v))tog(f,v);q.value='';sug.classList.add('hid');if(f!=='Name')api.redraw();draw()})})}
+q.addEventListener('input',sugg);
+document.addEventListener('click',function(e){if(!e.target.closest('.eco-bar'))sug.classList.add('hid')});
 </script>
 </body>
 </html>
