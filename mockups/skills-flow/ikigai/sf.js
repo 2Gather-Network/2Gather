@@ -28,12 +28,14 @@
   var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Host a job shadow'];
   var PROJ = ['Coaching', 'Mentoring', 'Consulting', 'Facilitating', 'Training', 'Hosting', 'Building', 'Speaking', 'Fundraising', 'Volunteering', 'Board seat'];
 
+  var RT = String((location.search.match(/[?&]route=([^&]*)/) || [])[1] || '');
+  var RTSAMPLE = ['Facilitating', 'Project planning', 'Grant writing', 'Public speaking', 'Mentoring'];
   window._gpStage = window._gpStage || {};
   var S = window._gpSf = { view: 'q', rows: [], cur: -1, back: 's2', agreed: false, text: '', later: [], cats: null, words: null };
 
   function E(tag, css, text) { var e = document.createElement(tag); if (css) { e.style.cssText = css; } if (text != null) { e.textContent = text; } return e; }
   function chipCss(on) {
-    return 'font:inherit;font-size:13.5px;padding:7px 14px;border-radius:20px;cursor:pointer;'
+    return 'font:inherit;font-size:13.5px;padding:7px 14px;border-radius:6px;cursor:pointer;'
       + (on ? 'background:' + BLUE + ';border:1px solid ' + BLUE + ';color:#fff;font-weight:700;' : 'background:#fff;border:1px solid ' + EDGE + ';color:' + BLUE + ';font-weight:600;');
   }
   function stageKey() { return 'cw-sf-stage:' + String(window.meId || ''); }
@@ -133,6 +135,14 @@
   window.gpSfPaint = function (g) {
     if (S.view !== 'q') { return; }
     var W = _gpWq, wk = W.workKinds, steps = [];
+    var rt = RT;
+    if (rt === 'auto') { rt = !(any(window._gpStage) || any(_gpLangPicked) || any(_gpWqPay)) ? '0' : (S.later.length ? '2' : '1'); }
+    if (rt === '2' && !S.routed) {
+      S.routed = 1;
+      var src = S.later.length ? S.later : RTSAMPLE;
+      S.rows = src.map(function (n) { return { n: n, lv: stageLevel(), cat: {}, sup: { 'Working with others': true }, on: true }; });
+      S.view = 's2'; S.back = 'q'; gpSfShow(); return;
+    }
     var rd = window._gpRd || {};
     var arr = function (k, d) { return Array.isArray(rd[k]) && rd[k].length ? rd[k].map(function (x) { return String(x).trim(); }).filter(Boolean) : d; };
     [['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
@@ -144,7 +154,7 @@
     var step = function (host, done) { var d = E('div', steps.length ? 'margin:16px 0 0;' : ''); host.appendChild(d); steps.push({ n: d, done: done }); return d; };
     var ready = function () {
       var open = true, all = true;
-      steps.forEach(function (st) { st.n.hidden = !open; if (open && !st.done()) { open = false; all = false; } });
+      steps.forEach(function (st) { st.n.hidden = !open || !!st.skip; if (open && !st.skip && !st.done()) { open = false; all = false; } });
       nextBtn.hidden = !all;
     };
     var redo = function () { keep(); gpWqPaint(); };
@@ -153,9 +163,11 @@
     d = step(g, function () { return any(window._gpStage); });
     infoAsk(d, 'What stage are you in your professional life right now? Select all that apply.', STAGES);
     pickRow(d, STAGES.map(function (x) { return x[0]; }), window._gpStage, true, plain);
+    if (rt === '1') { steps[steps.length - 1].skip = true; }
     d = step(g, function () { return any(_gpLangPicked); });
     ask(d, 'What language(s) do you speak fluently, including sign language? Check all that apply.');
     langBlock(d, ready);
+    if (rt === '1') { steps[steps.length - 1].skip = true; }
     d = step(g, function () { return any(_gpWqPay); });
     ask(d, 'Are you open to paid, unpaid, or exchange work?');
     pickRow(d, ['Paid', 'Unpaid', 'Exchange'], _gpWqPay, true, function () {
@@ -227,7 +239,7 @@
   function ensureCss() {
     if (document.getElementById('gp-sf-css')) { return; }
     var st = document.createElement('style'); st.id = 'gp-sf-css';
-    st.textContent = '#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}';
+    st.textContent = '#gp-work-step button{border-radius:6px !important}#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}';
     document.head.appendChild(st);
   }
   window.gpSfShow = function () {
