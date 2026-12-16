@@ -62,7 +62,7 @@
     var go = function (where) {
       window.location.href = where;
     };
-    try { CW.firstStop(d.appearId, next, go); } catch (e) { go(next); }
+    try { CW.firstStop(d.appearId, next, go, d.carry); } catch (e) { go(next); }
   }
 
   function styles() {
@@ -116,7 +116,7 @@
       var btn = slot.querySelector('.cw-g-btn');
       if (btn) btn.style.opacity = '.5';
       waiting(true);
-      ask('googleSignin').then(function (d) {
+      ask('googleSignin', '&carry=1').then(function (d) {
         if (d && d.status === 'ok' && d.appearId) { finish(d, opts.next || '/events/'); return; }
         waiting(false);
         if (btn) btn.style.opacity = '';
