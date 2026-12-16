@@ -7643,6 +7643,17 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         _ow(have.gigWork).forEach(function(v){ _gpOtw.gig[v] = true; any = true; });
         _ow(have.servesWho).forEach(function(v){ _gpServe[v] = true; any = true; });
         Object.keys(_gpWq).forEach(function(k){ _gpWq[k] = {}; _ow(have[k]).forEach(function(v){ _gpWq[k][v] = true; }); });
+        if (GP_WQ5 && !Object.keys(_gpWq).some(function(k){ return gpWqList(k).length; })) {
+          var _owName = function(v){ return String(v).split(':')[0].trim(); }, _owKey = function(v){ return _owName(v).toLowerCase().replace(/[^a-z]/g, ''); };
+          _owPaid.forEach(function(v){
+            var k = _owKey(v); _gpWq.workKinds.Paid = true;
+            if (k === 'fulltime') { _gpWq.workKinds.Jobs = true; _gpWq.jobTypes['Full-time'] = true; }
+            else if (k === 'parttime') { _gpWq.workKinds.Jobs = true; _gpWq.jobTypes['Part-time'] = true; }
+            else if (k === 'onetime') { _gpWq.workKinds.Projects = true; }
+          });
+          if (_owTime.length) { _gpWq.workKinds.Unpaid = true; }
+          _owUnpaid.forEach(function(v){ var n = _owName(v); if (n) { _gpWq.workKinds.Unpaid = true; _gpWq.unpaidHow[n] = true; } });
+        }
         try { gpWq2Split(); gpWqPaint(); } catch (e) {}
           _ow(have.needs).filter(function(x){ return /:work$/i.test(x); }).map(function(x){ return x.replace(/:work$/i, ''); })
             .concat(_ow(have.workValues)).forEach(function(v){ _gpWork[v] = true; any = true; });
