@@ -44,9 +44,38 @@
   function keys(m) { return Object.keys(m || {}).filter(function (k) { return m[k]; }); }
   function any(m) { return keys(m).length > 0; }
   function lc(x) { return String(x == null ? '' : x).trim().toLowerCase(); }
-  function textKey() { return 'cw-sf-text:' + String(window.meId || ''); }
-  function textLoad() { try { return localStorage.getItem(textKey()) || ''; } catch (e) { return ''; } }
-  function textSave(t) { S.text = t; try { localStorage.setItem(textKey(), t); } catch (e) {} }
+  var TEXT_MAX = 30000;
+  function norm(s) { return String(s || '').split('.').join('').toLowerCase(); }
+  function ownId() { try { var m = CW.me(), r = CW.realMe(); if (!m || !r || m.viewing) { return ''; } var a = String(m.id || ''), b = String(r.id || ''); return (a && b && norm(a) === norm(b)) ? b : ''; } catch (e) { return ''; } }
+  function pass() { try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
+  function textLoad() {
+    if (S.textReady) { return Promise.resolve(true); }
+    var who = ownId(); if (!who) { return Promise.resolve(false); }
+    return fetch(GSU + '?action=getIntake&appearId=' + encodeURIComponent(who), { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || d.status === 'error' || d.found === false) { return false; }
+      var row = d.data || d; S.text = String(row.expertiseText == null ? '' : row.expertiseText); S.saved = S.text; S.textReady = true; try { localStorage.removeItem('cw-sf-text:' + String(window.meId || '')); } catch (e) {} return true;
+    }).catch(function () { return false; });
+  }
+  function textSave(t) { S.text = t; }
+  function textPost(t) {
+    var who = ownId(); if (!who) { return Promise.resolve({ status: 'error' }); }
+    var body = { appearId: who, meToken: pass(), realMe: who, answers: JSON.stringify({ expertiseText: t }) };
+    return fetch(GSU + '?action=saveBalanceAnswers&appearId=' + encodeURIComponent(who), { method: 'POST', body: JSON.stringify(body), cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); }).catch(function () { return { status: 'error' }; });
+  }
+  function textFlush() {
+    if (!S.textReady) { return Promise.resolve(false); }
+    if (S.flight) { return S.flight.then(function () { return textFlush(); }); }
+    if (S.text === S.saved) { return Promise.resolve(true); }
+    var sent = S.text;
+    if (sent.length > TEXT_MAX) { return Promise.resolve(false); }
+    S.flight = textPost(sent).then(function (d) {
+      S.flight = null;
+      if (d && d.status === 'ok' && !(d.tooLong && d.tooLong.length) && !(d.missing && d.missing.length)) { S.saved = sent; return true; }
+      S.saveBad = (d && d.tooLong && d.tooLong.length) ? 'long' : 'fail'; return false;
+    });
+    return S.flight;
+  }
   function laterKey() { return 'cw-sf-later:' + String(window.meId || ''); }
   function laterLoad() { try { S.later = JSON.parse(localStorage.getItem(laterKey()) || '[]') || []; } catch (e) { S.later = []; } }
   function laterSave() { try { localStorage.setItem(laterKey(), JSON.stringify(S.later)); } catch (e) {} }
@@ -378,19 +407,38 @@
     v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Add your resume, portfolio, or any keywords here and we’ll parse skills out for you to select for your profile.'));
     var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:150px;resize:none;overflow:hidden;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
-    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); if (!S.text) { S.text = textLoad(); } ta.value = S.text; var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 2) + 'px'; }; ta.addEventListener('input', function () { textSave(ta.value); grow(); }); setTimeout(grow, 0); setTimeout(grow, 300);
+    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 2) + 'px'; };
     v.appendChild(ta);
-    
     var say = E('div', 'font-size:13.5px;color:' + SOFT + ';margin:10px 0 0;'); say.setAttribute('role', 'status'); v.appendChild(say);
+    var wait = E('div', 'font-size:14px;color:' + BLUE + ';margin:0 0 10px;', 'Updating...'); wait.setAttribute('role', 'status'); wait.className = 'pc-upd'; wait.style.animation = 'cwSfBreathe 1.6s ease-in-out infinite';
+    if (!document.getElementById('gp-sf-breathe')) { var bs = document.createElement('style'); bs.id = 'gp-sf-breathe'; bs.textContent = '@keyframes cwSfBreathe{0%,100%{opacity:.45}50%{opacity:1}}'; document.head.appendChild(bs); }
+    v.insertBefore(wait, ta); ta.hidden = true;
+    var timer = null, saying = function () {
+      if (ta.value.length > TEXT_MAX) { say.textContent = 'That is too long. The most is ' + TEXT_MAX.toLocaleString('en-US') + ' characters, and this is ' + ta.value.length.toLocaleString('en-US') + '.'; return; }
+      say.textContent = '';
+    };
+    var settle = function () { clearTimeout(timer); say.textContent = ta.value === S.saved ? '' : 'Saving…'; return textFlush().then(function (ok) { if (ta.value.length > TEXT_MAX) { saying(); } else if (ok) { say.textContent = ta.value === S.saved ? 'Saved' : ''; if (ta.value !== S.saved) { settle(); } } else { say.textContent = S.saveBad === 'long' ? 'That is too long. The most is ' + TEXT_MAX.toLocaleString('en-US') + ' characters.' : 'Could not save just now. Try again.'; } return ok; }); };
+    ta.addEventListener('input', function () { textSave(ta.value); grow(); if (ta.value.length > TEXT_MAX) { clearTimeout(timer); saying(); return; } say.textContent = ta.value === S.saved ? '' : 'Saving…'; clearTimeout(timer); timer = setTimeout(settle, 1200); });
+    S.settle = settle;
     var consent = E('div', 'border:1.5px solid ' + EDGE + ';border-radius:10px;padding:10px 14px;margin-top:10px;'); consent.hidden = true;
     consent.appendChild(E('p', 'margin:0 0 10px;font-size:13.5px;line-height:1.5;color:' + INK + ';', 'To use this skill, what you paste uses AI to parse your information into easy to manage skills. This is the only job it does.'));
     var cr = E('div', 'display:flex;justify-content:flex-end;gap:8px;'), no = btnBack('Close'), yes = btnSolid('I agree'); cr.appendChild(no); cr.appendChild(yes); consent.appendChild(cr); v.appendChild(consent);
     var back = btnBack('Back'), go = btnSolid('Draw my skills');
-    v.appendChild(barRow([back], go));
-    back.addEventListener('click', function () { S.view = 'q'; gpSfShow(); });
+    var bar = barRow([back], go); bar.hidden = true; v.appendChild(bar);
+    textLoad().then(function (ok) {
+      wait.hidden = true;
+      if (!ok) { wait.hidden = false; wait.style.animation = 'none'; wait.style.color = SOFT; wait.textContent = 'Could not load your saved text just now.'; var re = btnBack('Back'); re.addEventListener('click', function () { S.view = 'q'; gpSfShow(); }); v.insertBefore(re, ta); return; }
+      ta.value = S.text; ta.hidden = false; bar.hidden = false; grow(); setTimeout(grow, 0); setTimeout(grow, 300);
+    });
+    var leaving = false;
+    back.addEventListener('click', function () {
+      if (leaving || ta.value === S.saved) { S.view = 'q'; gpSfShow(); return; }
+      back.disabled = true;
+      settle().then(function (ok) { back.disabled = false; if (ok) { S.view = 'q'; gpSfShow(); } else { leaving = true; } });
+    });
     var run = function () {
       var text = ta.value.trim(); if (!text) { ta.focus(); return; }
-      go.disabled = true; say.textContent = 'Looking for skills…';
+      settle(); go.disabled = true; say.textContent = 'Looking for skills…';
       Promise.all([aiSkills(text), loadWords()]).then(function (r) {
         go.disabled = false;
         if (!r[0]) { say.textContent = 'Could not check that just now. Try again.'; return; }
