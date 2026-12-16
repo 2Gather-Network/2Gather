@@ -2315,12 +2315,7 @@ function choiceSelectMethod(method) {
   window._isSharing = (method === "share");   
   applySharingMode(method === "share");      
   document.getElementById("choice-step-1").style.display = "none";
-  if (method === "share") {
-    closeChoiceModal();
-    openPasteModal();
-  } else {
-    document.getElementById("choice-step-2").style.display = "block";
-  }
+  document.getElementById("choice-step-2").style.display = "block";
 }
 
 function choiceConfirmHost(method) {
