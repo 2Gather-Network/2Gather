@@ -910,6 +910,7 @@ We translate self-promotion to collaboration.</textarea>
                       return fetch(GS_URL + '?action=updateGroup&groupId=' + encodeURIComponent(d.groupId)
                         + '&hostAppearId=' + encodeURIComponent(meId)
                         + '&sessionToken=' + encodeURIComponent(pass.sessionToken)
+                        + '&page=create&madeGroupId=' + encodeURIComponent(d.groupId)
                         + '&image=' + encodeURIComponent(p.url)
                         + '&imageLink=' + encodeURIComponent(p.url))
                         .then(function(r){ return r.json(); });

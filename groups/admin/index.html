@@ -2977,6 +2977,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       var url = GS_URL + '?action=updateGroup'
         + '&groupId=' + encodeURIComponent(groupId)
         + '&sessionToken=' + encodeURIComponent(tok)
+        + '&page=edit'
         + '&hostAppearId=' + encodeURIComponent(meId);
       Object.keys(payload).forEach(function(k){
         url += '&' + k + '=' + encodeURIComponent(payload[k]);
