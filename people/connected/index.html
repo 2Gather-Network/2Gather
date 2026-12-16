@@ -1923,8 +1923,8 @@
       parts.push('I met ' + nm + ' on ' + when + ' ' + how + '.');
     }
     var ask = String($('f-ask').value || '').trim(); if (ask) { parts.push('They asked for ' + ask.replace(/[.\s]+$/, '') + '.'); }
-    var fh = olVal('fu').split('|')[0];
-    if (fh) { var rd = $('f-remind').value; parts.push('I want to follow up by ' + (HOW_WORDS[fh] || fh.toLowerCase()) + (rd ? ' by ' + longDate(rd + 'T12:00:00') : '') + '.'); }
+    var fhs = olVal('fu').split('|').filter(Boolean).map(function (x) { return HOW_WORDS[x] || x.toLowerCase(); });
+    if (fhs.length) { var rd = $('f-remind').value; parts.push('I want to follow up by ' + (fhs.length > 1 ? fhs.slice(0, -1).join(', ') + ' and ' + fhs[fhs.length - 1] : fhs[0]) + (rd ? ' by ' + longDate(rd + 'T12:00:00') : '') + '.'); }
     if (parts.length) { var l3 = document.createElement('p'); l3.className = 'cssent'; l3.textContent = parts.join(' '); box.appendChild(l3); }
     box.hidden = !EDIT && !nm && !parts.length && !pr && !rtv && !stv;
   }
@@ -2113,7 +2113,9 @@
     var tgn = null;
     if (tg.length) { tgn = el('div', 'cv-f'); tgn.appendChild(el('div', 'cv-l', 'Tags')); var tw = el('div', 'cv-tags'); tg.forEach(function (t) { tw.appendChild(el('span', 'pill', t)); }); tgn.appendChild(tw); }
     var lc = c.lastContacted || lastTouch(c);
-    sec('Follow up', [one('Notes', c.notes), one('What they asked for', c.askedFor), has(lc) ? F('Last contacted', longDate(lc) || String(lc)) : null, has(c.remindOn) ? F('Remind me to reach out on', longDate(c.remindOn) || String(c.remindOn)) : null, tgn], true);
+    var gRel = c.groupId ? GROUPS.filter(function (x) { return x.groupId === c.groupId; })[0] : null;
+    sec('Relationship', [one('Priority', c.priority), one('Status', c.status), one('Relationship type', c.relationshipType), gRel && gRel.name ? F('Group', link('https://2appear.network/group/?id=' + encodeURIComponent(c.groupId), gRel.name)) : null], true);
+    sec('Follow up', [one('How I follow up', String(c.followUpHow || '').split('|').filter(Boolean).join(', ')), one('Notes', c.notes), one('What they asked for', c.askedFor), has(lc) ? F('Last contacted', longDate(lc) || String(lc)) : null, has(c.remindOn) ? F('Remind me to reach out on', longDate(c.remindOn) || String(c.remindOn)) : null, tgn], true);
     if (faSec) { box.appendChild(faSec); }
     onlyPanel('cview');
   }
