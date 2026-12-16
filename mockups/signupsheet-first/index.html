@@ -99,7 +99,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 <body>
 <div class="wrap">
   <div class="mockbar"><b>Mockup, nothing is saved.</b> This is a copy of the live sheet with the new first-time parts on top. The words are placeholders and are not approved. The buttons in this box only switch the screen; they are not part of the page.
-    <div class="cw-fchips" id="mscreens"></div><div class="cw-fchips" id="mkinds"></div></div>
+    <div class="cw-fchips" id="mscreens"></div></div>
   <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">Sign-up sheet</span></div>
   <div id="app"><div class="cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div>
   <a class="back" id="back" hidden>Back</a>
@@ -155,17 +155,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 </script>
 <script>
 (function () {
-  var SCREENS = [['empty', 'Empty'], ['saved', 'Empty, with saved sheets'], ['unknown', 'Empty, kind not known'], ['items', 'With items']];
+  var SCREENS = [['empty', 'Empty'], ['saved', 'Empty, with saved sheets'], ['items', 'With items']];
   var cur = 'empty';
   function bar() {
     document.getElementById('mscreens').innerHTML = SCREENS.map(function (s) { return '<button type="button" class="cw-fchip' + (s[0] === cur ? ' on' : '') + '" data-mscreen="' + s[0] + '">' + s[1] + '</button>'; }).join('');
-    var K = { care: 'Care after surgery', tiny: 'Tiny home', baby: 'New baby', wed: 'A wedding' };
-    document.getElementById('mkinds').innerHTML = cur === 'unknown' ? '' : '<span style="align-self:center;font-weight:700;color:var(--ink)">Kind of event:</span>' + Object.keys(K).map(function (k) { return '<button type="button" class="cw-fchip' + (MOCK.kind === k ? ' on' : '') + '" data-mkind="' + k + '">' + K[k] + '</button>'; }).join('');
   }
   document.addEventListener('click', function (e) {
-    var s = e.target.closest('[data-mscreen]'), k = e.target.closest('[data-mkind]');
-    if (s) { cur = s.getAttribute('data-mscreen'); MOCK.saved = cur === 'saved'; if (cur !== 'unknown' && !MOCK.kind) MOCK.kind = 'care'; MOCK.unknown = cur === 'unknown'; window.__seed(cur === 'items' ? 'items' : 'empty'); window.__resetPage(); bar(); }
-    if (k) { MOCK.kind = k.getAttribute('data-mkind'); window.__resetPage(); bar(); }
+    var s = e.target.closest('[data-mscreen]');
+    if (s) { cur = s.getAttribute('data-mscreen'); MOCK.saved = cur === 'saved'; window.__seed(cur === 'items' ? 'items' : 'empty'); window.__resetPage(); bar(); }
   });
   bar();
 })();
@@ -179,7 +176,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   var me = '', real = '', tok = '', viewing = false;
   try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
   try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
-  var S = { att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
+  var S = { kind: '', att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
   var W = document.querySelector('.wrap');
   function wait(on) { try { if (window.cwSaved) { cwSaved.mark(W, on); } } catch (e) {} }
   if (id) { var evUrl = '/event/?id=' + encodeURIComponent(id); $('crev').href = evUrl; $('back').href = evUrl; $('back').hidden = false; }
@@ -254,15 +251,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (S.msg) h += '<div class="cw-status butter" style="margin:8px 0">' + esc(S.msg) + '</div>';
     if (viewing) h += '<div class="cw-status grey" style="margin:8px 0">You are viewing as someone. You can look but not take or give back a spot.</div>';
     if (S.att) { d.host = false; d.owner = false; d.mayAdd = !!d.peopleAdd; h += '<div class="cw-status grey" style="margin:8px 0">This is what attendees see. <button type="button" class="lnk" data-act="attback">Back to the sheet</button></div>'; }
-    var done = 0, total = 0, empty = !d.needs.length, kind = MOCK.unknown ? '' : MOCK.kind, ideas = kind ? MOCK.IDEAS[kind] : [];
+    var done = 0, total = 0, empty = !d.needs.length;
     d.needs.forEach(function (n) { if (n.kind === 'Thing') { total += n.spots; done += Math.min(n.spots, takenAll(n)); return; } d.cols.forEach(function (c) { if (n.cols.indexOf(c) > -1) { total += n.spots; done += Math.min(n.spots, taken(n, c)); } }); });
     if (d.host && empty) {
       h += '<p class="cw-fq" style="margin-top:6px">Let people say what they will bring or do for ' + esc(S.title || 'this event') + '.</p>';
       if (MOCK.saved) h += '<p style="margin:10px 0 0"><button type="button" class="lnk" data-act="mine">Start from one of your saved sheets</button></p>';
-      if (ideas.length) {
-        h += '<p class="cw-fq ask">Ideas to start. Tap one to add it.</p><div class="cw-fchips">' + ideas.map(function (x, i) { return '<button type="button" class="cw-fchip" data-act="idea" data-v="' + i + '">' + esc(x.t) + '</button>'; }).join('') + '<button type="button" class="cw-fchip other' + (S.add ? ' on' : '') + '" data-act="addmine"' + (S.add ? ' style="color:#fff"' : '') + '>+ Add my own</button></div>';
+      var KL = { care: 'Care after surgery', tiny: 'Build something', baby: 'New baby', wed: 'Put on an event' }, other = '<button type="button" class="cw-fchip other' + (S.add ? ' on' : '') + '" data-act="addmine"' + (S.add ? ' style="color:#fff"' : '') + '>+ Add my own</button>';
+      if (!S.kind) {
+        h += '<p class="cw-fq ask">What kind of event is it?</p><div class="cw-fchips">' + Object.keys(KL).map(function (k) { return chip('', 'kindpick', k, KL[k]); }).join('') + other + '</div>';
       } else {
-        h += '<div class="row" style="margin-top:14px"><button type="button" class="cw-btn solid" data-act="addmine">Add the first thing</button></div>';
+        h += '<p class="cw-fq ask">Ideas to start. Tap one to add it.</p><div class="cw-fchips">' + MOCK.IDEAS[S.kind].map(function (x, i) { return '<button type="button" class="cw-fchip" data-act="idea" data-v="' + i + '">' + esc(x.t) + '</button>'; }).join('') + other + '</div><p style="margin:10px 0 0"><button type="button" class="lnk" data-act="kindback">Pick a different kind of event</button></p>';
       }
     }
     if (d.needs.length) h += '<p class="cw-fq">' + done + ' of ' + total + ' spots filled</p>';
@@ -454,7 +452,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), d = S.sheet;
-    if (a === 'idea') { var ix = MOCK.IDEAS[MOCK.unknown ? 'care' : MOCK.kind][+v], thing = ix.k === 'Thing', cs = thing || !ix.d.length ? d.cols.slice() : ix.d.map(function (j) { return d.cols[Math.min(d.cols.length - 1, Math.max(0, j - 1))]; }).filter(function (c, i2, ar) { return ar.indexOf(c) === i2; }); S.view = ''; S.msg = ''; wait(true); send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: cs, detail: '' }).then(function (j) { S.msg = j && j.ok ? 'Added to the sheet.' : 'That did not save. Try again.'; return load(true); }); return; }
+    if (a === 'idea') { var ix = MOCK.IDEAS[S.kind][+v], thing = ix.k === 'Thing', cs = thing || !ix.d.length ? d.cols.slice() : ix.d.map(function (j) { return d.cols[Math.min(d.cols.length - 1, Math.max(0, j - 1))]; }).filter(function (c, i2, ar) { return ar.indexOf(c) === i2; }); S.view = ''; S.msg = ''; wait(true); send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: cs, detail: '' }).then(function (j) { S.msg = j && j.ok ? 'Added to the sheet.' : 'That did not save. Try again.'; return load(true); }); return; }
+    if (a === 'kindpick') { S.kind = v; draw(); return; }
+    if (a === 'kindback') { S.kind = ''; draw(); return; }
     if (a === 'addmine') { if (S.add) { S.add = null; } else { startAdd('card'); } draw(); var fa2 = $('at'); if (fa2) fa2.focus(); return; }
     if (a === 'see') { S.att = true; S.msg = ''; draw(); return; }
     if (a === 'attback') { S.att = false; load(true); return; }
@@ -538,7 +538,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.target.id !== 'at') return; e.preventDefault(); var b = e.target.parentNode.querySelector('button'); if (b && !b.hasAttribute('data-sc-hid')) b.click(); });
-  window.__resetPage = function () { S.add = null; S.view = ''; S.msg = ''; S.att = false; S.menu = false; S.setup = false; S.meal = null; S.said = ''; MOCK.peopleAdd = false; MOCK.peopleSaid = false; load(true); };
+  window.__resetPage = function () { S.add = null; S.view = ''; S.msg = ''; S.att = false; S.kind = ''; S.menu = false; S.setup = false; S.meal = null; S.said = ''; MOCK.peopleAdd = false; MOCK.peopleSaid = false; load(true); };
   if (me) load(); else draw();
 })();
 </script>
