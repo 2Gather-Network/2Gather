@@ -4528,8 +4528,9 @@
             var rb=document.createElement('button'); rb.type='button'; rb.className='v2-qe-btn v2-sk-resume'; rb.textContent='Add skills from your resume';
             rb.addEventListener('click',function(e){ e.stopPropagation(); openIe(sec,'skills','',undefined,undefined,true,{resume:1}); });
             sp.parentNode.insertBefore(rb,sp.nextSibling);
-            var pnS=sec.querySelector('.v2-secpen'), adS=sec.querySelector('.v2-qe-add');
-            [pnS,adS].forEach(function(x){ if(!x) return; x.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation(); openIe(sec,'skills','',undefined,undefined,true,{}); },true); });
+            sec.addEventListener('click',function(e){ var t=e.target; if(!t||!t.closest||t.closest('.v2-ie')||t.closest('.v2-ok-open')||t.closest('.v2-info')) return;
+              var nm=t.closest('.pv-wt-sk'), rs=t.closest('.v2-sk-resume'), pw=t.closest('.pv-wt,.v2-secpen,.v2-qe-add,.v2-tpen'); if(!nm&&!rs&&!pw) return;
+              e.preventDefault(); e.stopImmediatePropagation(); openIe(sec,'skills','',undefined,undefined,true,rs?{resume:1}:(nm?{focus:nm.getAttribute('data-sk')}:{})); },true);
           }); }catch(x){}
           card.querySelectorAll('.pv-section').forEach(function(sec){
             var lb=sec.querySelector('.pv-section-label'); var slug=lb&&IE[String(lb.textContent||'').trim()]; if(!slug) return;
