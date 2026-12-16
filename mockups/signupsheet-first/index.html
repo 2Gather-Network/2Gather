@@ -93,7 +93,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cw-fq.ask{margin-top:22px;}
 .share{font-size:14px;color:var(--soft);margin:0;word-break:break-all;}.share b{color:var(--ink);}
 .mockbar{background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px;color:var(--soft);}.mockbar b{color:var(--ink);}.mockbar .cw-fchips{margin:8px 0 0;}
-.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
+.cal td.o{background:#E8F2F9;}.priv{border-color:#C9DFF3;}.stat{background:#E8F2F9;}.stat span{font-size:13.5px;color:var(--soft);}.box{border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;}.box .cw-fq{margin:0 0 6px;}.box p{margin:0;font-size:14px;}.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
 </style>
 </head>
 <body>
@@ -106,24 +106,30 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 </div>
 <script>
 (function () {
-  var IDEAS = {"care": [{"t": "Ride home", "k": "Skill or service", "d": [1], "s": 1}, {"t": "Overnight stay", "k": "Experience", "d": [1, 2], "s": 1}, {"t": "Shower seat or bench", "k": "Thing", "d": [], "s": 1}, {"t": "Raised toilet seat or commode", "k": "Thing", "d": [], "s": 1}, {"t": "Walker, grabber, long-handled sponge", "k": "Thing", "d": [], "s": 1}, {"t": "Chair with arms and firm cushion", "k": "Thing", "d": [], "s": 1}, {"t": "Daytime company", "k": "Skill or service", "d": [1, 2, 3, 4, 5], "s": 2}, {"t": "Meals, lunch and dinner", "k": "Experience", "d": [1, 2, 3, 4, 5, 6, 7], "s": 2}, {"t": "Groceries and errands", "k": "Skill or service", "d": [2, 5], "s": 1}, {"t": "Follow-up rides", "k": "Skill or service", "d": [4], "s": 1}, {"t": "House and pets", "k": "Skill or service", "d": [3, 6], "s": 1}, {"t": "Spare room for a helper", "k": "Thing", "d": [], "s": 1}, {"t": "News sharer", "k": "Skill or service", "d": [1, 2, 3, 4, 5, 6, 7], "s": 1}], "tiny": [{"t": "Permit and rules lead", "k": "Skill or service", "d": [0], "s": 1}, {"t": "Step-free design", "k": "Skill or service", "d": [0], "s": 1}, {"t": "Site and storage", "k": "Thing", "d": [], "s": 1}, {"t": "Dig and level crew", "k": "Experience", "d": [1], "s": 4}, {"t": "Foundation", "k": "Skill or service", "d": [2], "s": 2}, {"t": "Framing and roof", "k": "Experience", "d": [3, 4, 5], "s": 4}, {"t": "Electrician and plumber", "k": "Skill or service", "d": [6], "s": 2}, {"t": "Insulation, walls, paint", "k": "Experience", "d": [6, 7, 8], "s": 4}, {"t": "Lumber, fixtures, appliances", "k": "Thing", "d": [], "s": 3}, {"t": "Crew lunch", "k": "Experience", "d": [1, 2, 3, 4, 5, 6, 7, 8], "s": 2}, {"t": "Safety lead", "k": "Skill or service", "d": [1, 2, 3, 4, 5, 6, 7, 8], "s": 1}, {"t": "Move-in day", "k": "Experience", "d": [9], "s": 6}], "baby": [{"t": "Room setup", "k": "Experience", "d": [0], "s": 2}, {"t": "Crib, car seat, stroller", "k": "Thing", "d": [], "s": 3}, {"t": "Freezer meals", "k": "Experience", "d": [0], "s": 3}, {"t": "Shower", "k": "Experience", "d": [0], "s": 1}, {"t": "Ride to the hospital", "k": "Skill or service", "d": [1], "s": 2}, {"t": "Older child or pet care", "k": "Skill or service", "d": [1], "s": 2}, {"t": "Meals, drop-off", "k": "Experience", "d": [2, 4, 6], "s": 1}, {"t": "Groceries and diapers", "k": "Skill or service", "d": [3], "s": 1}, {"t": "Cleaner", "k": "Skill or service", "d": [5], "s": 1}, {"t": "Rest shift", "k": "Skill or service", "d": [2, 3, 4, 5, 6, 7, 8], "s": 1}, {"t": "Older child outings", "k": "Experience", "d": [5], "s": 1}, {"t": "Gentle check-in", "k": "Skill or service", "d": [3, 7], "s": 1}], "wed": [{"t": "Venue", "k": "Thing", "d": [], "s": 1}, {"t": "Day-of coordinator", "k": "Skill or service", "d": [1], "s": 1}, {"t": "Food and drink", "k": "Experience", "d": [1], "s": 2}, {"t": "Tables, chairs, tent", "k": "Thing", "d": [0], "s": 3}, {"t": "Officiant", "k": "Skill or service", "d": [1], "s": 1}, {"t": "Photographer", "k": "Skill or service", "d": [1], "s": 2}, {"t": "Music", "k": "Skill or service", "d": [1], "s": 1}, {"t": "Flowers and decor", "k": "Experience", "d": [0, 1], "s": 3}, {"t": "Hair and makeup", "k": "Skill or service", "d": [1], "s": 2}, {"t": "Cake or dessert", "k": "Thing", "d": [1], "s": 1}, {"t": "Shuttle", "k": "Experience", "d": [1], "s": 2}, {"t": "Setup and cleanup crews", "k": "Skill or service", "d": [1, 2], "s": 4}, {"t": "Emergency kit", "k": "Thing", "d": [], "s": 1}, {"t": "Water and snacks for the couple", "k": "Skill or service", "d": [1], "s": 1}]};
+  var IDEAS = {"care": [{"t": "Ride home", "k": "Skill or service", "d": [1], "s": 1, "w": "Drives, waits and helps in and out of the car", "b": "A car with a high seat", "y": ""}, {"t": "Overnight stay", "k": "Experience", "d": [1, 2], "s": 1, "w": "Stays near and helps up at night", "b": "Bedding; a spare bed or sofa", "y": ""}, {"t": "Shower seat or bench", "k": "Thing", "d": [], "s": 1, "w": "Lend or give", "b": "Non-slip mat, handheld shower head", "y": "Before surgery"}, {"t": "Raised toilet seat or commode", "k": "Thing", "d": [], "s": 1, "w": "Lend or give", "b": "Set up in the bathroom", "y": "Before surgery"}, {"t": "Walker, grabber, long-handled sponge", "k": "Thing", "d": [], "s": 1, "w": "Lend or give", "b": "Labeled so it returns home", "y": "Before surgery"}, {"t": "Chair with arms and firm cushion", "k": "Thing", "d": [], "s": 1, "w": "Lend or give", "b": "Moved to where Paul sits", "y": "Before surgery"}, {"t": "Daytime company", "k": "Skill or service", "d": [1, 2, 3, 4, 5], "s": 2, "w": "Fetches things and helps Paul move", "b": "A book or game", "y": ""}, {"t": "Meals, lunch and dinner", "k": "Experience", "d": [1, 2, 3, 4, 5, 6, 7], "s": 2, "w": "Cook and drop off", "b": "Ingredients, cooking and dietary know-how, containers", "y": ""}, {"t": "Groceries and errands", "k": "Skill or service", "d": [2, 5], "s": 1, "w": "Shops and delivers", "b": "A list from the host", "y": ""}, {"t": "Follow-up rides", "k": "Skill or service", "d": [4], "s": 1, "w": "Drives to appointments", "b": "Appointment details", "y": ""}, {"t": "House and pets", "k": "Skill or service", "d": [3, 6], "s": 1, "w": "Laundry, trash, pet care", "b": "Cleaning supplies", "y": ""}, {"t": "Spare room for a helper", "k": "Place", "d": [], "s": 1, "w": "Hosts a helper who lives far", "b": "A bed", "y": "If a helper lives far"}, {"t": "News sharer", "k": "Skill or service", "d": [1, 2, 3, 4, 5, 6, 7], "s": 1, "w": "Passes on updates so Paul is not asked", "b": "Nothing", "y": ""}], "tiny": [{"t": "Permit and rules lead", "k": "Skill or service", "d": [0], "s": 1, "w": "Finds out what the city requires, including utility hookups", "b": "Site plan", "y": ""}, {"t": "Step-free design", "k": "Skill or service", "d": [0], "s": 1, "w": "Zero-entry door, wide doorways, curbless shower, non-slip floors on one level", "b": "Sketches", "y": ""}, {"t": "Site and storage", "k": "Place", "d": [], "s": 1, "w": "Space for materials and a tool shed", "b": "Tarps", "y": "Before Wknd 1"}, {"t": "Dig and level crew", "k": "Experience", "d": [1], "s": 4, "w": "Clears and levels the ground", "b": "Shovels, wheelbarrows", "y": ""}, {"t": "Foundation", "k": "Skill or service", "d": [2], "s": 2, "w": "Pours or sets it", "b": "Concrete tools", "y": ""}, {"t": "Framing and roof", "k": "Experience", "d": [3, 4, 5], "s": 4, "w": "Builds the shell", "b": "Ladders, saws", "y": ""}, {"t": "Electrician and plumber", "k": "Skill or service", "d": [6], "s": 2, "w": "Licensed work only", "b": "Their license", "y": ""}, {"t": "Insulation, walls, paint", "k": "Experience", "d": [6, 7, 8], "s": 4, "w": "Finishes the inside", "b": "Rollers, paint", "y": ""}, {"t": "Lumber, fixtures, appliances", "k": "Thing", "d": [], "s": 3, "w": "Give, lend or discount", "b": "Delivery", "y": "Before each stage"}, {"t": "Crew lunch", "k": "Experience", "d": [1, 2, 3, 4, 5, 6, 7, 8], "s": 2, "w": "Cooks for the crew", "b": "Ingredients, cooler", "y": ""}, {"t": "Safety lead", "k": "Skill or service", "d": [1, 2, 3, 4, 5, 6, 7, 8], "s": 1, "w": "First aid and tool safety", "b": "First-aid kit", "y": ""}, {"t": "Move-in day", "k": "Experience", "d": [9], "s": 6, "w": "Moves furniture, shares a welcome meal", "b": "Truck, food", "y": ""}], "baby": [{"t": "Room setup", "k": "Experience", "d": [0], "s": 2, "w": "Builds and organizes the nursery", "b": "Tools, gear", "y": ""}, {"t": "Crib, car seat, stroller", "k": "Thing", "d": [], "s": 3, "w": "Lend or give", "b": "Checked for recalls", "y": "Before"}, {"t": "Freezer meals", "k": "Experience", "d": [0], "s": 3, "w": "Cook and freeze", "b": "Containers, labels", "y": ""}, {"t": "Shower", "k": "Experience", "d": [0], "s": 1, "w": "Hosts a gathering", "b": "Space, food, decor", "y": ""}, {"t": "Ride to the hospital", "k": "Skill or service", "d": [1], "s": 2, "w": "Drives at any hour", "b": "A car", "y": ""}, {"t": "Older child or pet care", "k": "Skill or service", "d": [1], "s": 2, "w": "Stays with them", "b": "A bag for the night", "y": ""}, {"t": "Meals, drop-off", "k": "Experience", "d": [2, 4, 6], "s": 1, "w": "Cooks and leaves it at the door", "b": "Ingredients, a cooler", "y": ""}, {"t": "Groceries and diapers", "k": "Skill or service", "d": [3], "s": 1, "w": "Shops and delivers", "b": "A list", "y": ""}, {"t": "Cleaner", "k": "Skill or service", "d": [5], "s": 1, "w": "Cleans the home", "b": "Supplies, or a paid cleaner", "y": ""}, {"t": "Rest shift", "k": "Skill or service", "d": [2, 3, 4, 5, 6, 7, 8], "s": 1, "w": "Holds the baby so a parent can nap", "b": "Nothing", "y": ""}, {"t": "Older child outings", "k": "Experience", "d": [5], "s": 1, "w": "Takes them out", "b": "Snacks", "y": ""}, {"t": "Gentle check-in", "k": "Skill or service", "d": [3, 7], "s": 1, "w": "Phone call or text", "b": "Nothing", "y": ""}], "wed": [{"t": "Venue", "k": "Place", "d": [], "s": 1, "w": "Space for the date and headcount", "b": "Rules, power, rain plan", "y": "First"}, {"t": "Day-of coordinator", "k": "Skill or service", "d": [1], "s": 1, "w": "Runs the schedule and talks to vendors", "b": "Contact sheet", "y": ""}, {"t": "Food and drink", "k": "Experience", "d": [1], "s": 2, "w": "Caterer or shared meal", "b": "Plates, about 1.3 per person", "y": ""}, {"t": "Tables, chairs, tent", "k": "Thing", "d": [0], "s": 3, "w": "Lend or rent", "b": "Pickup and return", "y": ""}, {"t": "Officiant", "k": "Skill or service", "d": [1], "s": 1, "w": "Leads the ceremony", "b": "Script", "y": ""}, {"t": "Photographer", "k": "Skill or service", "d": [1], "s": 2, "w": "Takes photos", "b": "Camera", "y": ""}, {"t": "Music", "k": "Skill or service", "d": [1], "s": 1, "w": "Plays music", "b": "Speakers, playlist", "y": ""}, {"t": "Flowers and decor", "k": "Experience", "d": [0, 1], "s": 3, "w": "Make and set up", "b": "Vases, ribbon", "y": ""}, {"t": "Hair and makeup", "k": "Skill or service", "d": [1], "s": 2, "w": "Gets people ready", "b": "Kit", "y": ""}, {"t": "Cake or dessert", "k": "Thing", "d": [1], "s": 1, "w": "Bakes or buys", "b": "Knife, stand", "y": ""}, {"t": "Shuttle", "k": "Experience", "d": [1], "s": 2, "w": "Drives people between places", "b": "Vehicle", "y": ""}, {"t": "Setup and cleanup crews", "k": "Skill or service", "d": [1, 2], "s": 4, "w": "Set up, then take down", "b": "Gloves, bags", "y": ""}, {"t": "Emergency kit", "k": "Thing", "d": [], "s": 1, "w": "Pins, tape, first aid, snacks", "b": "A box", "y": "Day of"}, {"t": "Water and snacks for the couple", "k": "Skill or service", "d": [1], "s": 1, "w": "Keeps them fed", "b": "Snacks", "y": ""}]};
   var KINDNAME = { care: 'Care after surgery', tiny: 'Tiny home', baby: 'New baby', wed: 'A wedding' };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   var cols = []; for (var i = 0; i < 14; i++) { var d = new Date(Date.UTC(2026, 11, 17 + i, 12)); cols.push(DOW[d.getUTCDay()] + ' ' + MON[d.getUTCMonth()] + ' ' + d.getUTCDate()); }
   var M = { needs: [], peopleAdd: false, peopleSaid: false, n: 0, saved: false, kind: 'care' };
   window.MOCK = M; window.MOCK.IDEAS = IDEAS;
   window.CW = { me: function () { return { known: true, id: 'mock', viewing: false }; }, realMe: function () { return { id: 'mock' }; } };
-  function need(t, k, s, cs) { M.n++; return { id: 'n' + M.n, title: t, kind: k, spots: s, cols: cs, detail: '', postId: '', added: false, taken: {}, mine: {}, people: {}, names: {} }; }
+  function need(t, k, s, cs, x) { x = x || {}; M.n++; return { id: 'n' + M.n, title: t, kind: k, spots: s, cols: cs, detail: x.y || '', what: x.w || '', bring: x.b || '', by: x.y || '', postId: '', added: false, taken: {}, mine: {}, people: {}, names: {} }; }
+  M.colsFor = function (ix, cs) { if (ix.k === 'Thing' || ix.k === 'Place' || !ix.d.length) return cs.slice(); return ix.d.map(function (j) { return cs[Math.min(cs.length - 1, Math.max(0, j - 1))]; }).filter(function (c, i, a) { return a.indexOf(c) === i; }); };
+  M.about = { purpose: 'Paul is having surgery and will need help at home for the first weeks.', welcome: 'Dinner at the door, Short visits after 2pm, Rides', rather: 'No visits before noon, No phone calls, No advice', address: '14 Cedar Lane, side door. Key box code 4471.' };
   function seed(k) {
     M.needs = [];
     if (k === 'items') {
-      M.needs.push(need('Ride home', 'Skill or service', 1, [cols[0]]));
-      M.needs.push(need('Meals, lunch and dinner', 'Experience', 2, cols.slice(0, 7)));
-      M.needs.push(need('Shower seat or bench', 'Thing', 1, cols.slice()));
-      M.needs[1].taken[cols[0]] = 1; M.needs[1].people[cols[0]] = [{ n: 'Sam', p: '' }];
+      var P = [['Ride home', 0], ['Overnight stay', 1], ['Shower seat or bench', 2], ['Daytime company', 6], ['Meals, lunch and dinner', 7], ['Groceries and errands', 8], ['Spare room for a helper', 11]];
+      P.forEach(function (p) { var ix = IDEAS.care[p[1]]; M.needs.push(need(ix.t, ix.k, ix.s, M.colsFor(ix, cols), { w: ix.w, b: ix.b, y: ix.y })); });
+      var N = function (t) { return M.needs.filter(function (n) { return n.title === t; })[0]; };
+      N('Meals, lunch and dinner').taken[cols[0]] = 2; N('Meals, lunch and dinner').people[cols[0]] = [{ n: 'Sol', p: '' }, { n: 'Dana', p: '' }];
+      N('Meals, lunch and dinner').taken[cols[1]] = 1; N('Meals, lunch and dinner').people[cols[1]] = [{ n: 'Lee', p: '' }];
+      N('Shower seat or bench').taken[cols[0]] = 1; N('Shower seat or bench').people[cols[0]] = [{ n: 'Ari', p: '' }];
+      N('Daytime company').taken[cols[1]] = 1; N('Daytime company').people[cols[1]] = [{ n: 'Jo', p: '' }];
+      N('Overnight stay').taken[cols[0]] = 1; N('Overnight stay').people[cols[0]] = [{ n: 'Kim', p: '' }];
     }
   }
-  function sheet() { return JSON.parse(JSON.stringify({ ok: true, host: true, owner: true, set: true, unit: 'day', anchor: '2026-12-17', cols: cols, paused: [], needs: M.needs, peopleAdd: M.peopleAdd, peopleSaid: M.peopleSaid, mayAdd: false, self: { n: 'You', p: '' }, savedSheets: M.saved })); }
+  function sheet() { return JSON.parse(JSON.stringify({ ok: true, host: true, owner: true, set: true, unit: 'day', anchor: '2026-12-17', cols: cols, paused: [], needs: M.needs, peopleAdd: M.peopleAdd, peopleSaid: M.peopleSaid, about: M.about, mayAdd: false, self: { n: 'You', p: '' }, savedSheets: M.saved })); }
   function ok(o) { return Promise.resolve({ json: function () { return Promise.resolve(o); } }); }
   var real = window.fetch;
   window.fetch = function (u, o) {
@@ -136,10 +142,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
       if (b.remove) { M.needs = M.needs.filter(function (x) { return x.id !== b.needId; }); return ok({ ok: true }); }
       var n = M.needs.filter(function (x) { return x.id === b.needId; })[0];
       if (!n) { n = need('', '', 1, []); M.needs.push(n); }
-      n.title = b.title; n.kind = b.kind; n.spots = +b.spots || 1; n.cols = arr(b.cols); n.detail = b.detail || '';
+      n.title = b.title; n.kind = b.kind; n.spots = +b.spots || 1; n.cols = arr(b.cols); n.detail = b.detail || ''; if (b.what != null) n.what = b.what; if (b.bring != null) n.bring = b.bring; if (b.by != null) n.by = b.by;
       return ok({ ok: true, id: n.id });
     }
-    if (a === 'saveEventSheet') { if (b.peopleAdd != null) { M.peopleAdd = b.peopleAdd === '1'; M.peopleSaid = true; } return ok({ ok: true }); }
+    if (a === 'saveEventSheet') { ['purpose', 'welcome', 'rather', 'address'].forEach(function (k) { if (b[k] != null) M.about[k] = b[k]; });
+      if (b.peopleAdd != null) { M.peopleAdd = b.peopleAdd === '1'; M.peopleSaid = true; } return ok({ ok: true }); }
     if (a === 'takeEventSpot' || a === 'giveEventSpot') {
       var q = M.needs.filter(function (x) { return x.id === b.needId; })[0]; if (!q) return ok({ ok: false });
       var on = a === 'takeEventSpot', c = b.col;
@@ -155,14 +162,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 </script>
 <script>
 (function () {
-  var SCREENS = [['empty', 'Empty'], ['saved', 'Empty, with saved sheets'], ['items', 'With items']];
+  var SCREENS = [['empty', 'Empty'], ['saved', 'Empty, with saved sheets'], ['items', 'With items'], ['out', 'Signed out']];
   var cur = 'empty';
   function bar() {
     document.getElementById('mscreens').innerHTML = SCREENS.map(function (s) { return '<button type="button" class="cw-fchip' + (s[0] === cur ? ' on' : '') + '" data-mscreen="' + s[0] + '">' + s[1] + '</button>'; }).join('');
   }
   document.addEventListener('click', function (e) {
     var s = e.target.closest('[data-mscreen]');
-    if (s) { cur = s.getAttribute('data-mscreen'); MOCK.saved = cur === 'saved'; window.__seed(cur === 'items' ? 'items' : 'empty'); window.__resetPage(); bar(); }
+    if (s) { cur = s.getAttribute('data-mscreen'); MOCK.saved = cur === 'saved'; window.__seed(cur === 'items' || cur === 'out' ? 'items' : 'empty'); window.__resetPage(cur === 'out'); bar(); }
   });
   bar();
 })();
@@ -171,12 +178,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 (function () {
   var GS = 'https://cw-api-gate.jessieupp.workers.dev';
   var $ = function (x) { return document.getElementById(x); };
+  var isTh = function (k) { return k === 'Thing' || k === 'Place'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var id = '2zbakhgr';
   var me = '', real = '', tok = '', viewing = false;
   try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
   try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
-  var S = { kind: '', att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
+  var S = { out: false, fk: '', fo: false, arr: {}, aboutEd: false, kind: '', att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
   var W = document.querySelector('.wrap');
   function wait(on) { try { if (window.cwSaved) { cwSaved.mark(W, on); } } catch (e) {} }
   if (id) { var evUrl = '/event/?id=' + encodeURIComponent(id); $('crev').href = evUrl; $('back').href = evUrl; $('back').hidden = false; }
@@ -241,7 +249,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function draw() {
     var a = $('app'), d = S.sheet, h = '';
     if (!id) { a.innerHTML = '<div class="cw-card"><p class="cw-fq">No event chosen</p><p class="cw-fhelp">Add ?id= and the event id to the address.</p></div>'; return; }
-    if (!me) { a.innerHTML = '<div class="cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
+    if (!me || S.out) { a.innerHTML = '<div class="cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
     if (S.err === 'notfound') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">This event was not found</p></div>'; return; }
     if (S.err === 'signin') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">Sign in again to see the sign-up sheet</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
     if (S.err === 'fail') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
@@ -252,7 +260,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (viewing) h += '<div class="cw-status grey" style="margin:8px 0">You are viewing as someone. You can look but not take or give back a spot.</div>';
     if (S.att) { d.host = false; d.owner = false; d.mayAdd = !!d.peopleAdd; h += '<div class="cw-status grey" style="margin:8px 0">This is what attendees see. <button type="button" class="lnk" data-act="attback">Back to the sheet</button></div>'; }
     var done = 0, total = 0, empty = !d.needs.length;
-    d.needs.forEach(function (n) { if (n.kind === 'Thing') { total += n.spots; done += Math.min(n.spots, takenAll(n)); return; } d.cols.forEach(function (c) { if (n.cols.indexOf(c) > -1) { total += n.spots; done += Math.min(n.spots, taken(n, c)); } }); });
+    d.needs.forEach(function (n) { if (isTh(n.kind)) { total += n.spots; done += Math.min(n.spots, takenAll(n)); return; } d.cols.forEach(function (c) { if (n.cols.indexOf(c) > -1) { total += n.spots; done += Math.min(n.spots, taken(n, c)); } }); });
     if (d.host && empty) {
       h += '<p class="cw-fq" style="margin-top:6px">Let people say what they will bring or do for ' + esc(S.title || 'this event') + '.</p>';
       if (MOCK.saved) h += '<p style="margin:10px 0 0"><button type="button" class="lnk" data-act="mine">Start from one of your saved sheets</button></p>';
@@ -263,7 +271,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
         h += '<p class="cw-fq ask">Ideas to start. Tap one to add it.</p><div class="cw-fchips">' + MOCK.IDEAS[S.kind].map(function (x, i) { return '<button type="button" class="cw-fchip" data-act="idea" data-v="' + i + '">' + esc(x.t) + '</button>'; }).join('') + other + '</div><p style="margin:10px 0 0"><button type="button" class="lnk" data-act="kindback">Pick a different kind of event</button></p>';
       }
     }
-    if (d.needs.length) h += '<p class="cw-fq">' + done + ' of ' + total + ' spots filled</p>';
+    if (d.needs.length && !d.host) h += '<p class="cw-fq">' + done + ' of ' + total + ' spots filled</p>';
+    if (d.needs.length && d.host) {
+      var fullN = d.needs.filter(function (n) { return isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (c) { return taken(n, c) >= n.spots; }); }).length, soon = 0;
+      d.needs.forEach(function (n) { if (!isTh(n.kind)) d.cols.slice(0, 3).forEach(function (c) { if (n.cols.indexOf(c) > -1) soon += Math.max(0, n.spots - taken(n, c)); }); });
+      h += '<div class="stats" style="margin-top:10px"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open spots in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div><div class="row" style="margin:0 0 8px"><button type="button" class="cw-btn ghost sm" data-act="askagain">Ask again</button></div>';
+    }
     if (d.host && !empty) h += '<div class="row" style="margin:8px 0"><button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : (d.set ? 'Change dates' : 'Set up')) + '</button>' + (d.cols.length ? '<button type="button" class="cw-btn ghost sm" data-act="meals">Meal plans</button>' : '') + '</div>';
     var said = d.peopleAdd ? '1' : (S.said === '0' || d.peopleSaid ? '0' : '');
     if (d.host && !empty) h += '<p class="cw-fq ask">Can attendees add their own ideas?</p><div class="cw-fchips">' + chip(said === '1' ? 'on' : '', 'people', '1', 'Yes') + chip(said === '0' ? 'on' : '', 'people', '0', 'No') + '</div>';
@@ -274,7 +287,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (d.host && S.meal && d.cols.length) h += mealCard(d);
     if (!d.needs.length && !d.host) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
     if (d.owner === false && d.needs.length && !viewing) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
+    if (d.needs.length) h += aboutCard(d);
     if (d.cols.length && d.needs.length) h += dayCard(d, canAdd);
+    if (d.host && d.needs.length) h += calCard(d) + checkCard(d);
     if (d.host && d.needs.length) h += '<div class="cw-card"><p class="share"><b>Share this sheet:</b> ' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="copy">Copy the address</button><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
     a.innerHTML = h;
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
@@ -285,7 +300,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (!n) return;
     if (!title) { var q = $('rn'); if (q) q.focus(); return; }
     S.ren = ''; S.msg = '';
-    var kind = S.ed.kind || n.kind, detail = timed(kind) ? timeText(S.ed) || S.ed.other : (kind === 'Thing' ? S.ed.other : n.detail);
+    var kind = S.ed.kind || n.kind, detail = timed(kind) ? timeText(S.ed) || S.ed.other : (isTh(kind) ? S.ed.other : n.detail);
     if (title === n.title && kind === n.kind && detail === (n.detail || '')) { draw(); return; }
     var was = { title: n.title, kind: n.kind, detail: n.detail }, undo = function () { n.title = was.title; n.kind = was.kind; n.detail = was.detail; }; n.title = title; n.kind = kind; n.detail = detail; draw(); wait(true);
     send('saveEventNeed', { needId: n.id, title: title, kind: n.kind, spots: n.spots, cols: n.cols, detail: n.detail, postId: n.postId }).then(function (j) {
@@ -307,14 +322,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     return (hr % 12 || 12) + ':' + p[1] + (hr < 12 ? ' AM' : ' PM');
   }
   function timed(k) { return k === 'Skill or service' || k === 'Experience'; }
-  function kindChips(kind, act) { return '<div class="cw-fchips">' + chip(kind === 'Thing' ? 'on' : '', act, 'Thing', 'Thing') + chip(kind === 'Skill or service' ? 'on' : '', act, 'Skill or service', 'Person or skill') + chip(kind === 'Experience' ? 'on' : '', act, 'Experience', 'Experience') + '</div>'; }
+  function kindChips(kind, act) { return '<div class="cw-fchips">' + chip(kind === 'Thing' ? 'on' : '', act, 'Thing', 'Thing') + chip(kind === 'Skill or service' ? 'on' : '', act, 'Skill or service', 'Person or skill') + chip(kind === 'Experience' ? 'on' : '', act, 'Experience', 'Experience') + chip(kind === 'Place' ? 'on' : '', act, 'Place', 'Place') + '</div>'; }
   function timeAsk(x, act) {
     return '<p class="cw-fq" style="margin-top:10px">Time (optional)</p><div class="cw-fchips whens">' + WHEN.map(function (w) { return chip(x.when === w ? 'on' : '', act, w, w); }).join('') + '</div>' +
       '<p class="cw-fhelp" style="margin:4px 0">or a specific time</p><input class="fld clock" type="time" aria-label="Specific time" value="' + esc(x.clock) + '" style="max-width:160px">';
   }
   function addBody(d) {
     var x = S.add, cancel = '<button type="button" class="cw-btn ghost sm" data-act="cancel">Cancel</button>';
-    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (x.kind === 'Thing' ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + (x.from === 'card' ? '<div class="row" style="margin-top:12px">' + cancel + '</div>' : '');
+    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (isTh(x.kind) ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + (x.from === 'card' ? '<div class="row" style="margin-top:12px">' + cancel + '</div>' : '');
     return '<p class="cw-fq">How many people for each time?</p><input class="fld" id="sp" type="number" min="1" max="50" value="' + esc(x.spots) + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">Which times?</p><div class="cw-fchips">' + chip(x.cols.length === d.cols.length ? 'on' : '', 'allcols', '1', 'All') + d.cols.map(function (c) { return chip(x.cols.indexOf(c) > -1 ? 'on' : '', 'pcol', c, c); }).join('') + '</div>' +
       timeAsk(x, 'awhen') +
@@ -322,8 +337,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function startAdd(from) { S.add = { from: from, step: 1, kind: '', text: '', spots: 1, cols: from === 'else' ? [S.day] : [], when: '', clock: '' }; S.msg = ''; }
   function addSave() {
-    var x = S.add, d = S.sheet, title = x.text.trim(), thing = x.kind === 'Thing', cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
-    var body = { title: title, kind: x.kind, spots: x.kind === 'Thing' ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: x.kind === 'Thing' ? '' : timeText(x) };
+    var x = S.add, d = S.sheet, title = x.text.trim(), thing = isTh(x.kind), cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
+    var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: isTh(x.kind) ? '' : timeText(x) };
     var day = thing ? openCol(d, cols) : S.day, take = x.from === 'else' && !d.host && cols.indexOf(day) > -1;
     S.view = (thing || S.view === 'help') ? 'help' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
     var tmp = { id: 'tmp', temp: true, title: title, kind: body.kind, spots: body.spots, cols: cols, detail: body.detail, taken: {}, mine: {} };
@@ -345,9 +360,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     }).join('') + '</div>';
   }
   document.addEventListener('error', function (e) { var el = e.target; if (el && el.tagName === 'IMG' && el.parentNode && el.parentNode.className === 'face') el.parentNode.removeChild(el); }, true);
-  var KINDS = [['Skill or service', 'Skill or service'], ['Thing', 'Thing'], ['Experience', 'Experience']];
-  var KIC = { 'Skill or service': '<path d="M7 10h3v-3l-3.5-3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8l3.5 3.5"/>', 'Thing': '<path d="M12 3l8 4.5v9l-8 4.5l-8-4.5v-9l8-4.5"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12l-8-4.5"/>', 'Experience': '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m-7 12a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6"/>' };
-  var ADDWORD = { 'Skill or service': 'Share a skill/service', 'Thing': 'Share a thing', 'Experience': 'Share an experience' };
+  var KINDS = [['Skill or service', 'Skill or service'], ['Thing', 'Thing'], ['Experience', 'Experience'], ['Place', 'Place']];
+  var KIC = { 'Skill or service': '<path d="M7 10h3v-3l-3.5-3.5a6 6 0 0 1 8 8l6 6a2 2 0 0 1-3 3l-6-6a6 6 0 0 1-8-8l3.5 3.5"/>', 'Thing': '<path d="M12 3l8 4.5v9l-8 4.5l-8-4.5v-9l8-4.5"/><path d="M12 12l8-4.5"/><path d="M12 12v9"/><path d="M12 12l-8-4.5"/>', 'Place': '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>', 'Experience': '<path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2m-7 12a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6"/>' };
+  var ADDWORD = { 'Skill or service': 'Share a skill/service', 'Thing': 'Share a thing', 'Experience': 'Share an experience', 'Place': 'Share a place' };
   function addMenu(canAdd) {
     if (!canAdd || viewing) return '';
     var rows = KINDS.map(function (k) { return '<button type="button" class="amrow" data-act="addkind" data-v="' + esc(k[0]) + '"><span style="display:inline-flex;flex:none;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KIC[k[0]] + '</svg></span>' + ADDWORD[k[0]] + '</button>'; }).join('');
@@ -355,7 +370,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function itemRow(d, n, c, things, dayName) {
       var rk = n.id + '|' + (c || ''), mineCol = things ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
-      var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, c), full = t >= n.spots, word = n.kind === 'Thing' ? "I'll bring this" : "I'll do this";
+      var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, c), full = t >= n.spots, word = n.kind === 'Thing' ? "I'll bring this" : (n.kind === 'Place' ? "I'll offer this" : "I'll do this");
       var label = pz ? 'Paused' : (mine ? "You're in" : (full ? 'Full' : word));
       if (mine) S.mineAny = true;
       var own = !n.temp && (d.host || (d.mayAdd && n.added)), ren = own && !viewing && S.ren === n.id, who = (n.people && n.people[sc]) || [], names = (n.names && n.names[sc]) || [];
@@ -370,8 +385,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
         '<button type="button" class="cw-btn ' + (mine ? 'solid' : 'ghost') + ' sm"' + (pz || (full && !mine) || viewing ? ' disabled' : '') + ' data-act="slot" data-n="' + esc(n.id) + '" data-c="' + esc(sc) + '">' + label + '</button>' +
         (own ? '<button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' : '') +
         (own && !viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (things ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (things ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') +
-        (n.detail ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
+        (n.what ? '<p class="meta">' + esc(n.what) + '</p>' : '') + (n.bring ? '<p class="meta"><b>Bring:</b> ' + esc(n.bring) + '</p>' : '') + (n.by ? '<p class="meta"><b>Needed by:</b> ' + esc(n.by) + '</p>' : '') + (n.detail && n.detail !== n.by ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
         (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : '')) + '</div>';
+  }
+  function passF(d, n, c) {
+    if (S.fk && n.kind !== S.fk) return false;
+    if (S.fo) { if (isTh(n.kind)) { if (takenAll(n) >= n.spots) return false; } else if (taken(n, c) >= n.spots || d.paused.indexOf(c) > -1) return false; }
+    return true;
+  }
+  function filterBar(d) {
+    var present = KINDS.filter(function (k) { return d.needs.some(function (n) { return n.kind === k[0]; }); });
+    if (present.length < 2 && !S.fo) return '';
+    return '<div class="cw-fchips" style="margin:8px 0 0">' + chip(S.fk ? '' : 'on', 'fk', '', 'All') + present.map(function (k) { return chip(S.fk === k[0] ? 'on' : '', 'fk', k[0], k[1]); }).join('') + chip(S.fo ? 'on' : '', 'fo', '1', 'Open only') + '</div>';
   }
   function dayCard(d, canAdd) {
     if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
@@ -381,22 +406,51 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     h = '<div class="cw-card"><div class="row views" style="align-items:flex-start"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
       (help ? '' : '<div class="cw-fchips days">' + d.cols.map(function (x) { return chip(x === c ? 'on' : '', 'day', x, short(x)); }).join('') + '</div>');
     if (S.add && S.add.from === 'else' && !help && !(d.paused.indexOf(c) > -1)) h += '<div class="addbox">' + (S.add.step === 2 ? '<p class="cw-fq" style="font-size:18px">' + esc(S.add.text.trim()) + '</p>' : '') + addBody(d) + '</div>';
+    h += filterBar(d);
     S.mineAny = false;
     if (!help) {
-      d.needs.forEach(function (n) { if (n.kind !== 'Thing' && n.cols.indexOf(c) > -1) h += itemRow(d, n, c, false, ''); });
+      d.needs.forEach(function (n) { if (!isTh(n.kind) && n.kind !== 'Place' && n.cols.indexOf(c) > -1 && passF(d, n, c)) h += itemRow(d, n, c, false, ''); });
     } else {
       KINDS.forEach(function (k) {
-        var list = d.needs.filter(function (n) { return n.kind === k[0] || (k[0] === 'Skill or service' && n.kind !== 'Thing' && n.kind !== 'Experience'); });
+        var list = d.needs.filter(function (n) { return n.kind === k[0] || (k[0] === 'Skill or service' && !isTh(n.kind) && n.kind !== 'Experience' && n.kind !== 'Place'); }).filter(function (n) { return isTh(n.kind) ? passF(d, n, '') : n.cols.some(function (cc) { return passF(d, n, cc); }); });
         if (!list.length) return;
         h += '<p class="cw-fq" style="margin:14px 0 0">' + esc(k[1]) + '</p>';
         list.forEach(function (n) {
-          if (n.kind === 'Thing') { h += itemRow(d, n, '', true, ''); return; }
-          n.cols.forEach(function (cc) { h += itemRow(d, n, cc, false, cc); });
+          if (isTh(n.kind)) { h += itemRow(d, n, '', true, ''); return; }
+          n.cols.forEach(function (cc) { if (passF(d, n, cc)) h += itemRow(d, n, cc, false, cc); });
         });
       });
     }
     if (S.mineAny) h += '<p class="cw-fhelp" style="margin:10px 0 0">Tap a spot again to give it back. It opens for someone else.</p>';
     return h + '</div>';
+  }
+  function aboutCard(d) {
+    var A = d.about || {}, list = function (t) { return String(t || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
+    if (d.host && S.aboutEd) return '<div class="cw-card"><h3 style="margin:0 0 8px">About this sheet</h3><p class="cw-fq">Why is help needed?</p><input class="fld" id="ap" maxlength="160" value="' + esc(A.purpose) + '">' +
+      '<p class="cw-fq ask">What do you welcome?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="aw" maxlength="160" value="' + esc(A.welcome) + '">' +
+      '<p class="cw-fq ask">What would you rather not have?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="ar" maxlength="160" value="' + esc(A.rather) + '">' +
+      '<p class="cw-fq ask">Private details</p><p class="cw-fhelp">Shown only after someone takes a spot.</p><input class="fld" id="ad" maxlength="160" value="' + esc(A.address) + '">' +
+      '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="aboutsave">Save</button><button type="button" class="lnk" data-act="aboutcancel">Cancel</button></div></div>';
+    var held = d.needs.some(function (n) { return Object.keys(n.mine || {}).length; });
+    var box = function (t, items) { return items.length ? '<div class="box"><p class="cw-fq">' + t + '</p><p>' + items.map(esc).join(', ') + '</p></div>' : ''; };
+    var h = '<div class="cw-card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">About this sheet</h3>' + (d.host && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="aboutedit">Edit</button>' : '') + '</div>';
+    if (A.purpose) h += '<p class="cw-fhelp" style="margin:8px 0 12px;font-size:15px">' + esc(A.purpose) + '</p>';
+    h += '<div class="grid2">' + box('Welcome', list(A.welcome)) + box('Rather not', list(A.rather)) + '</div>';
+    h += '<div class="priv" style="margin:12px 0 0"><p class="cw-fq" style="margin:0 0 4px">Private details</p><p class="cw-fhelp" style="margin:0">' + (d.host || held ? esc(A.address) + (d.host ? ' Attendees see this only after they take a spot.' : '') : 'The address and door details show after you take a spot.') + '</p></div></div>';
+    return h;
+  }
+  function calCard(d) {
+    var rows = d.needs.filter(function (n) { return !isTh(n.kind); }); if (!rows.length) return '';
+    return '<div class="cw-card"><h3 style="margin:0 0 8px">Calendar</h3><div class="cal"><table><tr><th>Item</th>' + d.cols.map(function (c) { return '<th>' + esc(short(c)) + '</th>'; }).join('') + '</tr>' +
+      rows.map(function (n) { return '<tr><td>' + esc(n.title) + '</td>' + d.cols.map(function (c) { if (n.cols.indexOf(c) < 0) return '<td></td>'; if (d.paused.indexOf(c) > -1) return '<td class="x">-</td>'; var t = taken(n, c); return '<td class="' + (t >= n.spots ? 'f' : (t > 0 ? 'p' : 'o')) + '">' + t + '/' + n.spots + '</td>'; }).join('') + '</tr>'; }).join('') +
+      '</table></div><p class="cw-fhelp" style="margin:8px 0 0">Green is full. White is partly filled. Blue is empty.</p></div>';
+  }
+  function checkCard(d) {
+    var rows = d.needs.filter(function (n) { return isTh(n.kind); }); if (!rows.length) return '';
+    return '<div class="cw-card"><h3 style="margin:0 0 8px">Checklist</h3>' + rows.map(function (n) {
+      var t = takenAll(n), st = t >= n.spots ? 'All spots taken' : (t ? t + ' of ' + n.spots + ' taken' : 'Open');
+      return '<div class="item"><span class="nm">' + esc(n.title) + '</span><span class="cw-fhelp" style="margin:0">' + esc(n.kind) + '</span><span class="cw-fhelp" style="margin:0">' + st + '</span>' + (t ? chip(S.arr[n.id] ? 'on' : '', 'arrive', n.id, 'Arrived') : '') + '</div>';
+    }).join('') + '</div>';
   }
   function showMine(n, c, on) {
     n.mine = n.mine || {}; n.taken = n.taken || {};
@@ -434,7 +488,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     var d = S.sheet, m = S.meal; if (!d || !m || !m.days.length) return;
     var days = d.cols.filter(function (c) { return m.days.indexOf(c) > -1; }), jobs = [];
     days.forEach(function (c) { MEALS.forEach(function (t) {
-      var have = d.needs.some(function (n) { return n.kind === 'Thing' && String(n.title).trim().toLowerCase() === t.toLowerCase() && n.cols.length === 1 && n.cols[0] === c; });
+      var have = d.needs.some(function (n) { return isTh(n.kind) && String(n.title).trim().toLowerCase() === t.toLowerCase() && n.cols.length === 1 && n.cols[0] === c; });
       if (!have) jobs.push({ title: t, kind: 'Thing', spots: 1, cols: [c], detail: '' });
     }); });
     S.meal = null; S.view = 'day'; if (days.length) S.day = days[0];
@@ -452,7 +506,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), d = S.sheet;
-    if (a === 'idea') { var ix = MOCK.IDEAS[S.kind][+v], thing = ix.k === 'Thing', cs = thing || !ix.d.length ? d.cols.slice() : ix.d.map(function (j) { return d.cols[Math.min(d.cols.length - 1, Math.max(0, j - 1))]; }).filter(function (c, i2, ar) { return ar.indexOf(c) === i2; }); S.view = ''; S.msg = ''; wait(true); send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: cs, detail: '' }).then(function (j) { S.msg = j && j.ok ? 'Added to the sheet.' : 'That did not save. Try again.'; return load(true); }); return; }
+    if (a === 'idea') { var ix = MOCK.IDEAS[S.kind][+v], thing = isTh(ix.k), cs = MOCK.colsFor(ix, d.cols); S.view = ''; S.msg = ''; wait(true); send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: cs, detail: ix.y, what: ix.w, bring: ix.b, by: ix.y }).then(function (j) { S.msg = j && j.ok ? 'Added to the sheet.' : 'That did not save. Try again.'; return load(true); }); return; }
+    if (a === 'fk') { S.fk = v; draw(); return; }
+    if (a === 'fo') { S.fo = !S.fo; draw(); return; }
+    if (a === 'arrive') { S.arr[v] = !S.arr[v]; draw(); return; }
+    if (a === 'askagain') { S.msg = 'In the real page this reminds the people who have not filled their spots.'; draw(); return; }
+    if (a === 'aboutedit') { S.aboutEd = true; draw(); return; }
+    if (a === 'aboutcancel') { S.aboutEd = false; draw(); return; }
+    if (a === 'aboutsave') { var ab = { purpose: $('ap').value, welcome: $('aw').value, rather: $('ar').value, address: $('ad').value }; S.aboutEd = false; wait(true); send('saveEventSheet', ab).then(function () { S.msg = 'Saved.'; return load(true); }); return; }
     if (a === 'kindpick') { S.kind = v; draw(); return; }
     if (a === 'kindback') { S.kind = ''; draw(); return; }
     if (a === 'addmine') { if (S.add) { S.add = null; } else { startAdd('card'); } draw(); var fa2 = $('at'); if (fa2) fa2.focus(); return; }
@@ -474,7 +535,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'view') { S.view = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'day') { S.day = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'akind') { S.add.kind = v; draw(); var at = $('at'); if (at) at.focus(); return; }
-    if (a === 'addnext') { if (!S.add.text.trim()) { var q = $('at'); if (q) q.focus(); return; } if (S.add.kind === 'Thing') { addSave(); return; } S.add.step = 2; draw(); return; }
+    if (a === 'addnext') { if (!S.add.text.trim()) { var q = $('at'); if (q) q.focus(); return; } if (isTh(S.add.kind)) { addSave(); return; } S.add.step = 2; draw(); return; }
     if (a === 'awhen') { S.add.when = S.add.when === v ? '' : v; S.add.clock = ''; draw(); return; }
     if (a === 'ekind') { S.ed.kind = v; draw(); return; }
     if (a === 'ewhen') { S.ed.when = S.ed.when === v ? '' : v; S.ed.clock = ''; S.ed.other = ''; draw(); return; }
@@ -538,7 +599,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key !== 'Enter' || e.target.id !== 'at') return; e.preventDefault(); var b = e.target.parentNode.querySelector('button'); if (b && !b.hasAttribute('data-sc-hid')) b.click(); });
-  window.__resetPage = function () { S.add = null; S.view = ''; S.msg = ''; S.att = false; S.kind = ''; S.menu = false; S.setup = false; S.meal = null; S.said = ''; MOCK.peopleAdd = false; MOCK.peopleSaid = false; load(true); };
+  window.__resetPage = function (out) { S.out = !!out; S.fk = ''; S.fo = false; S.arr = {}; S.aboutEd = false; S.add = null; S.view = ''; S.msg = ''; S.att = false; S.kind = ''; S.menu = false; S.setup = false; S.meal = null; S.said = ''; MOCK.peopleAdd = false; MOCK.peopleSaid = false; load(true); };
   if (me) load(); else draw();
 })();
 </script>
