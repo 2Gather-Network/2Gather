@@ -4528,6 +4528,8 @@
             var rb=document.createElement('button'); rb.type='button'; rb.className='v2-qe-btn v2-sk-resume'; rb.textContent='Add skills from your resume';
             rb.addEventListener('click',function(e){ e.stopPropagation(); openIe(sec,'skills','',undefined,undefined,true,{resume:1}); });
             sp.parentNode.insertBefore(rb,sp.nextSibling);
+            var pnS=sec.querySelector('.v2-secpen'), adS=sec.querySelector('.v2-qe-add');
+            [pnS,adS].forEach(function(x){ if(!x) return; x.addEventListener('click',function(e){ e.preventDefault(); e.stopImmediatePropagation(); openIe(sec,'skills','',undefined,undefined,true,{}); },true); });
           }); }catch(x){}
           card.querySelectorAll('.pv-section').forEach(function(sec){
             var lb=sec.querySelector('.pv-section-label'); var slug=lb&&IE[String(lb.textContent||'').trim()]; if(!slug) return;
@@ -4736,6 +4738,12 @@
 .v2card .v2-expr .v2-exprline{flex-wrap:wrap;column-gap:4px;}
 .v2card .v2-expr .v2-exprline>.pv-section-label{font-size:13.5px !important;font-weight:700 !important;line-height:1.45;margin:0 !important;}
 .v2card .v2-expr .v2-exprline>.pv-section-label::after{content:":";}
+.v2card .v2-expr .v2-exprline{display:block !important;}
+.v2card .v2-expr .v2-exprline>.pv-section-label{display:inline !important;margin-right:4px !important;}
+.v2card .v2-expr .v2-exprline>.v2-exprtext{display:inline !important;}
+.v2card .v2-expr .v2-exprline>.v2-pen{display:inline-flex !important;vertical-align:middle;}
+@media(max-width:520px){#pv-share-icon{padding:0 10px !important;font-size:12px !important;gap:4px !important;}#pv-share #cw-vt{margin:4px 0 4px 0 !important;min-width:0;}#pv-share #cw-vt button{font-size:12px !important;padding:0 9px !important;white-space:nowrap;}.v2card .v2-ra{column-gap:6px !important;}}
+
 .v2card .v2-caretext.v2-mycares{margin-top:2.9em;}
 .v2card .pv-wt-line .v2-caretext,.v2card .pv-wt-line .v2-caretext .v2-morelink{font-size:inherit;line-height:inherit;}
 .v2card .v2-wk .v2-caretext.v2-mycares{margin-top:0;}
