@@ -680,6 +680,9 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-q { display:block; margin:16px 0 6px; }
 #post-modal .efb-box .field > .efb-q:first-child, #post-modal .efb-box .field > .field-label:first-child { margin-top:0; }
 #post-modal .efb-follow { border-left:3px solid #C9DFF3; padding:0 0 2px 14px; margin:8px 0 0 4px; }
+#post-modal #efb-life-box.on { border:1.5px solid #DDE4EE; border-radius:14px; padding:16px; margin:0 0 14px; }
+#post-modal #efb-life-box.on .efb-follow { border-left:0; padding-left:0; margin-left:0; }
+#post-modal .cw-q, #post-modal label.cw-q, #post-modal .efb-q { font-family:inherit !important; font-size:16px !important; font-weight:700 !important; color:#1A2E42 !important; line-height:1.4 !important; letter-spacing:0 !important; text-transform:none !important; }
 #post-modal #efb-grp-slot:empty, #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display: none"]), #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display:none"]) { display:none; }
 #post-modal .efb-hide, #post-modal #vm-boxes, #post-modal #more-options-btn, #post-modal #more-options-intro { display:none !important; }
 #post-modal #more-options-section { display:block !important; }
@@ -1521,6 +1524,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           <p id="gjr-note" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:4px 0 0;line-height:1.5;">A group that lets anyone with its group password join shows the group password to everyone who RSVPs, with no approval. Anyone who copies it keeps it, so reset the group's password if you need to.</p>
         </div>
     </div>
+    <div id="efb-life-box">
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
         <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event?</label>
@@ -1550,6 +1554,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           <button type="button" class="format-chip" id="life-priv-no" onclick="lifePrivPick(false)">No</button>
         </div>
       </div>
+    </div>
     </div>
     <div class="field">
       
@@ -11416,6 +11421,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     root.querySelectorAll("[data-one-cb] .pill").forEach(function (p) { tog(p, "on", !!($(p.getAttribute("data-cb")) || {}).checked); });
     root.querySelectorAll("[data-pick] .pill").forEach(function (p) { tog(p, "on", p.hasAttribute("data-other") ? (!!extra.lifeOtherOn || _otherKind(extra.lifeKind)) : extra[p.parentElement.getAttribute("data-pick")] === p.textContent); });
     root.querySelectorAll("[data-ui-show]").forEach(function (e) { disp(e, uiState(e.getAttribute("data-ui-show"))); });
+    var _lb = $("efb-life-box"); if (_lb) tog(_lb, "on", uiState("life"));
 
     var tbd = !!($("f-date-tbd") || {}).checked, rec = !!($("f-recurring") || {}).checked;
     disp(root.querySelector(".efb-tbd-note"), tbd);
