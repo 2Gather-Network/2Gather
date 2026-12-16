@@ -93,7 +93,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cw-fq.ask{margin-top:22px;}
 .share{font-size:14px;color:var(--soft);margin:0;word-break:break-all;}.share b{color:var(--ink);}
 .mockbar{background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px;color:var(--soft);}.mockbar b{color:var(--ink);}.mockbar .cw-fchips{margin:8px 0 0;}
-.cal td.o{background:#E8F2F9;}.priv{border-color:#C9DFF3;}.stat{background:#E8F2F9;}.stat span{font-size:13.5px;color:var(--soft);}.box{border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;}.box .cw-fq{margin:0 0 6px;}.box p{margin:0;font-size:14px;}.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
+.cal td.o{background:#E8F2F9;}.priv{border-color:#C9DFF3;}.stat{background:#E8F2F9;}.stat span{font-size:13.5px;color:var(--soft);}.box{border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;}.box .cw-fq{margin:0 0 6px;}.box p{margin:0;font-size:14px;}.stats{display:flex !important;gap:8px;flex-wrap:wrap;margin:8px 0 !important;}.stat{padding:5px 10px;border-radius:10px;font-size:12.5px;}.stat b{display:inline !important;font-size:13.5px !important;margin-right:4px;}.stat span{font-size:12.5px;}.jump{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;align-items:center;}.jump .cw-btn{height:32px;font-size:13.5px;border-radius:16px;padding:0 14px;}.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
 </style>
 </head>
 <body>
@@ -264,7 +264,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (d.host && empty) {
       h += '<p class="cw-fq" style="margin-top:6px">Let people say what they will bring or do for ' + esc(S.title || 'this event') + '.</p>';
       if (MOCK.saved) h += '<p style="margin:10px 0 0"><button type="button" class="lnk" data-act="mine">Start from one of your saved sheets</button></p>';
-      var KL = { care: 'Care after surgery', tiny: 'Build something', baby: 'New baby', wed: 'Put on an event' }, other = '<button type="button" class="cw-fchip other' + (S.add ? ' on' : '') + '" data-act="addmine"' + (S.add ? ' style="color:#fff"' : '') + '>+ Add my own</button>';
+      var KL = { care: 'Care after surgery', tiny: 'Build something', baby: 'New baby' }, other = '<button type="button" class="cw-fchip other' + (S.add ? ' on' : '') + '" data-act="addmine"' + (S.add ? ' style="color:#fff"' : '') + '>+ Add my own</button>';
       if (!S.kind) {
         h += '<p class="cw-fq ask">What kind of event is it?</p><div class="cw-fchips">' + Object.keys(KL).map(function (k) { return chip('', 'kindpick', k, KL[k]); }).join('') + other + '</div>';
       } else {
@@ -275,7 +275,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (d.needs.length && d.host) {
       var fullN = d.needs.filter(function (n) { return isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (c) { return taken(n, c) >= n.spots; }); }).length, soon = 0;
       d.needs.forEach(function (n) { if (!isTh(n.kind)) d.cols.slice(0, 3).forEach(function (c) { if (n.cols.indexOf(c) > -1) soon += Math.max(0, n.spots - taken(n, c)); }); });
-      h += '<div class="stats" style="margin-top:10px"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open spots in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div><div class="row" style="margin:0 0 8px"><button type="button" class="cw-btn ghost sm" data-act="askagain">Ask again</button></div>';
+      h += '<div class="stats" style="margin-top:10px"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div><div class="jump"><span style="font-size:13.5px;font-weight:700;color:var(--ink)">Go to</span><button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-items">Items</button><button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-about">About</button>' + (d.needs.some(function (n) { return !isTh(n.kind); }) ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-cal">Calendar</button>' : '') + (d.needs.some(function (n) { return isTh(n.kind); }) ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-check">Checklist</button>' : '') + '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-share">Share</button><button type="button" class="cw-btn ghost" data-act="askagain">Ask again</button></div>';
     }
     if (d.host && !empty) h += '<div class="row" style="margin:8px 0"><button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : (d.set ? 'Change dates' : 'Set up')) + '</button>' + (d.cols.length ? '<button type="button" class="cw-btn ghost sm" data-act="meals">Meal plans</button>' : '') + '</div>';
     var said = d.peopleAdd ? '1' : (S.said === '0' || d.peopleSaid ? '0' : '');
@@ -287,10 +287,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (d.host && S.meal && d.cols.length) h += mealCard(d);
     if (!d.needs.length && !d.host) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
     if (d.owner === false && d.needs.length && !viewing) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
-    if (d.needs.length) h += aboutCard(d);
-    if (d.cols.length && d.needs.length) h += dayCard(d, canAdd);
-    if (d.host && d.needs.length) h += calCard(d) + checkCard(d);
-    if (d.host && d.needs.length) h += '<div class="cw-card"><p class="share"><b>Share this sheet:</b> ' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="copy">Copy the address</button><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
+    var sec = function (n, x) { return x ? '<div id="sec-' + n + '" style="scroll-margin-top:12px">' + x + '</div>' : ''; };
+    if (d.needs.length) h += sec('about', aboutCard(d));
+    if (d.cols.length && d.needs.length) h += sec('items', dayCard(d, canAdd));
+    if (d.host && d.needs.length) h += sec('cal', calCard(d)) + sec('check', checkCard(d));
+    if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="cw-card"><p class="share"><b>Share this sheet:</b> ' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="copy">Copy the address</button><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
     a.innerHTML = h;
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
     var rn = $('rn'); if (rn && S.renfocus) { S.renfocus = false; rn.focus(); rn.setSelectionRange(rn.value.length, rn.value.length); }
@@ -507,6 +508,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), d = S.sheet;
     if (a === 'idea') { var ix = MOCK.IDEAS[S.kind][+v], thing = isTh(ix.k), cs = MOCK.colsFor(ix, d.cols); S.view = ''; S.msg = ''; wait(true); send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: cs, detail: ix.y, what: ix.w, bring: ix.b, by: ix.y }).then(function (j) { S.msg = j && j.ok ? 'Added to the sheet.' : 'That did not save. Try again.'; return load(true); }); return; }
+    if (a === 'jump') { var jt = $(v); if (jt) jt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     if (a === 'fk') { S.fk = v; draw(); return; }
     if (a === 'fo') { S.fo = !S.fo; draw(); return; }
     if (a === 'arrive') { S.arr[v] = !S.arr[v]; draw(); return; }
