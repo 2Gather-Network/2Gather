@@ -1296,6 +1296,53 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     </section>
+    <section class="efb-box" id="s-reg">
+      <div class="efb-bh"><h2 id="s-reg-h">How do people register?</h2> <button type="button" class="efb-i" data-help="i-reg" aria-label="What does this mean?"><span>i</span></button></div>
+      <p class="field-help efb-help" id="i-reg" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Choose whether people sign up on this Appear page or on a registration link of your own.</p>
+    <div class="field" id="registration-field">
+      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Event registration</label>
+      <p class="field-help efb-help" style="font-size:12px;color:var(--muted);margin:0 0 8px;" id="int-hint">People can register from the event page.</p>
+      <div class="efb-chips">
+        <button type="button" class="format-chip" id="int-optional" onclick="_pickReg('optional')" style="flex:1;">Optional</button>
+        <button type="button" class="format-chip" id="int-required" onclick="_pickReg('required')" style="flex:1;">Required</button>
+        <button type="button" class="format-chip selected" id="int-off" onclick="_pickReg('off')" style="flex:1;">Off</button>
+      </div>
+      <div id="reg-how" class="efb-follow" style="display:none;margin-top:12px;">
+        <p class="cw-q field-help" style="font-size:13px;color:var(--dark);font-weight:600;margin:0 0 8px;">Do you already have a registration link?</p>
+        <div class="pills"><span class="pill" data-mirror="reg-own">Yes</span><span class="pill" data-mirror="reg-here">No</span></div>
+        <div class="efb-hide" style="display:flex;gap:8px;">
+          <button type="button" class="format-chip" id="reg-own" onclick="setRegHow('own')" style="flex:1;">Yes, I have a link</button>
+          <button type="button" class="format-chip" id="reg-here" onclick="setRegHow('here')" style="flex:1;">No, register people here</button>
+        </div>
+        <div class="field" id="field-paymentlink" style="display:none;margin:12px 0 0;">
+          <label class="field-label efb-sr">Registration link <span id="payment-required-label" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);"></span></label>
+          <input class="input" id="f-paymentlink" type="url" placeholder="Registration link. https://..." aria-label="Registration link">
+          <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">People press Register on your event and go here. Also where they pay, if there is a cost.</p>
+        </div>
+        <p id="reg-here-said" role="status" style="display:none;background:#E7F5EA;color:#1A5A2C;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;margin:12px 0 0;">Registration is turned on. People register from the event page. See who registered in My events.</p>
+      
+    <div class="field" id="efb-regmail">
+        <label class="cw-q field-label efb-q">Email hosts when someone registers?</label>
+        <div class="pills efb-yn" data-radio="regmail-yn" data-yes="yes" data-no="no"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+        <div class="efb-hide" style="display:flex;gap:20px;margin:0 0 8px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="yes" checked style="width:16px;height:16px;accent-color:var(--primary);"> Yes</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="no" style="width:16px;height:16px;accent-color:var(--primary);"> No</label>
+        </div>
+      </div>
+      </div>
+    <div class="field" id="field-host-note" style="display:none;">
+      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Leave updated note for people who register <button type="button" class="efb-i" data-help="i-upd" aria-label="What does this mean?"><span>i</span></button></label>
+      <p class="field-help efb-help" id="i-upd" style="font-size:12px;color:var(--muted);margin:0 0 8px;">A note that stays on the event for people who register. Helpful for quick event updates.</p>
+      <div class="pills"><span class="pill" data-mirror="hn-on">Yes</span><span class="pill" data-mirror="hn-off">No</span></div>
+      <div class="efb-hide" style="display:flex;gap:8px;">
+        <button type="button" class="format-chip selected" id="hn-off" onclick="_hnSet(false)" style="min-width:52px;">Off</button>
+        <button type="button" class="format-chip" id="hn-on" onclick="_hnSet(true)" style="min-width:52px;">On</button>
+      </div>
+      <p class="field-help" style="font-size:12px;color:var(--muted);margin:4px 0 0;">Stays on the event for people who register.</p>
+      <textarea class="textarea" id="f-host-note" style="min-height:80px;display:none;margin-top:8px;"></textarea>
+    </div>
+    </div>
+    </section>
     <section class="efb-box" id="s-hosts">
       <div class="efb-bh"><h2 id="s-hosts-h">Who is involved?</h2></div>
     <div class="efb-sub" style="border:1.5px solid #DDE4EE;border-radius:14px;padding:14px 16px;margin:0 0 14px;">
@@ -1471,53 +1518,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div id="field-exch-other" style="display:none;margin-top:8px;">
         <textarea rows="1" class="input" id="f-exch-other" placeholder="Describe what you're asking for..." maxlength="120"></textarea>
       </div>
-    </div>
-    </div>
-    </section>
-    <section class="efb-box" id="s-reg">
-      <div class="efb-bh"><h2 id="s-reg-h">How do people register?</h2> <button type="button" class="efb-i" data-help="i-reg" aria-label="What does this mean?"><span>i</span></button></div>
-      <p class="field-help efb-help" id="i-reg" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Choose whether people sign up on this Appear page or on a registration link of your own.</p>
-    <div class="field" id="registration-field">
-      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Event registration</label>
-      <p class="field-help efb-help" style="font-size:12px;color:var(--muted);margin:0 0 8px;" id="int-hint">People can register from the event page.</p>
-      <div class="efb-chips">
-        <button type="button" class="format-chip" id="int-optional" onclick="_pickReg('optional')" style="flex:1;">Optional</button>
-        <button type="button" class="format-chip" id="int-required" onclick="_pickReg('required')" style="flex:1;">Required</button>
-        <button type="button" class="format-chip selected" id="int-off" onclick="_pickReg('off')" style="flex:1;">Off</button>
-      </div>
-      <div id="reg-how" class="efb-follow" style="display:none;margin-top:12px;">
-        <p class="cw-q field-help" style="font-size:13px;color:var(--dark);font-weight:600;margin:0 0 8px;">Do you already have a registration link?</p>
-        <div class="pills"><span class="pill" data-mirror="reg-own">Yes</span><span class="pill" data-mirror="reg-here">No</span></div>
-        <div class="efb-hide" style="display:flex;gap:8px;">
-          <button type="button" class="format-chip" id="reg-own" onclick="setRegHow('own')" style="flex:1;">Yes, I have a link</button>
-          <button type="button" class="format-chip" id="reg-here" onclick="setRegHow('here')" style="flex:1;">No, register people here</button>
-        </div>
-        <div class="field" id="field-paymentlink" style="display:none;margin:12px 0 0;">
-          <label class="field-label efb-sr">Registration link <span id="payment-required-label" style="font-weight:400;text-transform:none;letter-spacing:0;font-size:11px;color:var(--muted);"></span></label>
-          <input class="input" id="f-paymentlink" type="url" placeholder="Registration link. https://..." aria-label="Registration link">
-          <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">People press Register on your event and go here. Also where they pay, if there is a cost.</p>
-        </div>
-        <p id="reg-here-said" role="status" style="display:none;background:#E7F5EA;color:#1A5A2C;border-radius:10px;padding:10px 14px;font-weight:600;font-size:13.5px;margin:12px 0 0;">Registration is turned on. People register from the event page. See who registered in My events.</p>
-      
-    <div class="field" id="efb-regmail">
-        <label class="cw-q field-label efb-q">Email hosts when someone registers?</label>
-        <div class="pills efb-yn" data-radio="regmail-yn" data-yes="yes" data-no="no"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-        <div class="efb-hide" style="display:flex;gap:20px;margin:0 0 8px;">
-          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="yes" checked style="width:16px;height:16px;accent-color:var(--primary);"> Yes</label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;"><input type="radio" name="regmail-yn" value="no" style="width:16px;height:16px;accent-color:var(--primary);"> No</label>
-        </div>
-      </div>
-      </div>
-    <div class="field" id="field-host-note" style="display:none;">
-      <label class="field-label cw-q efb-q" style="margin-bottom:4px;">Leave updated note for people who register <button type="button" class="efb-i" data-help="i-upd" aria-label="What does this mean?"><span>i</span></button></label>
-      <p class="field-help efb-help" id="i-upd" style="font-size:12px;color:var(--muted);margin:0 0 8px;">A note that stays on the event for people who register. Helpful for quick event updates.</p>
-      <div class="pills"><span class="pill" data-mirror="hn-on">Yes</span><span class="pill" data-mirror="hn-off">No</span></div>
-      <div class="efb-hide" style="display:flex;gap:8px;">
-        <button type="button" class="format-chip selected" id="hn-off" onclick="_hnSet(false)" style="min-width:52px;">Off</button>
-        <button type="button" class="format-chip" id="hn-on" onclick="_hnSet(true)" style="min-width:52px;">On</button>
-      </div>
-      <p class="field-help" style="font-size:12px;color:var(--muted);margin:4px 0 0;">Stays on the event for people who register.</p>
-      <textarea class="textarea" id="f-host-note" style="min-height:80px;display:none;margin-top:8px;"></textarea>
     </div>
     </div>
     </section>
@@ -1731,8 +1731,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <a href="#s-basics"><span class="efb-dot" data-done="basics"></span>What are the basics?</a>
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
         <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
-        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
         <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
+        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
         <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
         <a href="#s-publish"><span class="efb-dot"></span><span id="efb-step-pub">Post it</span></a>
       </nav>
@@ -2292,6 +2292,10 @@ function _hcSync() {
 function applySharingMode(sharing) {
   var f = document.getElementById("registration-field");
   if (f) f.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
+  var sreg = document.getElementById("s-reg");
+  if (sreg) sreg.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
+  var nreg = document.querySelector('.efb-steps a[href="#s-reg"]');
+  if (nreg) nreg.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
   var lab = document.getElementById("host-field-label");
   if (lab) lab.textContent = "Event host name";
   var labHint = document.getElementById("host-field-share-hint");
