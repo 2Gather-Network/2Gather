@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+
+  The code and the content here power Creating.Works, DayBalancer, Appear Network,
+  and 2Gather. They are published so they can be read, audited, and dated.
+
+  Running either as a separate offering requires a license, whether you brand it as
+  ours or as your own, and whether or not money changes hands.
+
+  hello@creating.works
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Sign-up sheet, first time (mockup)</title>
+<style>
+:root{--bg:#1F699E;--brand:#1F699E;--ink:#1A2E42;--soft:#2F3D4F;--muted:#5A6878;--line:#DDE4EE;--grey:#F4F6F8;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px;}
+.cw-breadcrumb{color:#fff;font-size:15px;font-weight:500;opacity:.92;margin-bottom:18px;}
+.cw-breadcrumb .now{font-weight:800;}
+.cw-card{background:#fff;border-radius:14px;padding:22px 24px;border:1px solid var(--line);margin:0 0 16px;}
+.cw-btn{background:#fff;color:var(--brand);border:0;height:36px;padding:0 16px;border-radius:18px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;}
+.cw-btn.solid{background:var(--brand);color:#fff;}
+.cw-btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand);}
+.cw-fq{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 4px;}
+.cw-fhelp{font-size:13.5px;line-height:1.5;color:var(--soft);margin:0 0 10px;}
+.cw-fchips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px;}
+.cw-fchip{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none;font-family:inherit;display:inline-flex;align-items:center;gap:8px;}
+.cw-fchip.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+.cw-fchip.other{border-color:var(--brand);color:var(--brand);font-weight:700;}
+.cw-status{border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;background:#FFF8E0;text-align:center;margin:8px 0;}
+.fld{width:100%;height:38px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);}
+.fld:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,105,158,.18);}
+@media(max-width:767px){.fld{font-size:16px;}}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:none;}
+.lnk:hover{text-decoration:underline;}
+.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 10px;}
+.item .nm{flex:1 1 200px;font-weight:800;font-size:16px;}
+.item .meta{font-size:13.5px;color:var(--soft);}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.quick{display:flex;gap:10px;margin-top:10px;}
+.quick .fld{flex:1 1 auto;min-width:0;}
+.share{font-size:14px;color:var(--soft);margin:0;word-break:break-all;}
+.share b{color:var(--ink);}
+.back{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin-top:16px;padding:0 14px;border-radius:24px;background:#fff;color:#1F699E;font-size:13px;font-weight:700;border:1.5px solid #fff;text-decoration:none;}
+.mock{background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px;color:var(--soft);}
+.mock b{color:var(--ink);}
+.mock .cw-fchips{margin:8px 0 0;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mock"><b>Mockup, nothing saved.</b> The words are placeholders and are not approved. The three buttons below only switch which screen you see; they are not part of the page.
+    <div class="cw-fchips" id="states"></div></div>
+  <div class="cw-breadcrumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a href="#" style="color:#fff;text-decoration:none">Paul surgery care plan</a> / <span class="now">Sign-up sheet</span></div>
+  <div id="app"></div>
+  <a class="back" href="#">Back to event</a>
+</div>
+<script>
+(function () {
+  var EVENT = 'Paul surgery care plan', WHEN = 'Wed, Dec 17 to Tue, Dec 30', ADDRESS = 'https://2appear.network/myevents/signup/?id=2zbakhgr';
+  var $ = function (x) { return document.getElementById(x); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var IDEAS = ['Meals', 'A ride', 'A check-in'];
+  var S = { saved: false, items: [], own: false, text: '', ask: '', msg: '', attendee: false };
+  var STATES = [['empty', 'Empty, no saved sheets'], ['saved', 'Empty, with saved sheets'], ['first', 'After the first item']];
+  function setState(k) {
+    S.msg = ''; S.own = false; S.text = ''; S.attendee = false;
+    if (k === 'empty') { S.saved = false; S.items = []; }
+    if (k === 'saved') { S.saved = true; S.items = []; }
+    if (k === 'first') { S.items = ['Meals']; }
+    drawStates(k); draw();
+  }
+  function drawStates(k) {
+    $('states').innerHTML = STATES.map(function (s) { return '<button type="button" class="cw-fchip' + (s[0] === k ? ' on' : '') + '" data-state="' + s[0] + '">' + s[1] + '</button>'; }).join('');
+  }
+  function head() {
+    return '<h2 style="margin:0 0 6px;font-size:26px;font-weight:800">Sign-up sheet</h2><p class="cw-fhelp" style="font-size:15px">' + esc(WHEN) + '</p>' + (S.msg ? '<div class="cw-status">' + esc(S.msg) + '</div>' : '');
+  }
+  function draw() {
+    var h = '', a = $('app');
+    if (S.attendee) {
+      h = '<div class="cw-card">' + head() + '<div class="cw-status" style="background:#F4F6F8">This is what attendees see. You can look but not take a spot.</div>' +
+        S.items.map(function (n) { return '<div class="item"><span class="nm">' + esc(n) + '</span><button type="button" class="cw-btn ghost" disabled style="opacity:.45;cursor:default">I’ll bring this</button></div>'; }).join('') +
+        '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn ghost" data-act="back">Back to the sheet</button></div></div>';
+      a.innerHTML = h; return;
+    }
+    if (!S.items.length) {
+      h = '<div class="cw-card">' + head() +
+        '<p class="cw-fq" style="margin-top:6px">Let people say what they will bring or do for ' + esc(EVENT) + '.</p>' +
+        (S.saved ? '<p style="margin:10px 0 0"><button type="button" class="lnk" data-act="mine">Start from one of your saved sheets</button></p>' : '') +
+        '<p class="cw-fq" style="margin-top:16px">Ideas to start. Tap one to add it.</p>' +
+        '<div class="cw-fchips">' + IDEAS.map(function (i) { return '<button type="button" class="cw-fchip" data-act="idea" data-v="' + esc(i) + '">' + esc(i) + '</button>'; }).join('') +
+        '<button type="button" class="cw-fchip other' + (S.own ? ' on' : '') + '" data-act="own" style="' + (S.own ? 'color:#fff' : '') + '">+ Add my own</button></div>' +
+        (S.own ? '<div class="quick"><input class="fld" id="own" maxlength="80" aria-label="Your own idea" value="' + esc(S.text) + '"><button type="button" class="cw-btn solid" data-act="ownadd">Add</button></div>' : '') +
+        '</div>';
+    } else {
+      var total = S.items.length;
+      h = '<div class="cw-card">' + head() +
+        S.items.map(function (n) { return '<div class="item"><span class="nm">' + esc(n) + '</span><span class="meta">0 of 1 filled</span></div>'; }).join('') +
+        '<div class="row" style="margin:4px 0 0"><button type="button" class="cw-fchip other" data-act="addmore">+ Add something</button></div>' +
+        '<div class="row" style="margin:14px 0 0"><button type="button" class="cw-btn ghost">Change dates</button><button type="button" class="cw-btn ghost">Meal plans</button></div>' +
+        '<p class="cw-fq" style="margin-top:18px">Can attendees add their own ideas?</p><div class="cw-fchips"><button type="button" class="cw-fchip' + (S.ask === '1' ? ' on' : '') + '" data-act="ask" data-v="1">Yes</button><button type="button" class="cw-fchip' + (S.ask === '0' ? ' on' : '') + '" data-act="ask" data-v="0">No</button></div>' +
+        '<p class="share" style="margin-top:14px"><b>Share this sheet:</b> ' + esc(ADDRESS) + '</p>' +
+        '<div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
+    }
+    a.innerHTML = h;
+    var f = $('own'); if (f && S.own) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+  }
+  document.addEventListener('click', function (e) {
+    var s = e.target.closest('[data-state]'); if (s) { setState(s.getAttribute('data-state')); return; }
+    var t = e.target.closest('[data-act]'); if (!t) return;
+    var a = t.getAttribute('data-act'), v = t.getAttribute('data-v');
+    if (a === 'idea') { S.items.push(v); S.msg = ''; drawStates('first'); draw(); return; }
+    if (a === 'own') { S.own = !S.own; draw(); return; }
+    if (a === 'ownadd') { var x = S.text.trim(); if (!x) { $('own').focus(); return; } S.items.push(x); S.own = false; S.text = ''; drawStates('first'); draw(); return; }
+    if (a === 'addmore') { S.msg = 'In the real page this opens the Add something drop-down that is already there.'; draw(); return; }
+    if (a === 'ask') { S.ask = v; draw(); return; }
+    if (a === 'see') { S.attendee = true; draw(); return; }
+    if (a === 'back') { S.attendee = false; draw(); return; }
+    if (a === 'save') { S.msg = 'Saved. You can start from it on any new event.'; draw(); return; }
+    if (a === 'mine') { S.msg = 'In the real page this shows your saved sheets to pick from.'; draw(); return; }
+  });
+  document.addEventListener('input', function (e) { if (e.target.id === 'own') S.text = e.target.value; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'own') { e.preventDefault(); document.querySelector('[data-act=ownadd]').click(); } });
+  setState('empty');
+})();
+</script>
+</body>
+</html>
