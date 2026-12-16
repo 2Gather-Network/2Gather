@@ -1265,10 +1265,11 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="field" id="efb-pubpriv">
       <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
       <p class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
-      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="grp">Closed</span><span class="pill" data-vis="priv">Private</span></div>
+      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="priv">Private</span></div>
       <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
-      <p class="field-help" data-vis-say="grp" style="margin:8px 0 0;">My groups only.</p>
       <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
+      <button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:10px;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button>
+      <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Extras.</p>
     </div>
     <input type="hidden" id="f-group-assoc-id">
     <input type="hidden" id="f-group-assoc-name-val">
@@ -11345,6 +11346,14 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   root.addEventListener("click", function (ev) {
     var i = ev.target.closest(".efb-i[data-help]");
     if (i) { var h = $(i.getAttribute("data-help")); if (h) { var o = h.classList.toggle("open"); i.classList.toggle("on", o); } return; }
+    var ct = ev.target.closest("#efb-closed-tg");
+    if (ct && root.contains(ct)) {
+      try { formDirty = true; } catch (e) {}
+      ui.pubpriv = true;
+      if (visNow() === "grp") { setVis("priv"); }
+      else { ui.extras = true; ui.grp = true; setVis("grp"); setGroups(true); }
+      soon(); return;
+    }
     var p = ev.target.closest(".pill"); if (!p || !root.contains(p)) return;
     var g = p.parentElement, v = p.getAttribute("data-v"), yes = v === "yes";
     try { formDirty = true; } catch (e) {}
@@ -11434,7 +11443,9 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     disp($("efb-grp-slot"), !(ui.grp !== undefined && !grpOn));
     var vn = visNow(), vAns = pubAnswered();
     root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && p.getAttribute("data-vis") === vn); });
-    disp(root.querySelector('#efb-vis [data-vis="grp"]'), !noGroups || vn === "grp");
+    var _ct = $("efb-closed-tg");
+    if (_ct) { disp(_ct, !noGroups || vn === "grp"); tog(_ct, "on", vn === "grp"); _ct.setAttribute("aria-checked", vn === "grp" ? "true" : "false"); }
+    disp($("efb-closed-say"), vn === "grp");
     root.querySelectorAll("[data-vis-say]").forEach(function (e) { disp(e, vAns && e.getAttribute("data-vis-say") === vn); });
     disp($("efb-onprof"), vn === "pub");
     var cyes = !!(($("f-cancelled") || {}).checked || ($("f-cancel-occurrence") || {}).checked || ui.cancel);
