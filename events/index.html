@@ -1258,6 +1258,14 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <button type="button" class="format-chip" id="fmt-both" onclick="setFormat('both')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M6 18h5"/><path d="M8 14v4"/><path d="M18 22s-4-3.4-4-6.2a4 4 0 0 1 8 0c0 2.8-4 6.2-4 6.2z"/><circle cx="18" cy="15.8" r="1.3"/></svg>Hybrid</button>
       </div>
     </div>
+    <div class="field" id="efb-pubpriv">
+      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
+      <p class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
+      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="grp">Closed</span><span class="pill" data-vis="priv">Private</span></div>
+      <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
+      <p class="field-help" data-vis-say="grp" style="margin:8px 0 0;">My groups only.</p>
+      <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
+    </div>
     <input type="hidden" id="f-group-assoc-id">
     <input type="hidden" id="f-group-assoc-name-val">
     <div id="location-field" style="display:none;" class="field">
@@ -1442,7 +1450,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="efb-sub" style="border:1.5px solid #DDE4EE;border-radius:14px;padding:14px 16px;margin:0 0 14px;">
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="cw-q field-label" style="margin-bottom:4px;">Who is this event serving?</label>
+        <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Who is this event serving?</label>
         <button type="button" class="efb-i" data-help="serving-info" aria-label="What is this for?"><span>i</span></button>
       </div>
       <p id="serving-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People filter the calendar by who an event is for, so this is how somebody looking for their own stage of life finds you. Community means open to everybody.</p>
@@ -1450,7 +1458,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="cw-q field-label" style="margin-bottom:4px;">What does this event intend to help attendees feel?</label>
+        <label class="cw-q field-label efb-q" style="margin:0 0 6px;">What does this event intend to help attendees feel?</label>
         <button type="button" class="efb-i" data-help="feeling-info" aria-label="What is this for?"><span>i</span></button>
       </div>
       <p id="feeling-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People search the calendar by feeling as well as by subject, so this is how somebody looking for something restful or something playful finds you.</p>
@@ -1464,17 +1472,44 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     <div class="field">
+      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">What would you welcome from attendees? <button type="button" class="efb-i" data-help="efb-h-wel" aria-label="What does this mean?"><span>i</span></button></label>
+      <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
+        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">📣 Spread the word</button>
+        <button type="button" class="format-chip" id="exch-time" onclick="toggleExchange('time')">⏰ Time</button>
+        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">🌐 Referrals/Connections</button>
+        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">💬 Feedback</button>
+        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">🥘 Food/drink</button>
+        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">🛠️ Skills</button>
+        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">🎁 Stuff</button>
+        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">📍 Space</button>
+        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">💵 Money</button>
+        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">💛 Care</button>
+        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">+ Other</button>
+      </div>
+      <div id="field-exch-other" style="display:none;margin-top:8px;">
+        <textarea rows="1" class="input" id="f-exch-other" placeholder="Describe what you're asking for..." maxlength="120"></textarea>
+      </div>
+    </div>
+    </div>
+    </section>
+    <div id="more-options-section">
+    <section class="efb-box" id="s-extras">
+      <div class="efb-bh"><h2 id="s-extras-h">Extras</h2></div>
+    <div class="field"><label class="cw-q field-label efb-q">Would you like to see event extras?</label><div class="pills efb-yn" data-ui="extras"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
+    <div id="efb-extras-body" data-ui-show="extras" style="display:none;">
+    <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="field-label cw-q efb-q">Is this a life event?</label>
+        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event?</label>
         <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button>
       </div>
-      <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one's life that brings people together to plan, help, or celebrate over a specific amount of time. Examples include a graduation, housewarming, wedding, surgery, or a retirement. Your event is tagged as a Life event so you can later filter your Calendar to view Life events.</p>
+      <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one’s life that brings people together. Examples include a graduation, housewarming, wedding, surgery, or a retirement.<br><br>Your event is tagged as a "Life event" and gives you the ability to create a customized sign up sheet with a group of people to plan, help, or celebrate over a specific amount of time.</p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
         <button type="button" class="format-chip" id="life-no" onclick="lifePick(false)">No</button>
       </div>
       <div id="life-priv" style="display:none;margin-top:12px;">
-        <label class="field-label cw-q efb-q">Do you want this to be a private event? <button type="button" class="efb-i" data-help="i-priv" aria-label="What does this mean?"><span>i</span></button></label>
+        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Do you want this to be a private event? <button type="button" class="efb-i" data-help="i-priv" aria-label="What does this mean?"><span>i</span></button></label>
       <p class="field-help efb-help" id="i-priv" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
         <div style="display:flex;gap:8px;">
           <button type="button" class="format-chip" id="life-priv-yes" onclick="lifePrivPick(true)">Yes</button>
@@ -1494,38 +1529,15 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div class="field efb-follow" id="efb-life-more" data-ui-show="life">
       <label class="cw-q field-label efb-q">What kind of life event?</label>
-      <div class="pills" data-pick="lifeKind"><span class="pill">Retirement</span><span class="pill">Serious illness or recovery</span><span class="pill">Grief and loss</span><span class="pill">Moving</span><span class="pill">Graduation</span><span class="pill">First place of my own</span><span class="pill">Housewarming</span><span class="pill">Wedding</span><span class="pill">Other</span></div>
+      <div class="pills" data-pick="lifeKind"><span class="pill">Retirement</span><span class="pill">Serious illness or recovery</span><span class="pill">Grief and loss</span><span class="pill">Moving</span><span class="pill">Graduation</span><span class="pill">First place of my own</span><span class="pill">Housewarming</span><span class="pill">Wedding</span><span class="pill" data-other="1">+ Other</span></div>
+      <div id="efb-life-other-wrap" data-ui-show="lifeother" style="display:none;margin-top:8px;"><input class="input" id="efb-life-other" maxlength="60" placeholder="What kind of life event is it?"></div>
       <label class="cw-q field-label efb-q">Does it run for a stretch of time?</label>
       <div class="pills efb-yn" data-ui="lifelen"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-      <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p></div>
+      <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p>
+        <label class="cw-q field-label efb-q" style="margin:16px 0 6px;">Do you want to turn on a sign up sheet?</label>
+        <div class="pills efb-yn" data-ui="signup"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+        <p data-ui-show="signup" class="field-help" style="margin:8px 0 0;">Sign up sheets are coming soon.</p></div>
     </div>
-    <div class="field">
-      <label class="cw-q field-label">What would you welcome from attendees? <button type="button" class="efb-i" data-help="efb-h-wel" aria-label="What does this mean?"><span>i</span></button></label>
-      <p class="field-help efb-help" id="efb-h-wel" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Spread the word lets people share your event to their own groups, so it reaches further than your own list.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="exchange-chips">
-        <button type="button" class="format-chip" id="exch-spread" onclick="toggleExchange('spread')">📣 Spread the word</button>
-        <button type="button" class="format-chip" id="exch-time" onclick="toggleExchange('time')">⏰ Time</button>
-        <button type="button" class="format-chip" id="exch-connections" onclick="toggleExchange('connections')">🌐 Referrals/Connections</button>
-        <button type="button" class="format-chip" id="exch-feedback" onclick="toggleExchange('feedback')">💬 Feedback</button>
-        <button type="button" class="format-chip" id="exch-food" onclick="toggleExchange('food')">🥘 Food/drink</button>
-        <button type="button" class="format-chip" id="exch-skills" onclick="toggleExchange('skills')">🛠️ Skills</button>
-        <button type="button" class="format-chip" id="exch-stuff" onclick="toggleExchange('stuff')">🎁 Stuff</button>
-        <button type="button" class="format-chip" id="exch-space" onclick="toggleExchange('space')">📍 Space</button>
-        <button type="button" class="format-chip" id="exch-money" onclick="toggleExchange('money')">💵 Money</button>
-        <button type="button" class="format-chip" id="exch-care" onclick="toggleExchange('care')">💛 Care</button>
-        <button type="button" class="format-chip" id="exch-other" onclick="toggleExchange('other')">✏️ Other</button>
-      </div>
-      <div id="field-exch-other" style="display:none;margin-top:8px;">
-        <textarea rows="1" class="input" id="f-exch-other" placeholder="Describe what you're asking for..." maxlength="120"></textarea>
-      </div>
-    </div>
-    </div>
-    </section>
-    <div id="more-options-section">
-    <section class="efb-box" id="s-extras">
-      <div class="efb-bh"><h2 id="s-extras-h">Extras</h2> <span class="efb-tag">Skip any that don’t fit</span></div>
-    <div class="field"><label class="cw-q field-label efb-q">Would you like to see event extras?</label><div class="pills efb-yn" data-ui="extras"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
-    <div id="efb-extras-body" data-ui-show="extras" style="display:none;">
     <div class="field">
       
       <div style="display:none;">
@@ -1658,11 +1670,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <section class="efb-box" id="s-publish">
       <div class="efb-bh"><h2 id="s-publish-h">Post it</h2></div>
     <div class="field" id="visibility-field">
-      <label class="cw-q field-label" style="margin-bottom:4px;">Who can see this?</label>
-      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="grp">Closed</span><span class="pill" data-vis="priv">Private</span></div>
-      <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
-      <p class="field-help" data-vis-say="grp" style="margin:8px 0 0;">My groups only.</p>
-      <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
       <div class="efb-follow" id="efb-onprof"><label class="cw-q field-label efb-q">Do you want to share it on your profile?</label><div class="pills efb-yn" data-ui="onprof"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
       <p class="field-help efb-help" style="font-size:12px;color:var(--muted);margin:0 0 8px;" id="vis-hint">Visible to everyone on the public events calendar.</p>
       <div class="efb-hide" style="display:flex;gap:8px;">
@@ -7883,6 +7890,7 @@ async function submitEvent() {
   if (!title) { missing.push("event title"); missIds.push("f-title"); }
   if (selectedCats.size === 0) { missing.push("at least one category"); missIds.push("f-cat-chips"); }
   if (!selectedFormat) { missing.push("virtual or in-person"); missIds.push("fmt-virtual"); }
+  if (window._efbPubAnswered && !window._efbPubAnswered()) { missing.push("whether it is public or private"); missIds.push("efb-vis"); }
   if (!date) { missing.push("date"); missIds.push("f-date"); }
   if (!time && date !== "TBD") { missing.push("start time"); missIds.push("f-time"); }
   const _series = !!(recurFreq && document.getElementById("f-recurring")?.checked);
@@ -11311,9 +11319,15 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     } else { var t = $("show-group"); if (t) { t.checked = !!on; toggleGroupPick(); } }
   }
 
+  var LIFE_FIXED = ["Retirement", "Serious illness or recovery", "Grief and loss", "Moving", "Graduation", "First place of my own", "Housewarming", "Wedding"];
+  function _otherKind(k) { k = String(k || ""); return !!k && LIFE_FIXED.indexOf(k) < 0; }
+  function pubAnswered() { var L = null; try { L = _evLoaded; } catch (e) {} var v = visNow(); return !!ui.pubpriv || !!L || v !== "pub"; }
+  window._efbPubAnswered = function () { try { return pubAnswered(); } catch (e) { return true; } };
   function uiState(k) {
     switch (k) {
       case "extras": return !!ui.extras;
+      case "signup": return !!ui.signup;
+      case "lifeother": return !!extra.lifeOtherOn || _otherKind(extra.lifeKind);
       case "web": return !!ui.web || has("f-cooplink");
       case "pay": return !!ui.pay || has("efb-paylink");
       case "contact": return !!ui.contact || has("f-contact-email") || has("f-contact-phone");
@@ -11325,6 +11339,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     return false;
   }
 
+  root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-other") { extra.lifeKind = String(ev.target.value || "").trim() || "Other"; try { formDirty = true; } catch (e) {} } });
   root.addEventListener("click", function (ev) {
     var i = ev.target.closest(".efb-i[data-help]");
     if (i) { var h = $(i.getAttribute("data-help")); if (h) { var o = h.classList.toggle("open"); i.classList.toggle("on", o); } return; }
@@ -11346,13 +11361,17 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
         if (k === "pay") clear(["efb-paylink"]);
         if (k === "contact") clear(["f-contact-email", "f-contact-phone"]);
         if (k === "detail") { clear(["f-detail-image-url"]); try { _detailBlob = null; } catch (e) {} var fn = $("detail-file-name"); if (fn) fn.textContent = ""; try { _coverPreview("", "detail-thumb"); } catch (e) {} }
-        if (k === "life") { ui.lifelen = false; extra.lifeKind = ""; clear(["efb-life-until"]); }
-        if (k === "lifelen") clear(["efb-life-until"]);
+        if (k === "life") { ui.lifelen = false; ui.signup = false; extra.lifeKind = ""; extra.lifeOtherOn = false; clear(["efb-life-until", "efb-life-other"]); }
+        if (k === "lifelen") { ui.signup = false; clear(["efb-life-until"]); }
       }
     }
-    else if (g.hasAttribute("data-pick")) { extra[g.getAttribute("data-pick")] = (extra[g.getAttribute("data-pick")] === p.textContent) ? "" : p.textContent; }
+    else if (p.hasAttribute("data-other")) {
+      if (extra.lifeOtherOn || _otherKind(extra.lifeKind)) { extra.lifeOtherOn = false; extra.lifeKind = ""; var lo0 = $("efb-life-other"); if (lo0) lo0.value = ""; }
+      else { extra.lifeOtherOn = true; extra.lifeKind = "Other"; }
+    }
+    else if (g.hasAttribute("data-pick")) { extra.lifeOtherOn = false; var lo1 = $("efb-life-other"); if (lo1) lo1.value = ""; extra[g.getAttribute("data-pick")] = (extra[g.getAttribute("data-pick")] === p.textContent) ? "" : p.textContent; }
     else if (g.id === "efb-grp-yn") { setGroups(yes); }
-    else if (g.id === "efb-vis") { setVis(p.getAttribute("data-vis")); }
+    else if (g.id === "efb-vis") { ui.pubpriv = true; setVis(p.getAttribute("data-vis")); }
     else if (g.id === "efb-cancel-yn") {
       ui.cancel = yes;
       if (!yes) { setCb("f-cancelled", false); setCb("f-cancel-occurrence", false); }
@@ -11375,8 +11394,9 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (L !== lastLoaded) {
       lastLoaded = L;
       var yesv = function (x) { return /^(true|yes|1)$/i.test(String(x == null ? "" : x).trim()); };
-      ui = {}; extra = { lifeKind: L ? String(L.lifeKind || "") : "" };
+      ui = {}; extra = { lifeKind: L ? String(L.lifeKind || "") : "", lifeOtherOn: false };
       if (L) { if (String(L.shareOnProfile || "").trim()) ui.onprof = yesv(L.shareOnProfile); }
+      var lo = $("efb-life-other"); if (lo) lo.value = (L && _otherKind(L.lifeKind) && String(L.lifeKind) !== "Other") ? String(L.lifeKind) : "";
       var u = $("efb-life-until"); if (u) u.value = L ? String(L.lifeUntil || "").slice(0, 10) : "";
       var pl = $("efb-paylink"); if (pl) pl.value = L ? String(L.payLink || "") : "";
     }
@@ -11398,7 +11418,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (dateAsk) { root.querySelectorAll("#efb-dateset .pill").forEach(function (p) { tog(p, "on", false); }); }
     root.querySelectorAll(".pill[data-mirror]").forEach(function (p) { var t = $(p.getAttribute("data-mirror")); tog(p, "on", !!(t && t.classList.contains("selected"))); });
     root.querySelectorAll("[data-one-cb] .pill").forEach(function (p) { tog(p, "on", !!($(p.getAttribute("data-cb")) || {}).checked); });
-    root.querySelectorAll("[data-pick] .pill").forEach(function (p) { tog(p, "on", extra[p.parentElement.getAttribute("data-pick")] === p.textContent); });
+    root.querySelectorAll("[data-pick] .pill").forEach(function (p) { tog(p, "on", p.hasAttribute("data-other") ? (!!extra.lifeOtherOn || _otherKind(extra.lifeKind)) : extra[p.parentElement.getAttribute("data-pick")] === p.textContent); });
     root.querySelectorAll("[data-ui-show]").forEach(function (e) { disp(e, uiState(e.getAttribute("data-ui-show"))); });
 
     var tbd = !!($("f-date-tbd") || {}).checked, rec = !!($("f-recurring") || {}).checked;
@@ -11408,10 +11428,10 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var gr = $("vm-grp-row"), noGroups = gr ? !shown(gr) : false, grpOn = false;
     try { grpOn = !!_vmGrpOn; } catch (e) {}
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
-    var vn = visNow();
-    root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", p.getAttribute("data-vis") === vn); });
+    var vn = visNow(), vAns = pubAnswered();
+    root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && p.getAttribute("data-vis") === vn); });
     disp(root.querySelector('#efb-vis [data-vis="grp"]'), !noGroups || vn === "grp");
-    root.querySelectorAll("[data-vis-say]").forEach(function (e) { disp(e, e.getAttribute("data-vis-say") === vn); });
+    root.querySelectorAll("[data-vis-say]").forEach(function (e) { disp(e, vAns && e.getAttribute("data-vis-say") === vn); });
     disp($("efb-onprof"), vn === "pub");
     var cyes = !!(($("f-cancelled") || {}).checked || ($("f-cancel-occurrence") || {}).checked || ui.cancel);
     var many = shown($("cancel-occurrence-field"));
@@ -11456,7 +11476,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
 
   if (typeof openModal === "function") {
     var _om = openModal;
-    openModal = function () { ui = {}; extra = { lifeKind: "" }; lastLoaded = undefined; var r = _om.apply(this, arguments); soon(); return r; };
+    openModal = function () { ui = {}; extra = { lifeKind: "", lifeOtherOn: false }; lastLoaded = undefined; var r = _om.apply(this, arguments); soon(); return r; };
   }
   window._efbExtra = function () {
     var life = uiState("life");
