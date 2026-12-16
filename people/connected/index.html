@@ -812,6 +812,11 @@
     if (c.sourceKind === 'bookmark') { return fn + ' appeared when I bookmarked them' + (t ? ' at ' + t : '') + on; }
     if (c.sourceKind === 'eventInvite') { return fn + ' appeared when I invited them to ' + (t || 'an event') + on; }
     if (c.sourceKind === 'match') { return fn + ' appeared when we matched' + on; }
+    if (c.sourceKind === 'appreciation') { return fn + ' appeared when we exchanged appreciation' + on; }
+    if (c.sourceKind === 'introducer') { return fn + ' appeared when I introduced them to someone' + on; }
+    if (c.sourceKind === 'opportunity') { return fn + ' appeared when we both answered an opportunity' + on; }
+    if (c.sourceKind === 'cohost') { return fn + ' appeared when we hosted ' + (t || 'an event') + ' together' + on; }
+    if (c.sourceKind === 'attendee') { return fn + ' appeared when they registered for ' + (t || 'an event') + on; }
     if (c.sourceKind === 'message') { return fn + ' appeared when we messaged' + (c.eventTitle ? ' at ' + c.eventTitle : c.groupName ? ' in ' + c.groupName : '') + on; }
     if (addedByMe(c)) { return fn + ' appeared when I added them manually' + on; }
     return '';
@@ -864,7 +869,7 @@
     var out = [], add = function (t) { t = String(t || ''); if (t && out.indexOf(t) < 0) { out.push(t); } };
     if (!c) { return out; }
     (Array.isArray(c.events) ? c.events : []).forEach(add);
-    if ((c.sourceKind === 'eventInvite' || c.sourceKind === 'event' || c.sourceKind === 'bookmark') && c.sourceId) { var e = PASTEV.filter(function (x) { return x.eventId === c.sourceId; })[0]; if (e) { add(e.title); } }
+    if ((c.sourceKind === 'eventInvite' || c.sourceKind === 'event' || c.sourceKind === 'bookmark' || c.sourceKind === 'cohost' || c.sourceKind === 'attendee') && c.sourceId) { var e = PASTEV.filter(function (x) { return x.eventId === c.sourceId; })[0]; if (e) { add(e.title); } }
     return out;
   }
   function addedByMe(c) { return !!c && (c.sourceKind === 'manual' || c.sourceKind === 'card'); }
