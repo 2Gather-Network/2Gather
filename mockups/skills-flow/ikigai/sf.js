@@ -34,8 +34,8 @@
 
   function E(tag, css, text) { var e = document.createElement(tag); if (css) { e.style.cssText = css; } if (text != null) { e.textContent = text; } return e; }
   function chipCss(on) {
-    return 'font:inherit;font-size:13.5px;padding:7px 14px;border-radius:6px;cursor:pointer;'
-      + (on ? 'background:' + BLUE + ';border:1px solid ' + BLUE + ';color:#fff;font-weight:700;' : 'background:#fff;border:1px solid ' + EDGE + ';color:' + BLUE + ';font-weight:600;');
+    return 'font:inherit;font-size:14px;min-height:36px;padding:0 18px;border-radius:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;'
+      + (on ? 'background:' + BLUE + ';border:1.5px solid ' + BLUE + ';color:#fff;font-weight:700;' : 'background:#fff;border:1.5px solid ' + EDGE + ';color:' + BLUE + ';font-weight:700;');
   }
   function stageKey() { return 'cw-sf-stage:' + String(window.meId || ''); }
   function stageLoad() { try { (JSON.parse(localStorage.getItem(stageKey()) || '[]') || []).forEach(function (v) { window._gpStage[v] = true; }); } catch (e) {} }
@@ -377,10 +377,10 @@
   function viewText(v) {
     v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Add your resume, portfolio, or any keywords here and we’ll parse skills out for you to select for your profile.'));
-    var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:150px;resize:vertical;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
-    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); if (!S.text) { S.text = textLoad(); } ta.value = S.text; ta.addEventListener('input', function () { textSave(ta.value); });
+    var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:150px;resize:none;overflow:hidden;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
+    ta.setAttribute('aria-label', 'Your resume, portfolio or keywords'); if (!S.text) { S.text = textLoad(); } ta.value = S.text; var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(150, ta.scrollHeight + 2) + 'px'; }; ta.addEventListener('input', function () { textSave(ta.value); grow(); }); setTimeout(grow, 0); setTimeout(grow, 300);
     v.appendChild(ta);
-    var cur = E('div', 'margin:10px 0 0;'), curb = ghostBtn('Show my skills'); curb.addEventListener('click', function () { var w = gpPickedWords('introSkills'); ta.value = w.join(', '); textSave(ta.value); ta.focus(); }); cur.appendChild(curb); v.appendChild(cur);
+    var cur = E('div', 'margin:10px 0 0;'), curb = ghostBtn('Show my skills'); curb.addEventListener('click', function () { var w = gpPickedWords('introSkills'); ta.value = w.join(', '); textSave(ta.value); ta.focus(); grow(); }); cur.appendChild(curb); v.appendChild(cur);
     var say = E('div', 'font-size:13.5px;color:' + SOFT + ';margin:10px 0 0;'); say.setAttribute('role', 'status'); v.appendChild(say);
     var consent = E('div', 'border:1.5px solid ' + EDGE + ';border-radius:10px;padding:10px 14px;margin-top:10px;'); consent.hidden = true;
     consent.appendChild(E('p', 'margin:0 0 10px;font-size:13.5px;line-height:1.5;color:' + INK + ';', 'To use this skill, what you paste uses AI to parse your information into easy to manage skills. This is the only job it does.'));
