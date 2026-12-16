@@ -4,6 +4,7 @@
 .pv-wt{margin:4px 0 0}.pv-wt-line{margin:0 0 8px;font-size:14.5px;line-height:1.5;color:#1A2E42}.pv-wt-k{font-weight:700}.pv-wt-skills{overflow-wrap:anywhere}.v2-sk-edit{cursor:pointer;border-radius:4px}.v2-sk-edit:hover,.v2-sk-edit:focus{color:#1F699E;text-decoration:underline;outline:0}.v2-sk-resume{margin:6px 0 4px}
 .v2card .v2-ok-open{display:none!important}
 .pv-section.v2-wtediting>:not(.v2-ie),.pv-section.v2-wtediting>.pv-tags.pv-skills.v2-allskills{display:none!important}
+.v2-sk-sec .v2-qe-add,.v2-sk-sec .v2-sk-resume{display:none !important;}
 </style>
 <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
 <meta charset="utf-8">
@@ -4522,7 +4523,7 @@
           window._cwOpenCares=openCares;
           try{ card.querySelectorAll('.pv-section').forEach(function(sec){
             var lb=sec.querySelector('.pv-section-label'); if(!lb||!/^What I can do$/.test(String(lb.textContent||'').trim())) return;
-            var sp=sec.querySelector('.pv-wt-skills'); if(!sp||sec._skEdit) return; sec._skEdit=1;
+            var sp=sec.querySelector('.pv-wt-skills'); if(!sp||sec._skEdit) return; sec._skEdit=1; sec.classList.add('v2-sk-sec');
             [].slice.call(sp.querySelectorAll('.pv-wt-sk')).forEach(function(t){ var w=t.getAttribute('data-sk'); t.classList.add('v2-sk-edit'); t.tabIndex=0; t.setAttribute('role','button'); t.setAttribute('aria-label','Edit '+w); t.title='Edit '+w;
               var go=function(){ openIe(sec,'skills','',undefined,undefined,true,{focus:w}); };
               t.addEventListener('click',function(e){ e.stopPropagation(); go(); }); t.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); go(); } }); });
