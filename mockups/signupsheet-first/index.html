@@ -33,21 +33,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cw-fchip{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:8px 16px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer;user-select:none;font-family:inherit;display:inline-flex;align-items:center;gap:8px;}
 .cw-fchip.on{background:var(--brand);color:#fff;border-color:var(--brand);}
 .cw-fchip.other{border-color:var(--brand);color:var(--brand);font-weight:700;}
-.cw-status{border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;background:#FFF8E0;text-align:center;margin:8px 0;}
+.cw-status{border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;background:#E8F2F9;color:var(--ink);margin:8px 0;}
 .fld{width:100%;height:38px;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:0 12px;font:inherit;font-size:14px;color:var(--ink);}
 .fld:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,105,158,.18);}
 @media(max-width:767px){.fld{font-size:16px;}}
-.lnk{background:none;border:0;padding:0;font:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;text-decoration:none;}
-.lnk:hover{text-decoration:underline;}
-.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 10px;}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:400;color:var(--brand);cursor:pointer;text-decoration:none;}
+.item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;margin:0 0 10px;}
 .item .nm{flex:1 1 200px;font-weight:800;font-size:16px;}
 .item .meta{font-size:13.5px;color:var(--soft);}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
 .quick{display:flex;gap:10px;margin-top:10px;}
-.quick .fld{flex:1 1 auto;min-width:0;}
+.quick .fld{flex:1 1 auto;min-width:0;height:36px;}
 .share{font-size:14px;color:var(--soft);margin:0;word-break:break-all;}
 .share b{color:var(--ink);}
-.back{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin-top:16px;padding:0 14px;border-radius:24px;background:#fff;color:#1F699E;font-size:13px;font-weight:700;border:1.5px solid #fff;text-decoration:none;}
+.back{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin-top:16px;padding:0 14px;border-radius:24px;background:#fff;color:#1F699E;font-size:13px;font-weight:700;border:1.5px solid #fff;text-decoration:none;}.back::after{content:"";position:absolute;inset:-1px;}.back:hover{background:#EEF2F7;}
+.cw-fq.ask{margin-top:22px;}
+.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
 .mock{background:#fff;border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:13.5px;color:var(--soft);}
 .mock b{color:var(--ink);}
 .mock .cw-fchips{margin:8px 0 0;}
@@ -59,7 +60,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     <div class="cw-fchips" id="states"></div></div>
   <div class="cw-breadcrumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a href="#" style="color:#fff;text-decoration:none">Paul surgery care plan</a> / <span class="now">Sign-up sheet</span></div>
   <div id="app"></div>
-  <a class="back" href="#">Back to event</a>
+  <a class="back" href="#">Back</a>
 </div>
 <script>
 (function () {
@@ -85,16 +86,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function draw() {
     var h = '', a = $('app');
     if (S.attendee) {
-      h = '<div class="cw-card">' + head() + '<div class="cw-status" style="background:#F4F6F8">This is what attendees see. You can look but not take a spot.</div>' +
+      h = '<div class="cw-card">' + head() + '<div class="cw-status">This is what attendees see. You can look but not take a spot.</div>' +
         S.items.map(function (n) { return '<div class="item"><span class="nm">' + esc(n) + '</span><button type="button" class="cw-btn ghost" disabled style="opacity:.45;cursor:default">I’ll bring this</button></div>'; }).join('') +
-        '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn ghost" data-act="back">Back to the sheet</button></div></div>';
+        '<div class="row" style="margin-top:12px"><button type="button" class="lnk" data-act="back">Back to the sheet</button></div></div>';
       a.innerHTML = h; return;
     }
     if (!S.items.length) {
       h = '<div class="cw-card">' + head() +
         '<p class="cw-fq" style="margin-top:6px">Let people say what they will bring or do for ' + esc(EVENT) + '.</p>' +
         (S.saved ? '<p style="margin:10px 0 0"><button type="button" class="lnk" data-act="mine">Start from one of your saved sheets</button></p>' : '') +
-        '<p class="cw-fq" style="margin-top:16px">Ideas to start. Tap one to add it.</p>' +
+        '<p class="cw-fq ask">Ideas to start. Tap one to add it.</p>' +
         '<div class="cw-fchips">' + IDEAS.map(function (i) { return '<button type="button" class="cw-fchip" data-act="idea" data-v="' + esc(i) + '">' + esc(i) + '</button>'; }).join('') +
         '<button type="button" class="cw-fchip other' + (S.own ? ' on' : '') + '" data-act="own" style="' + (S.own ? 'color:#fff' : '') + '">+ Add my own</button></div>' +
         (S.own ? '<div class="quick"><input class="fld" id="own" maxlength="80" aria-label="Your own idea" value="' + esc(S.text) + '"><button type="button" class="cw-btn solid" data-act="ownadd">Add</button></div>' : '') +
@@ -103,9 +104,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
       var total = S.items.length;
       h = '<div class="cw-card">' + head() +
         S.items.map(function (n) { return '<div class="item"><span class="nm">' + esc(n) + '</span><span class="meta">0 of 1 filled</span></div>'; }).join('') +
-        '<div class="row" style="margin:4px 0 0"><button type="button" class="cw-fchip other" data-act="addmore">+ Add something</button></div>' +
+        '<div class="row" style="margin:4px 0 0"><button type="button" class="cw-btn solid" data-act="addmore"><span class="plus">+</span>Add something</button></div>' +
         '<div class="row" style="margin:14px 0 0"><button type="button" class="cw-btn ghost">Change dates</button><button type="button" class="cw-btn ghost">Meal plans</button></div>' +
-        '<p class="cw-fq" style="margin-top:18px">Can attendees add their own ideas?</p><div class="cw-fchips"><button type="button" class="cw-fchip' + (S.ask === '1' ? ' on' : '') + '" data-act="ask" data-v="1">Yes</button><button type="button" class="cw-fchip' + (S.ask === '0' ? ' on' : '') + '" data-act="ask" data-v="0">No</button></div>' +
+        '<p class="cw-fq ask">Can attendees add their own ideas?</p><div class="cw-fchips"><button type="button" class="cw-fchip' + (S.ask === '1' ? ' on' : '') + '" data-act="ask" data-v="1">Yes</button><button type="button" class="cw-fchip' + (S.ask === '0' ? ' on' : '') + '" data-act="ask" data-v="0">No</button></div>' +
         '<p class="share" style="margin-top:14px"><b>Share this sheet:</b> ' + esc(ADDRESS) + '</p>' +
         '<div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
     }
