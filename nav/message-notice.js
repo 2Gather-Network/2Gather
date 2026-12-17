@@ -26,12 +26,12 @@
     r.setAttribute('role', 'switch');
     r.setAttribute('tabindex', '0');
     r.setAttribute('aria-label', label);
-    r.setAttribute('style', 'display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;font-size:15px;color:#1A2E42;cursor:pointer;');
-    var t = d.createElement('span'); t.textContent = label;
+    r.setAttribute('style', 'display:flex;align-items:center;gap:10px;padding:5px 22px;font-size:13px;color:#1A2E42;cursor:pointer;');
+    var t = d.createElement('span'); t.textContent = label; t.setAttribute('style', 'flex:none;width:92px;');
     var tr = d.createElement('span');
-    tr.setAttribute('style', 'width:42px;height:23px;border-radius:20px;position:relative;box-sizing:border-box;border:2px solid #1F699E;flex:none;');
+    tr.setAttribute('style', 'width:28px;height:16px;border-radius:20px;position:relative;box-sizing:border-box;border:2px solid #1F699E;flex:none;');
     var kn = d.createElement('span');
-    kn.setAttribute('style', 'position:absolute;top:2px;width:15px;height:15px;border-radius:50%;');
+    kn.setAttribute('style', 'position:absolute;top:2px;width:8px;height:8px;border-radius:50%;');
     tr.appendChild(kn); r.appendChild(t); r.appendChild(tr);
     function paint() {
       var on = isOn(kind);
