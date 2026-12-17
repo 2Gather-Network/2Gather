@@ -308,6 +308,9 @@
   .time-clear:hover { color:var(--primary); }
   .time-wrap { position:relative; }
   .time-wrap .input { padding-right:88px; }
+  .two-col.time-row { grid-template-columns:1fr 1fr !important; gap:10px !important; }
+  .two-col.time-row .time-wrap .input { padding-right:64px; }
+  .two-col.time-row .time-wrap .time-clear { right:30px; font-size:12px; }
   .time-wrap .time-clear { position:absolute; right:46px; top:50%; transform:translateY(-50%); margin:0; padding:4px; }
   
   .field-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1202,7 +1205,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <input class="input" id="f-recur-end" type="date">
       </div>
     </div>
-    <div class="two-col">
+    <div class="two-col time-row">
       <div class="field">
         <label class="field-label cw-q efb-q">Start time</label>
         <div class="time-wrap"><input class="input" id="f-time" type="time" value="12:00">
