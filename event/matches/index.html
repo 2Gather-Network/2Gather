@@ -130,7 +130,8 @@ body{font-family:'Nunito Sans','DM Sans',sans-serif;background:#1F699E;color:#1a
   }
   function photo(p) {
     var ini = esc(first(p).charAt(0).toUpperCase());
-    return '<div class="mp-photo">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : ini) + '</div>';
+    var ph = '<div class="mp-photo">' + (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : ini) + '</div>';
+    return p.code ? '<span class="cw-face" data-cw-code="' + esc(String(p.code).replace(/^c:/i, "")) + '" style="position:relative;display:inline-block;flex:none;line-height:0;">' + ph + '</span>' : ph;
   }
   function profileUrl(p) { return p.code ? "https://2gather.network/hi/?v=" + encodeURIComponent(p.code) : ""; }
   function item(kind, word, note) {
@@ -227,5 +228,7 @@ body{font-family:'Nunito Sans','DM Sans',sans-serif;background:#1F699E;color:#1a
 })();
 </script>
 <script src="/nav/topbar.js?v=8.40" defer></script>
+<script src="/nav/online-status.js?v=2"></script>
+<script>(function(){var n=0;function go(){var me='';try{me=String((CW.me()||{}).id||'').trim();}catch(e){}if(!me||!window.cwOnlineStatus){if(n++<40){setTimeout(go,500);}return;}window.cwOnlineStatus.watch(me,function(){var o=[];[].forEach.call(document.querySelectorAll('[data-cw-code]'),function(e){o.push({code:e.getAttribute('data-cw-code'),holder:e});});return o;});}go();})();</script>
 </body>
 </html>

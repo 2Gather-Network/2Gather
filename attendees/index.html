@@ -1551,6 +1551,7 @@ function renderGuestPhotos(){
       : '';
     if(!inner) return '';
     var attrs=' title="'+escHTML(display)+'"';
+    var _oc=_cwCodeFor(m.appearId); if(_oc) attrs+=' data-cw-code="'+escHTML(_oc)+'"';
     if(_myId){
       attrs+=' onclick="openProfile(\''+escHTML(m.appearId||'')+'\',\''+escHTML(m.pageLink||'')+'\')"';
       return '<div class="guest-photo"'+attrs+'>'+inner+'</div>';
@@ -1756,6 +1757,7 @@ function renderMatchesPanel(){
     var photoEl=m.photo
       ? '<img class="mp-photo" src="'+escHTML(m.photo)+'" alt="" data-initial="'+initial+'" onerror="imgFallback(this)">'
       : '<div class="mp-photo-fallback">'+initial+'</div>';
+    var _oc2=_cwCodeFor(m.appearId); if(_oc2){ photoEl='<span class="cw-face" data-cw-code="'+escHTML(_oc2)+'" style="position:relative;display:inline-block;flex:none;line-height:0;">'+photoEl+'</span>'; }
     var items=m.compList.map(function(c){
       return {r:_matchBucket(c.item), h:'<div class="mp-item"><span class="mp-dot comp"></span><div class="mp-item-text"><span class="mp-item-name">'+escHTML(c.item)+'</span><span class="mp-note">'+escHTML(c.direction)+'</span></div></div>'};
     }).concat(m.coseekList.map(function(cs){
@@ -2558,6 +2560,8 @@ async function loadContributions(){
   go();
 })();
 </script>
+<script src="/nav/online-status.js?v=2"></script>
+<script>(function(){var n=0;function go(){var me='';try{me=String((CW.me()||{}).id||'').trim();}catch(e){}if(!me||!window.cwOnlineStatus){if(n++<40){setTimeout(go,500);}return;}window.cwOnlineStatus.watch(me,function(){var o=[];[].forEach.call(document.querySelectorAll('[data-cw-code]'),function(e){o.push({code:e.getAttribute('data-cw-code'),holder:e});});return o;});}go();})();</script>
 </body>
 </html>
 <script>
