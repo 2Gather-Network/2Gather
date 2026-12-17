@@ -3560,11 +3560,11 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     return String(o[String(word).toLowerCase()] || word);
   }
   function gpSplitWork(raw){
-    var m = String(raw).match(/^(.*?)(:alsoIn=[^:|]*)?(:guideAs=[^:|]*)?(:practiceAs=[^:|]*)?(:isLearnedBy=[a-z+]*)?(:work)?$/i);
-    if (!m) { return { body:String(raw), work:'', onlyWork:'', how:[], also:[], alsoRaw:'', guide:[], guideRaw:'', practice:[], practiceRaw:'' }; }
-    var al = m[2] || '', gd = m[3] || '', pr = m[4] || '', h = m[5] || '', wk = m[6] || '';
+    var m = String(raw).match(/^(.*?)(:alsoIn=[^:|]*)?(:guideAs=[^:|]*)?(:practiceAs=[^:|]*)?(:isLearnedBy=[a-z+]*)?(:parentOf=[^:|]*)?(:childOf=[^:|]*)?(:work)?$/i);
+    if (!m) { return { body:String(raw), work:'', onlyWork:'', how:[], also:[], alsoRaw:'', guide:[], guideRaw:'', practice:[], practiceRaw:'', kids:[], ups:[] }; }
+    var al = m[2] || '', gd = m[3] || '', pr = m[4] || '', h = m[5] || '', pk = m[6] || '', ck = m[7] || '', wk = m[8] || '';
     var list = function(v, n){ return v ? v.slice(n).split('+').map(function(x){ return x.trim(); }).filter(Boolean) : []; };
-    return { body:m[1], work:al + gd + pr + h + wk, onlyWork:wk, alsoRaw:al, guideRaw:gd, practiceRaw:pr,
+    return { body:m[1], work:al + gd + pr + h + pk + ck + wk, kids:list(pk, 10), ups:list(ck, 9), onlyWork:wk, alsoRaw:al, guideRaw:gd, practiceRaw:pr,
       also:list(al, 8), guide:list(gd, 9), practice:list(pr, 12),
       how:h ? h.slice(13).toLowerCase().split('+').filter(Boolean) : [] };
   }
@@ -3596,6 +3596,54 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     _gpOrigEdited[key + '|' + kw] = _gpOrig[key][kw];
     try { gpTouchSave(); } catch (e) {}
   }
+  function gpLinkClean(n){ return String(n || '').replace(/[:|,+~=]/g, ' ').replace(/\s+/g, ' ').trim(); }
+  function gpLinkMark(key, word, which, name, on){
+    if (!_gpOrig[key]) { _gpOrig[key] = {}; }
+    var w = gpSplitWork(gpOrigFor(key, word)), kw = String(word).toLowerCase(), lo = String(name).toLowerCase();
+    var cur = (which === 'kids' ? w.kids : w.ups).filter(function(x){ return x.toLowerCase() !== lo; });
+    if (on) { cur.push(name); }
+    var o = {}; o[which] = cur;
+    _gpOrig[key][kw] = w.body + gpBuildMarks(w, o);
+    _gpOrigEdited[key + '|' + kw] = _gpOrig[key][kw];
+  }
+  function gpLinkSet(key, word, other, otherIsParent, on){
+    if (otherIsParent) { gpLinkMark(key, word, 'ups', other, on); gpLinkMark(key, other, 'kids', word, on); }
+    else { gpLinkMark(key, word, 'kids', other, on); gpLinkMark(key, other, 'ups', word, on); }
+    try { gpTouchSave(); } catch (e) {}
+  }
+  function gpLinkBox(key, word){
+    var box = document.createElement('div'); box.setAttribute('data-sf-links', '1');
+    var h = document.createElement('div'); h.style.cssText = 'font-size:11.5px;font-weight:700;color:#2F3D4F;margin:9px 0 5px;'; h.textContent = 'Related words'; box.appendChild(h);
+    var w = gpSplitWork(gpOrigFor(key, word));
+    var list = document.createElement('div'); list.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px;';
+    var mk = function(label, name, isParent){
+      var b = gpPill(label + ': ' + name + ' \u00D7', true); b.style.fontSize = '12.5px'; b.style.padding = '5px 11px'; b.setAttribute('aria-label', 'Remove ' + label + ' ' + name);
+      b.onclick = function(){ gpLinkSet(key, word, name, isParent, false); gpTagPaint(key); };
+      list.appendChild(b);
+    };
+    w.ups.forEach(function(n){ mk('Parent', n, true); }); w.kids.forEach(function(n){ mk('Child', n, false); });
+    if (list.children.length) { box.appendChild(list); }
+    var row = document.createElement('div'); row.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;align-items:center;';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 40; inp.placeholder = 'Type a word'; inp.setAttribute('aria-label', 'A word related to ' + word);
+    inp.style.cssText = 'flex:1 1 150px;min-width:0;border:1.5px solid #DDE3EA;background:#fff;border-radius:99px;padding:6px 12px;font:inherit;font-size:12.5px;color:#1A2E42;outline:none;box-sizing:border-box;';
+    row.appendChild(inp);
+    var add = function(isParent){
+      var v = gpLinkClean(inp.value); if (!v || v.toLowerCase() === String(word).toLowerCase()) { return; }
+      var ta = document.getElementById('gp-intro-' + key); if (!ta) { return; }
+      var have = gpPickedWords(key).filter(function(x){ return x.toLowerCase() === v.toLowerCase(); })[0];
+      var name = have || (typeof gpTitle === 'function' ? gpTitle(v) : v);
+      if (!have) { try { gpAddWord(key, name, '', ta); } catch (e) { return; } }
+      gpLinkSet(key, word, name, isParent, true); gpTagPaint(key);
+    };
+    [['Parent', true], ['Child', false]].forEach(function(pr){
+      var b = gpPill(pr[0], false); b.style.fontSize = '12.5px'; b.style.padding = '5px 11px'; b.setAttribute('aria-label', 'This word is a ' + pr[0].toLowerCase() + ' of ' + word);
+      b.onclick = function(){ add(pr[1]); }; row.appendChild(b);
+    });
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); } });
+    box.appendChild(row);
+    var hint = document.createElement('div'); hint.style.cssText = 'font-size:11.5px;color:#2F3D4F;margin:5px 0 0;'; hint.textContent = 'Type a word, then say if it is a parent or a child of ' + word + '. A new word is added to your skills.'; box.appendChild(hint);
+    return box;
+  }
   var GP_LEVEL_OLD = { 'participant':'Experienced', 'practitioner':'Experienced', 'coach':'Guide', 'learner':'Beginner', 'entry level':'Beginner', 'mid level':'Experienced', 'expert level':'Guide' };
   var GP_DO_LEVELS = ['Beginner', 'Experienced', 'Guide'];
   var GP_CARE_TOP = { ecological: '\u{1F310} ', social: '\u{1F465} ' };
@@ -3605,7 +3653,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     o = o || {};
     var al = o.also || w.also, gd = o.guide || w.guide, pr = o.practice || w.practice, hw = o.how || w.how;
     return (al.length ? ':alsoIn=' + al.join('+') : '') + (gd.length ? ':guideAs=' + gd.join('+') : '')
-      + (pr.length ? ':practiceAs=' + pr.join('+') : '') + (hw.length ? ':isLearnedBy=' + hw.join('+') : '') + w.onlyWork;
+      + (pr.length ? ':practiceAs=' + pr.join('+') : '') + (hw.length ? ':isLearnedBy=' + hw.join('+') : '')
+      + ((o.kids || w.kids || []).length ? ':parentOf=' + (o.kids || w.kids).join('+') : '') + ((o.ups || w.ups || []).length ? ':childOf=' + (o.ups || w.ups).join('+') : '') + w.onlyWork;
   }
   function gpCleanRole(r){ return String(r || '').replace(/[:|,+~=]/g, ' ').replace(/\s+/g, ' ').trim(); }
   function gpRoleOrder(roles, fixed){
@@ -3710,6 +3759,10 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       var o = _gpOrig[key] || {}; if (o[lo] !== undefined) { o[ln] = o[lo]; delete o[lo]; }
       if (_gpOrigEdited[key + '|' + lo] !== undefined) { _gpOrigEdited[key + '|' + ln] = _gpOrigEdited[key + '|' + lo]; delete _gpOrigEdited[key + '|' + lo]; }
     }
+    if (ln !== lo) { try { parts.forEach(function(x){
+      var ww = gpSplitWork(gpOrigFor(key, x)), ch = false, sw = function(l){ return l.map(function(n){ if (n.toLowerCase() === lo) { ch = true; return newW; } return n; }); }, o = { kids: sw(ww.kids), ups: sw(ww.ups) };
+      if (ch) { var kx = x.toLowerCase(); _gpOrig[key][kx] = ww.body + gpBuildMarks(ww, o); _gpOrigEdited[key + '|' + kx] = _gpOrig[key][kx]; }
+    }); } catch (e) {} }
     try { var tg = _gpTags[key]; if (tg && tg[oldW] !== undefined) { tg[newW] = tg[oldW]; delete tg[oldW]; } } catch (e) {}
     try { if (_gpWorkSkills[oldW] !== undefined) { _gpWorkSkills[newW] = _gpWorkSkills[oldW]; delete _gpWorkSkills[oldW]; } } catch (e) {}
     try { gpTouchSave(); } catch (e) {}
@@ -5222,6 +5275,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       });
       card.appendChild(pills);
       }
+      if (key === 'introSkills' && !gpViewingSomebodyElse()) { card.appendChild(gpLinkBox(key, word)); }
       if (key === 'introSkills' && _gpWorkSkills[word]) {
         var howHead = document.createElement('div');
         howHead.style.cssText = 'font-size:11.5px;font-weight:700;color:#2F3D4F;margin:9px 0 5px;';
