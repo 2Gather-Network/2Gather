@@ -95,21 +95,42 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cal td.o{background:var(--grey);}.priv{border-color:#C9DFF3;}.stat{background:var(--grey);}.stat span{font-size:13.5px;color:var(--soft);}.box{border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;}.box .cw-fq{margin:0 0 6px;}.box p{margin:0;font-size:14px;}.stats{display:flex !important;gap:8px;flex-wrap:wrap;margin:8px 0 !important;}.stat{padding:5px 10px;border-radius:10px;font-size:12.5px;}.stat b{display:inline !important;font-size:13.5px !important;margin-right:4px;}.stat span{font-size:12.5px;}.jump{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;align-items:center;}.jump .cw-btn{height:32px;font-size:13.5px;border-radius:16px;padding:0 14px;}.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
 </style>
 <style>
-.shl{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start}
+.shl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
 .shl.norail{grid-template-columns:minmax(0,1fr)}
-#app .cw-card{border:1.5px solid #C9DFF3}
-.rl{position:sticky;top:70px;background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:10px 12px}
-.rl:empty{display:none}
-.rl button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:8px 6px;font:600 14px inherit;font-family:inherit;color:#1A2E42;cursor:pointer}
-.rl button:hover{background:#F7F9FC}
-.bh{font-size:18px;font-weight:800;margin:0 0 10px;color:#1A2E42}
-@media(max-width:860px){.shl{grid-template-columns:minmax(0,1fr)}.rl{position:static;margin:0 0 16px}}
+@media(max-width:860px){.shl{grid-template-columns:minmax(0,1fr)}.efb-side{position:static;margin:0 0 16px}}
+</style>
+<style>
+.efb-side{position:sticky;top:70px;align-self:start;min-width:0}
+.efb-side:empty{display:none}
+#app .efb-box{border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 20px 18px;margin:18px 0 0;scroll-margin-top:16px;background:#fff}
+#app>.efb-box:first-child,#app>div:first-child>.efb-box{margin-top:8px}
+@media(max-width:520px){#app .efb-box{padding:12px 14px 16px}}
+.efb-bh{display:flex;align-items:baseline;gap:10px;margin:0 0 2px}
+.efb-bh h2{font-size:19px;font-weight:800;margin:0;color:#1A2E42}
+.efb-box .cw-fq,.efb-box .efb-q{font-size:16px;font-weight:700;color:#1A2E42;line-height:1.4;margin:16px 0 6px}
+.efb-box .cw-fhelp{font-size:13.5px;line-height:1.5;color:#4B5A6D}
+.efb-steps{background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 16px;margin-top:8px}
+.efb-steps a{display:flex;align-items:center;gap:10px;padding:6px 4px;border-radius:8px;color:#1A2E42;text-decoration:none;font-size:14px;font-weight:600}
+.efb-steps a:hover{background:#F7F9FC}
+.efb-dot{width:20px;height:20px;border-radius:50%;border:1.5px solid #DDE4EE;display:inline-flex;align-items:center;justify-content:center;flex:0 0 20px}
+.efb-dot.done{background:#1F699E;border-color:#1F699E}
+.efb-dot.done::after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.cw-fchip,.shr-p{box-sizing:border-box;height:32px;background:#fff;border:1.5px solid #DDE4EE;border-radius:22px;padding:0 16px;font-size:14px;font-weight:600;color:#1A2E42;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-family:inherit}
+.cw-fchip:hover,.shr-p:hover{border-color:#1F699E}
+.cw-fchip.on{background:#1F699E;border-color:#1F699E;color:#fff;font-weight:700}
+.cw-fchip.other{border-color:#DDE4EE;color:#1A2E42;font-weight:600}
+.cw-fchip.other.on{border-color:#1F699E;color:#fff}
+.cw-fchips{gap:8px}
+.cw-btn.ghost.sm,.cw-btn.sm{box-sizing:border-box;height:32px;min-height:32px;padding:0 16px;border-radius:16px;font-size:13.5px;line-height:1}
+.fld{border:1.5px solid #DDE4EE;border-radius:12px;font-size:15px;min-height:38px}
+.fld:focus{border-color:#1F699E;box-shadow:none}
+@media(max-width:860px){.efb-side{margin:0 0 16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">Sign-up sheet</span></div>
-  <div class="shl" id="shl"><div id="app"><div class="cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="rl" id="rl" aria-label="Parts of this sheet"></aside></div>
+  <div class="shl" id="shl"><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
   <a class="back" id="back" hidden>Back to event</a>
 </div>
 <script src="/nav/saved-copy.js?v=1"></script>
@@ -208,13 +229,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function chip(cls, act, v, label) { return '<button type="button" class="cw-fchip' + (cls ? ' ' + cls : '') + '"' + (act === 'day' || act === 'view' ? ' data-sc-link="1"' : '') + ' data-act="' + act + '" data-v="' + esc(v) + '">' + esc(label) + '</button>'; }
   function draw() {
     var a = $('app'), d = S.sheet, h = ''; $('rl').innerHTML = ''; $('shl').className = 'shl norail';
-    if (!id) { a.innerHTML = '<div class="cw-card"><p class="cw-fq">No event chosen</p><p class="cw-fhelp">Add ?id= and the event id to the address.</p></div>'; return; }
-    if (!me) { a.innerHTML = '<div class="cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
-    if (S.err === 'notfound') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">This event was not found</p></div>'; return; }
-    if (S.err === 'signin') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">Sign in again to see the sign-up sheet</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
-    if (S.err === 'fail') { a.innerHTML = '<div class="cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
+    if (!id) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">No event chosen</p><p class="cw-fhelp">Add ?id= and the event id to the address.</p></div>'; return; }
+    if (!me) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
+    if (S.err === 'notfound') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">This event was not found</p></div>'; return; }
+    if (S.err === 'signin') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in again to see the sign-up sheet</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
+    if (S.err === 'fail') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
     if (!d) return;
-    h += '<div class="cw-card"><div class="bx"><h2 style="margin:0 0 6px;font-size:26px;font-weight:800">' + esc(S.title || 'Sign-up sheet') + '</h2>';
+    h += '<div class="efb-box cw-card"><div class="bx"><h2 style="margin:0 0 6px;font-size:26px;font-weight:800">' + esc(S.title || 'Sign-up sheet') + '</h2>';
     if (evWhen()) h += '<div class="row" style="align-items:center;gap:10px;margin:0 0 8px"><p class="cw-fhelp" style="font-size:15px;margin:0">' + esc(evWhen()) + '</p>' + (d.host && d.needs.length && d.set ? '<button type="button" class="cw-btn ghost sm" data-act="setup" aria-expanded="' + (!!S.setup) + '">Change ' + PEN.replace('#D4620A', 'currentColor') + '</button>' : '') + '</div>';
     h += '</div>';
     if (S.msg) h += '<div class="cw-status butter" style="margin:8px 0">' + esc(S.msg) + '</div>';
@@ -247,22 +268,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     var canAdd = d.host || (d.mayAdd && d.cols.length);
     if (d.host && S.setup) { h += '<div id="sec-panel" style="scroll-margin-top:12px">' + setupCard(d) + '</div>'; }
     if (canAdd && S.add && S.add.from === 'card') h += '<div id="sec-panel" style="scroll-margin-top:12px">' + addCard(d) + '</div>';
-    if (!d.needs.length && !d.host) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
-    if (d.owner === false && d.needs.length && !viewing) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
+    if (!d.needs.length && !d.host) h += '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
+    if (d.owner === false && d.needs.length && !viewing) h += '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
     var sec = function (n, x) { return x ? '<div id="sec-' + n + '" style="scroll-margin-top:12px">' + x + '</div>' : ''; };
     if (d.cols.length && d.needs.length) h += sec('items', dayCard(d, canAdd));
     if (d.needs.length && d.about && (d.host || d.about.purpose || d.about.welcome || d.about.rather || d.about.hasAddr)) h += sec('about', aboutCard(d));
     if (d.needs.length) h += sec('cal', calCard(d));
     if (d.host && d.needs.length) h += sec('check', checkCard(d));
     if (d.host && S.meal && d.cols.length) h += '<div id="sec-panel" style="scroll-margin-top:12px">' + mealCard(d) + '</div>';
-    if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="cw-card shr"><h3 class="bh">Share it with others</h3><p class="shr-a">' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="shr-r"><button type="button" class="shr-p" data-act="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg> Copy the address</button><button type="button" class="shr-p" data-act="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> See what attendees see</button><button type="button" class="shr-p" data-act="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save this sheet to use again</button></div></div>';
+    if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="efb-box cw-card shr"><div class="efb-bh"><h2>Share it with others</h2></div><p class="shr-a">' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="shr-r"><button type="button" class="shr-p" data-act="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg> Copy the address</button><button type="button" class="shr-p" data-act="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> See what attendees see</button><button type="button" class="shr-p" data-act="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save this sheet to use again</button></div></div>';
     a.innerHTML = h;
     (function () {
       var R = [['sec-items', 'What can people bring for this event'], ['sec-about', 'What the host wants you to know'], ['sec-cal', 'What are others bringing to this event - and when?'], ['sec-check', 'Checklist']], out = '';
-      R.forEach(function (r) { var e = $(r[0]); if (e && e.firstChild) out += '<button type="button" data-act="jump" data-v="' + r[0] + '">' + esc(r[1]) + '</button>'; });
-      if (d.host && d.cols.length && d.needs.length) out += '<button type="button" data-act="meals">What are the meal plans</button>';
-      var sh = $('sec-share'); if (sh && sh.nextSibling) out += '<button type="button" data-act="jump" data-v="sec-share">Share it with others</button>';
-      $('rl').innerHTML = out; $('shl').className = out ? 'shl' : 'shl norail';
+      var A = d.about || {}, dn = { 'sec-items': d.needs.length > 0, 'sec-about': !!(A.purpose || A.welcome || A.rather) };
+      R.forEach(function (r) { var e = $(r[0]); if (e && e.firstChild) out += '<a href="#" data-act="jump" data-v="' + r[0] + '"><span class="efb-dot' + (dn[r[0]] ? ' done' : '') + '"></span>' + esc(r[1]) + '</a>'; });
+      if (d.host && d.cols.length && d.needs.length) out += '<a href="#" data-act="meals"><span class="efb-dot"></span>What are the meal plans</a>';
+      var sh = $('sec-share'); if (sh && sh.nextSibling) out += '<a href="#" data-act="jump" data-v="sec-share"><span class="efb-dot"></span>Share it with others</a>';
+      $('rl').innerHTML = out ? '<nav class="efb-steps">' + out + '</nav>' : ''; $('shl').className = out ? 'shl' : 'shl norail';
     })();
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
     var rn = $('rn'); if (rn && S.renfocus) { S.renfocus = false; rn.focus(); rn.setSelectionRange(rn.value.length, rn.value.length); }
@@ -372,10 +394,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function dayCard(d, canAdd) {
     if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
-    var view = S.view, menu = addMenu(canAdd), h, bt = '<h3 class="bh">What can people bring for this event</h3>';
-    if (!view) return '<div class="cw-card">' + bt + '<div class="row" style="justify-content:flex-end">' + menu + '</div><p class="cw-fq" style="margin:4px 0 10px">How would you like to see how to help?</p><div class="cw-fchips">' + chip('', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip('', 'view', 'help', 'By help') + '</div></div>';
+    var view = S.view, menu = addMenu(canAdd), h, bt = '<div class="efb-bh"><h2>What can people bring for this event</h2></div>';
+    if (!view) return '<div class="efb-box cw-card">' + bt + '<div class="row" style="justify-content:flex-end">' + menu + '</div><p class="cw-fq" style="margin:4px 0 10px">How would you like to see how to help?</p><div class="cw-fchips">' + chip('', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip('', 'view', 'help', 'By help') + '</div></div>';
     var help = view === 'help', c = S.day;
-    h = '<div class="cw-card">' + bt + '<div class="row views" style="align-items:flex-start"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
+    h = '<div class="efb-box cw-card">' + bt + '<div class="row views" style="align-items:flex-start"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
       (help ? '' : '<div class="cw-fchips days">' + d.cols.map(function (x) { return chip(x === c ? 'on' : '', 'day', x, short(x)); }).join('') + '</div>');
     if (S.add && S.add.from === 'else' && !help && !(d.paused.indexOf(c) > -1)) h += '<div class="addbox">' + (S.add.step === 2 ? '<p class="cw-fq" style="font-size:18px">' + esc(S.add.text.trim()) + '</p>' : '') + addBody(d) + '</div>';
     h += filterBar(d);
@@ -398,13 +420,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function aboutCard(d) {
     var A = d.about || {}, list = function (t) { return String(t || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
-    if (d.host && S.aboutEd) return '<div class="cw-card"><h3 class="bh">What the host wants you to know</h3><p class="cw-fq">Why is help needed?</p><input class="fld" id="ap" maxlength="160" value="' + esc(A.purpose) + '">' +
+    if (d.host && S.aboutEd) return '<div class="efb-box cw-card"><div class="efb-bh"><h2>What the host wants you to know</h2></div><p class="cw-fq">Why is help needed?</p><input class="fld" id="ap" maxlength="160" value="' + esc(A.purpose) + '">' +
       '<p class="cw-fq ask">What do you welcome?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="aw" maxlength="160" value="' + esc(A.welcome) + '">' +
       '<p class="cw-fq ask">What would you rather not have?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="ar" maxlength="160" value="' + esc(A.rather) + '">' +
       '<p class="cw-fq ask">Private details</p><p class="cw-fhelp">Shown only after someone takes a spot.</p><input class="fld" id="ad" maxlength="160" value="' + esc(A.address) + '">' +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="aboutsave">Save</button><button type="button" class="lnk" data-act="aboutcancel">Cancel</button></div></div>';
     var box = function (t, items) { return items.length ? '<div class="box"><p class="cw-fq">' + t + '</p><p>' + items.map(esc).join(', ') + '</p></div>' : ''; };
-    var h = '<div class="cw-card"><div class="row" style="justify-content:space-between"><h3 class="bh" style="margin:0">What the host wants you to know</h3>' + (d.host && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="aboutedit">Edit</button>' : '') + '</div>';
+    var h = '<div class="efb-box cw-card"><div class="row" style="justify-content:space-between"><div class="efb-bh"><h2>What the host wants you to know</h2></div>' + (d.host && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="aboutedit">Edit</button>' : '') + '</div>';
     if (A.purpose) h += '<p class="cw-fhelp" style="margin:8px 0 12px;font-size:15px">' + esc(A.purpose) + '</p>';
     h += '<div class="grid2">' + box('Welcome', list(A.welcome)) + box('Rather not', list(A.rather)) + '</div>';
     if (A.address || A.hasAddr) h += '<div class="priv" style="margin:12px 0 0"><p class="cw-fq" style="margin:0 0 4px">Private details</p><p class="cw-fhelp" style="margin:0">' + (A.address ? esc(A.address) + (d.host ? ' Attendees see this only after they take a spot.' : '') : 'The address and door details show after you take a spot.') + '</p></div>';
@@ -413,13 +435,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function calCard(d) {
     var rows = d.needs.filter(function (n) { return !isTh(n.kind); }); if (!rows.length) return '';
-    return '<div class="cw-card"><h3 class="bh">What are others bringing to this event - and when?</h3><div class="cal"><table><tr><th>Item</th>' + d.cols.map(function (c) { return '<th>' + esc(short(c)) + '</th>'; }).join('') + '</tr>' +
+    return '<div class="efb-box cw-card"><div class="efb-bh"><h2>What are others bringing to this event - and when?</h2></div><div class="cal"><table><tr><th>Item</th>' + d.cols.map(function (c) { return '<th>' + esc(short(c)) + '</th>'; }).join('') + '</tr>' +
       rows.map(function (n) { return '<tr><td>' + esc(n.title) + '</td>' + d.cols.map(function (c) { if (n.cols.indexOf(c) < 0) return '<td></td>'; if (d.paused.indexOf(c) > -1) return '<td class="x">-</td>'; var t = taken(n, c); return '<td class="' + (t >= n.spots ? 'f' : (t > 0 ? 'p' : 'o')) + '">' + t + '/' + n.spots + '</td>'; }).join('') + '</tr>'; }).join('') +
       '</table></div><p class="cw-fhelp" style="margin:8px 0 0">Green is full. White is partly filled. Grey is empty.</p></div>';
   }
   function checkCard(d) {
     var rows = d.needs.filter(function (n) { return isTh(n.kind); }); if (!rows.length) return '';
-    return '<div class="cw-card"><h3 class="bh">Checklist</h3>' + rows.map(function (n) {
+    return '<div class="efb-box cw-card"><div class="efb-bh"><h2>Checklist</h2></div>' + rows.map(function (n) {
       var t = takenAll(n), st = t >= n.spots ? 'All spots taken' : (t ? t + ' of ' + n.spots + ' taken' : 'Open');
       return '<div class="item"><span class="nm">' + esc(n.title) + '</span><span class="cw-fhelp" style="margin:0">' + esc(n.kind) + '</span><span class="cw-fhelp" style="margin:0">' + st + '</span>' + (t ? chip(S.arr[n.id] ? 'on' : '', 'arrive', n.id, 'Arrived') : '') + '</div>';
     }).join('') + '</div>';
@@ -446,7 +468,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function smItem(act, v, name, info) { return '<div class="smi"><button type="button" class="lnk" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + name + '</button><span>' + info + '</span></div>'; }
   function setupCard(d) {
     var f = S.f;
-    return '<div class="cw-card"><h3 style="margin:0 0 8px">Days or weeks</h3><p class="cw-fhelp">Choose whether people sign up by the day or by the week.</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
+    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">Days or weeks</h3><p class="cw-fhelp">Choose whether people sign up by the day or by the week.</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
       '<p class="cw-fq" style="margin-top:10px">How many?</p><input class="fld" id="fn" type="number" min="1" max="60" value="' + f.n + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">First day (optional)</p><input class="fld" id="fa" type="date" value="' + esc(f.anchor) + '" style="max-width:200px">' +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="savecols">Save columns</button></div>' +
@@ -455,7 +477,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   var MEALS = ['Breakfast', 'Lunch', 'Dinner'];
   function mealCard(d) {
     var m = S.meal;
-    return '<div class="cw-card"><h3 class="bh">What are the meal plans</h3><p class="cw-fhelp">Pick the days. Breakfast, lunch and dinner are added for each one.</p><div class="cw-fchips">' + chip(m.days.length === d.cols.length ? 'on' : '', 'mall', '1', 'All') + d.cols.map(function (c) { return chip(m.days.indexOf(c) > -1 ? 'on' : '', 'mday', c, c); }).join('') + '</div>' +
+    return '<div class="efb-box cw-card"><div class="efb-bh"><h2>What are the meal plans</h2></div><p class="cw-fhelp">Pick the days. Breakfast, lunch and dinner are added for each one.</p><div class="cw-fchips">' + chip(m.days.length === d.cols.length ? 'on' : '', 'mall', '1', 'All') + d.cols.map(function (c) { return chip(m.days.indexOf(c) > -1 ? 'on' : '', 'mday', c, c); }).join('') + '</div>' +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="mgo"' + (m.days.length ? '' : ' disabled') + '>Add meals</button><button type="button" class="cw-btn ghost sm" data-act="mcancel">Cancel</button></div></div>';
   }
   function mealSave() {
@@ -474,11 +496,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
       .then(function () { S.msg = bad ? 'Some meals did not save. Try again.' : 'Meals added to the sheet.'; return load(true); });
   }
   function addCard(d) {
-    if (!d.cols.length) return '<div class="cw-card"><p class="cw-fhelp" style="margin:0">Set up the columns first.</p></div>';
-    return '<div class="cw-card"><h3 style="margin:0 0 8px">' + esc(S.add.step === 2 ? S.add.text.trim() : 'Add the first thing') + '</h3>' + addBody(d) + '</div>';
+    if (!d.cols.length) return '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">Set up the columns first.</p></div>';
+    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">' + esc(S.add.step === 2 ? S.add.text.trim() : 'Add the first thing') + '</h3>' + addBody(d) + '</div>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
+    if (t.tagName === 'A' && t.getAttribute('href') === '#') e.preventDefault();
     var a = t.getAttribute('data-act'), v = t.getAttribute('data-v'), d = S.sheet;
     if (a === 'idea') { var ix = IDEAS[S.kind][+v]; S.view = ''; S.msg = ''; wait(true); ensureSet(d).then(function (cs) { return send('saveEventNeed', { title: ix.t, kind: ix.k, spots: ix.s, cols: colsFor(ix, cs), detail: ix.y, what: ix.w, bring: ix.b, by: ix.y }); }).then(function (j) { if (!j || !j.ok) return failMsg(); S.msg = 'Added to the sheet.'; return load(true); }).catch(failMsg); return; }
     if (a === 'jump') { var jt = $(v); if (jt) jt.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
