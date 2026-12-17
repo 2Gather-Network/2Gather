@@ -275,14 +275,18 @@
     var redo = function () { keep(); gpWqPaint(); };
     var plain = function () { keep(); ready(); };
     var d;
-    d = step(g, function () { return any(window._gpStage); });
-    infoAsk(d, 'What stage are you in your professional life right now? Select all that apply.', STAGES);
-    pickRow(d, STAGES.map(function (x) { return x[0]; }), window._gpStage, true, plain);
-    if (rt === '1') { steps[steps.length - 1].skip = true; }
     d = step(g, function () { return any(_gpLangPicked); });
     ask(d, 'What language(s) do you speak fluently, including sign language? Check all that apply.');
     langBlock(d, ready);
     if (rt === '1') { steps[steps.length - 1].skip = true; }
+    d = step(g, function () { return any(window._gpStage); });
+    infoAsk(d, 'What stage are you in your professional life right now? Select all that apply.', STAGES);
+    pickRow(d, STAGES.map(function (x) { return x[0]; }), window._gpStage, true, plain);
+    if (rt === '1') { steps[steps.length - 1].skip = true; }
+    d = step(g, function () { return true; });
+    infoAsk(d, 'Do you lead a venture?', VENT_NOTE);
+    var vm = {}, vo = ventLoad(); if (vo.lead) { vm[vo.lead] = true; }
+    pickRow(d, ['Yes', 'No'], vm, false, function () { var o2 = ventLoad(); o2.lead = keys(vm)[0] || ''; ventSave(o2); });
     d = step(g, function () { return any(_gpWqPay); });
     ask(d, 'Are you open to paid, unpaid, or exchange work?');
     pickRow(d, ['Paid', 'Unpaid', 'Exchange'], _gpWqPay, true, function () {
@@ -353,10 +357,6 @@
     othAdd.addEventListener('click', othGo); othIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); othGo(); } });
     oth.addEventListener('click', function () { othLine.style.display = othLine.style.display === 'none' ? 'flex' : 'none'; if (othLine.style.display === 'flex') { othIn.focus(); } });
     othLine.appendChild(othIn); othLine.appendChild(othAdd); d.appendChild(othLine);
-    d = step(g, function () { return true; });
-    infoAsk(d, 'Do you lead a venture?', VENT_NOTE);
-    var vm = {}, vo = ventLoad(); if (vo.lead) { vm[vo.lead] = true; }
-    pickRow(d, ['Yes', 'No'], vm, false, function () { var o2 = ventLoad(); o2.lead = keys(vm)[0] || ''; ventSave(o2); });
     nextBtn.addEventListener('click', function () { S.view = 's1'; S.back = 's1'; gpSfShow(); });
     var foot = E('div', 'display:flex;justify-content:flex-end;margin:18px 0 0;'); foot.appendChild(nextBtn); g.appendChild(foot);
     ready();
