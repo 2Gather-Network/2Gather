@@ -10,6 +10,7 @@
     note: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
     card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c.7-1.5 2-2 3-2s2.3.5 3 2"/>',
     pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    users: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/><path d="M21 21v-2a4 4 0 0 0-3-3.85"/>',
     share: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>'
   };
   var CSS = '.cwpm{position:absolute;z-index:9999;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px;width:240px;max-width:calc(100vw - 32px);box-sizing:border-box;font-family:\'Nunito Sans\',\'DM Sans\',system-ui,sans-serif;text-align:left}'
@@ -20,7 +21,11 @@
     + '.cwpm-i:hover,.cwpm-i:focus-visible{background:#EEF1F5;outline:none}'
     + '.cwpm-i svg{width:18px;height:18px;flex:none;color:#1F699E}'
     + 'button.cwpm-i{width:100%;text-align:left;background:transparent;border:0;font-family:inherit;cursor:pointer}'
-    + '@media(min-width:768px){.cwpm.two{width:480px;columns:2;column-gap:4px}.cwpm.two .cwpm-n{column-span:all}.cwpm.two .cwpm-i{break-inside:avoid}.cwpm.cols{width:480px}.cwpm.cols .cwpm-g{display:flex;gap:4px;align-items:flex-start}.cwpm.cols .cwpm-c{flex:1;min-width:0}}';
+    + '@media(min-width:768px){.cwpm.two{width:480px;columns:2;column-gap:4px}.cwpm.two .cwpm-n{column-span:all}.cwpm.two .cwpm-i{break-inside:avoid}.cwpm.cols{width:480px}.cwpm.cols .cwpm-g{display:flex;gap:4px;align-items:flex-start}.cwpm.cols .cwpm-c{flex:1;min-width:0}.cwpm.ic{width:480px}}'
+    + '.cwpm-icv{padding:6px 12px 4px}'
+    + '.cwpm-foot{display:flex;padding:12px 12px 6px}'
+    + '.cwpm-back{background:transparent;color:#1F699E;border:1.5px solid #1F699E;min-height:36px;padding:0 16px;border-radius:18px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}';
+  (function(){ if (window.cwInCommon) return; var sc = document.createElement('script'); sc.src = '/nav/in-common.js?v=1'; sc.async = true; sc.onload = function(){ settle(); }; (document.head || document.documentElement).appendChild(sc); })();
   var box = null, anchorEl = null, thankFn = null, thankOk = null;
   function viewing(){ try { var m = window.CW && CW.me && CW.me(); if (m && m.viewing) return true; if (window.CW && CW.viewingAs && CW.viewingAs()) return true; } catch (e) {} return false; }
   var conn = null, mine = null, connFor = '', connAsked = false, wanted = '';
@@ -28,7 +33,7 @@
   function tok(){ try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
   function planUrl(code, x){ return 'https://2appear.network/people/' + code + '/' + x; }
   function connectItem(code){ return item('circles', 'Invite to connect', 'https://2appear.network/people/' + code + '/invite/connect'); }
-  function settle(){ if (box && !box.hidden && cur) { render(); } }
+  function settle(){ if (box && !box.hidden && cur && !inCommon) { render(); } }
   function loadConnections(me){
     if (connFor === me && (conn || connAsked)) return;
     connFor = me; conn = null; connAsked = true;
@@ -50,9 +55,9 @@
     document.body.appendChild(box);
     return box;
   }
-  function item(icon, words, href, fn){
+  function item(icon, words, href, fn, keep){
     var a = document.createElement(href ? 'a' : 'button'); a.className = 'cwpm-i'; a.setAttribute('role', 'menuitem');
-    if (href) { a.href = href; } else { a.type = 'button'; a.onclick = function(){ close(); fn(); }; }
+    if (href) { a.href = href; } else { a.type = 'button'; a.onclick = function(){ if (!keep) close(); fn(); }; }
     a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[icon] + '</svg>';
     a.appendChild(document.createTextNode(words));
     return a;
@@ -73,6 +78,7 @@
     var me = code && !v ? myId() : '', known = !!(me && tok() && conn && connFor === me), isMine = known && mine && mine[code];
     var L = [], R = [];
     if (isMine) L.push(item('note', 'Add a note', act('note')));
+    if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
     if (code && !v) L.push(item('msg', 'Start chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
     if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
     if (code && !v && me && tok() && !known && tried !== me) { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; L.push(w); wanted = code; loadConnections(me); }
@@ -85,12 +91,26 @@
       if (thankFn && (!thankOk || thankOk(code))) R.push(item('plant', 'Send appreciation', '', function(){ thankFn(code, cur.name); }));
       else R.push(item('plant', 'Show appreciation', act('appreciate')));
     }
-    var n = b.querySelector('.cwpm-n'); b.innerHTML = ''; b.appendChild(n);
+    var n = b.querySelector('.cwpm-n'); b.innerHTML = ''; b.appendChild(n); b.classList.remove('ic'); inCommon = false;
     var g = document.createElement('div'); g.className = 'cwpm-g';
     [L, R].forEach(function(col){ if (!col.length) return; var c = document.createElement('div'); c.className = 'cwpm-c'; col.forEach(function(x){ c.appendChild(x); }); g.appendChild(c); });
     b.appendChild(g);
     b.classList.remove('two'); b.classList.toggle('cols', L.length > 0 && R.length > 0);
     if (!b.hidden) { place(anchorEl || b); }
+  }
+  var inCommon = false;
+  function showCommon(){
+    if (!box || !cur || !window.cwInCommon) return;
+    var b = box, n = b.querySelector('.cwpm-n');
+    b.innerHTML = ''; b.appendChild(n); b.classList.remove('cols'); b.classList.add('ic'); inCommon = true;
+    var v = document.createElement('div'); v.className = 'cwpm-icv'; b.appendChild(v);
+    var f = document.createElement('div'); f.className = 'cwpm-foot';
+    var bk = document.createElement('button'); bk.type = 'button'; bk.className = 'cwpm-back'; bk.textContent = 'Back';
+    bk.onclick = function(){ render(); var x = box.querySelector('.cwpm-i'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} } };
+    f.appendChild(bk); b.appendChild(f);
+    window.cwInCommon.show(v, { code: cur.code, name: cur.name });
+    place(anchorEl || b);
+    try { bk.focus({ preventScroll: true }); } catch (e) {}
   }
   function open(el, o){
     o = o || {};
@@ -109,7 +129,7 @@
     var f = b.querySelector('.cwpm-i'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
   }
   function show(el, name, nodes){
-    var b = ensure(); cur = null; b.classList.remove('cols');
+    var b = ensure(); cur = null; inCommon = false; b.classList.remove('cols'); b.classList.remove('ic');
     if (!b.hidden && anchorEl === el) { close(); return; }
     b.innerHTML = '';
     var n = document.createElement('div'); n.className = 'cwpm-n'; n.textContent = String(name || '').trim() || 'Someone'; b.appendChild(n);
