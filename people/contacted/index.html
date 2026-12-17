@@ -3139,11 +3139,12 @@
     if (i) { parts.push(i + (i === 1 ? ' interest' : ' interests')); }
     return parts.length ? parts.join(' and ') + ' in common' : '';
   }
+  function bmDraw() { if (BM_EARLY || $('ctabs')) { draw(); } }
   function loadBookmarks() {
     return ask('getBookmarks', {}).then(function (d) {
       if (!d || !Array.isArray(d.bookmarks)) {
         if (d && d.code === 'signin') { bmDrop(); BMARKS = []; BM_SAVED = false; }
-        BM_LOADED = true; draw(); return;
+        BM_LOADED = true; bmDraw(); return;
       }
       var mine = {}; [ME].forEach(function (x) { x = String(x || '').split('.').join('').trim().toLowerCase(); if (x) { mine[x] = 1; } });
       BMARKS = ((d && d.bookmarks) || []).filter(function (p) { return !mine[String(p.appearId || '').split('.').join('').trim().toLowerCase()]; });
@@ -3151,10 +3152,10 @@
       if (d && Array.isArray(d.bookmarks) && BM_EARLY && !CONTACTS_LOADED && !$('ctabs')) {
         say(''); buildTabs(); showTab('bookmarks'); $('body').hidden = panelOpen();
       }
-      BM_LOADED = true; draw();
-    }).catch(function () { BM_LOADED = true; draw(); });
+      BM_LOADED = true; bmDraw();
+    }).catch(function () { BM_LOADED = true; bmDraw(); });
   }
-  var EARLY_VIEW = false, CONTACTS_LOADED = false, BM_EARLY = false, T_START = Date.now();
+  var EARLY_VIEW = false, CONTACTS_LOADED = false, BM_EARLY = false, BM_STARTED = false, T_START = Date.now();
   var BM_KEY = 'cw-rms-bm-last';
   function bmViewing() { try { var m = CW.me(); return !!(m && m.viewing); } catch (e) { return true; } }
   function bmSave() {
@@ -3298,7 +3299,7 @@
   (function start() {
     try { var q0 = new URLSearchParams(location.search), w0 = String(q0.get('tab') || ''); if (TAB_NAMES.some(function (t) { return t[0] === w0; })) { q0.delete('tab'); var s0 = q0.toString(); history.replaceState(null, '', location.pathname + (s0 ? '?' + s0 : '') + location.hash); } else if (/^\/network\/contacts\/?$/.test(location.pathname)) { history.replaceState(null, '', '/network/contacts' + location.search + location.hash); } } catch (e) {}
     if (!ME) { say('Sign in to see your contacts.', ['Sign in', '/signin/']); return; }
-    if (/^\/network\/bookmarks\/?$/.test(location.pathname)) { BM_EARLY = true; loadBookmarks(); }
+    if (/^\/network\/bookmarks\/?$/.test(location.pathname)) { BM_EARLY = true; BM_STARTED = true; loadBookmarks(); } else { BM_STARTED = true; loadBookmarks(); }
     if (ctLast()) {
       say(''); CONTACTS_LOADED = true; $('pane').classList.add('stale'); $('ct-refresh').hidden = false;
       if (!BM_LOADED) { bmLast(); }
@@ -3336,7 +3337,7 @@
       introFromLink();
       actFromLink('early');
       loadMessaged().then(function () { doneUpdating(); $('tools').hidden = !ALL.length; draw(); ctSave(); actFromLink(); }, function () { doneUpdating(); actFromLink(); });
-      if (!BM_EARLY) { loadBookmarks(); }
+      if (!BM_STARTED) { loadBookmarks(); }
     }).catch(function () { if (CONTACTS_LOADED) { keepSaved(); return; } $('ct-refresh').hidden = true; say('Your contacts did not load. Reload the page and it will try again.'); });
   })();
 </script>
