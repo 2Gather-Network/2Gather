@@ -207,6 +207,21 @@
         pen.addEventListener('click', function () { var cur = String(hd.firstElementChild.textContent || '').trim(); SFOPEN[cur] = !SFOPEN[cur]; compactCards(); });
         hd.insertBefore(pen, xb);
       }
+      if (!hd.querySelector('[data-sf-star]')) {
+        var sb2 = E('button', 'background:none;border:0;padding:0 4px;font:inherit;font-size:20px;line-height:1;cursor:pointer;', ''); sb2.type = 'button'; sb2.setAttribute('data-sf-star', '1');
+        sb2.addEventListener('click', function (e) { e.stopPropagation(); var cur = String(hd.firstElementChild.textContent || '').trim(); SFOPEN[cur] = true; try { gpToggleFocus(cur); } catch (x) {} setTimeout(compactCards, 0); });
+        hd.insertBefore(sb2, hd.querySelector('[data-sf-pen]'));
+      }
+      var stb = hd.querySelector('[data-sf-star]'), isF = false; try { isF = gpIsFocus(nm); } catch (x) {}
+      stb.textContent = isF ? '\u2605' : '\u2606'; stb.style.color = BLUE; stb.setAttribute('aria-pressed', isF ? 'true' : 'false'); stb.setAttribute('aria-label', (isF ? 'Remove focus from ' : 'Mark as focused skill: ') + nm);
+      var fnote = c.querySelector('[data-sf-fnote]'), fi = hd.querySelector('[data-sf-fi]');
+      if (isF && !fi) {
+        fi = E('button', 'width:22px;height:22px;border-radius:50%;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:0;', 'i'); fi.type = 'button'; fi.setAttribute('data-sf-fi', '1'); fi.setAttribute('aria-label', 'What a focused skill is');
+        fi.addEventListener('click', function (e) { e.stopPropagation(); var n = c.querySelector('[data-sf-fnote]'); if (n) { n.style.display = n.style.display === 'none' ? '' : 'none'; } });
+        hd.insertBefore(fi, hd.querySelector('[data-sf-star]').nextSibling);
+        if (!fnote) { fnote = E('div', 'background:#E8F2F9;border-radius:10px;padding:10px 14px;color:#1A2E42;line-height:1.5;', 'Focused skills are the skills that you want to prioritize above all the rest.'); fnote.setAttribute('data-sf-fnote', '1'); fnote.style.display = 'none'; hd.parentNode.insertBefore(fnote, hd.nextSibling); }
+      }
+      if (!isF && fi) { fi.parentNode.removeChild(fi); if (fnote) { fnote.parentNode.removeChild(fnote); } }
       var sel = c.querySelector('select'), ln = c.querySelector('[data-sf-line]');
       if (!ln) {
         ln = E('div', 'font-size:12.5px;color:' + SOFT + ';margin:4px 0 0;'); ln.setAttribute('data-sf-line', '1'); hd.parentNode.insertBefore(ln, hd.nextSibling);

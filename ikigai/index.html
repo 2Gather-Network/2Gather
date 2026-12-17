@@ -445,6 +445,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   }
 
   var _gpWorkSkills = {};
+  window.gpToggleFocus = function(w){ _gpWorkSkills[w] = !_gpWorkSkills[w]; try { gpWorkFocusCount(); gpPaintWorkFocusLink(); } catch (e) {} try { gpTagPaint('introSkills'); } catch (e) {} try { if (window._gpLoaded) { clearTimeout(_gpAutoT); gpAutoRun(); } } catch (e) {} return !!_gpWorkSkills[w]; };
+  window.gpIsFocus = function(w){ return !!_gpWorkSkills[w]; };
   function gpFocusSkillNames(){
     var kept = {};
     try { kept = JSON.parse(sessionStorage.getItem('ao-details') || '{}') || {}; } catch (e) { kept = {}; }
@@ -3547,7 +3549,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     _gpOrigEdited[key + '|' + kw] = _gpOrig[key][kw];
     try { gpTouchSave(); } catch (e) {}
   }
-  var GP_HOW = [['lived','Lived it'],['volunteered','Volunteered'],['workedas','Worked as it'],['studied','Studied it'],['credentialed','Credentialed'],['titled','Held the title'],['selftaught','Self-taught'],['trained','Trained'],['guide','Guide']];
+  var GP_HOW = [['selftaught','Self-taught'],['volunteered','Volunteered'],['lived','Experienced'],['studied','Officially studied'],['trained','Trained'],['credentialed','Credentialed'],['workedas','Responsible for others'],['titled','Held the title'],['guide','Guided others']];
   function gpHowOf(key, word){ return gpSplitWork(gpOrigFor(key, word)).how; }
   function gpIsLevelPart(x){
     var bits = String(x || '').split(',').map(function(b){ return b.trim(); }).filter(Boolean);
@@ -5173,7 +5175,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       });
       card.appendChild(pills);
       }
-      if (key === 'introSkills' && GP_DO_LEVELS.some(function(v){ return on.indexOf(v) > -1; })) {
+      if (key === 'introSkills' && _gpWorkSkills[word]) {
         var howHead = document.createElement('div');
         howHead.style.cssText = 'font-size:11.5px;font-weight:700;color:#2F3D4F;margin:9px 0 5px;';
         howHead.textContent = 'How I know this';
@@ -7778,6 +7780,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="/ikigai/sf.js?v=18"></script>
+<script src="/ikigai/sf.js?v=19"></script>
 </body>
 </html>
