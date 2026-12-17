@@ -3518,9 +3518,10 @@ function _evtplKey() { var w = _evtplWho(); return w ? 'cw-evtpl-' + w.appearId 
 function _evtplDraw() {
   var box = document.getElementById('evtpl-start'), list = document.getElementById('evtpl-list');
   if (!box || !list) return;
-  box.style.display = (!editingId && _evtplWho() && _evtpl.length) ? '' : 'none';
+  var forms = _evtpl.filter(function (t) { return t.category !== 'Sign-up sheet'; });
+  box.style.display = (!editingId && _evtplWho() && forms.length) ? '' : 'none';
   var cats = {};
-  _evtpl.forEach(function (t) { (cats[t.category] = cats[t.category] || []).push(t); });
+  forms.forEach(function (t) { (cats[t.category] = cats[t.category] || []).push(t); });
   list.innerHTML = Object.keys(cats).sort().map(function (c) {
     return '<p style="font-size:12px;font-weight:700;color:var(--muted);margin:8px 0 6px;">' + esc(c) + '</p><div style="display:flex;flex-wrap:wrap;gap:8px;">'
       + cats[c].map(function (t) {
