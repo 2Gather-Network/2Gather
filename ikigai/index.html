@@ -1175,7 +1175,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       put(GP_GUIDE_ROLES, L('guideRoles'));
       put(GP_PRACTICE_ROLES, L('practiceRoles'));
       var lc = L('learnedCodes'), lt = L('learnedTypes');
-      if (lc && lt && lc.length === lt.length) { put(GP_HOW, lc.map(function(c, i){ return [c, lt[i]]; })); }
+      if (lc && lt && lc.length === lt.length) { put(GP_HOW, lc.map(function(c, i){ return [c, lt[i]]; })); } if (!GP_HOW.some(function(h){ return h[0] === 'guide'; })) { GP_HOW.push(['guide', 'Guided others']); }
     } catch (e) {}
   }
   function gpRefOnce(){
