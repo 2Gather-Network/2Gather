@@ -713,7 +713,7 @@
         var _ts = document.querySelector('script[src*="nav/topbar.js"]');
         if (_ts && !window.CW_ONLINE_SWITCH) {
           var _os = document.createElement('script');
-          _os.src = _ts.src.split('?')[0].replace('topbar.js', 'online-switch.js') + '?v=6';
+          _os.src = _ts.src.split('?')[0].replace('topbar.js', 'online-switch.js') + '?v=7';
           _os.async = true;
           document.head.appendChild(_os);
         }

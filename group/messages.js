@@ -160,8 +160,9 @@
     return v.indexOf('https://cw-photos.jessieupp.workers.dev/') === 0
       || /^https:\/\/storage\.googleapis\.com\/glide-prod\.appspot\.com\/uploads-v2\/[A-Za-z0-9_-]+\/pub\/[^\s"'<>]+$/.test(v);
   }
-  function photoCircle(src, size) {
+  function photoCircle(src, size, who) {
     var c = el('div', 'width:' + size + 'px;height:' + size + 'px;border-radius:50%;flex:none;overflow:hidden;background:linear-gradient(135deg,#C9DFF3,#7FB6E2);');
+    if (who) { c.setAttribute('data-cw-on', who); onlineWatch(); }
     if (src && photoOk(src)) {
       var im = document.createElement('img');
       im.alt = ''; im.width = size; im.height = size; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';
@@ -170,6 +171,24 @@
       c.appendChild(im); im.src = src;
     }
     return c;
+  }
+  var onlineOn = false;
+  function onlineWatch() {
+    if (onlineOn || !ctx || !ctx.meId) return;
+    onlineOn = true;
+    var go = function () {
+      if (!window.cwOnlineStatus) return;
+      window.cwOnlineStatus.watch(ctx.meId, function () {
+        return Array.prototype.slice.call(document.querySelectorAll('[data-cw-on]')).map(function (n) {
+          var v = n.getAttribute('data-cw-on');
+          return v === 'me' ? { holder: n, mine: true } : { holder: n, code: v };
+        });
+      });
+    };
+    if (window.cwOnlineStatus) { go(); return; }
+    var sc = document.createElement('script');
+    sc.src = '/nav/online-status.js?v=2'; sc.onload = go;
+    document.head.appendChild(sc);
   }
   function waitPill(text) {
     var p = document.createElement('span');
@@ -309,7 +328,7 @@
         row.addEventListener('mouseenter', on); row.addEventListener('mouseleave', off);
         row.addEventListener('focus', on); row.addEventListener('blur', off);
         var nm = t.other.name || 'Someone';
-        row.appendChild(photoCircle(t.other.photo, 44));
+        row.appendChild(photoCircle(t.other.photo, 44, t.other.code || ''));
         var txt = el('div', 'flex:1;min-width:0;');
         var top = el('div', 'display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;');
         top.appendChild(el('b', 'font-size:16px;color:#1A2E42;' + (t.unread ? '' : 'font-weight:700;'), nm));
@@ -606,7 +625,7 @@
         d.messages.forEach(function (m) {
           var row = el('div', 'display:flex;gap:10px;align-items:flex-start;padding:6px 0;');
           var nameShown = m.mine ? 'You' : otherName;
-          row.appendChild(photoCircle(m.mine ? t.myPhoto : (t.other && t.other.photo), 32));
+          row.appendChild(photoCircle(m.mine ? t.myPhoto : (t.other && t.other.photo), 32, m.mine ? 'me' : ((t.other && t.other.code) || '')));
           var mb = el('div', 'min-width:0;flex:1;');
           var who = el('div', 'font-size:13.5px;font-weight:800;color:#1A2E42;', nameShown);
           who.appendChild(el('span', 'font-weight:600;color:#6B7A8D;margin-left:6px;font-size:12.5px;', when(m.at)));
@@ -706,6 +725,16 @@
     row.setAttribute('data-mid', String(m.id));
     if (!m.removed) row.setAttribute('data-q', ((m.name || '') + ' ' + (m.body || '')).toLowerCase());
     var av = el('div', 'width:32px;height:32px;border-radius:50%;flex:none;background:' + (m.removed ? '#E7ECF2' : 'linear-gradient(135deg,#C9DFF3,#7FB6E2)') + ';');
+    if (!m.removed) {
+      var who0 = '';
+      if (m.mine) who0 = 'me';
+      else {
+        var nmK = String(m.name || m.from || '').trim().toLowerCase(), hit0 = [];
+        try { ((ctx && ctx.people && ctx.people()) || []).forEach(function (p) { if (nmK && String(p.name || p.first || '').trim().toLowerCase() === nmK && p.code) hit0.push(String(p.code)); }); } catch (e) {}
+        if (hit0.length === 1) who0 = hit0[0];
+      }
+      if (who0) { av.setAttribute('data-cw-on', who0); onlineWatch(); }
+    }
     if (!m.removed && m.photo && photoOk(m.photo)) {
       var im = document.createElement('img');
       im.alt = ''; im.width = 32; im.height = 32; im.loading = 'lazy'; im.referrerPolicy = 'no-referrer';

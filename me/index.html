@@ -5086,7 +5086,25 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <style>.v2card .v2-sec-t{position:relative;padding-right:30px !important;}.v2card .v2-sec-x{position:absolute;top:6px;right:6px;width:20px;height:20px;border:0;border-radius:6px;background:transparent;color:#1F699E;font:700 18px/1 'Nunito Sans',sans-serif;cursor:pointer;padding:0;}.v2card .v2-sec-x:hover{background:#EAF3FB;}.v2card .v2-sec-pick{margin-top:12px;}.v2card .v2-qe-add:hover{background:#17557F !important;}
 .v2card .v2-qe-add{box-sizing:border-box !important;height:32px !important;min-height:0 !important;width:auto !important;align-self:center !important;justify-self:start !important;padding:0 14px !important;border:1.5px solid #1F699E !important;border-radius:12px !important;background:#1F699E !important;color:#fff !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}
 .v2card .v2-qe-btn.cw-done{box-sizing:border-box !important;height:32px !important;min-height:0 !important;padding:0 18px !important;border-radius:24px !important;font-size:13px !important;font-weight:700 !important;line-height:1 !important;}.v2card .v2-sk-chip{height:32px !important;box-sizing:border-box !important;display:inline-flex !important;align-items:center !important;padding:0 14px !important;line-height:1 !important;}.v2card .v2-qe-open .v2-sk .v2-qe-acts .v2-qe-btn:not(.v2-sk-done){height:32px;box-sizing:border-box;display:inline-flex;align-items:center;font-size:13px;padding:0 16px;}</style>
-<script src="https://2gather.network/nav/topbar.js?v=8.39" defer></script>
+<script src="/nav/online-status.js?v=2"></script>
+<script>
+(function(){
+  function pc(id){ var v=String(id||'').split('.').join('').toLowerCase(),h=5381; for(var i=0;i<v.length;i++){ h=((h*33)^v.charCodeAt(i))>>>0; } return ('000000'+h.toString(36)).slice(-6); }
+  try{
+    var q=new URLSearchParams(window.CW_Q0!==undefined?window.CW_Q0:location.search);
+    var me=''; try{ me=String((window.CW&&CW.realMe&&CW.realMe().id)||localStorage.getItem('cw-id')||'').trim(); }catch(e){}
+    if(!me||!window.cwOnlineStatus||q.get('p')) return;
+    var code=String(q.get('v')||'').trim().toLowerCase(), other=String(q.get('id')||q.get('show')||q.get('CWid')||q.get('appearId')||'').trim();
+    var mineCode=pc(me), norm=function(x){return String(x||'').split('.').join('').toLowerCase();};
+    if(!code&&other&&norm(other)!==norm(me)) code=pc(other);
+    var mine=(!code)||code===mineCode;
+    window.cwOnlineStatus.watch(me,function(){
+      return Array.prototype.slice.call(document.querySelectorAll('.v2-who .pv-face, .pv-hdr1 .pv-face')).map(function(n){ return mine?{holder:n,mine:true}:{holder:n,code:code}; });
+    });
+  }catch(e){}
+})();
+</script>
+<script src="https://2gather.network/nav/topbar.js?v=8.40" defer></script>
 <style id="cw-unbold">html body button,html body button *,html body input[type=button],html body input[type=submit],html body a.mh-btn,html body a.pv-pill,html body a.pv-pill *{font-weight:400!important;}.v2-ie-inside > :not(.pv-section-header):not(.v2-ie){display:none !important;}.v2-ie-inside .v2-secpen{display:none !important;}</style>
 
 <script>
