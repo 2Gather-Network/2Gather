@@ -106,7 +106,7 @@
     return l;
   }
   function ask(host, text, sub) {
-    var h = E('div', 'font-size:' + (sub ? '15px' : '17px') + ';font-weight:800;color:' + INK + ';margin:' + (host.childNodes.length ? '16px' : '0') + ' 0 10px;', text);
+    var h = E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:' + (host.childNodes.length ? '16px' : '0') + ' 0 10px;', text);
     host.appendChild(h); return h;
   }
   function infoAsk(host, text, defs, sub) {
@@ -116,7 +116,7 @@
     h.appendChild(b);
     var d = E('div', 'background:#E8F2F9;border:0;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;margin:0 0 10px;'); d.hidden = true; d.style.display = 'none';
     var ul = E('ul', 'margin:0;padding:0 0 0 20px;list-style:disc;');
-    if (typeof defs === 'string') { d.style.background = '#F1F3F5'; d.textContent = defs; ul = null; }
+    if (typeof defs === 'string') { d.textContent = defs; ul = null; }
     else defs.forEach(function (x) { var p = E('li', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); ul.appendChild(p); });
     if (ul) { d.appendChild(ul); }
     b.addEventListener('click', function () { d.hidden = !d.hidden; d.style.display = d.hidden ? 'none' : ''; b.setAttribute('aria-pressed', d.hidden ? 'false' : 'true'); b.style.background = d.hidden ? '#fff' : BLUE; b.style.color = d.hidden ? BLUE : '#fff'; });
@@ -369,7 +369,7 @@
   setTimeout(function () { try { if (document.getElementById('gp-work-q') && typeof gpWqPaint === 'function') { gpWqPaint(); } } catch (e) {} }, 0);
 
 
-  var VENT_NOTE = 'A venture is something you start or run to make something happen, such as a business, a nonprofit, a cooperative, a social enterprise, a project, a product, or a creative practice. Answer Yes if you lead one, even if it is small or just starting.';
+  var VENT_NOTE = 'A business, nonprofit, cooperative, social enterprise, project, product, or creative practice.';
   function ventKey() { var i = ''; try { i = localStorage.getItem('cw-id') || localStorage.getItem('appear-id') || ''; } catch (e) {} return 'cw-venture-mock:' + i; }
   function ventLoad() { try { return JSON.parse(localStorage.getItem(ventKey()) || '{}') || {}; } catch (e) { return {}; } }
   function ventSave(o) { try { localStorage.setItem(ventKey(), JSON.stringify(o)); } catch (e) {} }
