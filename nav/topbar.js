@@ -428,6 +428,19 @@
            '" onclick="return _safeNavGo(this)">' + label + '</a>';
   }
 
+  var MENU_ICON = {
+    'My dashboard': '<path d="M4 18a9 9 0 1 1 16 0"/><path d="M12 14l4-5"/><circle cx="12" cy="14" r="1.5"/>',
+    'My profile': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+    'My people': '<circle cx="9" cy="8" r="3.5"/><path d="M2 21c.6-3.6 3.2-5.5 7-5.5s6.4 1.9 7 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 15.8c2.3.6 3.6 2.3 4 5.2"/>',
+    'My messages': '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/>',
+    'My events': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/>',
+    'My groups': '<circle cx="8.5" cy="12" r="6"/><circle cx="15.5" cy="12" r="6"/>',
+    'My possibilities': '<path d="M4 21h16"/><path d="M6 21V4l9-2v19"/><path d="M15 6h3v15"/><path d="M12 12v.5"/>'
+  };
+  function iconAnchor(key, label, url) {
+    return anchor('<svg class="cwtb-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + MENU_ICON[key] + '</svg><span>' + label + '</span>', url, 'cwtb-item cwtb-ico');
+  }
+
   var CARET = '<svg width="11" height="7" viewBox="0 0 11 7" fill="none" aria-hidden="true"' +
               ' style="margin-left:5px;vertical-align:middle;"><path d="M1 1.5L5.5 5.5L10 1.5"' +
               ' stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -642,12 +655,13 @@
           ['groups', 'My groups', carryLink('https://2appear.network/mygroups/')],
           ['possibilities', 'My possibilities', carryLink('https://2appear.network/possibilities/')]
         ];
-        for (var oi = 0; oi < pages.length; oi++) { if (!pages[oi][0] || menuOpened(pages[oi][0])) { mine += anchor(pages[oi][1], pages[oi][2], 'cwtb-item'); } }
-        mine += balanceGroup();
-        mine += anchor('Account', '/account/', 'cwtb-item');
-        mine += anchor('Support', '/support/', 'cwtb-item');
-        mine += superLine(); mine += '<a role="link" tabindex="0" class="cwtb-item" data-signout="1">Sign out</a>';
-        return mine;
+        var colL = '', colR = '';
+        for (var oi = 0; oi < pages.length; oi++) { if (!pages[oi][0] || menuOpened(pages[oi][0])) { colL += iconAnchor(pages[oi][1], pages[oi][1], pages[oi][2]); } }
+        colR += balanceGroup();
+        colR += anchor('Account', '/account/', 'cwtb-item');
+        colR += anchor('Support', '/support/', 'cwtb-item');
+        colR += superLine(); colR += '<a role="link" tabindex="0" class="cwtb-item" data-signout="1">Sign out</a>';
+        return '<div class="cwtb-two"><div class="cwtb-col">' + colL + '</div><div class="cwtb-col">' + colR + '</div></div>';
       }
       if (onAppear()) {
         mine += anchor('My messages', '/messages/',   'cwtb-item');
@@ -900,6 +914,9 @@
       '.cwtb-item,a.cwtb-item:link,a.cwtb-item:visited{display:block;padding:13px 22px;font-size:16px;font-weight:500;color:#1F699E;' +
         'text-decoration:none;cursor:pointer;white-space:nowrap;}' +
       '.cwtb-item:hover{background:#F7FBFF;}' +
+      '.cwtb-ico{display:flex !important;align-items:center;gap:12px;}' +
+      '.cwtb-ico .cwtb-ic{width:20px;height:20px;flex:none;color:#1F699E;}' +
+      '@media(min-width:768px){.cwtb-two{display:flex;align-items:flex-start;}.cwtb-col{flex:1 1 0;min-width:236px;}.cwtb-col + .cwtb-col{border-left:1.5px solid #E3ECF5;}.cwtb-row-me.cwtb-open{min-width:500px;}}' +
       '.cwtb-sub .cwtb-item,.cwtb-sub a.cwtb-item:link,.cwtb-sub a.cwtb-item:visited{padding-left:42px;font-size:15px;}' +
       '.cwtb-drawn .cw-dupe-brand{display:none !important;}' +
       '.cwtb-lit:not(.cwtb-me){background:rgba(255,255,255,.20);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);}' +
