@@ -172,12 +172,15 @@
     var host = document.getElementById('gp-tagrows-introSkills'); if (!host) { return; }
     if (!document.getElementById('gp-sf-compact')) {
       var st = document.createElement('style'); st.id = 'gp-sf-compact';
-      st.textContent = '#gp-tagrows-introSkills{grid-template-columns:repeat(auto-fill,minmax(150px,1fr)) !important;}'
+      st.textContent = '#gp-tagrows-introSkills{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}@media(max-width:520px){#gp-tagrows-introSkills{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) > :not([data-sf-hd]):not([data-sf-line]){display:none !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open]{grid-column:1 / -1;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] > [data-sf-line]{display:none !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]{background:#fff !important;border-color:' + EDGE + ' !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]){cursor:pointer;}'
+        + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open],#gp-tagrows-introSkills > [data-sf-card][data-sf-open] *{font-size:13.5px !important;}'
+        + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-pen]{display:none !important;}'
+        + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-hd] > button:not([data-sf-pen]){font-size:26px !important;line-height:1 !important;padding:0 4px !important;}'
         + '[data-sf-hd]{display:flex !important;align-items:flex-start !important;gap:6px !important;}'
         + '[data-sf-hd] > :first-child{flex:1 !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) [data-sf-done]{display:none !important;}';
@@ -407,7 +410,7 @@
   function ensureCss() {
     if (document.getElementById('gp-sf-css')) { return; }
     var st = document.createElement('style'); st.id = 'gp-sf-css';
-    st.textContent = '#gp-work-step button{border-radius:6px !important}#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}';
+    st.textContent = '#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}';
     document.head.appendChild(st);
   }
   window.gpSfShow = function () {

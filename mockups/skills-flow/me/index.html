@@ -95,6 +95,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   #profile-view .pc-bg-row{flex:0 0 100%;order:-1;text-align:right;margin:0 0 2px;}
   html.cw-pc-wait #profile-view :is(.v2-add,.v2-qe-add,.v2-ok-x,.v2-ok-pen,.v2-pen,.v2-secpen,.v2-tpen,.v2-subpen),html.cw-pc-wait #pv-appr button:not(.v2-info):not([aria-expanded]),html.cw-pc-wait .v2-ok .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]),.v2-ok:has(.pc-upd) :is(.v2-ok-x,.v2-ok-pen),.v2-ok:has(.pc-upd) .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]){visibility:hidden !important;}
   html.cw-pc-wait #profile-view .v2-workpill{position:relative;}
+  #profile-view .pv-head{position:relative;}
+  #profile-view .pv-head > .pc-upd-row,#profile-view .pv-head > .pc-bg-row{position:absolute;top:10px;right:16px;margin:0;z-index:3;}
   html.cw-pc-wait #profile-view .v2-workpill::after{content:'Updating...';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1F699E;font-size:14px;font-weight:400;white-space:nowrap;animation:pc-breathe 1.6s ease-in-out infinite;}
   html.cw-pc-wait .v2-mypane .v2-ok>:is(.v2-qe-l,.v2-qe-acts),.v2-mypane .v2-ok:has(.pc-upd)>:is(.v2-qe-l,.v2-qe-acts){display:none !important;}
   .v2-mypane .v2-ok>.v2-qe-note:empty{margin:-10px 0 0 !important;padding:0 !important;min-height:0 !important;}
