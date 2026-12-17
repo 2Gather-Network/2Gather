@@ -95,12 +95,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cal td.o{background:var(--grey);}.priv{border-color:#C9DFF3;}.stat{background:var(--grey);}.stat span{font-size:13.5px;color:var(--soft);}.box{border:1.5px solid #C9DFF3;border-radius:14px;padding:12px 16px;}.box .cw-fq{margin:0 0 6px;}.box p{margin:0;font-size:14px;}.stats{display:flex !important;gap:8px;flex-wrap:wrap;margin:8px 0 !important;}.stat{padding:5px 10px;border-radius:10px;font-size:12.5px;}.stat b{display:inline !important;font-size:13.5px !important;margin-right:4px;}.stat span{font-size:12.5px;}.jump{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px;align-items:center;}.jump .cw-btn{height:32px;font-size:13.5px;border-radius:16px;padding:0 14px;}.plus{font-size:19px;font-weight:800;line-height:1;margin-right:6px;}
 </style>
 <style>
-.shl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.shl{background:#fff;border-radius:16px;display:grid;grid-template-columns:minmax(0,1fr) 300px;column-gap:20px;align-items:start;padding-bottom:8px}
 .shl.norail{grid-template-columns:minmax(0,1fr)}
 @media(max-width:860px){.shl{grid-template-columns:minmax(0,1fr)}.efb-side{position:static;margin:0 0 16px}}
 </style>
 <style>
-.efb-side{position:sticky;top:70px;align-self:start;min-width:0}
+.wrap{max-width:820px}
+.shh{grid-column:1/-1;padding:28px 32px 0}
+#sht{font-size:22px;font-weight:800;margin:0;color:#1A2E42;overflow-wrap:anywhere}
+#app{grid-column:1;padding:0 32px 24px;min-width:0}
+.efb-side{grid-column:2;position:sticky;top:70px;align-self:start;min-width:0;margin:0 32px 24px 0}
 .efb-side:empty{display:none}
 #app .efb-box{border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 20px 18px;margin:18px 0 0;scroll-margin-top:16px;background:#fff}
 #app>.efb-box:first-child,#app>div:first-child>.efb-box{margin-top:8px}
@@ -124,13 +128,14 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .cw-btn.ghost.sm,.cw-btn.sm{box-sizing:border-box;height:32px;min-height:32px;padding:0 16px;border-radius:16px;font-size:13.5px;line-height:1}
 .fld{border:1.5px solid #DDE4EE;border-radius:12px;font-size:15px;min-height:38px}
 .fld:focus{border-color:#1F699E;box-shadow:none}
-@media(max-width:860px){.efb-side{margin:0 0 16px}}
+@media(max-width:860px){.efb-side{grid-column:1;grid-row:3;position:static;margin:0 32px 24px}}
+@media(max-width:520px){.shh{padding:20px 14px 0}#sht{font-size:20px}#app{padding:0 14px 16px}.efb-side{margin:0 14px 16px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">Sign-up sheet</span></div>
-  <div class="shl" id="shl"><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
+  <div class="shl" id="shl"><div class="shh"><h1 id="sht"></h1></div><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
   <a class="back" id="back" hidden>Back to event</a>
 </div>
 <script src="/nav/saved-copy.js?v=1"></script>
@@ -235,7 +240,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (S.err === 'signin') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in again to see the sign-up sheet</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
     if (S.err === 'fail') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
     if (!d) return;
-    h += '<div class="efb-box cw-card"><div class="bx"><h2 style="margin:0 0 6px;font-size:26px;font-weight:800">' + esc(S.title || 'Sign-up sheet') + '</h2>';
+    $('sht').textContent = S.title || 'Sign-up sheet';
+    h += '<div class="efb-box cw-card"><div class="bx">';
     if (evWhen()) h += '<div class="row" style="align-items:center;gap:10px;margin:0 0 8px"><p class="cw-fhelp" style="font-size:15px;margin:0">' + esc(evWhen()) + '</p>' + (d.host && d.needs.length && d.set ? '<button type="button" class="cw-btn ghost sm" data-act="setup" aria-expanded="' + (!!S.setup) + '">Change ' + PEN.replace('#D4620A', 'currentColor') + '</button>' : '') + '</div>';
     h += '</div>';
     if (S.msg) h += '<div class="cw-status butter" style="margin:8px 0">' + esc(S.msg) + '</div>';
