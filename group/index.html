@@ -488,9 +488,10 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           <div class="gp-rs-sec" id="gp-assoc" style="display:none;scroll-margin-top:16px;"></div>
         </div>
         <div class="gp-rs-sec" id="gp-rs-last" style="display:none;">
+          <div class="gp-rs-lastrow" id="gp-quick-tools" style="display:none;margin-bottom:8px;"></div>
           <div class="gp-rs-lastrow">
             <button type="button" id="gp-share-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>Share</span></button>
-            <button type="button" id="gp-tools-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg><span>Tools</span></button>
+            <button type="button" id="gp-tools-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg><span>More tools</span></button>
             <button type="button" id="gp-rs-links-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Links</span></button>
             <div id="gp-manage-wrap" style="display:none;margin:0;text-align:right;">
               <a role="link" tabindex="0" id="gp-manage-link" class="gp-rs-pill gp-rs-view" onclick="return _safeNavGo(this)" style="vertical-align:middle;">Manage group</a>
@@ -1114,7 +1115,7 @@ function pick(el, key){
   function gpPillLabel(el, name, text){ if (!el) return; el.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GP_RS_ICO[name] + '</svg><span></span>'; el.lastChild.textContent = text; }
   window.gpLastBox = function(){
     var box = document.getElementById('gp-rs-last'); if (!box) return;
-    var any = ['gp-share-btn','gp-tools-btn','gp-rs-links-btn','gp-manage-wrap'].some(function(i){ var e = document.getElementById(i); return e && e.style.display !== 'none'; });
+    var any = ['gp-share-btn','gp-tools-btn','gp-rs-links-btn','gp-manage-wrap','gp-quick-tools'].some(function(i){ var e = document.getElementById(i); return e && e.style.display !== 'none'; });
     box.style.display = any ? '' : 'none';
   };
   function gpOpenShare(){
@@ -2929,6 +2930,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
           if (!Array.isArray(_items)) _items = [];
           var _ICO = { mail: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>', doc: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z"/><path d="M9 13h6"/><path d="M9 17h6"/></svg>' };
           var _toolDone = {};
+          var _qt = document.getElementById('gp-quick-tools'); if (_qt) _qt.innerHTML = '';
           _items.forEach(function(r){
             var u = String((r && r.url) || '').trim(), ty = String((r && r.type) || '').trim();
             var tool = ty === 'Email list' ? 'mail' : (ty === 'Shared doc' ? 'doc' : '');
@@ -2937,8 +2939,9 @@ var myPill = document.getElementById('gp-myprofile-pill');
               var ta = document.createElement('a');
               ta.href = u; ta.rel = 'noopener';
               ta.setAttribute('style', 'display:inline-flex;align-items:center;gap:8px;font-size:13.5px;font-weight:700;color:#1F699E;text-decoration:none;');
+              ta.className = 'gp-rs-pill gp-rs-view'; ta.setAttribute('style', 'text-decoration:none;');
               ta.innerHTML = _ICO[tool]; var tt = document.createElement('span'); tt.textContent = tool === 'mail' ? 'Email group' : 'Open shared doc'; ta.appendChild(tt);
-              _tl.appendChild(ta);
+              if (_viewerInGroup && _qt) { _qt.appendChild(ta); } else { _tl.appendChild(ta); }
               return;
             }
             if (!/^https?:\/\//i.test(u)) return;
@@ -2954,6 +2957,23 @@ var myPill = document.getElementById('gp-myprofile-pill');
             wrap.appendChild(a); wrap.appendChild(t);
             _ll.appendChild(wrap);
           });
+          if (_viewerInGroup && _qt) {
+            if (window._gpCalOn) {
+              var _qc = document.createElement('a'); _qc.setAttribute('role', 'link'); _qc.tabIndex = 0; _qc.className = 'gp-rs-pill gp-rs-view'; _qc.setAttribute('style', 'text-decoration:none;cursor:pointer;');
+              _qc.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Group calendar</span>';
+              _qc.addEventListener('click', function(){ gpShow('events'); });
+              _qc.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gpShow('events'); } });
+              _qt.insertBefore(_qc, _qt.firstChild);
+            }
+            var _wsr = null;
+            _items.forEach(function(r){ if (!_wsr && r && String(r.type || '').trim() === 'Website' && /^https?:\/\//i.test(String(r.url || '').trim())) _wsr = r; });
+            if (_wsr) {
+              var _qw = document.createElement('a'); _qw.href = String(_wsr.url).trim(); _qw.rel = 'noopener'; _qw.className = 'gp-rs-pill gp-rs-view'; _qw.setAttribute('style', 'text-decoration:none;');
+              _qw.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Website</span>';
+              _qt.appendChild(_qw);
+            }
+            _qt.style.display = _qt.children.length ? 'flex' : 'none';
+          }
           if (_viewerInGroup) {
             var _tgid = String((d.group && d.group.groupId) || groupId);
             var _tname = String((d.group && d.group.name) || groupName || '').trim();
@@ -2987,8 +3007,8 @@ var myPill = document.getElementById('gp-myprofile-pill');
               if (!open) { otherBtn.setAttribute('aria-expanded', 'false'); otherBtn.classList.remove('on'); gpPillLabel(otherBtn, otherBtn.id === 'gp-tools-btn' ? 'tools' : 'links', otherOff); otherList.style.display = 'none'; }
             });
           }
-          _pill(_tb, _tl, 'Tools', 'Tools', 0, _ll, _lb, 'Links');
-          _pill(_lb, _ll, 'Links', 'Links', 0, _tl, _tb, 'Tools');
+          _pill(_tb, _tl, 'More tools', 'More tools', 0, _ll, _lb, 'Links');
+          _pill(_lb, _ll, 'Links', 'Links', 0, _tl, _tb, 'More tools');
           _tb.style.display = _viewerInGroup ? 'inline-flex' : 'none';
           var _shb = document.getElementById('gp-share-btn'); if (_shb) _shb.style.display = _viewerInGroup ? 'inline-flex' : 'none';
           _lb.style.display = (_viewerInGroup && _ll.children.length) ? 'inline-flex' : 'none';
