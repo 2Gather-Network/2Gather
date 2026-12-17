@@ -1255,6 +1255,18 @@ function parseHaves(str){
     return {item:name, category:cat, meta:kind, local:local, detail:det};
   }).filter(Boolean);
 }
+function splitHaves(skills,haves){
+  var has={};
+  skills.forEach(function(en){ has[normId(en.member&&en.member.appearId)+'|'+String(en.item||'').toLowerCase()]=1; });
+  var out={skill:[],thing:[],space:[]};
+  haves.forEach(function(en){
+    var listed=has[normId(en.member&&en.member.appearId)+'|'+String(en.item||'').toLowerCase()];
+    if(en.offerKind==='space') out.space.push(en);
+    else if(en.offerKind==='skill'){ if(!listed) out.skill.push(en); }
+    else if(!listed) out.thing.push(en);
+  });
+  return out;
+}
 function memberChips(field){
   var byPerson={};
   var pids=[];
