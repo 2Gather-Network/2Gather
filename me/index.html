@@ -4348,7 +4348,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       add('Open to',take('Open to'));
       var gig=[].slice.call(opp.querySelectorAll('.pv-tag.pv-gig')).map(nm).filter(Boolean); add('Open to gig work',gig.join(', '));
       var fsec=[].slice.call(opp.querySelectorAll('.v2-wk')).filter(function(w){ var h=w.querySelector('.pv-sub-h'); return h&&String(h.textContent||'').trim()==='Focused sectors'; })[0];
-      var sec=fsec?[].slice.call(fsec.querySelectorAll('.pv-tag')).map(nm).filter(Boolean):[]; add('Focused sectors',sec.join(', '));
+      var fwk=[].slice.call(opp.querySelectorAll('.pv-tag[data-kind="u"]')).map(nm).filter(Boolean); add('Focused work',fwk.join(', ')); var sec=fsec?[].slice.call(fsec.querySelectorAll('.pv-tag')).map(nm).filter(Boolean):[]; add('Focused sectors',sec.join(', '));
       var cares=card.querySelector('.v2-mycares'); if(cares){ cares.style.display='inline'; cares.style.margin='0'; add('My cares',cares); }
       var raw=window._profRaw||{}, nl=function(v){ return _wtList(v); }, newJ=nl(raw.jobTypes), newW=nl(raw.jobWhere), newP=nl(raw.paidHow), newR=nl(raw.workRoles), newK=nl(raw.workKinds);
       var dur=opp.querySelector('.pv-dur-line'); add('Duration',newJ.length?newJ.join(' \u00B7 '):(dur?String(dur.textContent||'').trim():''));
