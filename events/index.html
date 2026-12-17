@@ -11462,7 +11462,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       tog(b, "efb-empty", !any);
     });
     var pubBox = $("s-publish");
-    if (pubBox) { tog(pubBox, "efb-empty", !Array.prototype.some.call(pubBox.children, function (c) { return !c.classList.contains("efb-bh") && getComputedStyle(c).display !== "none"; })); }
+    if (pubBox) { tog(pubBox, "efb-empty", !Array.prototype.some.call(pubBox.children, function (c) { return !c.classList.contains("efb-bh") && getComputedStyle(c).display !== "none" && c.getBoundingClientRect().height > 0; })); }
     var ph = $("s-publish-h"), sp = $("efb-step-pub"), word = editing ? "Save it" : "Post it";
     if (ph && ph.textContent !== word) ph.textContent = word;
     if (sp && sp.textContent !== word) sp.textContent = word;
