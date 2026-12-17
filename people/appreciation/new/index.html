@@ -63,6 +63,7 @@
   .cw-back:hover,.cw-back:focus{background:#EEF2F7}
 </style>
 <script src="/nav/identity.js?v=84"></script>
+<script src="/nav/online-status.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -143,6 +144,12 @@
     if (link) { var a = document.createElement('a'); a.href = '/signin/'; a.textContent = 'Sign in'; p.appendChild(document.createTextNode(' ')); p.appendChild(a); }
   }
   function avatar(c) {
+    var w = document.createElement('span'); w.className = 'cw-av-wrap'; w.setAttribute('style', 'position:relative;display:inline-block;flex:none;line-height:0;');
+    var oc = String(c.person || '').replace(/^c:/i, '').toLowerCase(); if (/^[0-9a-z]{4,12}$/.test(oc)) { w.setAttribute('data-oc', oc); }
+    w.appendChild(avatar0(c)); return w;
+  }
+  try { if (window.cwOnlineStatus && ME) { window.cwOnlineStatus.watch(ME, function () { return Array.prototype.map.call(document.querySelectorAll('.cw-av-wrap[data-oc]'), function (x) { return { code: x.getAttribute('data-oc'), holder: x }; }); }); } } catch (e) {}
+  function avatar0(c) {
     var first = el('span', 'ap-av', String(c.name || '?').charAt(0).toUpperCase());
     if (!/^https:\/\//i.test(String(c.photo || ''))) { return first; }
     var im = el('img', 'ap-av'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = c.photo; im.onerror = function () { im.replaceWith(first); };

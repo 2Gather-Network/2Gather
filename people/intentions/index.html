@@ -119,6 +119,7 @@
   .cw-back:hover,.cw-back:focus{background:#EEF2F7}
 </style>
 <script src="/nav/identity.js?v=86"></script>
+<script src="/nav/online-status.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -212,6 +213,12 @@
     open();
   }
   function avatar(person) {
+    var w = document.createElement('span'); w.className = 'cw-av-wrap'; w.setAttribute('style', 'position:relative;display:inline-block;flex:none;line-height:0;');
+    var oc = String(person.person || '').replace(/^c:/i, '').toLowerCase(); if (/^[0-9a-z]{4,12}$/.test(oc)) { w.setAttribute('data-oc', oc); }
+    w.appendChild(avatar0(person)); return w;
+  }
+  try { if (window.cwOnlineStatus && ME) { window.cwOnlineStatus.watch(ME, function () { return Array.prototype.map.call(document.querySelectorAll('.cw-av-wrap[data-oc]'), function (x) { return { code: x.getAttribute('data-oc'), holder: x }; }); }); } } catch (e) {}
+  function avatar0(person) {
     var first = el('span', 'av', String(person.name || '?').charAt(0).toUpperCase());
     if (!/^https:\/\//i.test(String(person.photo || ''))) { return first; }
     var im = el('img', 'av'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = person.photo; im.onerror = function () { im.replaceWith(first); };
