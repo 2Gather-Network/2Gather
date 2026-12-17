@@ -34,6 +34,10 @@
   .btn{font:inherit;font-size:14px;font-weight:700;border-radius:22px;padding:8px 18px;cursor:pointer;border:1.5px solid #1F699E;background:#1F699E;color:#fff;}
   .btn.ghost{background:#fff;color:#1F699E;}
   .btn:disabled{opacity:.6;cursor:default;}
+  .cw-back{position:relative;display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans','DM Sans',sans-serif;cursor:pointer}
+  .cw-back::after{content:"";position:absolute;inset:-5px}
+  .cw-back:hover,.cw-back:focus{background:#EEF2F7}
+  .backrow{margin:18px 0 0;}
   #sc-list{margin-bottom:16px;}
   #sc-list[hidden]{display:none;}
 </style>
@@ -46,6 +50,7 @@
   <div class="breadcrumb" id="crumbs" style="display:none;"></div>
   <div class="card" id="sc-list" hidden></div>
   <div class="card" id="gp-messages"><span class="cw-loading">Opening your messages…</span></div>
+  <div class="backrow"><button type="button" class="cw-back" id="msg-back">Back</button></div>
 </div>
 <script>
 (function(){
@@ -121,6 +126,31 @@
 })();
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
+<script>
+(function(){
+  var KNOWN = { '/people/met/': 'My people', '/people/connected/': 'Connected', '/people/invites/': 'Invites', '/people/appreciation/': 'Appreciation', '/mygroups/': 'My groups', '/lobby/': 'Lobby', '/attendees/': 'Attendees', '/me/': 'My profile', '/opportunities/': 'Opportunities' };
+  var ref = null, fromDash = false;
+  try { var u = new URL(document.referrer); if (u.origin === location.origin && !/^\/messages\b/.test(u.pathname)) { ref = u; fromDash = /^\/(index\.html)?$/.test(u.pathname); } } catch (e) {}
+  var back = document.getElementById('msg-back');
+  if (back) {
+    back.onclick = function () {
+      if (ref) { window.location.href = ref.pathname + ref.search; }
+      else if (history.length > 1) { history.back(); }
+      else { window.location.href = 'https://2appear.network/'; }
+    };
+  }
+  setTimeout(function () {
+    var cr = document.getElementById('crumbs');
+    if (!cr || cr.style.display !== 'none' || !ref) { return; }
+    var name = KNOWN[ref.pathname], parts = [];
+    if (fromDash) { parts.push('<a href="https://2appear.network/">Dashboard</a>'); }
+    else if (name) { parts.push('<a href="' + ref.pathname + ref.search + '">' + name + '</a>'); }
+    parts.push('<span class="now">Messages</span>');
+    cr.innerHTML = parts.join(' / ');
+    cr.style.display = '';
+  }, 1200);
+})();
+</script>
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/topbar.js?v=8.47" defer></script>
 </body>
