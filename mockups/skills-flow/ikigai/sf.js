@@ -112,12 +112,13 @@
   function infoAsk(host, text, defs, sub) {
     var h = ask(host, text + ' ', sub);
     var b = E('button', 'width:22px;height:22px;border-radius:50%;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';font:inherit;font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:4px;', 'i');
-    b.type = 'button'; b.setAttribute('aria-label', 'What each option means'); b.setAttribute('aria-pressed', 'false');
+    b.type = 'button'; b.setAttribute('aria-label', typeof defs === 'string' ? 'What this means' : 'What each option means'); b.setAttribute('aria-pressed', 'false');
     h.appendChild(b);
     var d = E('div', 'background:#E8F2F9;border:0;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;margin:0 0 10px;'); d.hidden = true; d.style.display = 'none';
     var ul = E('ul', 'margin:0;padding:0 0 0 20px;list-style:disc;');
-    defs.forEach(function (x) { var p = E('li', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); ul.appendChild(p); });
-    d.appendChild(ul);
+    if (typeof defs === 'string') { d.style.background = '#F1F3F5'; d.textContent = defs; ul = null; }
+    else defs.forEach(function (x) { var p = E('li', 'margin:0 0 6px;'); p.appendChild(E('b', null, x[0] + ': ')); p.appendChild(document.createTextNode(x[1])); ul.appendChild(p); });
+    if (ul) { d.appendChild(ul); }
     b.addEventListener('click', function () { d.hidden = !d.hidden; d.style.display = d.hidden ? 'none' : ''; b.setAttribute('aria-pressed', d.hidden ? 'false' : 'true'); b.style.background = d.hidden ? '#fff' : BLUE; b.style.color = d.hidden ? BLUE : '#fff'; });
     host.appendChild(d);
   }
@@ -244,6 +245,7 @@
   }
 
   window.gpSfPaint = function (g) {
+    if (/[?&]venture=1(&|$)/.test(location.search) && !S._vent) { S._vent = 1; S.view = 'v'; gpSfShow(); return; }
     if (S.view !== 'q') { return; }
     var W = _gpWq, wk = W.workKinds, steps = [];
     var rt = RT;
@@ -351,6 +353,10 @@
     othAdd.addEventListener('click', othGo); othIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); othGo(); } });
     oth.addEventListener('click', function () { othLine.style.display = othLine.style.display === 'none' ? 'flex' : 'none'; if (othLine.style.display === 'flex') { othIn.focus(); } });
     othLine.appendChild(othIn); othLine.appendChild(othAdd); d.appendChild(othLine);
+    d = step(g, function () { return true; });
+    infoAsk(d, 'Do you lead a venture?', VENT_NOTE);
+    var vm = {}, vo = ventLoad(); if (vo.lead) { vm[vo.lead] = true; }
+    pickRow(d, ['Yes', 'No'], vm, false, function () { var o2 = ventLoad(); o2.lead = keys(vm)[0] || ''; ventSave(o2); });
     nextBtn.addEventListener('click', function () { S.view = 's1'; S.back = 's1'; gpSfShow(); });
     var foot = E('div', 'display:flex;justify-content:flex-end;margin:18px 0 0;'); foot.appendChild(nextBtn); g.appendChild(foot);
     ready();
@@ -358,6 +364,39 @@
   };
 
   setTimeout(function () { try { if (document.getElementById('gp-work-q') && typeof gpWqPaint === 'function') { gpWqPaint(); } } catch (e) {} }, 0);
+
+
+  var VENT_NOTE = 'A venture is something you start or run to make something happen, such as a business, a nonprofit, a cooperative, a social enterprise, a project, a product, or a creative practice. Answer Yes if you lead one, even if it is small or just starting.';
+  function ventKey() { var i = ''; try { i = localStorage.getItem('cw-id') || localStorage.getItem('appear-id') || ''; } catch (e) {} return 'cw-venture-mock:' + i; }
+  function ventLoad() { try { return JSON.parse(localStorage.getItem(ventKey()) || '{}') || {}; } catch (e) { return {}; } }
+  function ventSave(o) { try { localStorage.setItem(ventKey(), JSON.stringify(o)); } catch (e) {} }
+  function ventPick(d, o, field, list) {
+    var map = o[field] = o[field] || {};
+    var row = pickRow(d, withSaved(list, map), map, true, function () { ventSave(o); });
+    var oth = E('button', chipCss(false), '+ Other'); oth.type = 'button'; oth.style.border = '1.5px solid ' + BLUE; row.appendChild(oth);
+    var line = E('div', 'display:none;gap:6px;margin:8px 0 0;'), inp = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:' + INK + ';');
+    inp.type = 'text'; inp.placeholder = 'Your own words'; inp.setAttribute('aria-label', 'Your own words');
+    var add = E('button', chipCss(true), 'Add'); add.type = 'button';
+    var go = function () { var v = clean(inp.value); if (!v) { inp.focus(); return; } map[v] = true; ventSave(o); gpSfShow(); };
+    add.addEventListener('click', go); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+    oth.addEventListener('click', function () { line.style.display = line.style.display === 'none' ? 'flex' : 'none'; if (line.style.display === 'flex') { inp.focus(); } });
+    line.appendChild(inp); line.appendChild(add); d.appendChild(line);
+  }
+  function viewVenture(v) {
+    var o = ventLoad(), d;
+    v.appendChild(E('div', 'font-size:20px;font-weight:800;color:' + INK + ';margin:0 0 14px;', 'Venture'));
+    d = E('div', ''); v.appendChild(d);
+    ask(d, 'Venture title');
+    var ti = E('input', 'width:100%;box-sizing:border-box;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;color:' + INK + ';');
+    ti.type = 'text'; ti.value = o.title || ''; ti.placeholder = 'Your venture’s name'; ti.setAttribute('aria-label', 'Venture title');
+    ti.addEventListener('input', function () { o.title = ti.value; ventSave(o); }); d.appendChild(ti);
+    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
+    ask(d, 'Venture stage', true); ventPick(d, o, 'stage', ['Start-up', 'Growth', 'Mature', 'Renewal']);
+    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
+    ask(d, 'Seeking venture support', true); ventPick(d, o, 'support', ['Startup mentorship', 'Coworking opportunities', 'Local networking opportunities', 'Startup experts for hire']);
+    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
+    ask(d, 'Seeking venture expertise', true); ventPick(d, o, 'expertise', ['Lead development', 'Strategy', 'Vision / product management', 'Experience design', 'Finance', 'Project management', 'Engineering', 'Operations / systems / QA', 'Communications', 'Legal', 'IT', 'Governance / policy', 'People development', 'Analytics', 'HR']);
+  }
 
   function viewHost() {
     var ws = document.getElementById('gp-work-step'); if (!ws) { return null; }
@@ -376,7 +415,7 @@
     var h = viewHost(); if (!h) { return; }
     if (S.view === 'q') { h.ws.classList.remove('gp-sf-on'); h.v.textContent = ''; try { gpWqPaint(); } catch (e) {} try { window.scrollTo(0, 0); } catch (e) {} return; }
     h.ws.classList.add('gp-sf-on'); h.v.textContent = '';
-    ({ s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit })[S.view](h.v);
+    ({ s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit, v: viewVenture })[S.view](h.v);
     try { h.v.scrollIntoView({ block: 'start' }); } catch (e) {}
   };
 
