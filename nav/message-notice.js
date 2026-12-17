@@ -18,48 +18,6 @@
   }
   function key(kind) { return 'cw-msg' + kind + '-' + norm(who()); }
   function isOn(kind) { return ls(function () { return w.localStorage.getItem(key(kind)) !== '0'; }, true); }
-  function setOn(kind, v) { ls(function () { w.localStorage.setItem(key(kind), v ? '1' : '0'); }); }
-
-  function row(kind, label) {
-    var r = d.createElement('div');
-    r.className = 'cwtb-msgrow';
-    r.setAttribute('role', 'switch');
-    r.setAttribute('tabindex', '0');
-    r.setAttribute('aria-label', label);
-    r.setAttribute('style', 'display:flex;align-items:center;gap:10px;padding:5px 22px;font-size:13px;color:#1A2E42;cursor:pointer;');
-    var t = d.createElement('span'); t.textContent = label; t.setAttribute('style', 'flex:none;width:92px;');
-    var tr = d.createElement('span');
-    tr.setAttribute('style', 'width:28px;height:16px;border-radius:20px;position:relative;box-sizing:border-box;border:2px solid #1F699E;flex:none;');
-    var kn = d.createElement('span');
-    kn.setAttribute('style', 'position:absolute;top:2px;width:8px;height:8px;border-radius:50%;');
-    tr.appendChild(kn); r.appendChild(t); r.appendChild(tr);
-    function paint() {
-      var on = isOn(kind);
-      r.setAttribute('aria-checked', on ? 'true' : 'false');
-      tr.style.background = on ? '#1F699E' : 'transparent';
-      kn.style.background = on ? '#fff' : '#1F699E';
-      kn.style.left = on ? '' : '2px';
-      kn.style.right = on ? '2px' : '';
-    }
-    function flip(ev) { ev.preventDefault(); ev.stopPropagation(); setOn(kind, !isOn(kind)); paint(); if (kind === 'sound' && isOn('sound')) { chime(); } }
-    r.addEventListener('click', flip);
-    r.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { flip(ev); } });
-    paint();
-    return r;
-  }
-  function addRows() {
-    if (!who() || viewing()) { return; }
-    var outs = d.querySelectorAll('#cw-topbar [data-signout]');
-    Array.prototype.forEach.call(outs, function (o) {
-      var host = o.parentNode;
-      if (!host || host.querySelector('.cwtb-msgrow')) { return; }
-      var line = d.createElement('div');
-      line.setAttribute('style', 'border-top:1.5px solid #E3ECF5;margin:6px 0;');
-      host.insertBefore(line, o);
-      host.insertBefore(row('sound', 'Chat sound'), line.nextSibling);
-      host.insertBefore(row('notice', 'Chat notices'), line.nextSibling);
-    });
-  }
 
   var ctx = null;
   function chime() {
@@ -135,8 +93,6 @@
   }
 
   function begin() {
-    addRows();
-    try { new MutationObserver(function () { addRows(); }).observe(d.body, { childList: true, subtree: true }); } catch (e) {}
     setTimeout(look, 6000);
     setInterval(look, EVERY);
   }
