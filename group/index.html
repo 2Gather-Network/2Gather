@@ -287,13 +287,14 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/group/share-invite.js?v=21"></script>
 <script src="/nav/identity.js?v=85"></script>
   <script src="/nav/saved-copy.js?v=1"></script>
-  <script src="/group/address.js?v=3"></script>
+  <script src="/group/address.js?v=4"></script>
   <script src="/nav/firststop.js?v=11"></script>
   <script src="/group/offer-count.js?v=1"></script>
   <script src="/group/messages.js?v=50"></script>
   <script src="/nav/event-match.js?v=1"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/person-menu.js?v=7"></script>
+<script src="/nav/shared-doc.js?v=1"></script>
 </head>
 <body class="gp-waiting">
 
@@ -419,6 +420,12 @@ label:has(> input[type="checkbox"]){min-height:44px;}
             <button class="btn" id="gp-intro-go" style="background:#1F699E;color:#fff;">Begin my new journey &#128171;</button>
             <span id="gp-intro-status" style="font-size:13px;color:#2F3D4F;"></span>
           </div>
+        </div>
+
+        <div id="gp-doc" style="display:none;background:#fff;border-radius:14px;padding:24px 28px;">
+          <h2 style="margin:0 0 4px;font-size:22px;font-weight:800;color:#1A2E42;">Shared doc</h2>
+          <p id="gp-doc-sub" style="margin:0 0 14px;font-size:14px;color:#2F3D4F;"></p>
+          <div id="gp-doc-host"></div>
         </div>
 
         <div id="gp-events" style="display:none;background:#fff;border-radius:14px;padding:24px 28px;">
@@ -1282,7 +1289,7 @@ function pick(el, key){
     }
   })();
 
-  var GP_MEMBERS_ONLY = { concierge:1, feed:1, messages:1, chat:1, links:1, invites:1, events:1, search:1, members:1, intro:1 };
+  var GP_MEMBERS_ONLY = { doc:1, concierge:1, feed:1, messages:1, chat:1, links:1, invites:1, events:1, search:1, members:1, intro:1 };
 
   function gpSyncManage(view){
     var btn = document.getElementById('gp-viewall-btn');
@@ -1347,6 +1354,17 @@ function pick(el, key){
       window.location.replace('/signin/?next=' + encodeURIComponent(location.pathname + location.search));
     }
   })();
+  window.gpOpenDoc = function(){
+    var c = window._gpDocCfg, host = document.getElementById('gp-doc-host');
+    if (!host || !c || !window.cwSharedDoc) return;
+    var sub = document.getElementById('gp-doc-sub');
+    if (sub) sub.textContent = 'Everyone in ' + (c.name || 'this group') + ' can read this and add to it.';
+    if (host._gpFor === c.id) { if (host._gpDoc) host._gpDoc.refresh(); return; }
+    host._gpFor = c.id;
+    host._gpDoc = cwSharedDoc.mount(host, { api: GS_URL, id: c.id, idKey: 'groupId', get: 'getGroupDoc', save: 'saveGroupDoc', textKey: 'doc', label: 'Shared doc', max: 20000,
+      me: function(){ return meId; },
+      viewing: function(){ try { return !!((window.CW && CW.viewingAs && String(CW.viewingAs() || '').trim()) || (window.CW && CW.me && CW.me().viewing)); } catch (e) { return false; } } });
+  };
   window.gpShow = function(view){
     if (view === 'messages') {
       var _mt = '';
@@ -1372,18 +1390,19 @@ function pick(el, key){
     _gpRememberView(view);
     try { document.body.classList.toggle('gp-on-members', view === 'members'); } catch (e) {}
     try { gpSyncManage(view); } catch (err) {}
-    var ids = ['gp-concierge','gp-onboard','gp-feed','gp-messages','gp-chat','gp-links','gp-invites','gp-events','gp-search','gp-members','gp-intro'];
+    var ids = ['gp-doc','gp-concierge','gp-onboard','gp-feed','gp-messages','gp-chat','gp-links','gp-invites','gp-events','gp-search','gp-members','gp-intro'];
     ids.forEach(function(i){ var el = document.getElementById(i); if (el) el.style.display = 'none'; });
-    var map = { concierge:'gp-concierge', onboard:'gp-onboard', feed:'gp-feed', messages:'gp-messages', chat:'gp-chat', links:'gp-links', invites:'gp-invites', events:'gp-events', search:'gp-search', members:'gp-members', intro:'gp-intro' };
+    var map = { doc:'gp-doc', concierge:'gp-concierge', onboard:'gp-onboard', feed:'gp-feed', messages:'gp-messages', chat:'gp-chat', links:'gp-links', invites:'gp-invites', events:'gp-events', search:'gp-search', members:'gp-members', intro:'gp-intro' };
     var target = map[view];
     if (target) { var t = document.getElementById(target); if (t) t.style.display = 'block'; }
     if (view === 'events') gpLoadEvents();
+    if (view === 'doc') gpOpenDoc();
     if (window.cwGroupChat) { if (view === 'chat') window.cwGroupChat.open(); else window.cwGroupChat.close(); }
     if (window.cwGroupMessages) { if (view === 'messages') { var _mto = ''; try { _mto = new URLSearchParams(location.search).get('to') || ''; } catch (e) {} window.cwGroupMessages.open(_mto); } else window.cwGroupMessages.close(); }
     if (view === 'intro') gpRenderIntro(null);
     var pageHdr = document.getElementById('gp-page-header');
     if (pageHdr) pageHdr.style.display = (view === 'onboard') ? 'none' : 'flex';
-    var labels = { feed:'Matches', messages:'Messages', chat:'Group chat', links:'Links', invites:'Invitations', events:'Group events', members:'Members' };
+    var labels = { doc:'Collaborate', feed:'Matches', messages:'Messages', chat:'Group chat', links:'Links', invites:'Invitations', events:'Group events', members:'Members' };
     var sep = document.getElementById('gp-crumb-sep');
     var vw  = document.getElementById('gp-crumb-view');
     var nm = document.getElementById('gp-crumb-name');
@@ -2899,6 +2918,8 @@ var myPill = document.getElementById('gp-myprofile-pill');
         gpPanelOrder(_viewerInGroup);
         (function(){
           window._gpCalOn = !!(d.group && (d.group.toolCalendar === true || String(d.group.toolCalendar).toLowerCase() === 'true'));
+          window._gpDocOn = !!(d.group && (d.group.toolNotes === true || String(d.group.toolNotes).toLowerCase() === 'true'));
+          window._gpDocCfg = { id: String((d.group && d.group.groupId) || groupId), name: String((d.group && d.group.name) || groupName || '') };
           _gpEvTile();
           var _cl = document.getElementById('gp-chat-link');
           var _chatOn = !!(d.group && (d.group.chat === true || String(d.group.chat).toLowerCase() === 'true'));
@@ -2964,6 +2985,13 @@ var myPill = document.getElementById('gp-myprofile-pill');
               _qc.addEventListener('click', function(){ gpShow('events'); });
               _qc.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gpShow('events'); } });
               _qt.insertBefore(_qc, _qt.firstChild);
+            }
+            if (window._gpDocOn) {
+              var _qd = document.createElement('a'); _qd.setAttribute('role', 'link'); _qd.tabIndex = 0; _qd.className = 'gp-rs-pill gp-rs-view'; _qd.setAttribute('style', 'text-decoration:none;cursor:pointer;');
+              _qd.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg><span>Shared doc</span>';
+              _qd.addEventListener('click', function(){ gpShow('doc'); });
+              _qd.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gpShow('doc'); } });
+              _qt.insertBefore(_qd, _qt.firstChild);
             }
             var _wsr = null;
             _items.forEach(function(r){ if (!_wsr && r && String(r.type || '').trim() === 'Website' && /^https?:\/\//i.test(String(r.url || '').trim())) _wsr = r; });
