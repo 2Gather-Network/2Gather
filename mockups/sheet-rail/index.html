@@ -131,6 +131,25 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 @media(max-width:860px){.efb-side{grid-column:1;grid-row:3;position:static;margin:0 32px 24px}}
 @media(max-width:520px){.shh{padding:20px 14px 0}#sht{font-size:20px}#app{padding:0 14px 16px}.efb-side{margin:0 14px 16px}}
 </style>
+<style>
+.efb-bh h2{font-size:20px}
+.efb-when{margin-bottom:14px}
+.efb-when .stats{grid-template-columns:1fr;gap:8px;margin:0}
+.addrow{display:flex;justify-content:flex-end;margin:10px 0 16px}
+.views{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:14px 0 16px}
+.views .cw-fchips{margin:0}
+.views>div[style],.addrow>div[style]{margin-left:auto}
+.cw-btn.solid.sm[data-act=addmenu]{height:36px;min-height:36px;padding:0 20px;border-radius:18px;font-size:14px}
+.item>[data-act=slot],.item>[data-act=pick]{order:1;margin-left:auto}
+.item .dn{order:2;flex:1 0 100%;font-size:13.5px;color:#6B7A8D;margin:0}
+.item .pickrow{order:2;flex:1 0 100%;margin:0}
+.item .rmrow{order:6;flex:1 0 100%;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.item .rmrow .rmchoice{flex:1 0 100%}
+body.calpage .wrap{max-width:1500px}
+body.calpage .shl{display:block}
+body.calpage #app{padding:0 32px 24px}
+body.calpage .cal table{min-width:900px}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -153,7 +172,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
   try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
   var S = { tpls: [], tplOpen: false, fk: '', fo: false, arr: {}, aboutEd: false, kind: '', att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
+  var PAGE = ''; try { PAGE = new URLSearchParams(location.search).get('page') || ''; } catch (e) {}
   var W = document.querySelector('.wrap');
+  if (PAGE === 'calendar') { document.body.className = 'calpage'; var cr = $('crumb'); cr.innerHTML = '<a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <a href="/mockups/sheet-rail/?id=' + encodeURIComponent(id) + '" style="color:#fff;text-decoration:none">How can I help</a> / <span class="now">Calendar</span>'; }
   function wait(on) { try { if (window.cwSaved) { cwSaved.mark(W, on); } } catch (e) {} }
   if (id) { var evUrl = '/event/?id=' + encodeURIComponent(id); $('crev').href = evUrl; $('back').href = evUrl; $('back').hidden = false; }
   var signin = '/signin/?next=' + encodeURIComponent(location.pathname + location.search);
@@ -241,9 +262,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (S.err === 'fail') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
     if (!d) return;
     $('sht').textContent = S.title || 'Sign-up sheet';
-    h += '<div class="efb-box cw-card"><div class="bx">';
-    if (evWhen()) h += '<div class="row" style="align-items:center;gap:10px;margin:0 0 8px"><p class="cw-fhelp" style="font-size:15px;margin:0">' + esc(evWhen()) + '</p>' + (d.host && d.needs.length && d.set ? '<button type="button" class="cw-btn ghost sm" data-act="setup" aria-expanded="' + (!!S.setup) + '">Change ' + PEN.replace('#D4620A', 'currentColor') + '</button>' : '') + '</div>';
-    h += '</div>';
+    var statsH = '', whenH = '';
+    if (PAGE === 'calendar') { a.innerHTML = calCard(d) || '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">Nothing is on the calendar yet.</p></div>'; return; }
+    if (evWhen()) whenH = '<p class="cw-fhelp" style="font-size:15px;margin:0 0 10px">' + esc(evWhen()) + '</p>' + (d.host && d.needs.length && d.set ? '<p style="margin:0 0 12px"><button type="button" class="cw-btn ghost sm" data-act="setup" aria-expanded="' + (!!S.setup) + '">Change ' + PEN.replace('#D4620A', 'currentColor') + '</button></p>' : '');
+    h += '<div class="efb-box cw-card">';
     if (S.msg) h += '<div class="cw-status butter" style="margin:8px 0">' + esc(S.msg) + '</div>';
     if (viewing) h += '<div class="cw-status grey" style="margin:8px 0">You are viewing as someone. You can look but not take or give back a spot.</div>';
     if (S.att) { d.host = false; d.owner = false; d.mayAdd = !!d.peopleAdd; h += '<div class="cw-status grey" style="margin:8px 0">This is what attendees see. <button type="button" class="lnk" data-act="attback">Back to the sheet</button></div>'; }
@@ -261,15 +283,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
       }
       h += '</div>';
     }
-    if (d.needs.length && !d.host) h += '<div class="bx"><p class="cw-fq" style="margin:0">' + done + ' of ' + total + ' spots filled</p></div>';
+    if (d.needs.length && !d.host) statsH = '<p class="cw-fq" style="margin:0">' + done + ' of ' + total + ' spots filled</p>';
     if (d.needs.length && d.host) {
       var fullN = d.needs.filter(function (n) { return isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (c) { return taken(n, c) >= n.spots; }); }).length, soon = 0;
       d.needs.forEach(function (n) { if (!isTh(n.kind)) d.cols.slice(0, 3).forEach(function (c) { if (n.cols.indexOf(c) > -1) soon += Math.max(0, n.spots - taken(n, c)); }); });
-      h += '<div class="bx"><div class="stats" style="margin:0 !important"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div></div>';
+      statsH = '<div class="stats" style="margin:0 !important"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div>';
     }
     if (d.host && !empty && !d.set) h += '<div class="bx"><button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : 'Set up') + '</button></div>';
     var said = d.peopleAdd ? '1' : (S.said === '0' || d.peopleSaid ? '0' : '');
     if (d.host && !empty) h += '<div class="bx"><p class="cw-fq ask" style="margin-top:0">Can attendees add their own ideas?</p><div class="cw-fchips">' + chip(said === '1' ? 'on' : '', 'people', '1', 'Yes') + chip(said === '0' ? 'on' : '', 'people', '0', 'No') + '</div></div>';
+    if (d.needs.length && d.about && (d.host || d.about.purpose || d.about.welcome || d.about.rather || d.about.hasAddr)) h += '<div class="bx" id="sec-about">' + aboutCard(d) + '</div>';
     h += '</div>';
     var canAdd = d.host || (d.mayAdd && d.cols.length);
     if (d.host && S.setup) { h += '<div id="sec-panel" style="scroll-margin-top:12px">' + setupCard(d) + '</div>'; }
@@ -277,9 +300,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (!d.needs.length && !d.host) h += '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
     if (d.owner === false && d.needs.length && !viewing) h += '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
     var sec = function (n, x) { return x ? '<div id="sec-' + n + '" style="scroll-margin-top:12px">' + x + '</div>' : ''; };
-    if (d.cols.length && d.needs.length) h += sec('items', dayCard(d, canAdd));
-    if (d.needs.length && d.about && (d.host || d.about.purpose || d.about.welcome || d.about.rather || d.about.hasAddr)) h += sec('about', aboutCard(d));
-    if (d.needs.length) h += sec('cal', calCard(d));
+    if (d.cols.length && d.needs.length && !(S.add && S.add.from === 'card')) h += sec('items', dayCard(d, canAdd));
     if (d.host && d.needs.length) h += sec('check', checkCard(d));
     if (d.host && S.meal && d.cols.length) h += '<div id="sec-panel" style="scroll-margin-top:12px">' + mealCard(d) + '</div>';
     if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="efb-box cw-card shr"><div class="efb-bh"><h2>Share it with others</h2></div><p class="shr-a">' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="shr-r"><button type="button" class="shr-p" data-act="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg> Copy the address</button><button type="button" class="shr-p" data-act="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> See what attendees see</button><button type="button" class="shr-p" data-act="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save this sheet to use again</button></div></div>';
@@ -287,10 +308,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     (function () {
       var R = [['sec-items', 'What can people bring for this event'], ['sec-about', 'What the host wants you to know'], ['sec-cal', 'What are others bringing to this event - and when?'], ['sec-check', 'Checklist']], out = '';
       var A = d.about || {}, dn = { 'sec-items': d.needs.length > 0, 'sec-about': !!(A.purpose || A.welcome || A.rather) };
-      R.forEach(function (r) { var e = $(r[0]); if (e && e.firstChild) out += '<a href="#" data-act="jump" data-v="' + r[0] + '"><span class="efb-dot' + (dn[r[0]] ? ' done' : '') + '"></span>' + esc(r[1]) + '</a>'; });
+      var calRows = d.needs.some(function (n) { return !isTh(n.kind); });
+      R.forEach(function (r) { var e = $(r[0]); if (r[0] === 'sec-cal') { if (calRows && d.needs.length) out += '<a href="?id=' + encodeURIComponent(id) + '&page=calendar"><span class="efb-dot"></span>' + esc(r[1]) + '</a>'; return; } if (e && e.firstChild) out += '<a href="#" data-act="jump" data-v="' + r[0] + '"><span class="efb-dot' + (dn[r[0]] ? ' done' : '') + '"></span>' + esc(r[1]) + '</a>'; });
       if (d.host && d.cols.length && d.needs.length) out += '<a href="#" data-act="meals"><span class="efb-dot"></span>What are the meal plans</a>';
       var sh = $('sec-share'); if (sh && sh.nextSibling) out += '<a href="#" data-act="jump" data-v="sec-share"><span class="efb-dot"></span>Share it with others</a>';
-      $('rl').innerHTML = out ? '<nav class="efb-steps">' + out + '</nav>' : ''; $('shl').className = out ? 'shl' : 'shl norail';
+      var top = (whenH || statsH) ? '<div class="efb-steps efb-when">' + whenH + statsH + '</div>' : '';
+      $('rl').innerHTML = (top || out) ? top + (out ? '<nav class="efb-steps">' + out + '</nav>' : '') : ''; $('shl').className = (top || out) ? 'shl' : 'shl norail';
     })();
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
     var rn = $('rn'); if (rn && S.renfocus) { S.renfocus = false; rn.focus(); rn.setSelectionRange(rn.value.length, rn.value.length); }
@@ -329,8 +352,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function addBody(d) {
     var x = S.add, cancel = '<button type="button" class="cw-btn ghost sm" data-act="cancel">Cancel</button>';
-    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (isTh(x.kind) ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + (x.from === 'card' ? '<div class="row" style="margin-top:12px">' + cancel + '</div>' : '');
-    return '<p class="cw-fq">How many people for each time?</p><input class="fld" id="sp" type="number" min="1" max="50" value="' + esc(x.spots) + '" style="max-width:120px">' +
+    if (x.step === 0) return '<p class="cw-fq" style="margin-top:0">Is this something you want to bring, or something that is needed?</p><div class="cw-fchips">' + chip('', 'amode', 'bring', 'I want to bring it') + chip('', 'amode', 'needed', 'It is needed') + '</div><div class="row" style="margin-top:12px">' + cancel + '</div>';
+    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (isTh(x.kind) ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + '<div class="row" style="margin-top:12px">' + cancel + '</div>';
+    return '<p class="cw-fq" style="margin-top:0">What is it?</p><input class="fld" id="at2" maxlength="80" aria-label="Item" value="' + esc(x.text) + '">' +
+      '<p class="cw-fq">How many people for each time?</p><input class="fld" id="sp" type="number" min="1" max="50" value="' + esc(x.spots) + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">Which times?</p><div class="cw-fchips">' + chip(x.cols.length === d.cols.length ? 'on' : '', 'allcols', '1', 'All') + d.cols.map(function (c) { return chip(x.cols.indexOf(c) > -1 ? 'on' : '', 'pcol', c, c); }).join('') + '</div>' +
       timeAsk(x, 'awhen') +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="saveneed"' + (x.cols.length ? '' : ' disabled') + '>Add to the sheet</button>' + cancel + '</div>';
@@ -339,7 +364,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function addSave() {
     var x = S.add, d = S.sheet, title = x.text.trim(), thing = isTh(x.kind), cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
     var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: isTh(x.kind) ? '' : timeText(x) };
-    var day = thing ? openCol(d, cols) : S.day, take = x.from === 'else' && !d.host && cols.indexOf(day) > -1;
+    var day = thing ? openCol(d, cols) : (cols.indexOf(S.day) > -1 ? S.day : cols[0]), take = x.mode === 'bring' && cols.indexOf(day) > -1;
     S.view = (thing || S.view === 'help') ? 'help' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
     var tmp = { id: 'tmp', temp: true, title: title, kind: body.kind, spots: body.spots, cols: cols, detail: body.detail, taken: {}, mine: {} };
     if (take) showMine(tmp, day, true);
@@ -368,23 +393,27 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     var rows = KINDS.map(function (k) { return '<button type="button" class="amrow" data-act="addkind" data-v="' + esc(k[0]) + '"><span style="display:inline-flex;flex:none;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KIC[k[0]] + '</svg></span>' + ADDWORD[k[0]] + '</button>'; }).join('');
     return '<div style="position:relative;margin-left:auto"><button type="button" class="cw-btn solid sm" data-act="addmenu" aria-expanded="' + !!S.menu + '"><span class="plus">+</span>Add something</button>' + (S.menu ? '<div class="amenu">' + rows + '</div>' : '') + '</div>';
   }
-  function itemRow(d, n, c, things, dayName) {
-      var rk = n.id + '|' + (c || ''), mineCol = things ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
-      var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, c), full = t >= n.spots, word = n.kind === 'Thing' ? "I'll bring this" : (n.kind === 'Place' ? "I'll offer this" : "I'll do this");
+  function itemRow(d, n, c, things, dayName, multi) {
+      var agg = things || multi, rk = n.id + '|' + (c || ''), mineCol = agg ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
+      var openCols = multi ? n.cols.filter(function (cc) { return d.paused.indexOf(cc) < 0 && taken(n, cc) < n.spots; }) : [];
+      if (multi) { sc = mineCol || openCols[0] || n.cols[0]; pz = !mineCol && n.cols.every(function (cc) { return d.paused.indexOf(cc) > -1; }); }
+      var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, sc), full = multi ? (!mineCol && !openCols.length) : t >= n.spots, pick = multi && !mine && openCols.length > 1, word = n.kind === 'Thing' ? "I'll bring this" : (n.kind === 'Place' ? "I'll offer this" : "I'll do this");
       var label = pz ? 'Paused' : (mine ? "You're in" : (full ? 'Full' : word));
       if (mine) S.mineAny = true;
       var own = !n.temp && (d.host || (d.mayAdd && n.added)), ren = own && !viewing && S.ren === n.id, who = (n.people && n.people[sc]) || [], names = (n.names && n.names[sc]) || [];
-      if (things) {
+      if (agg) {
         var seen = {}; who = []; names = [];
         Object.keys(n.people || {}).forEach(function (k) { (n.people[k] || []).forEach(function (p) { var key = p.c || p.n; if (!seen[key]) { seen[key] = 1; who.push(p); } }); });
         Object.keys(n.names || {}).forEach(function (k) { names = names.concat(n.names[k] || []); });
       }
       var head = ren ? '<span class="editrow"><input class="fld" id="rn" maxlength="80" aria-label="Item" value="' + esc(S.rentext) + '"><button type="button" class="cw-btn solid sm" data-act="rensave" data-v="' + esc(n.id) + '">Save</button><button type="button" class="cw-btn ghost sm" data-act="rencancel">Cancel</button><span style="flex:1 0 100%">' + kindChips(S.ed.kind, 'ekind') + (timed(S.ed.kind) ? timeAsk(S.ed, 'ewhen') : '') + '</span></span>'
         : '<span class="entry"><span class="nm">' + esc(n.title) + '</span>' + (own && !viewing ? '<button type="button" class="pen" data-act="ren" data-v="' + esc(n.id) + '" aria-label="Edit ' + esc(n.title) + '">' + PEN + '</button>' : '') + '</span>';
-      return '<div class="item">' + head + (dayName ? '<span class="cw-fhelp" style="margin:0">' + esc(dayName) + '</span>' : '') + (n.spots > 1 && !pz && !full ? '<span class="cw-fhelp" style="margin:0">' + (n.spots - t) + ' open</span>' : '') +
-        '<button type="button" class="cw-btn ' + (mine ? 'solid' : 'ghost') + ' sm"' + (pz || (full && !mine) || viewing ? ' disabled' : '') + ' data-act="slot" data-n="' + esc(n.id) + '" data-c="' + esc(sc) + '">' + label + '</button>' +
-        (own ? '<button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' : '') +
-        (own && !viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (things ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (things ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') +
+      var rmAll = things || multi;
+      return '<div class="item">' + head + (dayName ? '<span class="dn">' + esc(dayName) + '</span>' : '') + (n.spots > 1 && !pz && !full && !multi ? '<span class="cw-fhelp" style="margin:0">' + (n.spots - t) + ' open</span>' : '') +
+        '<button type="button" class="cw-btn ' + (mine ? 'solid' : 'ghost') + ' sm"' + (pz || (full && !mine) || viewing ? ' disabled' : '') + ' data-act="' + (pick ? 'pick' : 'slot') + '" data-n="' + esc(n.id) + '" data-c="' + esc(sc) + '">' + label + '</button>' +
+        (pick && S.pick === n.id ? '<div class="cw-fchips pickrow">' + openCols.map(function (cc) { return '<button type="button" class="cw-fchip" data-act="slot" data-n="' + esc(n.id) + '" data-c="' + esc(cc) + '">' + esc(short(cc)) + '</button>'; }).join('') + '</div>' : '') +
+        (own ? '<span class="rmrow"><button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' +
+        (!viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (rmAll ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (rmAll ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') + '</span>' : '') +
         (n.what ? '<p class="meta">' + esc(n.what) + '</p>' : '') + (n.bring ? '<p class="meta"><b>Bring:</b> ' + esc(n.bring) + '</p>' : '') + (n.by ? '<p class="meta"><b>Needed by:</b> ' + esc(n.by) + '</p>' : '') + (n.detail && n.detail !== n.by ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
         (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : '')) + '</div>';
   }
@@ -393,50 +422,53 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (S.fo) { if (isTh(n.kind)) { if (takenAll(n) >= n.spots) return false; } else if (taken(n, c) >= n.spots || d.paused.indexOf(c) > -1) return false; }
     return true;
   }
-  function filterBar(d) {
-    var present = KINDS.filter(function (k) { return d.needs.some(function (n) { return n.kind === k[0]; }); });
-    if (present.length < 2 && !S.fo) return '';
+  function filterBar(d, help) {
+    var present = help ? KINDS : KINDS.filter(function (k) { return d.needs.some(function (n) { return n.kind === k[0]; }); });
+    if (!help && present.length < 2 && !S.fo) return '';
     return '<div class="cw-fchips" style="margin:8px 0 0">' + chip(S.fk ? '' : 'on', 'fk', '', 'All') + present.map(function (k) { return chip(S.fk === k[0] ? 'on' : '', 'fk', k[0], k[1]); }).join('') + chip(S.fo ? 'on' : '', 'fo', '1', 'Open only') + '</div>';
   }
   function dayCard(d, canAdd) {
     if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
     var view = S.view, menu = addMenu(canAdd), h, bt = '<div class="efb-bh"><h2>What can people bring for this event</h2></div>';
-    if (!view) return '<div class="efb-box cw-card">' + bt + '<div class="row" style="justify-content:flex-end">' + menu + '</div><p class="cw-fq" style="margin:4px 0 10px">How would you like to see how to help?</p><div class="cw-fchips">' + chip('', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip('', 'view', 'help', 'By help') + '</div></div>';
-    var help = view === 'help', c = S.day;
-    h = '<div class="efb-box cw-card">' + bt + '<div class="row views" style="align-items:flex-start"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
+    if (S.add && S.add.from === 'else') return '<div class="efb-box cw-card">' + bt + '<div class="addbox">' + addBody(d) + '</div></div>';
+    if (!view) return '<div class="efb-box cw-card">' + bt + '<div class="addrow">' + menu + '</div><p class="cw-fq" style="margin:4px 0 10px">How would you like to see how to help?</p><div class="cw-fchips">' + chip('', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip('', 'view', 'help', 'By help') + '</div></div>';
+    var help = view === 'help', c = S.day, lk = view + '|' + S.fk + '|' + S.fo; if (S.limKey !== lk) { S.limKey = lk; S.lim = 10; }
+    h = '<div class="efb-box cw-card">' + bt + '<div class="views"><div class="cw-fchips">' + chip(help ? '' : 'on', 'view', 'day', d.unit === 'week' ? 'By week' : 'By day') + chip(help ? 'on' : '', 'view', 'help', 'By help') + '</div>' + menu + '</div>' +
       (help ? '' : '<div class="cw-fchips days">' + d.cols.map(function (x) { return chip(x === c ? 'on' : '', 'day', x, short(x)); }).join('') + '</div>');
-    if (S.add && S.add.from === 'else' && !help && !(d.paused.indexOf(c) > -1)) h += '<div class="addbox">' + (S.add.step === 2 ? '<p class="cw-fq" style="font-size:18px">' + esc(S.add.text.trim()) + '</p>' : '') + addBody(d) + '</div>';
-    h += filterBar(d);
+    h += filterBar(d, help);
     S.mineAny = false;
     if (!help) {
-      d.needs.forEach(function (n) { if (!isTh(n.kind) && n.kind !== 'Place' && n.cols.indexOf(c) > -1 && passF(d, n, c)) h += itemRow(d, n, c, false, ''); });
+      d.needs.forEach(function (n) { if (!isTh(n.kind) && n.kind !== 'Place' && n.cols.indexOf(c) > -1 && passF(d, n, c)) h += itemRow(d, n, c, false, c); });
     } else {
+      var shown = 0, more = false;
       KINDS.forEach(function (k) {
         var list = d.needs.filter(function (n) { return n.kind === k[0] || (k[0] === 'Skill or service' && !isTh(n.kind) && n.kind !== 'Experience' && n.kind !== 'Place'); }).filter(function (n) { return isTh(n.kind) ? passF(d, n, '') : n.cols.some(function (cc) { return passF(d, n, cc); }); });
         if (!list.length) return;
-        h += '<p class="cw-fq" style="margin:14px 0 0">' + esc(k[1]) + '</p>';
+        var part = '';
         list.forEach(function (n) {
-          if (isTh(n.kind)) { h += itemRow(d, n, '', true, ''); return; }
-          n.cols.forEach(function (cc) { if (passF(d, n, cc)) h += itemRow(d, n, cc, false, cc); });
+          if (shown >= S.lim) { more = true; return; }
+          shown++;
+          part += isTh(n.kind) ? itemRow(d, n, '', true, '') : itemRow(d, n, '', false, n.cols.join(', '), true);
         });
+        if (part) h += '<p class="cw-fq" style="margin:14px 0 0">' + esc(k[1]) + '</p>' + part;
       });
+      if (more) h += '<p style="margin:14px 0 0"><button type="button" class="cw-btn ghost sm" data-act="more">Show 10 more</button></p>';
     }
     if (S.mineAny) h += '<p class="cw-fhelp" style="margin:10px 0 0">Tap a spot again to give it back. It opens for someone else.</p>';
     return h + '</div>';
   }
   function aboutCard(d) {
     var A = d.about || {}, list = function (t) { return String(t || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); };
-    if (d.host && S.aboutEd) return '<div class="efb-box cw-card"><div class="efb-bh"><h2>What the host wants you to know</h2></div><p class="cw-fq">Why is help needed?</p><input class="fld" id="ap" maxlength="160" value="' + esc(A.purpose) + '">' +
+    if (d.host && S.aboutEd) return '<p class="cw-fq" style="margin:0">What the host wants you to know</p><p class="cw-fq">Why is help needed?</p><input class="fld" id="ap" maxlength="160" value="' + esc(A.purpose) + '">' +
       '<p class="cw-fq ask">What do you welcome?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="aw" maxlength="160" value="' + esc(A.welcome) + '">' +
       '<p class="cw-fq ask">What would you rather not have?</p><p class="cw-fhelp">Separate with commas.</p><input class="fld" id="ar" maxlength="160" value="' + esc(A.rather) + '">' +
       '<p class="cw-fq ask">Private details</p><p class="cw-fhelp">Shown only after someone takes a spot.</p><input class="fld" id="ad" maxlength="160" value="' + esc(A.address) + '">' +
-      '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="aboutsave">Save</button><button type="button" class="lnk" data-act="aboutcancel">Cancel</button></div></div>';
+      '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="aboutsave">Save</button><button type="button" class="lnk" data-act="aboutcancel">Cancel</button></div>';
     var box = function (t, items) { return items.length ? '<div class="box"><p class="cw-fq">' + t + '</p><p>' + items.map(esc).join(', ') + '</p></div>' : ''; };
-    var h = '<div class="efb-box cw-card"><div class="row" style="justify-content:space-between"><div class="efb-bh"><h2>What the host wants you to know</h2></div>' + (d.host && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="aboutedit">Edit</button>' : '') + '</div>';
+    var h = '<div class="row" style="justify-content:space-between;align-items:center"><p class="cw-fq" style="margin:0">What the host wants you to know</p>' + (d.host && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="aboutedit">Edit</button>' : '') + '</div>';
     if (A.purpose) h += '<p class="cw-fhelp" style="margin:8px 0 12px;font-size:15px">' + esc(A.purpose) + '</p>';
     h += '<div class="grid2">' + box('Welcome', list(A.welcome)) + box('Rather not', list(A.rather)) + '</div>';
     if (A.address || A.hasAddr) h += '<div class="priv" style="margin:12px 0 0"><p class="cw-fq" style="margin:0 0 4px">Private details</p><p class="cw-fhelp" style="margin:0">' + (A.address ? esc(A.address) + (d.host ? ' Attendees see this only after they take a spot.' : '') : 'The address and door details show after you take a spot.') + '</p></div>';
-    h += '</div>';
     return h;
   }
   function calCard(d) {
@@ -503,7 +535,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   }
   function addCard(d) {
     if (!d.cols.length) return '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">Set up the columns first.</p></div>';
-    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">' + esc(S.add.step === 2 ? S.add.text.trim() : 'Add the first thing') + '</h3>' + addBody(d) + '</div>';
+    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">' + (S.add.step === 2 ? 'Add to the sheet' : (S.add.step === 0 ? 'Add something' : 'Add the first thing')) + '</h3>' + addBody(d) + '</div>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
@@ -535,7 +567,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'mgo') { mealSave(); return; }
     if (S.menu && a !== 'addmenu' && a !== 'addkind') S.menu = false;
     if (a === 'addmenu') { S.menu = !S.menu; draw(); return; }
-    if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); scrollPanel(); return; }
+    if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.add.mode = d.peopleAdd ? '' : (d.host ? 'needed' : 'bring'); S.add.step = d.peopleAdd ? 0 : 1; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); scrollPanel(); return; }
     if (a === 'view') { S.view = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'day') { S.day = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'akind') { S.add.kind = v; draw(); var at = $('at'); if (at) at.focus(); return; }
@@ -554,6 +586,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'rencancel') { S.ren = ''; draw(); return; }
     if (a === 'rensave') { renSave(v); return; }
     if (a === 'cancel') { S.add = null; draw(); return; }
+    if (a === 'amode') { S.add.mode = v; S.add.step = 1; draw(); var am = $('at'); if (am) am.focus(); return; }
+    if (a === 'pick') { S.pick = S.pick === t.getAttribute('data-n') ? '' : t.getAttribute('data-n'); draw(); return; }
+    if (a === 'more') { S.lim = (S.lim || 10) + 10; draw(); return; }
     if (a === 'unit') { S.f.unit = v; var fn = $('fn'), fa = $('fa'); if (fn) S.f.n = +fn.value || 7; if (fa) S.f.anchor = fa.value; draw(); return; }
     if (a === 'savecols') {
       S.f.n = Math.max(1, Math.min(60, +$('fn').value || 7)); S.f.anchor = $('fa').value || '';
@@ -594,7 +629,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'rn') S.rentext = t.value;
-    if (t.id === 'at' && S.add) S.add.text = t.value;
+    if ((t.id === 'at' || t.id === 'at2') && S.add) S.add.text = t.value;
     if (t.id === 'sp' && S.add) S.add.spots = t.value;
     if (t.classList && t.classList.contains('clock')) {
       var inEdit = !!t.closest('.editrow'), x = inEdit ? S.ed : S.add; if (!x) return;
