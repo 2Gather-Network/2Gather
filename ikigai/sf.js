@@ -239,6 +239,7 @@
     });
   }
 
+  window.gpSfCompact = compactCards;
   function skillsBlock(g) {
     var ws = document.getElementById('gp-work-step'); if (!ws) { return; }
     var sb = document.getElementById('gp-sf-skills');

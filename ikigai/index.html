@@ -5206,6 +5206,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       rows.appendChild(card);
     });
     gpPlaceGhosts(rows, key + '|');
+    if (key === 'introSkills') { try { window.gpSfCompact && window.gpSfCompact(); } catch (e) {} }
   }
 
   var _gpProse = {}, _gpProseDirty = {};
