@@ -678,7 +678,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var ars = (x.reasons || []).filter(keep);
       if (!ars.length) return;
       var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '', rv = sv && S.rev[x.card] ? S.rev[x.card] : null;
-      var acts = x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
+      var acts = S.pend && S.pend[x.card] ? '<span class="cw-upd" role="status">Updating...</span>' : x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
@@ -1170,14 +1170,14 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'reveal') { reveal([t.getAttribute('data-id')]); }
     else if (a === 'revall') { S.revAll = !S.revAll; if (S.revAll) revealAll(); else { S.rev = {}; S.revBusy = {}; } }
     else if (a === 'reach' || a === 'notnow') {
-      var cid = t.getAttribute('data-id'); S.busy = true;
+      var cid = t.getAttribute('data-id'); S.busy = true; S.pend = S.pend || {}; S.pend[cid] = 1; draw();
       send(a === 'reach' ? 'reachOut57b' : 'fpNotNow57b', { card: cid }).then(function (y) {
-        S.busy = false;
+        S.busy = false; delete S.pend[cid];
         var A = (S.mma && S.mma.anon) || [];
         if (a === 'notnow' && S.mma) S.mma.anon = A.filter(function (x) { return x.card !== cid; });
         else if (y && y.state === 'waiting') A.forEach(function (x) { if (x.card === cid) x.state = 'waiting'; });
         draw();
-      }).catch(function () { S.busy = false; draw(); });
+      }).catch(function () { S.busy = false; delete S.pend[cid]; draw(); });
       return;
     }
     else if (a === 'add') { S.screen = 'add'; S.note = ''; window.scrollTo(0, 0); }
