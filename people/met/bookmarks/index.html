@@ -45,6 +45,10 @@
   .tools[hidden]{display:none;}
   .row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line);}
   .row:first-child{border-top:0;}
+  .onl{display:block;margin:2px 0 0;color:#1A6B34;font-size:13px;font-weight:400;white-space:nowrap;}
+  .av.onv,#cview .cv-av.onv{position:relative;overflow:visible;}
+  .av.onv img,#cview .cv-av.onv img{border-radius:inherit;}
+  .onl-dot{position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#12A150;border:2px solid #fff;box-sizing:border-box;}
   .av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7DD3FC,#1F699E);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;flex-shrink:0;}
   .who{flex:1;min-width:0;}
   .lbl{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:2px;}
@@ -757,7 +761,7 @@
       var row = document.createElement('div'); row.className = 'row';
       var av = document.createElement('span'); av.className = 'av'; av.textContent = initials(c.name);
       if (!/^https:\/\//i.test(String(c.photo || '')) && (c.facePhoto || c.cardPhoto)) { ownPhoto(av, String(c.facePhoto || c.cardPhoto)); }
-      if (/^https:\/\//i.test(String(c.photo || ''))) { var im0 = document.createElement('img'); im0.alt = ''; im0.src = String(c.photo); im0.onerror = function () { av.textContent = initials(c.name); }; av.textContent = ''; av.appendChild(im0); }
+      if (/^https:\/\//i.test(String(c.photo || ''))) { var im0 = document.createElement('img'); im0.alt = ''; im0.src = String(c.photo); im0.onerror = function () { var dt = av.querySelector('.onl-dot'); av.textContent = initials(c.name); if (dt) { av.appendChild(dt); } }; av.textContent = ''; av.appendChild(im0); }
       var who = document.createElement('div'); who.className = 'who';
       var kind = landWord(c);
       var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = c.name || 'No name';
@@ -768,7 +772,7 @@
         nm.insertBefore(mk, nm.firstChild);
       }
       nm.className = 'name plain';
-      if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); }
+      if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); var onl0 = onlineEl(c.person); if (onl0) { nm.appendChild(onl0); onlineDot(av, c.person); } }
       who.appendChild(nm);
       var ak = c.person ? ASKED[String(c.person)] : null;
       if (ak && ak.answeredAt) {
@@ -1761,7 +1765,7 @@
     if (/^https:\/\//i.test(String(c.photo || ''))) { var im = document.createElement('img'); im.alt = ''; im.src = String(c.photo); im.onerror = function () { av.textContent = initials(c.name || ''); im.remove(); }; av.textContent = ''; av.appendChild(im); }
     else if (c.facePhoto || c.cardPhoto) { ownPhoto(av, String(c.facePhoto || c.cardPhoto)); }
     var who = el('div', 'cv-who'); var nm = el('div', 'cv-name', c.name || 'No name'); who.appendChild(nm);
-    if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); }
+    if (c.person) { nm.appendChild(statusEl(!!CONNECTED[String(c.person)])); var onl1 = onlineEl(c.person); if (onl1) { nm.appendChild(onl1); onlineDot(av, c.person); } }
     head.appendChild(av); head.appendChild(who);
     var ed = el('button', 'btn cv-edit'); ed.type = 'button'; ed.innerHTML = cvIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'); ed.appendChild(document.createTextNode('Edit contact'));
     ed.onclick = function () { openForm(c); };
@@ -2471,7 +2475,7 @@
   var CONNECTED = {}, NUDGE_ON = false;
   var OWN_PIC = {};
   function ownPhoto(av, id) {
-    var put = function (u) { var im = document.createElement('img'); im.alt = ''; im.src = u; av.textContent = ''; av.appendChild(im); };
+    var put = function (u) { var im = document.createElement('img'); im.alt = ''; im.src = u; var dt = av.querySelector('.onl-dot'); av.textContent = ''; av.appendChild(im); if (dt) { av.appendChild(dt); } };
     if (OWN_PIC[id]) { if (OWN_PIC[id] !== 'x') { put(OWN_PIC[id]); } return; }
     fetch(PHOTOS + '/c/' + encodeURIComponent(id), { cache: 'force-cache', headers: { 'x-cw-id': ME, 'x-cw-token': token() } })
       .then(function (r) { if (!r.ok) { throw new Error('nf'); } return r.blob(); })
@@ -2540,6 +2544,27 @@
   }
   var TREE_N = 0;
   function treeSvg() { TREE_N += 1; return MARK.tree.split('id="tg"').join('id="tg' + TREE_N + '"').split('url(#tg)').join('url(#tg' + TREE_N + ')'); }
+  var ONLINE = {}, ONKEY = '';
+  function onlineEl(code) {
+    if (!CONNECTED[String(code)] || !ONLINE[String(code).toLowerCase()]) { return null; }
+    var o = document.createElement('span'); o.className = 'onl'; o.textContent = 'Online'; return o;
+  }
+  function onlineDot(av, code) {
+    if (!av || !CONNECTED[String(code)] || !ONLINE[String(code).toLowerCase()]) { return; }
+    av.classList.add('onv');
+    var d = document.createElement('span'); d.className = 'onl-dot'; d.setAttribute('role', 'img'); d.setAttribute('aria-label', 'Online'); av.appendChild(d);
+  }
+  function askOnline() {
+    var cs = {}; Object.keys(CONNECTED).forEach(function (k) { var c = String(k).trim().toLowerCase(); if (/^[a-z0-9]{4,12}$/.test(c)) { cs[c] = 1; } });
+    var key = Object.keys(cs).sort().slice(0, 60).join(',');
+    if (!key || key === ONKEY || !ME || !token()) { return; }
+    ONKEY = key;
+    ask('getOnline', { codes: key }).then(function (r) {
+      if (ONKEY !== key) { return; }
+      ONLINE = (r && r.status === 'ok' && r.online) ? r.online : {};
+      draw();
+    }, function () {});
+  }
   function statusEl(conn) {
     var st = document.createElement('span'); st.className = 'stat';
     var ic = document.createElement('span'); ic.className = 'mk'; ic.setAttribute('role', 'img'); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = conn ? treeSvg() : MARK.plant;
@@ -2570,6 +2595,7 @@
   }
   function drawTabs() {
     CONNECTED = {}; TABS.connected.forEach(function (r) { if (r.person) { CONNECTED[String(r.person)] = 1; } });
+    try { askOnline(); } catch (err) {}
     var live = ALL.filter(function (c) { return !c.archived && bmPass(c); });
     $('tn-contacts').textContent = CONTACTS_LOADED ? live.length : '';
     var bk = $('bm-list'); bk.innerHTML = '';
