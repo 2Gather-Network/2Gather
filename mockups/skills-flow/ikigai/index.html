@@ -4886,7 +4886,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       }
       return sbox;
     }
-{ return Object.keys(o || {}).sort(function(a, b){ return a.localeCompare(b); }); };
+    var alpha = function(o){ return Object.keys(o || {}).sort(function(a, b){ return a.localeCompare(b); }); };
     var mine = !gpViewingSomebodyElse();
     var box = document.createElement('div');
     box.style.cssText = 'margin:2px 0 8px;';
