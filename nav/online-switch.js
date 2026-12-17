@@ -24,11 +24,12 @@
   }
   function keyFor(id) { return 'cw-online-' + norm(id); }
 
-  var on = false, beat = null, bar = null, box = null, ask = null, me = '';
+  var on = false, beat = null, bar = null, box = null, ask = null, me = '', confirmed = false;
+  function lastMe() { return ls(function () { return String(w.localStorage.getItem('cw-online-me') || ''); }, ''); }
 
   function send(flag, keep, isBeat) {
     var tk = token();
-    if (!me || !tk) { return Promise.resolve(false); }
+    if (!me || !tk || !confirmed) { return Promise.resolve(false); }
     return fetch(GS + '?action=setOnline&userID=' + encodeURIComponent(me) + '&available=' + (flag ? 'true' : 'false') +
       (isBeat ? '&beat=1' : '') + '&editToken=' + encodeURIComponent(tk), { keepalive: !!keep, cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); })
@@ -136,12 +137,24 @@
   }
 
   function start() {
-    me = who();
-    if (!me || !token() || viewing()) { return; }
+    var real = who();
+    if (real) {
+      if (real !== me) { me = real; ls(function () { w.localStorage.setItem('cw-online-me', real); }); if (box) { on = ls(function () { return w.localStorage.getItem(keyFor(me)) === '1'; }, false); paint(); } }
+    } else if (!me) {
+      me = lastMe();
+    }
+    if (!me || !token()) { return; }
+    if (real && viewing()) { if (box && box.parentNode) { box.parentNode.removeChild(box); box = null; } stopBeat(); return; }
     if (!build()) { return; }
-    on = ls(function () { return w.localStorage.getItem(keyFor(me)) === '1'; }, false);
-    paint();
-    if (on) { startBeat(); send(true, false); }
+    if (!box.getAttribute('data-ready')) {
+      box.setAttribute('data-ready', '1');
+      on = ls(function () { return w.localStorage.getItem(keyFor(me)) === '1'; }, false);
+      paint();
+    }
+    if (real && !confirmed) {
+      confirmed = true;
+      if (on) { startBeat(); send(true, false); }
+    }
   }
 
   d.addEventListener('click', function (ev) {
@@ -149,7 +162,7 @@
     if (t && t.closest && t.closest('[data-signout]')) {
       if (me && on) { send(false, true); }
       stopBeat();
-      if (me) { ls(function () { w.localStorage.setItem(keyFor(me), '0'); }); }
+      if (me) { ls(function () { w.localStorage.setItem(keyFor(me), '0'); w.localStorage.removeItem('cw-online-me'); }); }
     }
     if (ask && box && !(t && box.contains(t))) { closeAsk(); }
   }, true);
@@ -162,8 +175,8 @@
 
   start();
   var tries = 0, tick = setInterval(function () {
-    if (box && box.parentNode) { clearInterval(tick); return; }
+    if (confirmed) { clearInterval(tick); return; }
     start();
-    if (++tries > 40) { clearInterval(tick); }
-  }, 500);
+    if (++tries > 80) { clearInterval(tick); }
+  }, 250);
 })(window, document);
