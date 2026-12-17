@@ -87,6 +87,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   .back{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin-top:16px;padding:0 14px;border-radius:24px;background:#fff;color:#1F699E;font-size:13px;font-weight:700;border:1.5px solid #fff;text-decoration:none;}
   .back::after{content:"";position:absolute;inset:-5px;}.back:hover{background:#EEF2F7;}
 </style>
+<style>.showme{margin:10px 0 6px;display:flex;flex-direction:column;gap:8px;}.smi{display:flex;flex-direction:column;gap:1px;}.smi .lnk{align-self:flex-start;font-size:15px;font-weight:700;text-decoration:underline;}.smi span{font-size:13.5px;line-height:1.4;color:var(--soft);}.shr-a{font-size:13.5px;word-break:break-all;background:var(--grey);border-radius:12px;padding:10px 12px;margin:0 0 12px;color:var(--ink);}.shr-r{display:flex;flex-wrap:wrap;gap:6px;}.shr-p{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #1F699E;color:#1F699E;border-radius:24px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;}.shr-p svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.cw-btn{max-width:100%;white-space:normal;height:auto;min-height:36px;}</style>
 <style>.slot.mine{background:var(--brand);color:#fff;border-color:var(--brand);}.slot.mine small{color:#fff;}.slot[disabled]{cursor:default;}.slot em{display:block;font-style:normal;font-size:12px;border-top:1px solid var(--line);margin-top:4px;padding-top:3px;}.addbox{flex:1 0 100%;margin:0 0 10px;}.addbox .quick,.cw-card h3~.quick,.cw-card>.cw-fchips+.quick{border:0;padding:0;margin-top:10px;}.faces{flex:1 0 100%;order:4;display:flex;gap:12px;flex-wrap:wrap;}.who{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13.5px;color:var(--soft);text-decoration:none;}a.who{color:var(--brand);font-weight:700;}.face{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;overflow:hidden;}.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}.pen{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#fff;border:1.5px solid #D4620A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;}.pen::after{content:"";position:absolute;inset:-5px;}.pen:active{background:#D4620A;}.pen:active svg{stroke:#fff;}.entry{flex:1 1 200px;display:flex;gap:8px;align-items:center;min-width:0;}.item .entry .nm{flex:0 1 auto;}.wrap>.cw-sc-upd{background:#fff;border-radius:12px;padding:2px 10px;}.editrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%;}.editrow .fld{flex:1 1 180px;width:auto;}.lnk{background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:400;color:var(--brand);cursor:pointer;text-decoration:none;}
 .cw-fchip.other{border-color:var(--brand);color:var(--brand);font-weight:700;}
 .cw-fq.ask{margin-top:22px;}
@@ -223,23 +224,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (d.needs.length && d.host) {
       var fullN = d.needs.filter(function (n) { return isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (c) { return taken(n, c) >= n.spots; }); }).length, soon = 0;
       d.needs.forEach(function (n) { if (!isTh(n.kind)) d.cols.slice(0, 3).forEach(function (c) { if (n.cols.indexOf(c) > -1) soon += Math.max(0, n.spots - taken(n, c)); }); });
-      h += '<div class="stats" style="margin-top:10px"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div><div class="jump"><span style="font-size:13.5px;font-weight:700;color:var(--ink)">Show me</span>' + (d.cols.length ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-items">Items</button>' : '') + (d.about ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-about">About</button>' : '') + '' + (d.needs.some(function (n) { return !isTh(n.kind); }) ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-cal">Calendar</button>' : '') + (d.needs.some(function (n) { return isTh(n.kind); }) ? '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-check">Checklist</button>' : '') + '<button type="button" class="cw-btn ghost" data-act="jump" data-v="sec-share">Share</button></div>';
+      h += '<div class="stats" style="margin-top:10px"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div><div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div><div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div><div class="showme"><p class="cw-fq" style="margin:0 0 6px">Show me</p>' + (d.cols.length ? smItem('jump','sec-items','Items','Things people can bring for this event.') : '') + (d.about ? smItem('jump','sec-about','About','What this sheet is for and what the host wants you to know before signing up.') : '') + (d.needs.some(function (n) { return !isTh(n.kind); }) ? smItem('jump','sec-cal','Calendar','A visual calendar of who is doing or bringing what on what days and times.') : '') + (d.needs.some(function (n) { return isTh(n.kind); }) ? smItem('jump','sec-check','Checklist','Things to bring, ticked off as they are done.') : '') + smItem('jump','sec-share','Share','Send this sheet to others, or save it to use again.') + (d.cols.length ? smItem('meals','','Meal plans','Plan the meals for each day and see who is cooking or bringing them.') : '') + '</div>';
     }
-    if (d.host && !empty) h += '<div class="row" style="margin:8px 0">' + (d.set ? '' : '<button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : 'Set up') + '</button>') + (d.cols.length ? '<button type="button" class="cw-btn ghost sm" data-act="meals">Meal plans</button>' : '') + '</div>';
+    if (d.host && !empty) h += '<div class="row" style="margin:8px 0">' + (d.set ? '' : '<button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : 'Set up') + '</button>') + '</div>';
     var said = d.peopleAdd ? '1' : (S.said === '0' || d.peopleSaid ? '0' : '');
     if (d.host && !empty) h += '<p class="cw-fq ask">Can attendees add their own ideas?</p><div class="cw-fchips">' + chip(said === '1' ? 'on' : '', 'people', '1', 'Yes') + chip(said === '0' ? 'on' : '', 'people', '0', 'No') + '</div>';
     h += '</div>';
     var canAdd = d.host || (d.mayAdd && d.cols.length);
-    if (d.host && S.setup) { h += setupCard(d); }
-    if (canAdd && S.add && S.add.from === 'card') h += addCard(d);
-    if (d.host && S.meal && d.cols.length) h += mealCard(d);
+    if (d.host && S.setup) { h += '<div id="sec-panel" style="scroll-margin-top:12px">' + setupCard(d) + '</div>'; }
+    if (canAdd && S.add && S.add.from === 'card') h += '<div id="sec-panel" style="scroll-margin-top:12px">' + addCard(d) + '</div>';
+    if (d.host && S.meal && d.cols.length) h += '<div id="sec-panel" style="scroll-margin-top:12px">' + mealCard(d) + '</div>';
     if (!d.needs.length && !d.host) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host has not added anything to sign up for yet.</p></div>';
     if (d.owner === false && d.needs.length && !viewing) h += '<div class="cw-card"><p class="cw-fhelp" style="margin:0">The host and other participants see your name and photo when you take a spot.</p></div>';
     var sec = function (n, x) { return x ? '<div id="sec-' + n + '" style="scroll-margin-top:12px">' + x + '</div>' : ''; };
     if (d.needs.length && d.about && (d.host || d.about.purpose || d.about.welcome || d.about.rather || d.about.hasAddr)) h += sec('about', aboutCard(d));
     if (d.cols.length && d.needs.length) h += sec('items', dayCard(d, canAdd));
     if (d.host && d.needs.length) h += sec('cal', calCard(d)) + sec('check', checkCard(d));
-    if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="cw-card"><p class="share"><b>Share this sheet:</b> ' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="row" style="margin-top:14px;gap:20px"><button type="button" class="lnk" data-act="copy">Copy the address</button><button type="button" class="lnk" data-act="see">See what attendees see</button><button type="button" class="lnk" data-act="save">Save this sheet to use again</button></div></div>';
+    if (d.host && d.needs.length) h += '<div id="sec-share" style="scroll-margin-top:12px"></div><div class="cw-card shr"><h3 style="margin:0 0 8px">Share this sheet</h3><p class="shr-a">' + esc(location.origin + '/myevents/signup/?id=' + id) + '</p><div class="shr-r"><button type="button" class="shr-p" data-act="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg> Copy the address</button><button type="button" class="shr-p" data-act="see"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> See what attendees see</button><button type="button" class="shr-p" data-act="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg> Save this sheet to use again</button></div></div>';
     a.innerHTML = h;
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
     var rn = $('rn'); if (rn && S.renfocus) { S.renfocus = false; rn.focus(); rn.setSelectionRange(rn.value.length, rn.value.length); }
@@ -315,7 +316,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   function addMenu(canAdd) {
     if (!canAdd || viewing) return '';
     var rows = KINDS.map(function (k) { return '<button type="button" class="amrow" data-act="addkind" data-v="' + esc(k[0]) + '"><span style="display:inline-flex;flex:none;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + KIC[k[0]] + '</svg></span>' + ADDWORD[k[0]] + '</button>'; }).join('');
-    return '<div style="position:relative;margin-left:auto"><button type="button" class="cw-btn solid sm" data-act="addmenu" aria-expanded="' + !!S.menu + '">Add something</button>' + (S.menu ? '<div class="amenu">' + rows + '</div>' : '') + '</div>';
+    return '<div style="position:relative;margin-left:auto"><button type="button" class="cw-btn solid sm" data-act="addmenu" aria-expanded="' + !!S.menu + '"><span class="plus">+</span>Add something</button>' + (S.menu ? '<div class="amenu">' + rows + '</div>' : '') + '</div>';
   }
   function itemRow(d, n, c, things, dayName) {
       var rk = n.id + '|' + (c || ''), mineCol = things ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
@@ -419,9 +420,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     draw(); wait(true);
     send('saveEventNeed', body).then(function (j) { if (!j || !j.ok) S.msg = 'That did not save. Try again.'; return load(true); }).catch(function () { S.msg = 'That did not save. Try again.'; return load(true); });
   }
+  function scrollPanel() { var pn = $('sec-panel'); if (pn) pn.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  function smItem(act, v, name, info) { return '<div class="smi"><button type="button" class="lnk" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + name + '</button><span>' + info + '</span></div>'; }
   function setupCard(d) {
     var f = S.f;
-    return '<div class="cw-card"><h3 style="margin:0 0 8px">Columns</h3><p class="cw-fhelp">Pick days or weeks the sheet runs across.</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
+    return '<div class="cw-card"><h3 style="margin:0 0 8px">Days or weeks</h3><p class="cw-fhelp">Choose whether people sign up by the day or by the week.</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
       '<p class="cw-fq" style="margin-top:10px">How many?</p><input class="fld" id="fn" type="number" min="1" max="60" value="' + f.n + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">First day (optional)</p><input class="fld" id="fa" type="date" value="' + esc(f.anchor) + '" style="max-width:200px">' +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="savecols">Save columns</button></div>' +
@@ -465,23 +468,23 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
     if (a === 'aboutsave') { var ab = { purpose: $('ap').value, welcome: $('aw').value, rather: $('ar').value, address: $('ad').value }; S.aboutEd = false; wait(true); send('saveEventSheet', ab).then(function () { S.msg = 'Saved.'; return load(true); }); return; }
     if (a === 'kindpick') { S.kind = v; draw(); return; }
     if (a === 'kindback') { S.kind = ''; draw(); return; }
-    if (a === 'addmine') { if (S.add) { S.add = null; draw(); return; } ensureSet(d).then(function () { startAdd('card'); draw(); var fa2 = $('at'); if (fa2) fa2.focus(); }).catch(failMsg); return; }
+    if (a === 'addmine') { if (S.add) { S.add = null; draw(); return; } ensureSet(d).then(function () { startAdd('card'); draw(); var fa2 = $('at'); if (fa2) fa2.focus(); scrollPanel(); }).catch(failMsg); return; }
     if (a === 'see') { S.att = true; S.msg = ''; draw(); return; }
     if (a === 'attback') { S.att = false; load(true); return; }
     if (a === 'save') { S.msg = ''; wait(true); tsend({ op: 'save', label: String(S.title || 'Sign-up sheet').slice(0, 60), category: 'Sign-up sheet', fields: '{}', eventId: id }).then(function (j) { wait(false); S.msg = j && j.ok ? 'Saved. You can start from it on any new event.' : 'That did not save. Try again.'; draw(); if (j && j.ok) tplLoad(); }).catch(function () { wait(false); S.msg = 'That did not save. Try again.'; draw(); }); return; }
     if (a === 'mine') { S.tplOpen = !S.tplOpen; draw(); return; }
     if (a === 'usetpl') { S.msg = ''; S.tplOpen = false; wait(true); ensureSet(d).then(function (cs) { return tsend({ op: 'apply', templateId: v, eventId: id, cols: JSON.stringify(cs), anchor: d.anchor || '' }); }).then(function (j) { if (!j || !j.ok) return failMsg(); S.msg = j.added ? 'Added from your saved sheet.' : 'This sheet already has things on it.'; return load(true); }).catch(failMsg); return; }
     if (a === 'copy') { try { navigator.clipboard.writeText(location.origin + '/myevents/signup/?id=' + id); } catch (e) {} S.msg = 'Address copied.'; draw(); return; }
-    if (a === 'setup') { S.setup = !S.setup; if (d && d.cols.length && S.setup) { S.f.n = d.cols.length; S.f.unit = d.unit; S.f.anchor = d.anchor; } if (S.setup) prefill(); draw(); return; }
+    if (a === 'setup') { S.setup = !S.setup; if (d && d.cols.length && S.setup) { S.f.n = d.cols.length; S.f.unit = d.unit; S.f.anchor = d.anchor; } if (S.setup) prefill(); draw(); if (S.setup) scrollPanel(); return; }
     if (a === 'addneed') { startAdd('card'); S.setup = false; S.meal = null; draw(); return; }
-    if (a === 'meals') { S.meal = S.meal ? null : { days: [] }; S.add = null; S.setup = false; draw(); return; }
+    if (a === 'meals') { S.meal = S.meal ? null : { days: [] }; S.add = null; S.setup = false; draw(); if (S.meal) scrollPanel(); return; }
     if (a === 'mday' && S.meal) { var mi = S.meal.days.indexOf(v); if (mi < 0) { S.meal.days.push(v); } else { S.meal.days.splice(mi, 1); } draw(); return; }
     if (a === 'mall' && S.meal && d) { S.meal.days = S.meal.days.length === d.cols.length ? [] : d.cols.slice(); draw(); return; }
     if (a === 'mcancel') { S.meal = null; draw(); return; }
     if (a === 'mgo') { mealSave(); return; }
     if (S.menu && a !== 'addmenu' && a !== 'addkind') S.menu = false;
     if (a === 'addmenu') { S.menu = !S.menu; draw(); return; }
-    if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); return; }
+    if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); scrollPanel(); return; }
     if (a === 'view') { S.view = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'day') { S.day = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'akind') { S.add.kind = v; draw(); var at = $('at'); if (at) at.focus(); return; }
