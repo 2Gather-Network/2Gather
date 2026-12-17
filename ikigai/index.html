@@ -4853,16 +4853,15 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var cats = (have ? [have] : []).concat(also.filter(function(c){ return c.toLowerCase() !== have.toLowerCase(); }));
     var paint = function(){ try { gpTagPaint(key); } catch (e) {} };
     if (key === 'introSkills' && !gpViewingSomebodyElse()) {
-      var sbox = document.createElement('div'); sbox.style.cssText = 'margin:2px 0 8px;'; sbox.setAttribute('data-sf-cat', '1');
-      var seen0 = {};
-      cats.forEach(function(c){ if (seen0[c.toLowerCase()]) { return; } seen0[c.toLowerCase()] = 1; var l = document.createElement('div'); l.style.cssText = 'font-size:12.5px;color:#2F3D4F;line-height:1.5;'; l.textContent = c; sbox.appendChild(l); });
-      var qb = document.createElement('button'); qb.type = 'button';
-      qb.textContent = 'What category do you apply this in?' + (st.open ? ' \u25b4' : ' \u25be');
-      qb.style.cssText = 'font:inherit;font-size:12px;font-weight:700;background:none;border:0;padding:0;cursor:pointer;text-align:left;margin-top:' + (cats.length ? '4px' : '0') + ';color:' + (cats.length ? '#1F699E' : '#C2560E') + ';';
-      qb.onclick = function(){ st.open = !st.open; st.q = ''; paint(); };
+      var sbox = document.createElement('div'); sbox.style.cssText = 'margin:2px 0 8px;'; sbox.setAttribute('data-sf-cat', '1'); var seen0 = {};
+      var qb = document.createElement('span');
+      qb.textContent = 'What category do you apply this in?';
+      qb.style.cssText = 'display:block;font-size:13.5px;font-weight:700;color:#1A2E42;margin:0 0 8px;';
+      cats.forEach(function(c){ if (seen0[c.toLowerCase()]) { return; } seen0[c.toLowerCase()] = 1; var l = document.createElement('div'); l.style.display = 'none'; l.textContent = c; sbox.appendChild(l); });
       sbox.appendChild(qb);
+      st.open = true;
       if (st.open) {
-        var sp = document.createElement('div'); sp.style.cssText = 'border-top:1px solid #DDE4EE;margin-top:8px;padding-top:9px;';
+        var sp = document.createElement('div'); sp.style.cssText = 'border:1.5px solid #C9DFF3;border-radius:14px;padding:12px;background:#fff;';
         var si = document.createElement('input'); si.type = 'text'; si.placeholder = '\uD83D\uDD0D Search categories'; si.setAttribute('aria-label', 'Search categories'); si.value = st.q || '';
         si.style.cssText = 'width:100%;box-sizing:border-box;border:1.5px solid #DDE3EA;border-radius:99px;padding:8px 14px;margin:0 0 9px;font:inherit;font-size:13.5px;color:#1A2E42;background:#fff;';
         sp.appendChild(si);
@@ -7779,6 +7778,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="/ikigai/sf.js?v=17"></script>
+<script src="/ikigai/sf.js?v=18"></script>
 </body>
 </html>

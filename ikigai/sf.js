@@ -181,6 +181,7 @@
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open],#gp-tagrows-introSkills > [data-sf-card][data-sf-open] *{font-size:13.5px !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-pen]{display:none !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-hd] > button:not([data-sf-pen]){font-size:26px !important;line-height:1 !important;padding:0 4px !important;}'
+        + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] > :not([data-sf-hd]):not([data-sf-line]){margin-top:22px !important;}'
         + '[data-sf-hd]{display:flex !important;align-items:flex-start !important;gap:6px !important;}'
         + '[data-sf-hd] > :first-child{flex:1 !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) [data-sf-done]{display:none !important;}';
