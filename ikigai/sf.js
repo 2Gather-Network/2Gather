@@ -25,7 +25,7 @@
     ['Repair', 'Fix something for someone such as house repair.']
   ];
   var SUP = [['Experiencing with others', 'Experience with others'], ['Learning with others', 'Learn with others'], ['Working with others', 'Work with others']];
-  var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Host a job shadow'];
+  var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Job shadow'];
   var PROJ = ['Coaching', 'Mentoring', 'Consulting', 'Facilitating', 'Training', 'Hosting', 'Building', 'Speaking', 'Fundraising', 'Volunteering', 'Board seat'];
 
   var RT = String((location.search.match(/[?&]route=([^&]*)/) || [])[1] || '');
@@ -290,7 +290,7 @@
     }
     var rd = window._gpRd || {};
     var arr = function (k, d) { return Array.isArray(rd[k]) && rd[k].length ? rd[k].map(function (x) { return String(x).trim(); }).filter(Boolean) : d; };
-    [['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
+    [['Host a job shadow', 'Job shadow'], ['Time banks', 'Time bank'], ['Care cooperatives', 'Care rotation'], ['Repair cafés', 'Repair'], ['Skill shares', 'Skill share']].forEach(function (p) { if (W.unpaidHow[p[0]]) { delete W.unpaidHow[p[0]]; W.unpaidHow[p[1]] = true; } });
     if (!_gpWqPay.Paid && (wk.Jobs || wk.Projects || any(W.paidHow))) { _gpWqPay.Paid = true; }
     var exNames = EXCH.map(function (x) { return x[0]; });
     var unpaidOnly = function () { return keys(W.unpaidHow).filter(function (v) { return exNames.indexOf(v) < 0; }); };
@@ -318,7 +318,7 @@
     var vm = {}, vo = ventLoad(); if (vo.lead) { vm[vo.lead] = true; }
     pickRow(d, ['Yes', 'No'], vm, false, function () { var o2 = ventLoad(); o2.lead = keys(vm)[0] || ''; ventSave(o2); });
     d = step(g, function () { return any(_gpWqPay); });
-    ask(d, 'Are you open to paid, unpaid, or exchange work?');
+    ask(d, 'Are you open to paid, unpaid, or exchange work right now?');
     pickRow(d, ['Paid', 'Unpaid', 'Exchange'], _gpWqPay, true, function () {
       if (!_gpWqPay.Paid) { delete wk.Jobs; delete wk.Projects; W.jobTypes = {}; W.jobWhere = {}; W.jobHow = {}; W.projectKinds = {}; W.projectHow = {}; W.paidHow = {}; }
       if (!_gpWqPay.Unpaid) { unpaidOnly().forEach(function (v) { delete W.unpaidHow[v]; }); }
@@ -336,21 +336,18 @@
       });
       if (wk.Jobs) {
         var jb = boxIn(pb);
+        d = step(jb, function () { return any(W.jobHow); });
+        ask(d, 'How would you work?', true);
+        pickRow(d, withSaved(['Freelance/gig work', 'Subcontractor work', 'Through my own entity'], W.jobHow), W.jobHow, true, plain);
         d = step(jb, function () { return any(W.jobTypes); });
         ask(d, 'What type of jobs are you open to?', true);
         pickRow(d, withSaved(arr('paidWorkTypes', ['Full-time', 'Part-time']).filter(function (v) { return v !== 'One-time'; }), W.jobTypes), W.jobTypes, true, plain);
         d = step(jb, function () { return any(W.jobWhere); });
         ask(d, 'Where do you prefer working?', true);
         pickRow(d, withSaved(['Onsite', 'Hybrid', 'Remote'], W.jobWhere), W.jobWhere, true, plain);
-        d = step(jb, function () { return any(W.jobHow); });
-        ask(d, 'How would you work?', true);
-        pickRow(d, withSaved(['Freelance/gig work', 'Subcontractor work', 'Through my own entity'], W.jobHow), W.jobHow, true, plain);
       }
       if (wk.Projects) {
         var rb = boxIn(pb);
-        d = step(rb, function () { return any(W.projectKinds); });
-        ask(d, 'What kind of project?', true);
-        pickRow(d, withSaved(PROJ, W.projectKinds), W.projectKinds, true, plain);
         d = step(rb, function () { return any(W.projectHow); });
         ask(d, 'How would you work?', true);
         pickRow(d, withSaved(['Solo work', 'Collaborative work', 'Both'], W.projectHow), W.projectHow, true, plain);
@@ -363,7 +360,15 @@
       var ub = boxIn(g);
       d = step(ub, function () { return unpaidOnly().length > 0; });
       ask(d, 'What kind of unpaid work?', true);
-      pickRow(d, withSaved(arr('unpaidWorkTypes', UNPAID), W.unpaidHow, exNames), W.unpaidHow, true, plain);
+      var uRow = pickRow(d, withSaved(arr('unpaidWorkTypes', UNPAID).map(function (v) { return v === 'Host a job shadow' ? 'Job shadow' : v; }), W.unpaidHow, exNames), W.unpaidHow, true, plain);
+      var uOth = E('button', chipCss(false), '+ Other'); uOth.type = 'button'; uOth.style.border = '1.5px solid ' + BLUE; uRow.appendChild(uOth);
+      var uLine = E('div', 'display:none;gap:6px;margin:8px 0 0;'), uIn = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:' + INK + ';');
+      uIn.type = 'text'; uIn.placeholder = 'Your own word'; uIn.setAttribute('aria-label', 'Your own word');
+      var uAdd = E('button', chipCss(true), 'Add'); uAdd.type = 'button';
+      var uGo = function () { var v = gpCleanRole(uIn.value); if (!v) { uIn.focus(); return; } W.unpaidHow[v] = true; keep(); gpWqPaint(); };
+      uAdd.addEventListener('click', uGo); uIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); uGo(); } });
+      uOth.addEventListener('click', function () { uLine.style.display = uLine.style.display === 'none' ? 'flex' : 'none'; if (uLine.style.display === 'flex') { uIn.focus(); } });
+      uLine.appendChild(uIn); uLine.appendChild(uAdd); d.appendChild(uLine);
     }
     if (_gpWqPay.Exchange) {
       var xb = boxIn(g);

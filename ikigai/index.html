@@ -696,7 +696,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     if (_gpWqPay.Exchange) { q(box(g), 'What kind of exchange?', withSaved(['Trade', 'Time bank'], _gpWq.unpaidHow, ['Volunteer']), _gpWq.unpaidHow, false, true); }
   }
   var GP_WQ_ORDER = ['gp-otw-back', 'gp-sectors-block', 'gp-work-q', 'gp-offer-focus', 'gp-offer-work', 'gp-offer-gig'];
-  if (GP_WQ5) { GP_WQ_ORDER = ['gp-sf-view', 'gp-otw-back', 'gp-work-q', 'gp-offer-focus', 'gp-offer-work', 'gp-sectors-block', 'gp-who-block', 'gp-subj-block', 'gp-offer-gig']; }
+  if (GP_WQ5) { GP_WQ_ORDER = ['gp-sf-view', 'gp-otw-back', 'gp-work-q', 'gp-offer-focus', 'gp-offer-work', 'gp-sectors-block', 'gp-who-block', 'gp-subj-block']; }
   var _gpWqObs = null, _gpWqOrdering = false;
   function gpWqOrder(){
     var ws = document.getElementById('gp-work-step'); if (!ws || _gpWqOrdering) { return; }
@@ -6551,6 +6551,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   function gpNewGigPaint(){
     var g = document.getElementById('gp-offer-gig');
     if (!g) { return; }
+    if (GP_WQ5) { g.style.display = 'none'; g.innerHTML = ''; return; }
     g.innerHTML = '';
     var h = document.createElement('div'); h.className = 'gp-ofh'; h.style.cssText = 'font-size:17px;font-weight:800;color:#1A2E42;margin:0 0 4px;';
     h.textContent = GP_WQ5 ? 'Are you open to one-time or occasional work?' : 'Are you open to gig work?';
