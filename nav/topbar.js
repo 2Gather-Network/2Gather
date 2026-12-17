@@ -717,6 +717,12 @@
           _os.async = true;
           document.head.appendChild(_os);
         }
+        if (_ts && !window.CW_MESSAGE_NOTICE) {
+          var _mn = document.createElement('script');
+          _mn.src = _ts.src.split('?')[0].replace('topbar.js', 'message-notice.js') + '?v=1';
+          _mn.async = true;
+          document.head.appendChild(_mn);
+        }
       } catch (e) {}
     }
 
