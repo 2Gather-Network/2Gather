@@ -3065,7 +3065,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
             var nm = (d.group && d.group.name) || 'this group';
             var mayInvite = !!d.meIsOperator || !!d.meIsHost || (String((d.group && d.group.membersCanInvite) || '').trim().toLowerCase() === 'true' && !!meId);
             if (window.cwSharePanel) {
-              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-list') || say || sb, url: url, title: nm, text: 'Join ' + nm + ' on 2Appear',
+              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-list') || say || sb, url: url, title: nm, text: 'Join ' + nm + ' on 2Appear', noEmail: true,
                 onClose: function(){ sb.classList.remove('on'); sb.setAttribute('aria-expanded', 'false'); },
                 heading: 'Share this group', lede: 'Help share ' + nm + ' in the way you want.', fileName: (slug || 'group') + '-qr',
                 below: (mayInvite && window.cwShareInvite) ? function(){ return window.cwShareInvite({ inviteHref: d.meIsHost ? (slug ? url + '/manage' : 'https://2appear.network/groups/admin/?id=' + encodeURIComponent(groupId)) + '#invite' : 'https://2appear.network/groups/invite/?id=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)), GS_URL: GS_URL, groupId: String((d.group && d.group.groupId) || groupId), meId: meId, url: url, text: 'Join ' + nm + ' on 2Appear' }); } : null });
