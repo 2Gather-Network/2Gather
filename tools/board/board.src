@@ -654,7 +654,7 @@ function parseTagStr(str){
   if(!str) return [];
   return String(str).split('|').filter(Boolean).map(function(s){
     var p=s.split(':');
-    return {item:(p[0]||'').trim(), category:(p.length>=3?p[1]:'').trim(), meta:p.slice(1).filter(function(x){return !/^(alsoIn|isLearnedBy|guideAs|practiceAs)=/i.test(String(x).trim());}).join(':').trim()};
+    return {item:(p[0]||'').trim(), category:(p.length>=3?p[1]:'').trim(), meta:p.slice(1).filter(function(x){return !/^(alsoIn|isLearnedBy|guideAs|practiceAs|parentOf|childOf)=/i.test(String(x).trim());}).join(':').trim()};
   }).filter(function(o){return o.item;});
 }
 function titleCase(s){
@@ -1599,7 +1599,7 @@ function parseIkigaiInterests(str){
   if(!str) return [];
   return String(str).split('|').filter(Boolean).map(function(s){
     var p=s.split(':');
-    return {item:(p[0]||'').trim(), category:(p.length>=3?p[1]:'').trim(), meta:p.slice(1).filter(function(x){return !/^(alsoIn|isLearnedBy|guideAs|practiceAs)=/i.test(String(x).trim());}).join(':').trim()};
+    return {item:(p[0]||'').trim(), category:(p.length>=3?p[1]:'').trim(), meta:p.slice(1).filter(function(x){return !/^(alsoIn|isLearnedBy|guideAs|practiceAs|parentOf|childOf)=/i.test(String(x).trim());}).join(':').trim()};
   }).filter(function(o){return o.item;});
 }
 function interestLevel(meta){
@@ -2804,7 +2804,7 @@ async function loadContributions(){
 }
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
-<script src="/nav/topbar.js?v=8.36" defer></script>
+<script src="/nav/topbar.js?v=8.39" defer></script>
 @@lobby
 <style>
 .chip.cnt.shared{cursor:pointer;}
