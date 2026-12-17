@@ -9,7 +9,7 @@
   var ROLES = { Paid: ['Building', 'Speaking', 'Fundraising', 'Other'], Unpaid: ['Volunteering', 'Building', 'Board seat', 'Speaking', 'Other'] };
   var PHOW = ['Solo work', 'Collaborative work', 'Both'];
   var JOB = { type: ['Full-time employment', 'Part-time employment', 'Temp work'], where: ['Onsite full-time', 'Hybrid', 'Remote full-time'], pay: ['Paid work', 'Unpaid work', 'Both'], how: ['Freelance/gig work', 'Subcontractor work', 'Through my own entity', 'Other'] };
-  var WAYS8 = ['Paid', 'Hourly', 'On call', 'Salary', 'Volunteer', 'Trade', 'Time bank', 'Gift'];
+  var WAYS8 = ['Paid', 'Hourly', 'On call', 'Salary', 'Volunteer', 'Trade', 'Time bank', 'Gift', 'Peer support'];
   var MONEY = ['Paid', 'Hourly', 'On call', 'Salary'];
   var REASONS = ['earn money', 'feel better', 'express myself', 'find purpose', 'build confidence', 'home life', 'essentials'];
   var IC = { need: '<path d="M4 12v8h16v-8"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/>', offer: '<path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/>' };
@@ -43,7 +43,7 @@
     var KFIRST={'Experience':'an experience','Skill or service':'a skill or service','Thing':'a thing','Place':'a place'};
     var BEC={'Receive resources':{'Earn money':[],'Exchange value':{'Exchange resources':['My time','My skills','My labor'],'Give to others':[]}},'Connect with people':['Experience with others','Build with others','Grow with others'],'Grow myself':{'Improve my skills':[],'Feel better':['Express myself','Find purpose','Build confidence'],'Discover something new':[]}};
     var BECT={'Personal use':['Projects','Home life','Trying out'],'Professional use':['Client work','My business','Leading'],'Community use':['Giving','Volunteering','Essentials']};
-    var WAYS=['Paid','Hourly','On call','Salary','Volunteer','Trade','Time bank','Gift'];var LVO={Beginner:'as a beginner',Experienced:'as an experienced person',Guide:'as a guide'};var LVS={Beginner:'from a beginner',Experienced:'from someone experienced',Guide:'from a guide'};
+    var WAYS=['Paid','Hourly','On call','Salary','Volunteer','Trade','Time bank','Gift','Peer support'];var LVO={Beginner:'as a beginner',Experienced:'as an experienced person',Guide:'as a guide'};var LVS={Beginner:'from a beginner',Experienced:'from someone experienced',Guide:'from a guide'};
     var TW={seek:{'Buy':'buy','Borrow':'borrow','Trade':'trade','Gift':'receive as a gift','Time bank':'use a time bank','Pay what I can':'pay what I can'},offer:{'Sell':'sell','Lend':'lend','Trade':'trade','Gift':'gift','Time bank':'use a time bank','Pay what you can':'accept what people can pay'}};
     var XKIND={'Plumbing':'Skill or service','Massage':'Skill or service','Hair stylist':'Skill or service','Gardening':'Skill or service','Guitar':'Skill or service','Watercolor painting':'Skill or service','Cat care':'Skill or service','Gunpla':'Thing','Road trips':'Experience'};
     var STOP='a an the some someone anyone who whom that which i im i\'m me my mine we our us you your to for of in on at with and or but is are be am was want wants need needs looking look seeking seek find finding get getting have has had like would could can please something anything thing things know knows person people help helper'.split(' ');
@@ -262,7 +262,7 @@
       return ti < 0 ? out : out.slice(0, ti).concat([{ key: 'rest', qs: out.slice(ti) }]);
     }
     function askEx() { var A = P.ans; return !o.draftOnly && !A.exAsked && (someone || A.kind === 'Place' || A.receive); }
-    function exOpts() { var A = P.ans; if (someone || A.kind === 'Place' || A.editEx) return WAYS8; var out = []; if (A.money || !A.value) out = ['Paid', 'Hourly', 'On call', 'Salary']; if (A.value || !A.money) out = out.concat(['Trade', 'Time bank', 'Gift']); return out; }
+    function exOpts() { var A = P.ans; if (someone || A.kind === 'Place' || A.editEx) return WAYS8; var out = []; if (A.money || !A.value) out = ['Paid', 'Hourly', 'On call', 'Salary']; if (A.value || !A.money) out = out.concat(['Trade', 'Time bank', 'Gift', 'Peer support']); return out; }
     function exPicked() { if (!askEx()) return []; var ok = exOpts(); return arr(P.ans.ex).filter(function (x) { return ok.indexOf(x) > -1; }); }
     function openTo() { var A = P.ans; return (A.exAsked ? A.ways : exPicked()).join(', '); }
     function postCard(full) {
