@@ -2586,6 +2586,11 @@ html .sp-box .mp-actions .mp-btn.bm-on svg{width:16px;height:16px;}
     var m=pwho(), me=String(m.id||'').trim();
     if(!me||!(_groupId||_eventId)){ if(++tries<40) setTimeout(go,500); return; }
     var body={action:'getGroupOpportunities',appearId:me,meToken:tok(),board:'1',realMe:(m.realId&&m.realId!==me)?m.realId:''};
+    if(/[?&]demo=1(&|$)/.test(location.search)){
+      var DM=[['offer','Skill or service','Bookkeeping for small nonprofits','Sample person A','You are also seeking this'],['offer','Skill or service','Facilitating group meetings','Sample person B',''],['seek','Skill or service','Someone to help with a website','Sample person C','You offer this'],['seek','Skill or service','A grant writing coach','Sample person D',''],['offer','Thing','Folding tables to lend','Sample person E',''],['seek','Thing','A projector for a weekend','Sample person F',''],['offer','Place','Garden for a small gathering','Sample person A',''],['seek','Place','Studio space by the hour','Sample person B',''],['offer','Experience','Guided walk at dawn','Sample person C',''],['seek','Experience','A pottery class','Sample person D',''],['offer','Opportunity','Part-time organizer role','Sample person E','']];
+      var dl=DM.map(function(r,i){ return {postId:'demo'+i,d:r[0],kind:r[1],title:r[2],name:r[3],line:r[4],cats:[],isMine:false}; });
+      pdraw({ok:true,posts:dl}); return;
+    }
     if(_groupId) body.groupId=_groupId; else body.eventId=_eventId;
     var sc=window.cwSaved; key='bpv-'+(_groupId?'g-'+_groupId:'e-'+_eventId); var box=document.getElementById('bp-poss'), marked=false;
     var saved=sc&&box?sc.get(key):null;
