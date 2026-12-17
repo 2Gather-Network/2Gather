@@ -256,7 +256,7 @@
     if (!sb) {
       sb = E('div', 'margin:0 0 14px;padding:16px 18px;border:1.5px solid ' + EDGE + ';border-radius:14px;background:#fff;'); sb.id = 'gp-sf-skills';
       var hrow = E('div', 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;'), kb = ghostBtn('Keywords ✎');
-      kb.setAttribute('aria-label', 'Keywords'); kb.addEventListener('click', function () { S.view = 's1'; S.back = 'q'; gpSfShow(); });
+      kb.setAttribute('aria-label', 'Keywords'); kb.addEventListener('click', function () { S.view = 'k'; S.fromOpts = true; gpSfShow(); });
       hrow.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';', 'My skills')); hrow.appendChild(kb); sb.appendChild(hrow);
       var tb = document.getElementById('gp-tagbox-introSkills');
       if (tb) { tb.style.margin = '0'; var hb = tb.querySelector(':scope > button'); if (hb) { hb.style.display = 'none'; } sb.appendChild(tb); }
@@ -450,7 +450,7 @@
     var h = viewHost(); if (!h) { return; }
     if (S.view === 'q') { h.ws.classList.remove('gp-sf-on'); h.v.textContent = ''; try { gpWqPaint(); } catch (e) {} try { window.scrollTo(0, 0); } catch (e) {} return; }
     h.ws.classList.add('gp-sf-on'); h.v.textContent = '';
-    ({ s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit, v: viewVenture })[S.view](h.v);
+    ({ k: viewOpts, kt: function (x) { viewAdd(x, false); }, kr: function (x) { viewAdd(x, true); }, s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit, v: viewVenture })[S.view](h.v);
     try { h.v.scrollIntoView({ block: 'start' }); } catch (e) {}
   };
 
@@ -501,6 +501,86 @@
   function clean(x) { return String(x || '').replace(/[:|,+~=]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40); }
   function catLine(r) { return keys(r.cat).join(', ') || 'Add a category'; }
 
+  function icon(path) { var w = E('span', 'display:inline-flex;width:40px;height:40px;border-radius:50%;border:1.5px solid ' + BLUE + ';align-items:center;justify-content:center;color:' + BLUE + ';margin:0 auto 8px;'); w.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + path + '</svg>'; return w; }
+  var IC_DOC = '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 13h6M9 17h6"/>';
+  var IC_PEN = '<path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 6.5l3 3"/>';
+  var IC_MIC = '<path d="M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>';
+  function viewOpts(v) {
+    v.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 12px;', 'How would you like to add your keywords?'));
+    var grid = E('div', 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;'); v.appendChild(grid);
+    [['Resume/portfolio', 'Shows what you have. Never blank.', IC_DOC, function () { S.fromOpts = true; S.view = 's1'; S.back = 'k'; }],
+     ['Add text', 'Type it in, paste words, or add a transcript', IC_PEN, function () { S.view = 'kt'; }],
+     ['Record', 'Speak and watch it appear', IC_MIC, function () { S.view = 'kr'; }]].forEach(function (o) {
+      var c = E('button', 'font:inherit;background:#fff;border:1.5px solid ' + EDGE + ';border-radius:14px;padding:14px 8px;text-align:center;cursor:pointer;color:' + INK + ';'); c.type = 'button';
+      c.appendChild(icon(o[2])); c.appendChild(E('div', 'font-size:14px;font-weight:700;', o[0])); c.appendChild(E('div', 'font-size:12px;font-weight:400;color:' + SOFT + ';margin-top:3px;', o[1]));
+      c.addEventListener('click', function () { o[3](); gpSfShow(); }); grid.appendChild(c);
+    });
+    var back = btnBack('Back'); v.appendChild(barRow([back], null));
+    back.addEventListener('click', function () { S.view = 'q'; gpSfShow(); });
+  }
+  function viewAdd(v, rec) {
+    var home = rec ? 'kr' : 'kt', hold = '';
+    if (rec) { v.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 12px;', 'Record')); }
+    else { v.appendChild(E('div', 'font-size:17px;font-weight:800;color:' + INK + ';margin:0 0 12px;', 'Add text')); v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 10px;', 'Type it in, paste words, or add a transcript.')); }
+    var ta = E('textarea', 'width:100%;box-sizing:border-box;min-height:120px;resize:none;overflow:hidden;border:1.5px solid ' + GREY + ';border-radius:14px;padding:12px;font:inherit;font-size:14px;line-height:1.45;color:' + INK + ';background:#fff;');
+    ta.setAttribute('aria-label', rec ? 'What you said' : 'Your words');
+    var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.max(120, ta.scrollHeight + 2) + 'px'; };
+    ta.value = S.addText || ''; ta.addEventListener('input', function () { S.addText = ta.value; grow(); });
+    var say = E('div', 'font-size:13.5px;color:' + SOFT + ';margin:10px 0 0;'); say.setAttribute('role', 'status');
+    var rc = null, on = false;
+    if (rec) {
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var row = E('div', 'display:flex;align-items:center;gap:12px;margin:0 0 12px;'); v.appendChild(row);
+      var mb = E('button', 'width:44px;height:44px;border-radius:50%;border:1.5px solid ' + BLUE + ';background:' + BLUE + ';color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;'); mb.type = 'button'; mb.setAttribute('aria-label', 'Start recording');
+      mb.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC_MIC + '</svg>';
+      var ms = E('div', 'font-size:14px;font-weight:700;color:' + BLUE + ';', SR ? 'Tap to start' : 'Recording is not available in this browser. Use Add text instead.');
+      row.appendChild(mb); row.appendChild(ms);
+      var stop = function () { on = false; try { rc && rc.stop(); } catch (e) {} mb.setAttribute('aria-label', 'Start recording'); ms.textContent = 'Tap to start'; mb.style.outline = ''; };
+      mb.addEventListener('click', function () {
+        if (!SR) { return; }
+        if (on) { stop(); return; }
+        try { rc = new SR(); } catch (e) { ms.textContent = 'Recording could not start. Use Add text instead.'; return; }
+        rc.continuous = true; rc.interimResults = true; rc.lang = (navigator.language || 'en-US');
+        hold = ta.value ? ta.value.replace(/\s+$/, '') + ' ' : '';
+        rc.onresult = function (ev) { var t = ''; for (var i = 0; i < ev.results.length; i++) { t += ev.results[i][0].transcript; } ta.value = hold + t; S.addText = ta.value; grow(); };
+        rc.onerror = function (ev) { stop(); ms.textContent = ev && ev.error === 'not-allowed' ? 'The microphone is blocked. Allow it in your browser, or use Add text.' : 'Recording stopped. Tap to start again.'; };
+        rc.onend = function () { if (on) { stop(); } };
+        try { rc.start(); on = true; mb.setAttribute('aria-label', 'Stop recording'); ms.textContent = 'Listening. Tap to stop.'; } catch (e) { ms.textContent = 'Recording could not start. Use Add text instead.'; }
+      });
+    }
+    v.appendChild(ta); v.appendChild(say); setTimeout(grow, 0);
+    var consent = E('div', 'border:1.5px solid ' + EDGE + ';border-radius:14px;padding:14px 16px;margin-top:12px;'); consent.hidden = true;
+    consent.appendChild(E('div', 'font-size:15px;font-weight:800;color:' + INK + ';margin:0 0 6px;', 'Use AI to sort your words?'));
+    consent.appendChild(E('p', 'margin:0 0 12px;font-size:13px;line-height:1.5;color:' + INK + ';', 'AI reads what you added and sorts it into skills. You can review every one before it is saved.'));
+    var no = btnBack('Not now'), yes = btnSolid('Yes, sort it'); consent.appendChild(barRow([no], yes)); consent.lastChild.style.margin = '0'; v.appendChild(consent);
+    var back = btnBack('Back'), go = btnSolid('Add'); var bar = barRow([back], go); v.appendChild(bar);
+    back.addEventListener('click', function () { if (on) { try { rc && rc.stop(); } catch (e) {} } S.view = 'k'; gpSfShow(); });
+    var run = function () {
+      var text = ta.value.trim(); if (!text) { ta.focus(); return; }
+      if (on) { try { rc && rc.stop(); } catch (e) {} on = false; }
+      go.disabled = true; say.textContent = 'Looking for skills…';
+      Promise.all([aiSkills(text), loadWords()]).then(function (r) {
+        go.disabled = false;
+        if (!r[0]) { say.textContent = 'Could not check that just now. Try again.'; return; }
+        var seen = {}, have = {}, rows = [];
+        gpPickedWords('introSkills').forEach(function (w) { have[lc(w)] = 1; });
+        S.rows.forEach(function (x) { seen[lc(x.n)] = 1; });
+        r[0].forEach(function (x) {
+          var w = clean(x); if (w.length < 2 || w.split(' ').length > 3) { return; }
+          var k = lc(w); if (seen[k] || have[k]) { return; } seen[k] = 1;
+          var c = {}; catsFor(w).forEach(function (n) { c[n] = true; });
+          var sp = {}; sp['Working with others'] = true;
+          rows.push({ n: w, lv: stageLevel(), cat: c, sup: sp, on: true });
+        });
+        if (!rows.length && !S.rows.length) { say.textContent = 'No new skills found in that.'; return; }
+        S.rows = S.rows.concat(rows); S.addText = ''; S.pickBack = home; S.view = 's2'; S.back = home; gpSfShow();
+      });
+    };
+    go.addEventListener('click', function () { if (!ta.value.trim()) { ta.focus(); return; } if (S.agreed) { run(); } else { consent.hidden = false; bar.hidden = true; yes.focus(); } });
+    no.addEventListener('click', function () { consent.hidden = true; bar.hidden = false; });
+    yes.addEventListener('click', function () { S.agreed = true; consent.hidden = true; bar.hidden = false; run(); });
+  }
+
   function viewText(v) {
     v.appendChild(E('h2', 'font-size:22px;font-weight:800;color:' + INK + ';margin:0 0 4px;', 'Add skills'));
     v.appendChild(E('p', 'font-size:14px;color:' + SOFT + ';margin:0 0 14px;', 'Add your resume, portfolio, or any keywords here and we’ll parse skills out for you to select for your profile.'));
@@ -530,9 +610,9 @@
     });
     var leaving = false;
     back.addEventListener('click', function () {
-      if (leaving || ta.value === S.saved) { S.view = 'q'; gpSfShow(); return; }
+      if (leaving || ta.value === S.saved) { S.view = S.fromOpts ? 'k' : 'q'; gpSfShow(); return; }
       back.disabled = true;
-      settle().then(function (ok) { back.disabled = false; if (ok) { S.view = 'q'; gpSfShow(); } else { leaving = true; } });
+      settle().then(function (ok) { back.disabled = false; if (ok) { S.view = S.fromOpts ? 'k' : 'q'; gpSfShow(); } else { leaving = true; } });
     });
     var run = function () {
       var text = ta.value.trim(); if (!text) { ta.focus(); return; }
@@ -551,7 +631,7 @@
           rows.push({ n: w, lv: stageLevel(), cat: c, sup: s, on: true });
         });
         if (!rows.length && !S.rows.length) { say.textContent = 'No new skills found in that.'; return; }
-        S.rows = S.rows.concat(rows); textSave(ta.value); S.view = 's2'; S.back = 's1'; gpSfShow();
+        S.rows = S.rows.concat(rows); textSave(ta.value); S.pickBack = 's1'; S.view = 's2'; S.back = 's1'; gpSfShow();
       });
     };
     go.addEventListener('click', function () { if (!ta.value.trim()) { ta.focus(); return; } if (S.agreed) { run(); } else { consent.hidden = false; yes.focus(); } });
@@ -586,7 +666,7 @@
     redraw();
     var back = btnBack('Back'), done = btnSolid('Done');
     v.appendChild(barRow([back], done));
-    back.addEventListener('click', function () { S.view = 's1'; gpSfShow(); });
+    back.addEventListener('click', function () { S.view = S.pickBack || 's1'; gpSfShow(); });
     done.addEventListener('click', function () { S.view = 's4'; gpSfShow(); });
   }
 

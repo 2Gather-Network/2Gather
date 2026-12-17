@@ -7883,6 +7883,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="/ikigai/sf.js?v=21"></script>
+<script src="/ikigai/sf.js?v=22"></script>
 </body>
 </html>
