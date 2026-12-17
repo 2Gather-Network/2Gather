@@ -39,13 +39,13 @@
 
   function faceDot() {
     var m = d.querySelector('#cw-topbar .cwtb-me'), x = m && m.querySelector('.cw-online-dot');
-    if (on && m && !x && !viewing()) {
+    if (false && on && m && !x && !viewing()) {
       if (w.getComputedStyle(m).position === 'static') { m.style.position = 'relative'; }
       x = d.createElement('span');
       x.className = 'cw-online-dot'; x.setAttribute('role', 'img'); x.setAttribute('aria-label', 'You are online'); x.setAttribute('title', 'You are online');
       x.setAttribute('style', 'position:absolute;right:-2px;bottom:-2px;width:13px;height:13px;border-radius:50%;background:#12A150;border:2px solid #fff;box-sizing:border-box;pointer-events:none;');
       m.appendChild(x);
-    } else if (x && (!on || viewing())) { x.parentNode.removeChild(x); }
+    } else if (x) { x.parentNode.removeChild(x); }
   }
   setInterval(function () { try { faceDot(); } catch (e) {} }, 2000);
 
