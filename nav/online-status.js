@@ -1,4 +1,3 @@
-/* Copyright Creating.Works. All rights reserved. */
 (function (w) {
   if (w.cwOnlineStatus) { return; }
   var GS = 'https://cw-api-gate.jessieupp.workers.dev';
@@ -19,8 +18,6 @@
     s.setAttribute('style', 'font-size:13px;color:#1A6B34;');
     return s;
   }
-  /* items: [{ code: 'abc123', holder: element with position:relative, label: optional element to put the word under }]
-     Asks once. The server answers only for people this reader is connected with who have turned Online on. */
   function show(meId, items) {
     var codes = {}, byCode = {};
     (items || []).forEach(function (it) {
