@@ -1080,6 +1080,32 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   function gpExDec(k, v){ return k === 'introExpression' ? String(v).split('\u201A').join(',') : v; }
   function gpChipLabel(word){ word = gpExDec('introExpression', word); if (!_gpEmojiLow) { _gpEmojiLow = {}; Object.keys(GP_EMOJI).forEach(function(k){ _gpEmojiLow[k.toLowerCase()] = GP_EMOJI[k]; }); } var e = GP_EMOJI[word] || _gpEmojiLow[String(word).toLowerCase()]; return e ? (e + ' ' + word) : word; }
 
+  function gpChipEdit(key, word, ta, b){
+    var host = b.parentNode; if (!host) { return; }
+    var inp = document.createElement('input'); inp.type = 'text'; inp.value = word; inp.maxLength = 120; inp.setAttribute('aria-label', 'Edit ' + gpChipLabel(word));
+    inp.style.cssText = 'font:inherit;font-size:12.5px;padding:6px 13px;border-radius:20px;border:1.5px solid #1F699E;background:#fff;color:#1A2E42;outline:none;min-width:160px;max-width:100%;box-sizing:border-box;';
+    var done = false;
+    var finish = function(save){
+      if (done) { return; } done = true;
+      var v = save ? gpExEnc(key, String(inp.value || '').trim()) : '';
+      if (!v || v === word) { if (inp.parentNode) { inp.parentNode.replaceChild(b, inp); } return; }
+      var parts = String(ta.value || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean), at = -1;
+      for (var i = 0; i < parts.length; i++) { if (parts[i].toLowerCase() === String(word).toLowerCase()) { at = i; break; } }
+      var dup = parts.some(function(x, i2){ return i2 !== at && x.toLowerCase() === v.toLowerCase(); });
+      if (at > -1) { if (dup) { parts.splice(at, 1); } else { parts[at] = v; } } else if (!dup) { parts.push(v); }
+      ta.value = parts.join(', ');
+      if (!_gpChipsPicked[key]) { _gpChipsPicked[key] = {}; }
+      delete _gpChipsPicked[key][word]; _gpChipsPicked[key][v] = true;
+      var nb = dup ? null : gpChipBtn(key, v, ta, { x: true, drop: true });
+      if (inp.parentNode) { if (nb) { inp.parentNode.replaceChild(nb, inp); } else { inp.parentNode.removeChild(inp); } }
+      try { ta.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {}
+      try { gpTouchSave(); } catch (e) {}
+    };
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { finish(false); } });
+    inp.addEventListener('blur', function(){ finish(true); });
+    host.replaceChild(inp, b); inp.focus(); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {}
+  }
+
   function gpChipBtn(key, word, ta, opt){
     var b = document.createElement('button');
     b.type = 'button';
@@ -1104,7 +1130,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     };
     paint();
     b._paint = paint; b._word = word; b._drop = !!(opt && opt.drop);
-    b.addEventListener('click', function(){
+    b.addEventListener('click', function(ev){
+      if (opt && opt.drop && opt.x && _gpChipsPicked[key] && _gpChipsPicked[key][word] && !(ev.target && ev.target.getAttribute && ev.target.getAttribute('aria-hidden') === 'true')) { gpChipEdit(key, word, ta, b); return; }
       if (!_gpChipsPicked[key]) _gpChipsPicked[key] = {};
       var on = !_gpChipsPicked[key][word];
       _gpChipsPicked[key][word] = on;
@@ -3669,6 +3696,26 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     _gpOrigEdited[key + '|' + String(word).toLowerCase()] = _gpOrig[key][String(word).toLowerCase()];
     try { gpTouchSave(); } catch (e) {}
   }
+  window.gpRenameWord = function(key, oldW, newW){
+    newW = String(newW || '').replace(/[,:|+~]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!newW || newW === oldW) { return false; }
+    var ta = document.getElementById('gp-intro-' + key); if (!ta) { return false; }
+    var lo = String(oldW).toLowerCase(), ln = newW.toLowerCase();
+    var parts = String(ta.value || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean), at = -1;
+    for (var i = 0; i < parts.length; i++) { if (parts[i].toLowerCase() === lo) { at = i; break; } }
+    if (at < 0) { return false; }
+    if (ln !== lo && parts.some(function(x){ return x.toLowerCase() === ln; })) { return false; }
+    parts[at] = newW; ta.value = parts.join(', ');
+    if (ln !== lo) {
+      var o = _gpOrig[key] || {}; if (o[lo] !== undefined) { o[ln] = o[lo]; delete o[lo]; }
+      if (_gpOrigEdited[key + '|' + lo] !== undefined) { _gpOrigEdited[key + '|' + ln] = _gpOrigEdited[key + '|' + lo]; delete _gpOrigEdited[key + '|' + lo]; }
+    }
+    try { var tg = _gpTags[key]; if (tg && tg[oldW] !== undefined) { tg[newW] = tg[oldW]; delete tg[oldW]; } } catch (e) {}
+    try { if (_gpWorkSkills[oldW] !== undefined) { _gpWorkSkills[newW] = _gpWorkSkills[oldW]; delete _gpWorkSkills[oldW]; } } catch (e) {}
+    try { gpTouchSave(); } catch (e) {}
+    try { gpTagPaint(key); } catch (e) {}
+    return true;
+  };
   function gpPickedWords(key){
     var el = document.getElementById('gp-intro-' + key);
     return String((el && el.value) || '').split(',').map(function(x){ return x.trim(); }).filter(Boolean);
@@ -4879,7 +4926,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           paint();
         };
         tops.forEach(function(c){
-          var on = low.indexOf(c.toLowerCase()) > -1, b = gpPill(c, on); b.style.fontSize = '12.5px'; b.style.padding = '5px 11px'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
+          var on = low.indexOf(c.toLowerCase()) > -1, b = gpPill(gpCatEmoji(c) + c, on); b.style.fontSize = '12.5px'; b.style.padding = '5px 11px'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
           if (st.q && c.toLowerCase().indexOf(String(st.q).toLowerCase()) < 0) { b.hidden = true; }
           b.onclick = function(){ pick(c); }; cr.appendChild(b);
         });
@@ -7781,6 +7828,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="/ikigai/sf.js?v=19"></script>
+<script src="/ikigai/sf.js?v=20"></script>
 </body>
 </html>

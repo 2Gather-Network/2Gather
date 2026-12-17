@@ -236,6 +236,16 @@
         dn.appendChild(db); c.appendChild(dn);
       }
       if (SFOPEN[nm]) { c.setAttribute('data-sf-open', '1'); } else { c.removeAttribute('data-sf-open'); }
+      var ni = hd.querySelector('[data-sf-nm]');
+      if (SFOPEN[nm]) {
+        if (!ni) {
+          ni = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';border-radius:12px;padding:8px 12px;font:inherit;font-weight:800;color:' + INK + ';background:#fff;box-sizing:border-box;'); ni.type = 'text'; ni.maxLength = 40; ni.setAttribute('data-sf-nm', '1'); ni.setAttribute('aria-label', 'Skill name');
+          hd.firstElementChild.style.display = 'none'; hd.insertBefore(ni, hd.firstElementChild.nextSibling);
+          var go = function () { var v = ni.value; if (String(v).replace(/[,:|+~]/g, ' ').replace(/\s+/g, ' ').trim() && window.gpRenameWord) { var nv = String(v).replace(/[,:|+~]/g, ' ').replace(/\s+/g, ' ').trim(); if (nv !== nm) { if (window.gpRenameWord('introSkills', nm, nv)) { SFOPEN[nv] = SFOPEN[nm]; delete SFOPEN[nm]; setTimeout(compactCards, 0); return; } } } ni.value = nm; };
+          ni.addEventListener('change', go); ni.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ni.blur(); } });
+        }
+        if (document.activeElement !== ni) { ni.value = nm; }
+      } else if (ni) { ni.parentNode.removeChild(ni); hd.firstElementChild.style.display = ''; }
     });
   }
 
