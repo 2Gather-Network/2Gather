@@ -554,7 +554,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function pm(code, name) {
     if (!window.cwPersonMenu || !code) return '';
-    try { return cwPersonMenu.attrs({ code: code, name: String(name || '').split(' ')[0], profile: '' }); } catch (e) { return ''; }
+    try { return cwPersonMenu.attrs({ code: code, name: String(name || '').split(' ')[0], profile: /^[0-9a-z]{6}$/i.test(String(code)) ? '/hi/?v=' + encodeURIComponent(code) : '' }); } catch (e) { return ''; }
   }
   function photo(name, ph, blank, oc) {
     ph = String(ph || '').trim();
