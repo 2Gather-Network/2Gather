@@ -953,6 +953,7 @@
   var _PANE_KEY = 'cw-mg-pane';
   var _PANE_RE = /^(all|member(-hosted)?(-starred)?|hosted(-starred)?|starred)$/;
   function _has(k){ return _pane.split('-').indexOf(k) !== -1; }
+  function _noStar(p){ var r = String(p || '').split('-').filter(function(x){ return x !== 'starred'; }).join('-'); return r || 'all'; }
   function _toggled(k){
     if (k === 'all') return 'all';
     var on = ['member','hosted','starred'].filter(function(x){ return x === k ? !_has(x) : _has(x); });
@@ -963,7 +964,7 @@
   try { var _so = JSON.parse(window.localStorage.getItem(_SORT_KEY) || 'null'); if (_so && typeof _so.key === 'string' && /^[a-z]+$/.test(_so.key)) { _sort = _so.key; _sortChosen = true; } } catch (e) {}
   try {
     var _savedPane = window.localStorage.getItem(_PANE_KEY);
-    if (_PANE_RE.test(_savedPane || '')) { _pane = _savedPane; }
+    if (_PANE_RE.test(_savedPane || '')) { _pane = _noStar(_savedPane); }
     if (_PANE_RE.test(_savedPane || '') || _savedPane === 'invites') { _hadSaved = _savedPane; }
   } catch (e) {}
   if (/[?&]show=hosted(&|$)/.test(location.search)) { _pane = 'hosted'; }
@@ -1080,8 +1081,9 @@
     }
     if (!_viewTouched.filter && _mayReplace('filter', keptAt) && !_invTouched && _PANE_RE.test(v.filter || '')) {
       try { window.localStorage.setItem(_PANE_KEY, v.filter); if (keptAt) window.localStorage.setItem(_PANE_KEY + '-at', String(keptAt)); } catch (e) {}
-      if (_pane === 'invites') _paneBefore = v.filter;
-      else if (v.filter !== _pane) { _pane = v.filter; changed = true; }
+      var _vf = _noStar(v.filter);
+      if (_pane === 'invites') _paneBefore = _vf;
+      else if (_vf !== _pane) { _pane = _vf; changed = true; }
     }
     return changed;
   }
