@@ -20,27 +20,15 @@
     + '.cwpm-i:hover,.cwpm-i:focus-visible{background:#EEF1F5;outline:none}'
     + '.cwpm-i svg{width:18px;height:18px;flex:none;color:#1F699E}'
     + 'button.cwpm-i{width:100%;text-align:left;background:transparent;border:0;font-family:inherit;cursor:pointer}'
-    + '@media(min-width:768px){.cwpm.two{width:480px;columns:2;column-gap:4px}.cwpm.two .cwpm-n{column-span:all}.cwpm.two .cwpm-i{break-inside:avoid}}';
+    + '@media(min-width:768px){.cwpm.two{width:480px;columns:2;column-gap:4px}.cwpm.two .cwpm-n{column-span:all}.cwpm.two .cwpm-i{break-inside:avoid}.cwpm.cols{width:480px}.cwpm.cols .cwpm-g{display:flex;gap:4px;align-items:flex-start}.cwpm.cols .cwpm-c{flex:1;min-width:0}}';
   var box = null, anchorEl = null, thankFn = null, thankOk = null;
   function viewing(){ try { var m = window.CW && CW.me && CW.me(); if (m && m.viewing) return true; if (window.CW && CW.viewingAs && CW.viewingAs()) return true; } catch (e) {} return false; }
   var conn = null, mine = null, connFor = '', connAsked = false, wanted = '';
   function myId(){ try { var m = window.CW && CW.me && CW.me(); return m && !m.viewing && m.id ? String(m.id).trim() : ''; } catch (e) { return ''; } }
   function tok(){ try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
   function planUrl(code, x){ return 'https://2appear.network/people/' + code + '/' + x; }
-  function mineItems(code){
-    if (!(mine && mine[code])) return [];
-    return [item('note', 'Add a note', planUrl(code, 'note')), item('card', 'See contact info', planUrl(code, 'view')), item('pen', 'Edit contact info', planUrl(code, 'edit'))];
-  }
   function connectItem(code){ return item('circles', 'Invite to connect', 'https://2appear.network/people/' + code + '/invite/connect'); }
-  function settle(){
-    if (!box || !wanted) return;
-    var w = box.querySelector('.cwpm-w'); if (!w) return;
-    var p = w.parentNode, at = w;
-    mineItems(wanted).forEach(function(x){ p.insertBefore(x, at); });
-    if (!(conn && conn[wanted])) p.insertBefore(connectItem(wanted), at);
-    p.removeChild(w);
-    p.classList.toggle('two', p.children.length > 6);
-  }
+  function settle(){ if (box && !box.hidden && cur) { render(); } }
   function loadConnections(me){
     if (connFor === me && (conn || connAsked)) return;
     connFor = me; conn = null; connAsked = true;
@@ -52,8 +40,8 @@
         var rows = d && d.status === 'ok' && ((d.tabs && d.tabs.connected) || d.connected);
         mine = {}; [].concat((d && d.contacts) || []).forEach(function(x){ if (x && x.person) mine[String(x.person).toLowerCase()] = 1; });
         if (rows) { conn = {}; rows.forEach(function(x){ if (x && x.person) conn[String(x.person).toLowerCase()] = 1; }); }
-        settle();
-      }, function(){ if (connFor !== me) return; connAsked = false; settle(); });
+        tried = me; settle();
+      }, function(){ if (connFor !== me) return; connAsked = false; tried = me; settle(); });
   }
   function ensure(){
     if (box) return box;
@@ -78,6 +66,32 @@
     var left = r.left + sx; if (left + w > sx + vw - 16) left = sx + vw - 16 - w; if (left < sx + 16) left = sx + 16;
     box.style.left = left + 'px'; box.style.top = (r.bottom + sy + 6) + 'px';
   }
+  var cur = null, tried = '';
+  function render(){
+    var b = box, code = cur.code, prof = cur.prof, v = viewing();
+    var act = function (x) { return 'https://2appear.network/people/' + code + '/' + x; };
+    var me = code && !v ? myId() : '', known = !!(me && tok() && conn && connFor === me), isMine = known && mine && mine[code];
+    var L = [], R = [];
+    if (isMine) L.push(item('note', 'Add a note', act('note')));
+    if (code && !v) L.push(item('msg', 'Start chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
+    if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
+    if (code && !v && me && tok() && !known && tried !== me) { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; L.push(w); wanted = code; loadConnections(me); }
+    if (prof) L.push(item('user', 'View profile', prof));
+    if (code && !v) {
+      R.push(item('cal', 'Invite to event', act('invite/event')));
+      R.push(item('fire', 'Invite to group', act('invite/group')));
+      if (!me || !tok() || (known && !conn[code])) R.push(connectItem(code));
+      R.push(item('share', 'Make an intro', act('introduce')));
+      if (thankFn && (!thankOk || thankOk(code))) R.push(item('plant', 'Send appreciation', '', function(){ thankFn(code, cur.name); }));
+      else R.push(item('plant', 'Show appreciation', act('appreciate')));
+    }
+    var n = b.querySelector('.cwpm-n'); b.innerHTML = ''; b.appendChild(n);
+    var g = document.createElement('div'); g.className = 'cwpm-g';
+    [L, R].forEach(function(col){ if (!col.length) return; var c = document.createElement('div'); c.className = 'cwpm-c'; col.forEach(function(x){ c.appendChild(x); }); g.appendChild(c); });
+    b.appendChild(g);
+    b.classList.remove('two'); b.classList.toggle('cols', L.length > 0 && R.length > 0);
+    if (!b.hidden) { place(anchorEl || b); }
+  }
   function open(el, o){
     o = o || {};
     var code = String(o.code || '').replace(/^c:/i, '').trim().toLowerCase();
@@ -87,30 +101,15 @@
     if (!b.hidden && anchorEl === el) { close(); return; }
     b.innerHTML = '';
     var n = document.createElement('div'); n.className = 'cwpm-n'; n.textContent = String(o.name || '').trim() || 'Someone'; b.appendChild(n);
-    var v = viewing();
-    if (code && !v) b.appendChild(item('msg', 'Send message', '/messages/?to=' + encodeURIComponent('c:' + code)));
-    if (prof) b.appendChild(item('user', 'See profile', prof));
-    var act = function (x) { return 'https://2appear.network/people/' + code + '/' + x; };
-    if (code && !v) {
-      b.appendChild(item('cal', 'Invite to event', act('invite/event')));
-      b.appendChild(item('fire', 'Invite to group', act('invite/group')));
-      var me = myId();
-      wanted = code;
-      if (!me || !tok()) b.appendChild(connectItem(code));
-      else if (conn && connFor === me) { mineItems(code).forEach(function(x){ b.appendChild(x); }); if (!conn[code]) b.appendChild(connectItem(code)); }
-      else { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; b.appendChild(w); loadConnections(me); }
-      b.appendChild(item('share', 'Make an intro', act('introduce')));
-    }
-    if (code && !v && thankFn && (!thankOk || thankOk(code))) b.appendChild(item('plant', 'Send appreciation', '', function(){ thankFn(code, String(o.name || '')); }));
-    else if (code && !v) b.appendChild(item('plant', 'Show appreciation', act('appreciate')));
-    b.classList.toggle('two', b.children.length > 6);
-    if (b.children.length < 2) { if (prof) { window.location.href = prof; } return; }
+    cur = { code: code, name: String(o.name || ''), prof: prof };
+    render();
+    if (!box.querySelector('.cwpm-i')) { if (prof) { window.location.href = prof; } return; }
     anchorEl = el; try { el.setAttribute('aria-expanded', 'true'); } catch (e) {}
     b.hidden = false; place(el);
     var f = b.querySelector('.cwpm-i'); if (f) { try { f.focus({ preventScroll: true }); } catch (e) {} }
   }
   function show(el, name, nodes){
-    var b = ensure();
+    var b = ensure(); cur = null; b.classList.remove('cols');
     if (!b.hidden && anchorEl === el) { close(); return; }
     b.innerHTML = '';
     var n = document.createElement('div'); n.className = 'cwpm-n'; n.textContent = String(name || '').trim() || 'Someone'; b.appendChild(n);
