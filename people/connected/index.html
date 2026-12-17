@@ -2966,9 +2966,12 @@
     var key = Object.keys(cs).sort().slice(0, 60).join(',');
     if (!key || key === ONKEY || !ME || !token()) { return; }
     ONKEY = key;
+    var ck = 'cw-onl-seen';
+    try { var sv = JSON.parse(sessionStorage.getItem(ck) || 'null'); if (sv && sv.k === key && sv.me === String(ME) && Date.now() - sv.t < 600000) { ONLINE = sv.o || {}; draw(); } } catch (e) {}
     ask('getOnline', { codes: key }).then(function (r) {
       if (ONKEY !== key) { return; }
       ONLINE = (r && r.status === 'ok' && r.online) ? r.online : {};
+      try { sessionStorage.setItem(ck, JSON.stringify({ k: key, me: String(ME), t: Date.now(), o: ONLINE })); } catch (e) {}
       draw();
     }, function () {});
   }
