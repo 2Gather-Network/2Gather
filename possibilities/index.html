@@ -332,6 +332,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/bioregion.js?v=1"></script>
 <script src="/nav/post-job-place.js?v=2"></script>
 <script src="/nav/post-job.js?v=8"></script>
+<script src="/nav/online-status.js?v=2"></script>
 <script src="/nav/add-flow.js?v=33"></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=6"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
@@ -555,11 +556,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (!window.cwPersonMenu || !code) return '';
     try { return cwPersonMenu.attrs({ code: code, name: String(name || '').split(' ')[0], profile: '' }); } catch (e) { return ''; }
   }
-  function photo(name, ph, blank) {
+  function photo(name, ph, blank, oc) {
     ph = String(ph || '').trim();
+    var oa = oc && /^[a-z0-9]{4,12}$/i.test(String(oc)) ? ' data-oc="' + esc(String(oc).toLowerCase()) + '"' : '';
     if (blank) return '<span class="mp-photo blank"></span>';
-    if (/^https:\/\//i.test(ph)) return '<span class="mp-photo"><img src="' + esc(ph) + '" alt=""></span>';
-    return '<span class="mp-photo">' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '</span>';
+    if (/^https:\/\//i.test(ph)) return '<span class="mp-photo"' + oa + '><img src="' + esc(ph) + '" alt=""></span>';
+    return '<span class="mp-photo"' + oa + '>' + esc(String(name || '?').trim().charAt(0).toUpperCase()) + '</span>';
   }
   function loadRef() {
     if (S.wcat) return; S.wcat = 'loading';
@@ -620,7 +622,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var name = String(k.name || '').trim() || 'Someone', via = (k.via || []).filter(Boolean);
       var viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '';
       var nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
-      return '<div class="mp-row">' + photo(name, k.photo, false) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + sort6(k.reasons || []).html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>';
+      return '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + sort6(k.reasons || []).html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>';
     }).join('');
     return h + back;
   }
@@ -665,7 +667,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       if (!rs.length) return;
       var name = String(k.name || '').trim() || 'Someone';
       var g6 = sort6(rs), via = (k.via || []).filter(Boolean), viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (k.person && mineP[k.person]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + srcChip(ksrc) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
-      rows.push({ src: ksrc, gr: (k.person && viaOf[k.person]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
+      rows.push({ src: ksrc, gr: (k.person && viaOf[k.person]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
     });
     var AN = S.mma && S.mma.anon ? S.mma.anon : [];
     if (d.findMe === 'on') AN.forEach(function (x) {
@@ -676,7 +678,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false) + '</a>' : photo(rv.name, rv.photo, false)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -948,7 +950,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     for (var i = 0; i < all.length; i++) {
       if (all[i].getAttribute('data-face') !== code) { continue; }
       var cur = all[i].querySelector('.mp-photo');
-      if (cur && !cur.querySelector('img')) { var tmp = document.createElement('div'); tmp.innerHTML = photo(f.name, f.photo, false); if (tmp.firstChild) { all[i].replaceChild(tmp.firstChild, cur); } }
+      if (cur && !cur.querySelector('img')) { var tmp = document.createElement('div'); tmp.innerHTML = photo(f.name, f.photo, false, code); if (tmp.firstChild) { all[i].replaceChild(tmp.firstChild, cur); } }
     }
   }
   var FACE_TRY = {};
@@ -979,7 +981,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       if (full && posted) lines.push('<b>Published:</b> ' + esc(posted));
       var down = p.dir === 'Needed', ic = '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (down ? '<path d="M4 12v8h16v-8"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/>' : '<path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/>') + '</svg>';
       var some2 = p.via === 'someone', code = some2 ? String(p.viaFor || '') : myCode(), nm2 = some2 ? String(p.viaName || '') : String((FACE[code] || {}).name || '');
-      var who = '<div class="sm-who"' + (code && !(some2 && (p.viaPhoto || !p.viaName)) ? ' data-face="' + esc(code) + '"' : '') + '>' + photo(nm2, (some2 && p.viaPhoto) || (code ? face(code) : ''), some2 && !p.viaName) + (some2 ? '<span class="sm-nm">' + (nm2 ? esc(nm2) + '<i>Private to me</i>' : 'Private to me') + '</span>' : '') + '</div>';
+      var who = '<div class="sm-who"' + (code && !(some2 && (p.viaPhoto || !p.viaName)) ? ' data-face="' + esc(code) + '"' : '') + '>' + photo(nm2, (some2 && p.viaPhoto) || (code ? face(code) : ''), some2 && !p.viaName, some2 ? '' : code) + (some2 ? '<span class="sm-nm">' + (nm2 ? esc(nm2) + '<i>Private to me</i>' : 'Private to me') + '</span>' : '') + '</div>';
       return who + '<div class="aof"><div class="scard" style="margin:0"><span class="ico">' + ic + '</span><p>' + lines.join('<br>') + '</p></div></div>' + (counts && p.status === 'draft' ? '<div class="sm-foot"><p class="sm-ct"><span class="cw-savestat">Not published. No one sees it until you publish it.</span></p></div>' : '') + (counts && p.status !== 'draft' && p.status !== 'archived-draft' ? '<div class="sm-foot"><p class="sm-ct"><b>People interested:</b> ' + (p.responses ? esc(p.responses) : 'None yet') + '</p><p class="sm-ct"><b>Questions:</b> ' + (p.questions ? esc(p.questions) : 'None yet') + '</p>' + (posted ? '<p class="sm-ct">Published ' + esc(nday(p.createdAt)) + '</p>' : '') + '</div>' : '');
   }
   function manage() {
@@ -1229,6 +1231,16 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   else if (ME && /^(theyneed|theyoffer)$/.test(new URLSearchParams(location.search).get('add') || '')) { load(); startFlow(new URLSearchParams(location.search).get('add') === 'theyoffer' ? 'offer' : 'seek', true); }
   else if (ME && (WQ = String(new URLSearchParams(location.search).get('word') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60))) { S.word = WQ; S.screen = 'word'; draw(); }
   else { if (ME) { S.boot = true; setTimeout(function () { if (S.boot) { S.boot = false; draw(); } }, 50000); } draw(); if (ME) load(); }
+  try {
+    if (window.cwOnlineStatus && ME) {
+      window.cwOnlineStatus.watch(ME, function () {
+        var mc = ''; try { mc = String(myCode() || '').toLowerCase(); } catch (e) {}
+        return [].slice.call(document.querySelectorAll('.mp-photo[data-oc]')).map(function (h) {
+          var c = h.getAttribute('data-oc'); return { code: c, holder: h, mine: !!mc && c === mc };
+        });
+      });
+    }
+  } catch (e) {}
 })();
 </script>
 </body>
