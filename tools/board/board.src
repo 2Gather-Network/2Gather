@@ -381,6 +381,10 @@ body.gr-view #bp-poss,html.board-loading #bp-poss{display:none !important;}
 #bp-poss .cw-search,.ps-cat .cw-search{display:flex;align-items:center;background:#F7F9FC;border:1px solid #DDE4EE;border-radius:14px;padding:2px 6px 2px 14px;}
 #bp-poss .cw-search input,.ps-cat .cw-search input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:14px;padding:8px 4px;outline:none;}
 .ps-cat .bp-pill{display:inline-flex;width:auto;max-width:100%;gap:8px;border-color:#d5d9e3;border-radius:16px;padding:5px 12px 5px 5px;}
+@@lobby
+html.look-counts .ps-cat .bp-pill{border-radius:999px;padding:6px 16px 6px 6px;gap:10px;border-color:#DDE3EA;}
+.ps-cat h3{display:none;}
+@@end
 .ps-cat .bp-faces{width:49px;height:30px;}
 .ps-cat .bp-stand,.ps-cat .bp-face{width:30px;height:30px;}
 .ps-cat .bp-stand{left:0;filter:blur(1px);}
