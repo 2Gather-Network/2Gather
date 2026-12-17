@@ -238,7 +238,7 @@
 #gp-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}#gp-tiles>div{min-width:0;}@media (max-width:640px){#gp-tiles{grid-template-columns:minmax(0,1fr) !important;}}.gp-rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}.gp-rs-sec{margin-top:10px;padding:12px;border:1.5px solid #DDE4EE;border-radius:14px;}
 .gp-rs-ring{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #1F699E;flex:0 0 28px;}
 #gp-share-say:empty{display:none !important;}
-#gp-rs-last .gp-rs-pill{gap:6px;box-sizing:border-box;height:31px;line-height:1;align-items:center;justify-content:center;vertical-align:top;}
+#gp-rs-last .gp-rs-pill,#gp-tools-band .gp-rs-pill{gap:6px;box-sizing:border-box;height:31px;line-height:1;align-items:center;justify-content:center;vertical-align:top;}
 #gp-manage-wrap{line-height:0;text-align:left !important;}
 .gp-rs-lastrow{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:8px;}
 .gp-rs-pill.on{background:#1F699E;color:#fff;border-color:#1F699E;}
@@ -324,6 +324,18 @@ label:has(> input[type="checkbox"]){min-height:44px;}
          style="display:none;align-items:center;gap:7px;background:#1F699E;color:#fff;font-size:14px;font-weight:700;
                 padding:9px 18px;border-radius:22px;text-decoration:none;margin-left:auto;flex-shrink:0;white-space:nowrap;">
         <span aria-hidden="true" style="font-size:18px;line-height:1;">&#9728;&#xFE0E;</span> Gather</a>
+    </div>
+
+    <div id="gp-tools-band" style="display:none;background:#fff;border-radius:14px;padding:12px 18px;margin-bottom:14px;">
+      <div class="gp-rs-lastrow" id="gp-tools-bandrow" style="gap:8px;">
+        <span style="font-size:14px;font-weight:800;color:#1A2E42;margin-right:4px;">Tools</span>
+        <div class="gp-rs-lastrow" id="gp-quick-tools" style="display:none;"></div>
+        <div id="gp-links-wrap" style="position:relative;display:inline-block;">
+<button type="button" id="gp-rs-links-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Links</span></button>
+          <div id="gp-links-list" style="display:none;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;position:absolute;top:100%;left:0;margin-top:6px;z-index:20;min-width:220px;max-width:320px;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 14px;"></div>
+        </div>
+<button type="button" id="gp-share-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>Share</span></button>
+      </div>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;" id="gp-layout">
@@ -495,18 +507,13 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           <div class="gp-rs-sec" id="gp-assoc" style="display:none;scroll-margin-top:16px;"></div>
         </div>
         <div class="gp-rs-sec" id="gp-rs-last" style="display:none;">
-          <div class="gp-rs-lastrow" id="gp-quick-tools" style="display:none;margin-bottom:8px;"></div>
           <div class="gp-rs-lastrow">
-            <button type="button" id="gp-share-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>Share</span></button>
-            <button type="button" id="gp-tools-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.3-.6-.6-2.3z"/></svg><span>More tools</span></button>
-            <button type="button" id="gp-rs-links-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span>Links</span></button>
             <div id="gp-manage-wrap" style="display:none;margin:0;text-align:right;">
               <a role="link" tabindex="0" id="gp-manage-link" class="gp-rs-pill gp-rs-view" onclick="return _safeNavGo(this)" style="vertical-align:middle;">Manage group</a>
               <span id="gp-share-say" role="status" style="display:block;font-size:12.5px;color:#2F3D4F;margin-top:6px;min-height:0;"></span>
             </div>
           </div>
           <div id="gp-tools-list" style="display:none;flex-direction:column;align-items:flex-end;gap:10px;margin-top:12px;"></div>
-          <div id="gp-links-list" style="display:none;flex-direction:column;align-items:flex-end;text-align:right;gap:10px;margin-top:12px;"></div>
         </div>
         <div id="gp-sidebar-back-wrap" class="gp-sidebar-back" style="display:none;justify-content:flex-end;margin-top:10px;">
           <a role="link" tabindex="0" onclick="gpShow('concierge')" style="display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1F699E;border:1.5px solid #1F699E;padding:8px 14px;border-radius:22px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;">
@@ -1122,8 +1129,10 @@ function pick(el, key){
   function gpPillLabel(el, name, text){ if (!el) return; el.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + GP_RS_ICO[name] + '</svg><span></span>'; el.lastChild.textContent = text; }
   window.gpLastBox = function(){
     var box = document.getElementById('gp-rs-last'); if (!box) return;
-    var any = ['gp-share-btn','gp-tools-btn','gp-rs-links-btn','gp-manage-wrap','gp-quick-tools'].some(function(i){ var e = document.getElementById(i); return e && e.style.display !== 'none'; });
-    box.style.display = any ? '' : 'none';
+    var _vis = function(i){ var e = document.getElementById(i); return !!e && e.style.display !== 'none'; };
+    box.style.display = (_vis('gp-manage-wrap') || _vis('gp-tools-list')) ? '' : 'none';
+    var band = document.getElementById('gp-tools-band');
+    if (band) band.style.display = ['gp-share-btn','gp-rs-links-btn','gp-quick-tools'].some(_vis) ? '' : 'none';
   };
   function gpOpenShare(){
     var sb = document.getElementById('gp-share-btn'); if (!sb || !sb._wired) return;
@@ -2943,8 +2952,8 @@ var myPill = document.getElementById('gp-myprofile-pill');
         })();
         (function(){
           var _ll = document.getElementById('gp-links-list'), _tl = document.getElementById('gp-tools-list');
-          var _lb = document.getElementById('gp-rs-links-btn'), _tb = document.getElementById('gp-tools-btn');
-          if (!_ll || !_tl || !_lb || !_tb) return;
+          var _lb = document.getElementById('gp-rs-links-btn');
+          if (!_ll || !_tl || !_lb) return;
           _ll.innerHTML = ''; _tl.innerHTML = '';
           var _items = [];
           try { _items = JSON.parse((d.group && d.group.resources) || '[]'); } catch (e) { _items = []; }
@@ -3024,20 +3033,20 @@ var myPill = document.getElementById('gp-myprofile-pill');
               try { sessionStorage.setItem('cw-fg', JSON.stringify({ at: Date.now(), source: _tgid, name: _tname, slug: _tslug, interest: '', people: [] })); } catch (e) {}
             });
           }
-          function _pill(btn, list, on, off, other, otherList, otherBtn, otherOff){
-            if (btn._wired) return; btn._wired = true;
-            btn.addEventListener('click', function(){
-              var open = btn.getAttribute('aria-expanded') === 'true';
-              btn.setAttribute('aria-expanded', open ? 'false' : 'true');
-              btn.classList.toggle('on', !open);
-              gpPillLabel(btn, btn.id === 'gp-tools-btn' ? 'tools' : 'links', open ? off : on);
-              list.style.display = open ? 'none' : 'flex';
-              if (!open) { otherBtn.setAttribute('aria-expanded', 'false'); otherBtn.classList.remove('on'); gpPillLabel(otherBtn, otherBtn.id === 'gp-tools-btn' ? 'tools' : 'links', otherOff); otherList.style.display = 'none'; }
+          if (!_lb._wired) {
+            _lb._wired = true;
+            _lb.insertAdjacentHTML('beforeend', '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+            var _closeLinks = function(){ _lb.setAttribute('aria-expanded', 'false'); _lb.classList.remove('on'); _ll.style.display = 'none'; };
+            _lb.addEventListener('click', function(ev){
+              ev.stopPropagation();
+              var open = _lb.getAttribute('aria-expanded') === 'true';
+              if (open) { _closeLinks(); return; }
+              _lb.setAttribute('aria-expanded', 'true'); _lb.classList.add('on'); _ll.style.display = 'flex';
             });
+            document.addEventListener('click', function(ev){ if (_lb.getAttribute('aria-expanded') === 'true' && !(ev.target && ev.target.closest && ev.target.closest('#gp-links-wrap'))) _closeLinks(); });
+            document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape') _closeLinks(); });
           }
-          _pill(_tb, _tl, 'More tools', 'More tools', 0, _ll, _lb, 'Links');
-          _pill(_lb, _ll, 'Links', 'Links', 0, _tl, _tb, 'More tools');
-          _tb.style.display = _viewerInGroup ? 'inline-flex' : 'none';
+          _tl.style.display = (_viewerInGroup && _tl.children.length) ? 'flex' : 'none';
           var _shb = document.getElementById('gp-share-btn'); if (_shb) _shb.style.display = _viewerInGroup ? 'inline-flex' : 'none';
           _lb.style.display = (_viewerInGroup && _ll.children.length) ? 'inline-flex' : 'none';
           window.gpLastBox();
@@ -3113,7 +3122,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
             var nm = (d.group && d.group.name) || 'this group';
             var mayInvite = !!d.meIsOperator || !!d.meIsHost || (String((d.group && d.group.membersCanInvite) || '').trim().toLowerCase() === 'true' && !!meId);
             if (window.cwSharePanel) {
-              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-list') || say || sb, url: url, title: nm, text: 'Join ' + nm + ' on 2Appear', noEmail: true,
+              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-band') || say || sb, url: url, title: nm, text: 'Join ' + nm + ' on 2Appear', noEmail: true,
                 onClose: function(){ sb.classList.remove('on'); sb.setAttribute('aria-expanded', 'false'); },
                 heading: 'Share this group', lede: 'Help share ' + nm + ' in the way you want.', fileName: (slug || 'group') + '-qr',
                 below: (mayInvite && window.cwShareInvite) ? function(){ return window.cwShareInvite({ inviteHref: d.meIsHost ? (slug ? url + '/manage' : 'https://2appear.network/groups/admin/?id=' + encodeURIComponent(groupId)) + '#invite' : 'https://2appear.network/groups/invite/?id=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)), GS_URL: GS_URL, groupId: String((d.group && d.group.groupId) || groupId), meId: meId, url: url, text: 'Join ' + nm + ' on 2Appear' }); } : null });
