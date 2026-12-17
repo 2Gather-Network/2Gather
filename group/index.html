@@ -598,8 +598,10 @@ function pick(el, key){
       if (p.photo) { var img = document.createElement('img'); img.src = p.photo; img.setAttribute('style','width:100%;height:100%;object-fit:cover;'); a.appendChild(img); }
       else { a.textContent = (p.first||p.name||'?').charAt(0).toUpperCase(); }
       gpFaceGoes(a, p);
+      _gpOnMark(a, p);
       hn.appendChild(a);
     });
+    gpWatchOnline();
   }
   var _gpResizeTimer;
   window.addEventListener('resize', function(){
@@ -1011,6 +1013,24 @@ function pick(el, key){
     var h = 5381;
     for (var i = 0; i < v.length; i++) { h = ((h * 33) ^ v.charCodeAt(i)) >>> 0; }
     return ('000000' + h.toString(36)).slice(-6);
+  }
+  function _gpOnCode(p){
+    var c = String((p && p.code) || '').replace(/^c:/i, '') || _pubCodeFor(p && p.appearId);
+    if (!c || !/^[a-z0-9]{4,12}$/i.test(c) || c === _pubCodeFor(meId)) return '';
+    return c.toLowerCase();
+  }
+  function _gpOnAttr(p){ var c = _gpOnCode(p); return c ? ' data-cw-code="' + c + '"' : ''; }
+  function _gpOnMark(el, p){ var c = _gpOnCode(p); if (c && el) el.setAttribute('data-cw-code', c); return el; }
+  function gpWatchOnline(){
+    if (gpWatchOnline._on || !meId || !window.cwOnlineStatus) return;
+    gpWatchOnline._on = 1;
+    try {
+      window.cwOnlineStatus.watch(meId, function(){
+        var o = [];
+        [].forEach.call(document.querySelectorAll('[data-cw-code]'), function(e){ o.push({ code: e.getAttribute('data-cw-code'), holder: e }); });
+        return o;
+      });
+    } catch (e) { gpWatchOnline._on = 0; }
   }
   function _gpPm(el, p, prof){
     if (!window.cwPersonMenu || !el || !p || !meId) return el;
@@ -1696,8 +1716,8 @@ function pick(el, key){
     var p = m.person;
     var _init = String(p.first || p.name || '?').charAt(0).toUpperCase();
     var av = p.photo
-      ? '<span class="ph" data-initial="' + _escHtml(_init) + '" style="overflow:hidden;padding:0;background:transparent;"><img src="' + _escHtml(p.photo) + '" alt="" data-chip-photo="1" style="width:100%;height:100%;object-fit:cover;display:block;"></span>'
-      : '<span class="ph">' + _escHtml(_init) + '</span>';
+      ? '<span class="ph"' + _gpOnAttr(p) + ' data-initial="' + _escHtml(_init) + '" style="overflow:hidden;padding:0;background:transparent;"><img src="' + _escHtml(p.photo) + '" alt="" data-chip-photo="1" style="width:100%;height:100%;object-fit:cover;display:block;"></span>'
+      : '<span class="ph"' + _gpOnAttr(p) + '>' + _escHtml(_init) + '</span>';
     var _pl = _personLink(p);
     var attrs = _pl
       ? ' role="link" tabindex="0" data-nav="' + _escHtml(_pl) + '" onclick="return _safeNavGo(this)" title="Open ' + _escHtml(p.first || p.name || 'this person') + '\'s profile"'
@@ -1728,7 +1748,7 @@ function pick(el, key){
     var p=m.person,card=_groupByTopic([m])[0],pm=_gpPmAttrs(p),nm=_escHtml(p.first||p.name||p.appearId||'');
     var ini=_escHtml(String(p.first||p.name||'?').charAt(0).toUpperCase());
     var av=p.photo?'<img src="'+_escHtml(p.photo)+'" alt="" data-initial="'+ini+'" onerror="imgFallback(this)" style="width:100%;height:100%;object-fit:cover;display:block;">':ini;
-    var avh='<span style="width:36px;height:36px;border-radius:50%;background:#B7C4D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;overflow:hidden;">'+av+'</span>';
+    var avh='<span'+_gpOnAttr(p)+' style="width:36px;height:36px;border-radius:50%;background:#B7C4D6;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;overflow:hidden;">'+av+'</span>';
     return '<div class="gp-tl-row" style="display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #DDE4EE;min-width:0;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;display:inline-flex;flex:none;">'+avh+'</span>':avh)
       +'<div style="min-width:0;flex:1;font-size:14px;color:#2F3D4F;line-height:1.4;overflow-wrap:anywhere;">'+(pm?'<span role="button" tabindex="0"'+pm+' style="cursor:pointer;color:#1F699E;">'+nm+'</span>':'<span style="color:#1F699E;">'+nm+'</span>')+' \u00b7 '+_matchBody(card)+'</div></div>';
   }
@@ -1746,7 +1766,7 @@ function pick(el, key){
     if(!m||!pop||!_me)return window.gpTopicGo(a);
     var k=topic.toLowerCase(),it=_matchItems(m).filter(function(i){return String(i.t).toLowerCase()===k;})[0],cls=it?it.cls:'share';
     var dotRow='<div class="mp-item"><span class="mp-dot '+cls+'"></span>'+_escHtml(titleCase(topic))+'</div>';
-    var p=m.person,pm=_gpPmAttrs(p),pl=_personLink(p),ph=_mpPhoto(p),nm=_escHtml(p.first||p.name||'');
+    var p=m.person,pm=_gpPmAttrs(p),pl=_personLink(p),ph='<span'+_gpOnAttr(p)+' style="position:relative;display:inline-flex;flex:none;">'+_mpPhoto(p)+'</span>',nm=_escHtml(p.first||p.name||'');
     var me=_me;
     pop.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;"><div><div style="font-size:16px;font-weight:700;color:#1A2E42;">'+_escHtml(titleCase(topic))+'</div><div class="mp-sub">You and '+nm+' share this</div></div>'
       +'<button type="button" class="mp-btn" onclick="return gpTopicClose()" aria-label="Close">Close</button></div>'
@@ -1967,8 +1987,8 @@ function pick(el, key){
         card.setAttribute('data-scope', r.scope);
         card.setAttribute('style', 'margin-bottom:0;text-decoration:none;color:inherit;cursor:' + (_pl ? 'pointer' : 'default') + ';');
         var av = p.photo
-          ? '<div style="width:44px;height:44px;border-radius:50%;background:transparent;overflow:hidden;flex-shrink:0;"><img src="' + _escHtml(p.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>'
-          : '<div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7DD3FC,#1F699E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0;">' + _escHtml(String(p.first || p.name || '?').charAt(0).toUpperCase()) + '</div>';
+          ? '<div' + _gpOnAttr(p) + ' style="width:44px;height:44px;border-radius:50%;background:transparent;overflow:hidden;flex-shrink:0;"><img src="' + _escHtml(p.photo) + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></div>'
+          : '<div' + _gpOnAttr(p) + ' style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7DD3FC,#1F699E);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;flex-shrink:0;">' + _escHtml(String(p.first || p.name || '?').charAt(0).toUpperCase()) + '</div>';
         var tag = '';
         if (r.offer) tag += _whyLine('#1F7A56', '\uD83D\uDFE2', 'Offering', r.offer.field);
         if (r.need)  tag += _whyLine('#B36A0F', '\uD83D\uDFE0', 'Seeking', r.need.field);
@@ -2105,6 +2125,7 @@ function pick(el, key){
         a.textContent = initialOf(p.first || p.name || p.appearId);
       }
       _gpPm(a, p);
+      _gpOnMark(a, p);
       el.appendChild(a);
     });
   }
@@ -2620,7 +2641,9 @@ function pick(el, key){
               }
               chip.setAttribute('style','display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;color:#1A2E42;text-decoration:none;cursor:'+(_hl?'pointer':'default')+';');
               var av = document.createElement('span');
+              _gpOnMark(av, h);
               if (h.photo) {
+                av.setAttribute('style','position:relative;display:inline-block;flex:none;line-height:0;');
                 var img = document.createElement('img');
                 img.src = h.photo; img.alt = '';
                 img.setAttribute('style','width:34px;height:34px;border-radius:50%;object-fit:cover;display:block;');
@@ -2671,6 +2694,7 @@ function pick(el, key){
           _onItems.push({ code: String(p.code || '').replace(/^c:/i, '') || _pubCodeFor(p.appearId), holder: _hold });
         });
         try { if (window.cwOnlineStatus && meId) { window.cwOnlineStatus.show(meId, _onItems); } } catch (e) {}
+        gpWatchOnline();
       }
       var st = computeStats(attendees);
       var _plu = function(n, one, many){ return n + ' ' + (n === 1 ? one : many); };
