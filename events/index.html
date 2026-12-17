@@ -307,7 +307,7 @@
                 font-size:12px; font-weight:700; color:var(--muted); cursor:pointer; }
   .time-clear:hover { color:var(--primary); }
   .time-wrap { position:relative; }
-  .time-wrap .input { padding-right:96px; }
+  .time-wrap .input { padding-right:88px; }
   .time-wrap .time-clear { position:absolute; right:46px; top:50%; transform:translateY(-50%); margin:0; padding:4px; }
   
   .field-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1205,7 +1205,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="two-col">
       <div class="field">
         <label class="field-label cw-q efb-q">Start time</label>
-        <div class="time-wrap"><input class="input" id="f-time" type="time" value="09:00">
+        <div class="time-wrap"><input class="input" id="f-time" type="time" value="12:00">
         <button type="button" class="time-clear" onclick="clearTime('f-time')">Clear</button></div>
       </div>
       <div class="field">
@@ -8607,7 +8607,7 @@ function cloneEvent() {
     document.getElementById("f-contact-phone").value = ev.contactPhone || "";
     document.getElementById("f-lat").value = ev.lat || "";
     document.getElementById("f-lng").value = ev.lng || "";
-    document.getElementById("f-time").value = ev.time || "09:00";
+    document.getElementById("f-time").value = ev.time || "12:00";
     if (ev.endtime) document.getElementById("f-endtime").value = ev.endtime;
     var rawCats2 = Array.isArray(ev.categories) ? ev.categories : String(ev.categories || ev.category || "").split(",").map(function (s) { return s.trim(); }).filter(Boolean);
     selectedCats = new Set((function () { var _m = CATEGORIES.length ? cwEventCats.map(rawCats2, CATEGORIES) : []; return _m.length ? _m : rawCats2; })());
@@ -11461,6 +11461,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       var any = Array.prototype.some.call(b.children, function (c) { return !c.classList.contains("efb-bh") && getComputedStyle(c).display !== "none"; });
       tog(b, "efb-empty", !any);
     });
+    var pubBox = $("s-publish");
+    if (pubBox) { tog(pubBox, "efb-empty", !Array.prototype.some.call(pubBox.children, function (c) { return !c.classList.contains("efb-bh") && getComputedStyle(c).display !== "none"; })); }
     var ph = $("s-publish-h"), sp = $("efb-step-pub"), word = editing ? "Save it" : "Post it";
     if (ph && ph.textContent !== word) ph.textContent = word;
     if (sp && sp.textContent !== word) sp.textContent = word;
