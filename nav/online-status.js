@@ -1,3 +1,4 @@
+/* Copyright Creating.Works. All rights reserved. */
 (function (w) {
   if (w.cwOnlineStatus) { return; }
   var GS = 'https://cw-api-gate.jessieupp.workers.dev';
