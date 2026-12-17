@@ -2346,7 +2346,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     row.setAttribute('style', 'display:flex;align-items:center;gap:8px;margin-top:8px;');
     var sel = document.createElement('select');
     sel.className = 'res-type cw-select'; sel.style.flex = '0 0 160px';
-    _RES_TYPES.filter(function(t){ return t === type || ['Calendar','Chat','Virtual meeting','Promotion','Shared doc'].indexOf(t) < 0; }).forEach(function(t){
+    _RES_TYPES.filter(function(t){ return t === type || ['Calendar','Chat','Virtual meeting','Promotion'].indexOf(t) < 0; }).forEach(function(t){
       var o = document.createElement('option'); o.value = t; o.textContent = t;
       if (t === type) o.selected = true;
       sel.appendChild(o);

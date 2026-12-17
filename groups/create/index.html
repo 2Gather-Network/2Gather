@@ -664,7 +664,7 @@ We translate self-promotion to collaboration.</textarea>
     row.style.gap = '8px';
     var sel = document.createElement('select');
     sel.className = 'res-type cw-select'; sel.style.flex = '0 0 160px';
-    RES_TYPES.filter(function(t){ return ['Calendar','Chat','Virtual meeting','Promotion','Shared doc'].indexOf(t) < 0; }).forEach(function(t){
+    RES_TYPES.filter(function(t){ return ['Calendar','Chat','Virtual meeting','Promotion'].indexOf(t) < 0; }).forEach(function(t){
       var o = document.createElement('option'); o.textContent = t; sel.appendChild(o);
     });
     var url = document.createElement('input');
