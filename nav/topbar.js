@@ -719,7 +719,7 @@
         }
         if (_ts && !window.CW_MESSAGE_NOTICE) {
           var _mn = document.createElement('script');
-          _mn.src = _ts.src.split('?')[0].replace('topbar.js', 'message-notice.js') + '?v=4';
+          _mn.src = _ts.src.split('?')[0].replace('topbar.js', 'message-notice.js') + '?v=5';
           _mn.async = true;
           document.head.appendChild(_mn);
         }

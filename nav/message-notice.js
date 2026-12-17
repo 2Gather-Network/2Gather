@@ -92,7 +92,22 @@
       }).catch(function () {});
   }
 
+  function sync() {
+    var me = who(), tk = token();
+    if (!me || !tk || viewing()) { return; }
+    session(me, tk).then(function (s) { return fetch(MSG + '/prefs', { headers: { 'x-msg-session': s } }); })
+      .then(function (r) { return r.json(); })
+      .then(function (x) {
+        if (!x || x.status !== 'ok') { return; }
+        ls(function () {
+          w.localStorage.setItem(key('notice'), x.noticeOn === false ? '0' : '1');
+          w.localStorage.setItem(key('sound'), x.soundOn === false ? '0' : '1');
+        });
+      }).catch(function () {});
+  }
+
   function begin() {
+    setTimeout(sync, 3000);
     setTimeout(look, 6000);
     setInterval(look, EVERY);
   }
