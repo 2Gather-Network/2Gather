@@ -56,8 +56,8 @@
       var line = d.createElement('div');
       line.setAttribute('style', 'border-top:1.5px solid #E3ECF5;margin:6px 0;');
       host.insertBefore(line, o);
-      host.insertBefore(row('sound', 'Message sound'), line.nextSibling);
-      host.insertBefore(row('notice', 'Message notices'), line.nextSibling);
+      host.insertBefore(row('sound', 'Chat sound'), line.nextSibling);
+      host.insertBefore(row('notice', 'Chat notices'), line.nextSibling);
     });
   }
 
