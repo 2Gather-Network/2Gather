@@ -3002,13 +3002,6 @@ var myPill = document.getElementById('gp-myprofile-pill');
               _qd.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gpShow('doc'); } });
               _qt.insertBefore(_qd, _qt.firstChild);
             }
-            var _wsr = null;
-            _items.forEach(function(r){ if (!_wsr && r && String(r.type || '').trim() === 'Website' && /^https?:\/\//i.test(String(r.url || '').trim())) _wsr = r; });
-            if (_wsr) {
-              var _qw = document.createElement('a'); _qw.href = String(_wsr.url).trim(); _qw.rel = 'noopener'; _qw.className = 'gp-rs-pill gp-rs-view'; _qw.setAttribute('style', 'text-decoration:none;');
-              _qw.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Website</span>';
-              _qt.appendChild(_qw);
-            }
             _qt.style.display = _qt.children.length ? 'flex' : 'none';
           }
           if (_viewerInGroup) {
