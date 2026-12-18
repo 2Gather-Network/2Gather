@@ -264,6 +264,10 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     '\u{1F4DA} Demonstrating what I know','\u{1F9ED} Consulting and advising',
     '\u{1F300} Facilitating and coaching','\u{1F3A8} Making and designing','\u{1F33F} Caring and healing'];
 
+  window.gpRepaintPicks = function(){
+    window._gpPickPaints = (window._gpPickPaints || []).filter(function(x){ return x.b && x.b.isConnected; });
+    window._gpPickPaints.forEach(function(x){ try { x.p(); } catch (e) {} });
+  };
   function gpPickRow(all, picked, firstN){
     var row = document.createElement('div');
     row.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px;';
@@ -278,6 +282,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
               : 'background:#fff;border:1px solid #C9DFF3;color:#1F699E;font-weight:600;');
       };
       paint();
+      (window._gpPickPaints = window._gpPickPaints || []).push({ b: b, p: paint });
       b.addEventListener('click', function(){
         picked[word] = !picked[word]; paint();
         if (typeof gpStepPaint === 'function') gpStepPaint();
@@ -7279,6 +7284,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         Object.keys(_gpSectors).forEach(function(n){ if (_gpSectors[n] && list.indexOf(n) < 0) list.push(n); });
         sec.innerHTML = ''; sec.appendChild(gpPickRow(list, _gpSectors, 9999).row); return true;
       };
+      window._gpSecFill = fillSec;
       gpChoicesOr(sec, fillSec);
       var secB = gpRailBlock('gp-sectors-block', GP_WORK, 'Which sectors do you work in, or want to?', 'Pick as many as fit. They show as Sectors on your profile.', sec);
       after(serve, secB);
@@ -7832,6 +7838,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         if (any || fresh) { gpRenderIntro(use); }
         if (fresh && window._gpWantedSave) { window._gpWantedSave = false; var _st = document.getElementById('gp-intro-status'); if (_st) _st.textContent = ''; gpQuietSave(); }
         gpWaiting(false);
+        try { if (window._gpSecFill) { window._gpSecFill(); } window.gpRepaintPicks(); } catch (e) {}
         if (fresh) { try { gpPaintPurposePicks(); } catch (e) {} }
         try { gpPaintMyProfile(0); } catch (e) {}
         if (fresh) { gpSetBaseline(); }
