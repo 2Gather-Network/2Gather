@@ -1546,10 +1546,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       _a.style.color = 'var(--brand)';
       _a.addEventListener('click', function(ev){
         ev.preventDefault();
-        document.getElementById('stage-member').classList.add('hidden');
-        document.getElementById('mtab-bookmarks').classList.add('hidden');
-        document.getElementById('mtab-connections').classList.add('hidden');
-        document.getElementById('mtab-thisgroup').classList.add('hidden');
+        ['stage-member','mtab-bookmarks','mtab-connections','mtab-thisgroup'].forEach(function(i){ var el = document.getElementById(i); if (el) el.classList.add('hidden'); });
         document.getElementById('stage-pin').classList.remove('hidden');
       });
       _op.appendChild(_a);
