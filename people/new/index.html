@@ -2576,6 +2576,15 @@
   var TABS = { connected: [], requests: [], invited: [] }, CUR_TAB = 'contacts';
   var ENG_ASK = {};
   function engMerge() { if (TABS && Array.isArray(TABS.engaged)) { TABS.engaged.forEach(function (r) { if (r && (r.line === 'askIn' || r.line === 'askOut' || r.line === 'connected')) { ENG_ASK[String(r.person)] = 1; } }); var fp = {}; (TABS.fpMatched || []).forEach(function (m) { fp[String(m.person)] = 1; }); TABS.invited = (TABS.invited || []).concat(TABS.engaged.filter(function (r) { return r && !fp[String(r.person)]; }).map(function (r) { r.bookmarked = !!(typeof BMCODE === 'object' && BMCODE && BMCODE[String(r.person)]); return r; })); delete TABS.engaged; } }
+  function oneShare(rows) {
+    var best = {};
+    (rows || []).forEach(function (r) {
+      if (!r || r.kind !== 'engage' || r.line !== 'intOut') { return; }
+      var k = String(r.person || ''), b = best[k];
+      if (!b || (!!b.endedAt && !r.endedAt) || (!!b.endedAt === !!r.endedAt && String(r.at || '') > String(b.at || ''))) { best[k] = r; }
+    });
+    return (rows || []).filter(function (r) { return !(r && r.kind === 'engage' && r.line === 'intOut' && best[String(r.person || '')] !== r); });
+  }
   function endBare(il) { var z = il.lastChild; if (z && z.nodeType === 3) { z.nodeValue = z.nodeValue.replace(/\.$/, ''); } return il; }
   function engLine(il, r, f) {
     var on = function (d) { return d ? ' on ' + longDate(d) : ''; }, t = function (x) { il.appendChild(document.createTextNode(x)); };
@@ -3076,7 +3085,7 @@
     $('tn-connected').textContent = T.connected.length;
     var iv = $('in-list'); iv.innerHTML = '';
     var HOSTIV = ALL.filter(function (c) { return !c.archived && isHostInvite(c) && bmPass(c); }).map(function (c) { return { kind: 'host', person: c.person || '', name: c.name || '', first: c.name || '', email: c.email || '', photo: c.photo || '', title: evTitle(c.sourceId), at: c.addedAt || '', host: true }; });
-    var IV0 = tabPick(T.invited.concat(HOSTIV), 'in', function (r) { return (r.kind === 'group' || (r.kind === 'engage' && r.line === 'grpIn')) && r.title ? [r.title] : []; }, function (r) { return r.at; }, function (r) { return r.first || r.email; }, function (r) { var own = (r.kind === 'event' || r.kind === 'host') && r.title ? [r.title] : []; return uniqSort(own.concat(evNamesOf(recOf(r)))); });
+    var IV0 = tabPick(oneShare(T.invited).concat(HOSTIV), 'in', function (r) { return (r.kind === 'group' || (r.kind === 'engage' && r.line === 'grpIn')) && r.title ? [r.title] : []; }, function (r) { return r.at; }, function (r) { return r.first || r.email; }, function (r) { var own = (r.kind === 'event' || r.kind === 'host') && r.title ? [r.title] : []; return uniqSort(own.concat(evNamesOf(recOf(r)))); });
     $('in-tools').hidden = !(T.invited.length + HOSTIV.length);
     var ivKey = function (r) { return r.person ? 'p:' + r.person : r.email ? 'e:' + String(r.email).toLowerCase() : 'n:' + String(r.first || r.name || '').toLowerCase(); };
     var ivNewest = IV0.slice().sort(function (a, b) { return String(b.at || '').localeCompare(String(a.at || '')); }), IVMORE = {}, IVSEEN = {};
