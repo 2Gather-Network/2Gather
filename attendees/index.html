@@ -345,6 +345,8 @@ body.gr-view #bp-poss,html.board-loading #bp-poss{display:none !important;}
 #bp-poss .cw-search,.ps-cat .cw-search{display:flex;align-items:center;background:#F7F9FC;border:1px solid #DDE4EE;border-radius:14px;padding:2px 6px 2px 14px;}
 #bp-poss .cw-search input,.ps-cat .cw-search input{flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:14px;padding:8px 4px;outline:none;}
 .ps-cat .bp-pill{display:inline-flex;width:auto;max-width:100%;gap:8px;border-color:#d5d9e3;border-radius:16px;padding:5px 12px 5px 5px;}
+.ps-seekbox{display:contents;}
+.ps-seekbox .bp-item{padding:0;}
 .ps-cat .bp-faces{width:49px;height:30px;}
 .ps-cat .bp-stand,.ps-cat .bp-face{width:30px;height:30px;}
 .ps-cat .bp-stand{left:0;filter:blur(1px);}
@@ -534,7 +536,7 @@ var SECTION_META={
   needs:{title:'What are bulletin board needs',needsMode:true}
 };
 if(_groupId){
-  SECTION_META.skills.title='Possibilities';
+  SECTION_META.skills.title='People offering';
   SECTION_META.interests.title='Recreational interests of our group';
   SECTION_META.values.title='What our group cares about';
   SECTION_META.needs.title='What our group needs';
@@ -716,7 +718,7 @@ var _hubShow='all';
 function hubSectionList(){
   var box=document.getElementById('hub-sec'); if(!box) return;
   var qs=document.querySelectorAll('.grid > .quadrant');
-  var W=[[3,'Needs'],[0,_groupId?'Possibilities':'Skills'],[2,'Cares'],[1,'Joys']];
+  var W=[[3,'Needs'],[0,'People offering'],[2,'Cares'],[1,'Joys']];
   var html='';
   W.forEach(function(w){
     var q=qs[w[0]]; if(!q) return;
@@ -2075,6 +2077,7 @@ function renderAll(){
   renderSection('interests-body','interests-count',_chips.interests,false,'interests');
   renderSection('values-body','values-count',_chips.values,false,'values');
   renderSection('needs-body','needs-count',_chips.needs,true,'needs');
+  try{ if(window.cwPoss&&cwPoss.seek) cwPoss.seek(); }catch(e){}
   try{ hubSectionList(); }catch(e){}
 }
 var OTHER_CAT='Other';
@@ -2435,13 +2438,13 @@ async function loadContributions(){
     var first=skills.filter(function(en){ return focus[String(en.item).toLowerCase()]; }), rest=skills.filter(function(en){ return !focus[String(en.item).toLowerCase()]; });
     var inRest={}; rest.forEach(function(en){ inRest[String(en.item).toLowerCase()]=1; });
     split.skill.forEach(function(en){ (inRest[String(en.item).toLowerCase()]?rest:first).push(en); });
-    var chips={'Skill or service':[first,rest],'Thing':[split.thing],'Place':[split.space]};
+    var chips={'Skill or service':[first],'Thing':[split.thing],'Place':[split.space]};
     var posts=((data&&data.posts)||[]).filter(postPasses);
     var people={}, rows=[];
     CATS.forEach(function(c){
       var lists=chips[c[0]]||[], seen={}, n=0;
       var offer=posts.filter(function(p){ return kindOf(p)===c[0]&&p.d==='offer'; });
-      var seek=c[0]==='Opportunity'?[]:posts.filter(function(p){ return kindOf(p)===c[0]&&p.d==='seek'; });
+      var seek=[];
       var count=function(k){ k=String(k||'').toLowerCase(); if(k&&!seen[k]){ seen[k]=1; n++; } };
       lists.forEach(function(l){ l.forEach(function(en){ count(en.item); }); });
       offer.concat(seek).forEach(function(p){ count(p.title); });
@@ -2471,7 +2474,7 @@ async function loadContributions(){
   function box(){
     var body=document.getElementById('skills-body'); if(!body) return;
     var q=body.parentNode, words=document.getElementById('sk-words'), g=gather();
-    var t=q.querySelector('.q-title'); if(t) t.textContent='Possibilities';
+    var t=q.querySelector('.q-title'); if(t) t.textContent='People offering';
     if(!words){ words=document.createElement('div'); words.id='sk-words'; words.className='sk-words'; q.insertBefore(words,body); }
     words.hidden=!g.rows.length; words.innerHTML=wordsHTML(g);
     body.innerHTML=bodyHTML(g);
@@ -2482,11 +2485,21 @@ async function loadContributions(){
   function full(){
     var g=gather();
     faceN=0; setTimeout(faces,0);
-    return '<div class="quadrant"><div class="q-header" style="cursor:default;"><div><div class="q-title">Possibilities</div><div class="q-count">'+g.line+'</div></div></div>'
+    return '<div class="quadrant"><div class="q-header" style="cursor:default;"><div><div class="q-title">People offering</div><div class="q-count">'+g.line+'</div></div></div>'
       +(g.rows.length?'<div class="sk-words">'+wordsHTML(g)+'</div>':'')+'<div class="q-body">'+bodyHTML(g)+'</div></div>';
+  }
+  function seekPaint(){
+    var body=document.getElementById('needs-body'); if(!body) return;
+    [].slice.call(body.querySelectorAll('.ps-seekbox')).forEach(function(el){ el.parentNode.removeChild(el); });
+    var list=((data&&data.posts)||[]).filter(function(p){ return p.d==='seek'&&kindOf(p)!=='Opportunity'&&postPasses(p); });
+    if(!list.length) return;
+    var em=body.querySelector(':scope > .empty'); if(em) em.parentNode.removeChild(em);
+    var w=document.createElement('div'); w.className='ps-cat ps-seekbox'; w.innerHTML=list.map(item).join('');
+    body.appendChild(w); faceN=0; setTimeout(faces,0);
   }
   function paint(){
     box();
+    seekPaint();
     if(_expanded==='skills'&&!_expandedCat&&!_expandedLang) renderExpanded();
     try{ hubSectionList(); }catch(e){}
   }
@@ -2556,7 +2569,7 @@ async function loadContributions(){
         done(); if(!_groupId||(d&&d.ok&&Array.isArray(d.posts))) draw(d);
       }).catch(done);
   }
-  if(_groupId){ window.cwPoss={box:box,full:full}; if((_chips.skills||[]).length||(_chips.haves||[]).length) box(); }
+  if(_groupId){ window.cwPoss={box:box,full:full,seek:seekPaint}; if((_chips.skills||[]).length||(_chips.haves||[]).length) box(); }
   go();
 })();
 </script>
