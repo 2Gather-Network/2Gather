@@ -4511,6 +4511,21 @@ document.addEventListener("click", function (e) {
   e.preventDefault(); e.stopPropagation();
   cwSocInline.toggle(a);
 }, true);
+document.addEventListener("click", function (e) {
+  var b = e.target.closest && e.target.closest(".ev-manage-btn");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var row = b.closest(".ev-pills") || b.parentNode, nx = row.nextElementSibling;
+  if (nx && nx.classList.contains("ev-manage-menu")) { nx.remove(); b.setAttribute("aria-expanded", "false"); return; }
+  var id = encodeURIComponent(b.getAttribute("data-ev") || ""), m = document.createElement("div");
+  m.className = "ev-manage-menu"; m.setAttribute("role", "menu");
+  m.innerHTML = '<a role="menuitem" href="/events/?edit=' + b.getAttribute("data-edit") + '">Edit event</a>'
+    + '<a role="menuitem" href="/event/' + id + '/invite">Invite people</a>'
+    + '<a role="menuitem" href="/myevents/attendees/?id=' + id + '">Manage attendees</a>'
+    + '<a role="menuitem" href="/myevents/?id=' + id + '&duplicate=1">Duplicate</a>';
+  row.parentNode.insertBefore(m, nx);
+  b.setAttribute("aria-expanded", "true");
+}, true);
 function _evMatchPills(ev, star) {
   try {
     var m = _evMatches(ev);
@@ -10900,6 +10915,10 @@ html body .ev-soc.cw-soc-mine{background:#1F699E;color:#fff;border-color:#1F699E
 @media (prefers-reduced-motion:reduce){#show-from.cw-sf-in .tw-pp > button{animation:none}.cw-sf-load{animation:none}}
 html body .ev-pen{width:30px;height:30px;box-sizing:border-box;border:1.5px solid #1F699E;border-radius:50%;background:#1F699E;display:inline-flex;align-items:center;justify-content:center;flex:0 0 30px;text-decoration:none}
 html body .ev-pen svg{stroke:#fff}
+html body .ev-manage-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;height:30px;padding:0 14px;border:1.5px solid #1F699E;border-radius:20px;background:#fff;color:#1F699E;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;cursor:pointer}
+.ev-manage-menu{display:block;box-sizing:border-box;width:250px;max-width:100%;margin:6px 0 4px auto;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;padding:4px 0}
+.ev-manage-menu a{display:flex;align-items:center;width:100%;box-sizing:border-box;padding:9px 14px;font-size:14.5px;color:#1F699E;text-decoration:none}
+.ev-manage-menu a:hover{background:#F3F7FB}
 </style>
 <script>
 var _mine = { host: null, soc: null, att: null, op: false };
@@ -11102,7 +11121,7 @@ function _showRowDraw() {
       var out = a0.apply(this, arguments);
       if (_mine.soc && _inSet(_mine.soc, ev)) { out = out.replace('class="ev-soc"', 'class="ev-soc cw-soc-mine" title="You socialized this"'); }
       if (!star || !_mine.host || !(_mine.op || _inSet(_mine.host, ev))) { return out; }
-      var pen = '<a class="ev-pen" href="/events/?edit=' + (ev.seriesId && String(ev.id).indexOf('recurring-') === 0 ? encodeURIComponent(ev.seriesId) + '&date=' + encodeURIComponent(String(ev.id).slice(-10)) : encodeURIComponent(ev.id)) + '" aria-label="Edit event" title="Edit event" onclick="event.stopPropagation()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></a>';
+      var pen = '<button type="button" class="ev-manage-btn" aria-haspopup="true" aria-expanded="false" data-ev="' + esc(ev.id) + '" data-edit="' + (ev.seriesId && String(ev.id).indexOf('recurring-') === 0 ? encodeURIComponent(ev.seriesId) + '&date=' + encodeURIComponent(String(ev.id).slice(-10)) : encodeURIComponent(ev.id)) + '">Manage event</button>';
       return out.replace('<span class="ev-acts">', '<span class="ev-acts">' + pen);
     };
     try { _mineLoad(); _showRowDraw(); } catch (e) {}
