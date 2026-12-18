@@ -946,15 +946,17 @@ function pick(el, key){
     _gpEvTile();
     if (!none) return;
     sub.textContent = '';
-    var link = function(words, go){
+    var link = function(words, go, rest){
       var a = document.createElement('a');
       a.setAttribute('role', 'link'); a.tabIndex = 0; a.textContent = words;
-      a.style.cssText = 'display:block;color:#1F699E;font-weight:400;font-size:14px;cursor:pointer;padding:5px 0;';
+      a.style.cssText = 'color:#1F699E;font-weight:400;font-size:14px;cursor:pointer;';
       a.onclick = function(){ go(); return false; };
       a.onkeydown = function(e){ if (e.key === 'Enter') go(); };
-      sub.appendChild(a);
+      var row = document.createElement('div'); row.style.cssText = 'padding:5px 0;font-size:14px;color:#2F3D4F;';
+      row.appendChild(a); if (rest) row.appendChild(document.createTextNode(rest));
+      sub.appendChild(row);
     };
-    link(pastCount ? 'Post a new event' : 'Post the first event for this group', function(){ gpPost(); });
+    if (pastCount) link('Post a new event', function(){ gpPost(); }); else link('Post the first event', function(){ gpPost(); }, ' for this group');
     if (pastCount) link('View past events', function(){ _gpPanelShowPast = true; gpShow('events'); _gpPanelDraw(); });
   }
   function _gpEventsDraw(forGroup){
