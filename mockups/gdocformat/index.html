@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><body style="background:#3a6a9c;padding:20px;font-family:Nunito,sans-serif"><div style="color:#fff;max-width:700px;margin-bottom:10px;font-size:14px">Test page: nothing here is saved anywhere. Click the doc to edit.</div><div id="h" style="background:#fff;padding:20px;max-width:700px"></div>
+<script>
+var store={doc:'Plan\n- one **bold** item\n- two\n\nplain **x',base:'1'};
+window.fetch=function(u,o){var b=o&&o.body?JSON.parse(o.body):null;if(b){store.doc=b.doc;store.base=String(+store.base+1);}
+return Promise.resolve({json:function(){return Promise.resolve({status:'ok',allowed:true,doc:store.doc,base:store.base,by:null,at:''})}})};
+</script><script src="shared-doc.js"></script>
+<script>cwSharedDoc.mount(document.getElementById('h'),{api:'/x',id:'g1',me:function(){return 'a'}});</script></body></html>
