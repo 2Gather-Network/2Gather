@@ -817,6 +817,7 @@
   function firstAppeared(c) {
     if (!c) { return ''; }
     var fn = firstName(c), t = evTitle(c.sourceId), d = c.addedAt ? longDate(c.addedAt) : '', on = d ? ' on ' + d : '';
+    if (c.sourceKind === 'connect' && c.agreed === false) { return fn + ' appeared when I asked to connect' + on; }
     if (c.sourceKind === 'connect') { var ca = connAt(c); return fn + ' appeared when we connected' + (ca ? ' on ' + longDate(ca) : on); }
     if (isHostInvite(c)) { return fn + ' appeared here when I extended an invite to host ' + (t || 'an event') + on; }
     if (c.sourceKind === 'bookmark') { return fn + ' appeared when I bookmarked them' + (t ? ' at ' + t : '') + on; }
@@ -3214,7 +3215,7 @@
     var full = { v: 2, at: Date.now(), contacts: keep, groups: GROUPS, events: EVENTS, pastEvents: PASTEV, eventNotes: EVNOTES, tabs: TABS, carriedEvents: car,
                  bookmarkedPeople: Object.keys(BMCODE), hostsEvents: HOSTS, hostsGroups: HOSTS_G };
     if (lastPut('ct', full)) { return; }
-    lastPut('ct', { v: 2, at: Date.now(), contacts: keep.filter(function (c) { return !c.archived; }).map(function (c) { return { name: c.name || '', photo: c.photo, person: c.person || '', contactId: c.contactId || '', addedAt: c.addedAt || '', sourceKind: c.sourceKind || '', groupIds: c.groupIds || [], events: c.events || [], tag: c.tag || '' }; }),
+    lastPut('ct', { v: 2, at: Date.now(), contacts: keep.filter(function (c) { return !c.archived; }).map(function (c) { return { name: c.name || '', photo: c.photo, person: c.person || '', contactId: c.contactId || '', addedAt: c.addedAt || '', sourceKind: c.sourceKind || '', agreed: c.agreed === false ? false : undefined, groupIds: c.groupIds || [], events: c.events || [], tag: c.tag || '' }; }),
       groups: GROUPS.map(function (g) { return { groupId: g.groupId, name: g.name }; }), tabs: { connected: TABS.connected || [], requests: TABS.requests || [], invited: TABS.invited || [], asked: TABS.asked || [], fpAsked: TABS.fpAsked || [], fpMatched: TABS.fpMatched || [] } });
   }
   var CT_MAX_AGE = 24 * 60 * 60 * 1000;
