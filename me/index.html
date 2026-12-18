@@ -1904,7 +1904,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     }).then(function(r){ return r.json(); }).then(function(d){
       if(!d || d.status!=='ok' || !d.url){ photoStat((d&&d.message)||'That did not go through.'); return; }
       _profilePhoto = d.url + '?v=' + Date.now();
-      _loaded.photoURL = d.url;
+      _loaded.photoURL = d.url; _loaded.photoEdited = true;
       photoStat('');
       scheduleSave();
       renderProfileView();
@@ -3009,9 +3009,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       +'&needs='+encodeURIComponent(d.needs)+'&interests='+encodeURIComponent(d.interests)+'&skills='+encodeURIComponent(d.skills)
       +'&cares='+encodeURIComponent(d.values)+'&domains='+encodeURIComponent(d.domains)+'&workValues='+encodeURIComponent(d.workValues)+'&methods='+encodeURIComponent(d.methods)
       +'&expression='+encodeURIComponent(d.expression)+'&haves='+encodeURIComponent(d.haves)
-      +'&retired='+encodeURIComponent(_loaded.retired||'')+'&bringType='+encodeURIComponent(_loaded.bringType||'')
-      +'&wantsSignupList='+encodeURIComponent(_loaded.wantsSignupList||'')+(_loaded.langEdited?'&languages='+encodeURIComponent(_loaded.languages||''):'')+(_loaded.postalHeld?'':'&postal='+encodeURIComponent(_loaded.postal||''))
-      +'&photoURL='+encodeURIComponent(_loaded.photoURL||'');
+      +(_loaded.langEdited?'&languages='+encodeURIComponent(_loaded.languages||''):'')
+      +(_loaded.photoEdited?'&photoURL='+encodeURIComponent(_loaded.photoURL||''):'');
     return u;
   }
   var _lastSaved = null;
