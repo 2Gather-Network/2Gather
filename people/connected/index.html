@@ -2687,7 +2687,7 @@
       var ph = String(m.photo || '').trim();
       if (/^https:\/\//i.test(ph)) { var av = row.querySelector('.av'); av.textContent = ''; var im = document.createElement('img'); im.alt = ''; im.src = ph; im.onerror = function () { av.textContent = initials(name); }; av.appendChild(im); }
       var acts = document.createElement('div'); acts.className = 'actions-row'; acts.style.marginTop = '10px';
-      var msg = document.createElement('a'); msg.className = 'btn'; msg.textContent = 'Send message'; msg.href = '/messages/?to=' + encodeURIComponent('c:' + m.person);
+      var msg = document.createElement('a'); msg.className = 'btn'; msg.textContent = 'Chat'; msg.href = '/messages/?to=' + encodeURIComponent('c:' + m.person);
       var vp = document.createElement('a'); vp.className = 'btn ghost'; vp.textContent = 'View profile'; vp.href = 'https://2gather.network/hi/?v=' + encodeURIComponent(String(m.person));
       acts.appendChild(msg); acts.appendChild(vp); row.querySelector('.who').appendChild(acts);
       box.appendChild(row);
