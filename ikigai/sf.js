@@ -146,6 +146,7 @@
     keys(_gpLangPicked).forEach(function (v) { if (list.indexOf(v) < 0) { list.push(v); } });
     function paint() {
       chips.textContent = '';
+      keys(_gpLangPicked).forEach(function (v) { if (_gpLangPicked[v] && list.indexOf(v) < 0) { list.push(v); } });
       var t = lc(sr.value);
       list.forEach(function (v) {
         if (t && (lc(v) + ' ' + lc(NAT[v])).indexOf(t) < 0) { return; }
@@ -163,6 +164,7 @@
     }
     sr.addEventListener('input', paint); add.addEventListener('click', commit);
     sr.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+    (window._gpPickPaints = window._gpPickPaints || []).push({ b: wrap, p: paint });
     paint(); host.appendChild(wrap);
   }
 
