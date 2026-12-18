@@ -819,6 +819,16 @@
       return api('/chat/prefs', { body: { groupId: chatGroupId(), muted: want, id: chat.ctx.meId, token: token() } }).then(function (d) { return d && d.status === 'ok' ? !!d.muted : null; });
     });
     var muteBtn = moon.btn;
+    if (window.name !== 'cw-group-chat-window') {
+      var popBtn = smallPill(btn('Open in new window', 'ghost'));
+      popBtn.onclick = function () {
+        var m = /^\/group\/([^\/]+)/.exec(location.pathname);
+        if (!m) return;
+        var w = window.open('/group/' + m[1] + '/chat', 'cw-group-chat-window', 'popup,width=480,height=760');
+        if (w) { try { w.focus(); } catch (e) {} }
+      };
+      headBtns.appendChild(popBtn);
+    }
     headBtns.appendChild(muteBtn);
     var welcomeBox = el('div', 'display:none;background:#E6F1FB;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#1A2E42;margin-bottom:10px;');
     box.appendChild(welcomeBox);

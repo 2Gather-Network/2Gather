@@ -234,6 +234,7 @@
 #gp-intro-copy,#gp-intro-copy *{font-size:14px !important;}
 #gp-onboard-status{font-size:14px !important;}
 .gp-waiting #gp-layout,.gp-waiting #gp-page-header{display:none !important;}
+html.gp-popout #cw-topbar,html.gp-popout #gp-page-header,html.gp-popout #gp-tools-band,html.gp-popout #gp-sidebar,html.gp-popout #gp-back-home,html.gp-popout #gp-crumb-row{display:none !important;}html.gp-popout #gp-layout{grid-template-columns:minmax(0,1fr) !important;}html.gp-popout body{padding-top:0 !important;}
 #gp-updating{display:none;}.gp-waiting:not(.gp-slow) #gp-updating{display:block;}
 #gp-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important;}#gp-tiles>div{min-width:0;}@media (max-width:640px){#gp-tiles{grid-template-columns:minmax(0,1fr) !important;}}.gp-rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;}.gp-rs-sec{margin-top:10px;padding:12px;border:1.5px solid #DDE4EE;border-radius:14px;}
 .gp-rs-ring{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1.5px solid #1F699E;flex:0 0 28px;}
@@ -290,7 +291,8 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/group/address.js?v=4"></script>
   <script src="/nav/firststop.js?v=11"></script>
   <script src="/group/offer-count.js?v=1"></script>
-  <script src="/group/messages.js?v=51"></script>
+  <script>try{if(window.name==='cw-group-chat-window')document.documentElement.classList.add('gp-popout');}catch(e){}</script>
+  <script src="/group/messages.js?v=52"></script>
   <script src="/nav/event-match.js?v=1"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
 <script src="/nav/person-menu.js?v=9"></script>
@@ -301,7 +303,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 <div class="design" id="home" style="background:#1F699E;padding:24px 20px 40px;">
   <div class="design-body">
 
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
+    <div id="gp-crumb-row" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px;flex-wrap:wrap;">
       <div style="display:flex;align-items:center;gap:6px;font-size:14px;color:#fff;flex-wrap:wrap;">
         <a id="gp-crumb-groups" role="link" tabindex="0" onclick="return _safeNavGo(this)" style="color:#fff;text-decoration:none;font-weight:500;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">My groups</a>
         <span id="gp-crumb-slash" style="opacity:.6;">/</span>
