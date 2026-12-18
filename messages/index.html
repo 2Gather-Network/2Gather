@@ -128,9 +128,8 @@
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
 <script>
 (function(){
-  var KNOWN = { '/people/met/': 'My people', '/people/connected/': 'Connected', '/people/invites/': 'Invites', '/people/appreciation/': 'Appreciation', '/mygroups/': 'My groups', '/lobby/': 'Lobby', '/attendees/': 'Attendees', '/me/': 'My profile', '/opportunities/': 'Opportunities' };
-  var ref = null, fromDash = false;
-  try { var u = new URL(document.referrer); if (u.origin === location.origin && !/^\/messages\b/.test(u.pathname)) { ref = u; fromDash = /^\/(index\.html)?$/.test(u.pathname); } } catch (e) {}
+  var ref = null;
+  try { var u = new URL(document.referrer); if (u.origin === location.origin && !/^\/messages\b/.test(u.pathname)) { ref = u; } } catch (e) {}
   var back = document.getElementById('msg-back');
   if (back) {
     back.onclick = function () {
@@ -139,16 +138,6 @@
       else { window.location.href = 'https://2appear.network/'; }
     };
   }
-  setTimeout(function () {
-    var cr = document.getElementById('crumbs');
-    if (!cr || cr.style.display !== 'none' || !ref) { return; }
-    var name = KNOWN[ref.pathname], parts = [];
-    if (fromDash) { parts.push('<a href="https://2appear.network/">Dashboard</a>'); }
-    else if (name) { parts.push('<a href="' + ref.pathname + ref.search + '">' + name + '</a>'); }
-    parts.push('<span class="now">Messages</span>');
-    cr.innerHTML = parts.join(' / ');
-    cr.style.display = '';
-  }, 1200);
 })();
 </script>
 <script src="/nav/waiting-words.js?v=16"></script>
