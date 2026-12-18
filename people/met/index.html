@@ -1325,7 +1325,6 @@
       nr.appendChild(out); nr.appendChild(cx); nr.appendChild(go); invBox.appendChild(nr);
     };
     if (code && !CONNECTED[code] && !bmViewing() && o.row) { o.row._openConnect = function () { close(); openConnect(); }; }
-    if (code) { pm.appendChild(menuItem('msg', 'Send message', o.msgHref || ('/messages/?to=' + encodeURIComponent('c:' + code)))); }
     if (cc) {
       var nt = noteItem(); pm.appendChild(nt);
       box2 = document.createElement('div'); box2.className = 'rnote'; box2.hidden = true;
@@ -1339,10 +1338,11 @@
       ncancel.onclick = function () { box2.hidden = true; };
       nsave.onclick = function () { saveNoteInline(cc, ta.value, nsave, nmsg); };
     }
+    if (code) { pm.appendChild(menuItem('msg', 'Start chat', o.msgHref || ('/messages/?to=' + encodeURIComponent('c:' + code)))); }
     var sc = menuItem('card', 'See contact info', ''); sc.setAttribute('data-view', '1'); sc.onclick = function () { close(); openView(sy); }; pm.appendChild(sc);
     var ec = menuItem('pen', 'Edit contact info', ''); ec.onclick = function () { close(); openForm(sy); }; pm.appendChild(ec);
     if (code) {
-      pm.appendChild(menuItem('user', 'See profile', prof));
+      pm.appendChild(menuItem('user', 'View profile', prof));
       if (!bmViewing()) {
         var iev = menuItem('cal', 'Invite to event', ''); iev.onclick = function () { close(); openInvite('event'); }; pm.appendChild(iev);
         var igr = menuItem('fire', 'Invite to group', ''); igr.onclick = function () { close(); openInvite('group'); }; pm.appendChild(igr);
