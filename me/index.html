@@ -1238,6 +1238,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       var seen={}, out=[];
       arr.forEach(function(x){ var k=String(x).trim(); if(!k) return; var lk=k.toLowerCase(); if(seen[lk]) return; seen[lk]=1; out.push(k); });
       _loaded.languages=out.join(', ');
+      _loaded.langEdited=true;
       paintPill(); scheduleSave();
     }
     function toggleLang(name){
@@ -3008,7 +3009,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       +'&cares='+encodeURIComponent(d.values)+'&domains='+encodeURIComponent(d.domains)+'&workValues='+encodeURIComponent(d.workValues)+'&methods='+encodeURIComponent(d.methods)
       +'&expression='+encodeURIComponent(d.expression)+'&haves='+encodeURIComponent(d.haves)
       +'&retired='+encodeURIComponent(_loaded.retired||'')+'&bringType='+encodeURIComponent(_loaded.bringType||'')
-      +'&wantsSignupList='+encodeURIComponent(_loaded.wantsSignupList||'')+'&languages='+encodeURIComponent(_loaded.languages||'')+(_loaded.postalHeld?'':'&postal='+encodeURIComponent(_loaded.postal||''))
+      +'&wantsSignupList='+encodeURIComponent(_loaded.wantsSignupList||'')+(_loaded.langEdited?'&languages='+encodeURIComponent(_loaded.languages||''):'')+(_loaded.postalHeld?'':'&postal='+encodeURIComponent(_loaded.postal||''))
       +'&photoURL='+encodeURIComponent(_loaded.photoURL||'');
     return u;
   }
