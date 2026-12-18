@@ -14,7 +14,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign-up sheet</title>
+<title>How can I help?</title>
 <script src="/nav/identity.js?v=84"></script>
 <style>
 :root{--bg:#1F699E;--brand:#1F699E;--ink:#1A2E42;--soft:#2F3D4F;--muted:#5A6878;--line:#DDE4EE;--grey:#F4F6F8;--done-bg:#E7F5EA;--done-ink:#1A5A2C;--butter:#FFF8E0;}
@@ -301,7 +301,7 @@ body.calpage .cal table{min-width:900px}
     if (S.err === 'signin') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in again to see the sign-up sheet</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
     if (S.err === 'fail') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">The sheet did not load</p><p class="cw-fhelp">Refresh to try again.</p></div>'; return; }
     if (!d) return;
-    $('sht').textContent = S.title || 'Sign-up sheet';
+    $('sht').textContent = S.title || 'How can I help?';
     var statsH = '', whenH = '';
     if (PAGE === 'calendar') { a.innerHTML = calCard(d) || '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">Nothing is on the calendar yet.</p></div>'; return; }
     if (evWhen()) whenH = '<p class="cw-fhelp" style="font-size:15px;margin:0 0 10px">' + esc(evWhen()) + '</p>' + (d.host && d.needs.length && d.set ? '<button type="button" class="pen whenpen" data-act="setup" aria-label="Change the dates" aria-expanded="' + (!!S.setup) + '">' + PENB + '</button>' : '');
@@ -585,7 +585,7 @@ body.calpage .cal table{min-width:900px}
   }
   function addCard(d, canAdd) {
     if (!d.cols.length) return '<div class="efb-box cw-card"><p class="cw-fhelp" style="margin:0">Set up the columns first.</p></div>';
-    return '<div class="efb-box cw-card">' + (addMenu(canAdd) ? '<div class="addrow">' + addMenu(canAdd) + '</div>' : '') + '<h3 style="margin:0 0 8px">' + (S.add.step === 2 ? 'Add to the sheet' : (S.add.step === 0 ? 'Add something' : 'Add the first thing')) + '</h3>' + addBody(d) + '</div>';
+    return '<div class="efb-box cw-card">' + (addMenu(canAdd) ? '<div class="addrow">' + addMenu(canAdd) + '</div>' : '') + '<h3 style="margin:0 0 8px">' + (S.add.step === 2 ? 'Add to the sheet' : (S.add.step === 0 || (d.needs && d.needs.length) ? 'Add something' : 'Add the first thing')) + '</h3>' + addBody(d) + '</div>';
   }
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act]'); if (!t) { if (S.menu) { S.menu = false; draw(); } return; }
