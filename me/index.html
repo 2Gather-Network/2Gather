@@ -333,9 +333,13 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   .v2card .v2-nm,.v2card .v2-sub{overflow-wrap:normal;word-break:normal;}
   @media(max-width:760px){
     .v2card .v2-ra{flex-basis:100%;margin-left:0;padding-top:4px;justify-content:flex-start;}
-    .v2card .v2-who{margin-top:-48px;align-items:flex-end;}
-    .v2card .v2-who .pv-face{width:104px;height:104px;font-size:28px;}
-    .v2card .v2-who-t{padding-top:52px;}
+    .v2card .v2-who{display:block;margin-top:14px;}
+    .v2card .v2-who .pv-face{float:left;width:104px;height:104px;font-size:28px;margin:0 14px 6px 0;}
+    .v2card .v2-who-t{display:block;padding-top:0;min-width:0;}
+    .v2card .v2-who .v2-ra{clear:both;}
+    .v2card .v2-purp-row{display:block;}
+    .v2card .v2-purp-row .v2-purpose{display:inline;}
+    .v2card .v2-purp-row .v2-pen{display:inline-flex;vertical-align:middle;margin-left:6px;}
   }
   @media(max-width:600px){.v2card{padding:16px !important;}.v2card .v2-pills{flex-direction:column;}.v2card .v2-pill{width:100%;}}
 </style>
