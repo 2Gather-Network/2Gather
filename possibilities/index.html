@@ -195,6 +195,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 @media(max-width:768px){.vt a{padding:8.5px 10px}}
 @media(max-width:600px){.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
 .src{display:table;margin-top:3px;background:#fff;color:#5A6878;border:1px solid #DDE4EE;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700}
+.mp-stage{display:table;box-sizing:border-box;height:32px;line-height:29px;margin-top:6px;padding:0 14px;border:1.5px solid #C9DFF3;border-radius:16px;background:#fff;color:#1F699E;font:700 13.5px 'Nunito Sans',sans-serif;white-space:nowrap}
 .srcrow{display:flex;align-items:center;gap:6px;margin-top:3px}.srcrow .src{margin-top:0}.srcrow .mp-star{margin-left:0}
 .src.on{color:#1F699E;border-color:#1F699E}
 .src.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#12A150;margin-right:5px;vertical-align:1px}
@@ -649,6 +650,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   var TABS = [['people', 'My people'], ['groups', 'My groups'], ['new', 'Not yet met'], ['all', 'All']], TAB_KEY = 'ao-poss-tab';
   S.tab = 'all'; try { var t0 = localStorage.getItem(TAB_KEY); if (TABS.some(function (t) { return t[0] === t0; })) S.tab = t0; } catch (e) {}
+  var STAGE_W = { met: 'Met', contacted: 'Contacted', connected: 'Connected' };
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
   function tabsReady() { var w = function (k) { return S.st[k] === 'wait' || S.st[k] === undefined; }; return !w('mm:mine') && (S.grpHide || !w('mm:groups')) && !(S.mm && S.mm.findMe === 'on' && w('mm:anon')); }
@@ -671,7 +673,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var rs = (k.reasons || []).filter(keep);
       if (!rs.length) return;
       var name = String(k.name || '').trim() || 'Someone';
-      var g6 = sort6(rs), via = (k.via || []).filter(Boolean), viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (k.person && mineP[k.person]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + srcChip(ksrc) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
+      var g6 = sort6(rs), via = (k.via || []).filter(Boolean), viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (k.person && mineP[k.person]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + srcChip(ksrc) + (ksrc === 'people' && STAGE_W[k.stage] ? '<span class="mp-stage">' + STAGE_W[k.stage] + '</span>' : '') + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
       rows.push({ src: ksrc, gr: (k.person && viaOf[k.person]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
     });
     var AN = S.mma && S.mma.anon ? S.mma.anon : [];
