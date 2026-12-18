@@ -573,7 +573,7 @@ function cwSheetPaint() {
   var d = _sheetKnown[id];
   var host = !!(d && d.owner) || !!(_evRoleKnown && _evRoleKnown.id === eid && _evRoleKnown.hosts);
   var made = !!(d && (d.set || (d.needs && d.needs.length)));
-  var label = !d || d.off || _currentEv.cancelled ? '' : ((host ? made : d.needs && d.needs.length) ? 'Sign-up sheet' : '');
+  var label = !d || d.off || _currentEv.cancelled ? '' : ((host ? made : d.needs && d.needs.length) ? 'How can I help?' : '');
   b.href = '/myevents/signup/?id=' + encodeURIComponent(id);
   b.title = label;
   b.setAttribute('aria-label', label);
@@ -1002,7 +1002,7 @@ function cwExtraItems(ic) {
   var doc = ic('<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>');
   var d = _sheetKnown[cwSheetId()], html = '';
   var item = function (k, icon, words) { return '<button type="button" role="menuitem" data-k="' + k + '">' + icon + words + '</button>'; };
-  if (d) html += (!d.off && (d.set || (d.needs && d.needs.length))) ? item('sheetoff', list, 'Turn off How can I help?') : item('sheeton', list, 'Add sign up sheet');
+  if (d) html += (!d.off && (d.set || (d.needs && d.needs.length))) ? item('sheetoff', list, 'Turn off How can I help?') : item('sheeton', list, 'Add How can I help?');
   html += _currentEv.sharedNotesEnabled ? item('docoff', doc, 'Turn off shared doc') : item('docask', doc, 'Add shared doc');
   return html;
 }
