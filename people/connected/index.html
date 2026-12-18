@@ -1059,7 +1059,7 @@
       if (fa) { var fl = document.createElement('div'); fl.textContent = fa; fatx.appendChild(fl); }
       if (how) { var hl = document.createElement('div'); hl.textContent = how; fatx.appendChild(hl); }
       fab.appendChild(fatx);
-      if (!c.archived) { var fae = document.createElement('div'); fae.className = 'fa-acts'; var fvb = document.createElement('button'); fvb.type = 'button'; fvb.className = 'btn ghost'; fvb.textContent = 'View'; fvb.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openView(c); }; fae.appendChild(fvb); var feb = document.createElement('button'); feb.type = 'button'; feb.className = 'btn ghost'; feb.textContent = 'Edit'; feb.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openForm(c); }; fae.appendChild(feb); fab.appendChild(fae); }
+      if (!c.archived) { var fae = document.createElement('div'); fae.className = 'fa-acts'; var fvb = document.createElement('button'); fvb.type = 'button'; fvb.className = 'btn ghost'; fvb.textContent = 'View'; fvb.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); openView(c); }; fae.appendChild(fvb); fab.appendChild(fae); }
       fat.onclick = function (ev) { ev.preventDefault(); ev.stopPropagation(); fab.hidden = !fab.hidden; fat.setAttribute('aria-expanded', fab.hidden ? 'false' : 'true'); };
       var fatl = document.createElement('div'); fatl.className = 'line fa-line'; fatl.appendChild(fat); FA_NODES = [fatl, fab];
       }
