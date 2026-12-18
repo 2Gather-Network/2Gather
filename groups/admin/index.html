@@ -151,7 +151,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/saved-copy.js?v=1"></script>
 <script src="/nav/loadlog.js?v=2"></script>
   <script src="/group/address.js?v=3"></script>
-  <script src="/group/share-invite.js?v=21"></script>
+  <script src="/group/share-invite.js?v=22"></script>
   <script src="/group/offer-count.js?v=1"></script>
   <script src="/nav/category-tree.js?v=8"></script>
   <script src="/groups/place-picker.js?v=3"></script>
@@ -3108,13 +3108,14 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           row.style.cssText = 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-top:1px solid #EEF1F5;';
           var who = document.createElement('div'); who.style.cssText = 'flex:1 1 220px;min-width:0;';
           var nm = document.createElement('div'); nm.style.cssText = 'font-weight:700;color:#1A2E42;overflow-wrap:anywhere;';
-          nm.textContent = r.toFirst || r.email || 'Someone you invited';
+          nm.textContent = (r.status === 'joined' && r.joinedName) || r.toFirst || r.email || 'Someone you invited';
           who.appendChild(nm);
           var meta = [];
           if (r.email && r.toFirst) meta.push(r.email);
           var when = String(r.status === 'joined' ? r.joinedAt : r.sentAt).slice(0, 10);
-          meta.push((r.status === 'joined' ? 'Joined ' : 'Invited on ') + when.replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$2/$3/$1'));
-          if (r.by) meta.push('by ' + r.by);
+          var whenUS = when.replace(/^(\d{4})-(\d\d)-(\d\d)$/, '$2/$3/$1');
+          if (r.status === 'joined') meta.push('accepted invite by ' + (r.by || 'you') + ' on ' + whenUS);
+          else { meta.push('Invited on ' + whenUS); if (r.by) meta.push('by ' + r.by); }
           var sub = document.createElement('div'); sub.style.cssText = 'font-size:13px;color:#2F3D4F;overflow-wrap:anywhere;'; sub.textContent = meta.join(' · ');
           who.appendChild(sub);
           var pill = document.createElement('span');
@@ -3146,6 +3147,24 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           });
           row.appendChild(who); row.appendChild(pill);
           if (r.status !== 'joined' && !r.known) row.appendChild(cp);
+          if (r.status !== 'joined' && r.known && r.mine) {
+            var nu = document.createElement('button'); nu.type = 'button';
+            nu.style.cssText = 'font:inherit;font-size:13px;background:none;border:0;color:#1F699E;text-decoration:none;cursor:pointer;padding:0;';
+            var due = new Date(r.sentAt).getTime() + 86400000;
+            if (r.nudged) { nu.textContent = 'Nudge sent'; nu.disabled = true; nu.style.color = '#2F3D4F'; nu.style.cursor = 'default'; }
+            else {
+              nu.textContent = 'Send a nudge';
+              nu.addEventListener('click', function(){
+                if (isNaN(due) || due > Date.now()) { nu.textContent = 'One nudge, 24 hours after the invitation'; return; }
+                nu.disabled = true; nu.textContent = 'Sending…';
+                fetch(GS_URL + '?action=nudgeGroupInvite&groupId=' + encodeURIComponent(groupId) + '&invitedById=' + encodeURIComponent(meId) + '&inviteId=' + encodeURIComponent(r.inviteId))
+                  .then(function(x){ return x.json(); })
+                  .then(function(res){ if (res && res.status === 'ok') { nu.textContent = 'Nudge sent'; r.nudged = true; if (window.cwSaved) cwSaved.put(_scN, d); } else { nu.disabled = false; nu.textContent = (res && res.message) || 'Try again'; } })
+                  .catch(function(){ nu.disabled = false; nu.textContent = 'Try again'; });
+              });
+            }
+            row.appendChild(nu);
+          }
           row.appendChild(rm);
           list.appendChild(row);
         });

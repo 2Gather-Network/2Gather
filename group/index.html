@@ -287,7 +287,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/share-panel.js?v=8"></script>
   <script src="/nav/online-status.js?v=2"></script>
   <script src="/nav/join-questions.js?v=2"></script>
-  <script src="/group/share-invite.js?v=21"></script>
+  <script src="/group/share-invite.js?v=22"></script>
 <script src="/nav/identity.js?v=85"></script>
   <script src="/nav/saved-copy.js?v=1"></script>
   <script src="/group/address.js?v=4"></script>
@@ -1835,7 +1835,7 @@ function pick(el, key){
       var _th0 = document.getElementById('gp-tile-intro-head'); if (_th0) _th0.textContent = 'Something in common';
       var _tl0 = document.getElementById('gp-tile-intro-list'); if (_tl0) { _tl0.style.display = 'none'; _tl0.textContent = ''; }
       var _tm0 = document.getElementById('gp-tile-intro-more'); if (_tm0) _tm0.style.display = 'none';
-      if (tileSub) tileSub.textContent = 'Add to your profile to find people in common';
+      if (tileSub) { tileSub.textContent = ''; var _tl = document.createElement('a'); _tl.href = 'https://2appear.network/people/met/'; _tl.textContent = 'Add to your profile to find people in common'; _tl.style.cssText = 'color:#1F699E;text-decoration:none;'; _tl.addEventListener('click', function(ev){ ev.stopPropagation(); }); tileSub.appendChild(_tl); }
       return;
     }
     title.style.display = '';

@@ -311,6 +311,50 @@
     }
     wrap.appendChild(cap); wrap.appendChild(secNet); wrap.appendChild(secNew);
     pick('net');
+    var sentBox = el('div', 'margin-top:18px;padding-top:14px;border-top:1.5px solid #DDE4EE;display:none;');
+    sentBox.appendChild(el('div', 'font-weight:800;font-size:15px;color:#1A2E42;margin-bottom:6px;', 'Invitations sent'));
+    var sentList = el('div', '');
+    sentBox.appendChild(sentList); wrap.appendChild(sentBox);
+    (function(){
+      var pt = '';
+      try {
+        var raw = localStorage.getItem('cw-edit-' + norm(o.meId));
+        if (raw) { var t = JSON.parse(raw); if (t && t.t) pt = t.t; }
+        if (!pt) pt = localStorage.getItem('cw-token') || '';
+      } catch (e) {}
+      function us(iso){ var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || '')); return m ? m[2] + '/' + m[3] + '/' + m[1] : ''; }
+      function paint(d){
+        sentList.innerHTML = '';
+        var rows = ((d && d.invites) || []).filter(function(r){ return r.mine; });
+        if (!rows.length) { sentBox.style.display = 'none'; return; }
+        sentBox.style.display = '';
+        rows.forEach(function(r){
+          var row = el('div', 'display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 0;border-top:1px solid #EEF1F5;');
+          var who = el('div', 'min-width:0;flex:1 1 200px;');
+          var joined = r.status === 'joined';
+          who.appendChild(el('div', 'font-weight:700;color:#1A2E42;overflow-wrap:anywhere;', (joined && r.joinedName) || r.toFirst || r.email || 'Someone you invited'));
+          who.appendChild(el('div', 'font-size:13px;color:#2F3D4F;', joined ? 'accepted invite by you on ' + us(r.joinedAt) : 'Invited on ' + us(r.sentAt)));
+          row.appendChild(who);
+          if (!joined && r.known) {
+            var due = new Date(r.sentAt).getTime() + 86400000;
+            var nb = el('button', PILL, r.nudged ? 'Nudge sent' : 'Send a nudge'); nb.type = 'button';
+            if (r.nudged) { nb.disabled = true; nb.style.cursor = 'default'; }
+            else nb.addEventListener('click', function(){
+              if (isNaN(due) || due > Date.now()) { nb.textContent = 'One nudge, 24 hours after the invitation'; return; }
+              nb.disabled = true; nb.textContent = 'Sending…';
+              fetch(o.GS_URL + '?action=nudgeGroupInvite&groupId=' + encodeURIComponent(o.groupId) + '&invitedById=' + encodeURIComponent(o.meId) + '&inviteId=' + encodeURIComponent(r.inviteId))
+                .then(function(x){ return x.json(); })
+                .then(function(res){ if (res && res.status === 'ok') { r.nudged = true; nb.textContent = 'Nudge sent'; nb.style.cursor = 'default'; } else { nb.disabled = false; nb.textContent = (res && res.message) || 'Try again'; } })
+                .catch(function(){ nb.disabled = false; nb.textContent = 'Try again'; });
+            });
+            row.appendChild(nb);
+          }
+          sentList.appendChild(row);
+        });
+      }
+      fetch(o.GS_URL + '?action=getInvitesSent&groupId=' + encodeURIComponent(o.groupId) + '&hostAppearId=' + encodeURIComponent(o.meId) + '&editToken=' + encodeURIComponent(pt) + '&nocache=1')
+        .then(function(r){ return r.json(); }).then(paint).catch(function(){});
+    })();
     return wrap;
   };
 })();
