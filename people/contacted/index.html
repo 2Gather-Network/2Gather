@@ -817,7 +817,7 @@
   function firstAppeared(c) {
     if (!c) { return ''; }
     var fn = firstName(c), t = evTitle(c.sourceId), d = c.addedAt ? longDate(c.addedAt) : '', on = d ? ' on ' + d : '';
-    if (c.sourceKind === 'connect' && c.agreed === false) { return fn + ' appeared when I asked to connect' + on; }
+    if (c.sourceKind === 'connect' && (c.agreed === false || (c.person && (TABS.connected || []).length && !(TABS.connected || []).some(function (x) { return String(x.person) === String(c.person); })))) { return fn + ' appeared when I asked to connect' + on; }
     if (c.sourceKind === 'connect') { var ca = connAt(c); return fn + ' appeared when we connected' + (ca ? ' on ' + longDate(ca) : on); }
     if (isHostInvite(c)) { return fn + ' appeared here when I extended an invite to host ' + (t || 'an event') + on; }
     if (c.sourceKind === 'bookmark') { return fn + ' appeared when I bookmarked them' + (t ? ' at ' + t : '') + on; }
