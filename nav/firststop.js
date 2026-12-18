@@ -57,7 +57,7 @@
   function _pageReady(row, id) {
     var photo = !blank(row.photoURL) || !blank(row.photo);
     try { if (!photo && localStorage.getItem('cw-photo-for') === id && localStorage.getItem('cw-photo')) { photo = true; } } catch (e) {}
-    return photo && !blank(row.location) && !blank(row.languages);
+    return photo && (!blank(row.location) || !blank(row.city) || !blank(row.county) || !blank(row.postal)) && !blank(row.languages);
   }
   function _keepReady(id, ready) {
     try { localStorage.setItem(READY, JSON.stringify({ who: id, ready: ready, at: Date.now() })); } catch (e) {}
