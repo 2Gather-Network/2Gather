@@ -2455,7 +2455,9 @@ async function loadContributions(){
       r.offer.concat(r.seek).forEach(function(p){ var id=idOf(p); people[id?normId(id):'n:'+p.name]=1; });
     });
     var np=Object.keys(people).length;
-    var line=rows.length?[np+' '+(np===1?'person':'people')].concat(rows.map(function(r){ return r.n+' '+(r.n===1?r.c[2]:r.c[3]); })).join(' \u00b7 '):'';
+    var nl=allLanguages().length, parts=[np+' '+(np===1?'person':'people')].concat(rows.map(function(r){ return r.n+' '+(r.n===1?r.c[2]:r.c[3]); }));
+    if(nl) parts.push(nl+' '+(nl===1?'language':'languages'));
+    var line=rows.length?parts.join(' \u00b7 '):'';
     return {rows:rows,line:line};
   }
   function bodyHTML(g){
