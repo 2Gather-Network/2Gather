@@ -14,6 +14,41 @@
   var REASONS = ['earn money', 'feel better', 'express myself', 'find purpose', 'build confidence', 'home life', 'essentials'];
   var IC = { need: '<path d="M4 12v8h16v-8"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/>', offer: '<path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/>' };
   var PIN = '<svg class="cw-pin" width="18" height="18" viewBox="0 0 24 24" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-4px"><path d="M17.657 16.657l-4.243 4.243a2 2 0 0 1-2.827 0l-4.244-4.243a8 8 0 1 1 11.314 0z" fill="#1F699E"/><circle cx="12" cy="11" r="2.6" fill="#fff" stroke="none"/></svg>';
+  var WGS = 'https://cw-api-gate.jessieupp.workers.dev';
+  var WORDS = { rows: null, busy: false, subs: [] };
+  function wordsParse(d) {
+    var r0 = (d && d.result) || d || {}, cols = r0.wordCols || [], ix = function (n) { return cols.indexOf(n); }, list = function (x) { return String(x || '').split(/[|,]/).map(function (y) { return y.trim(); }).filter(Boolean); };
+    var iI = ix('wordId'), iW = ix('word'), iP = ix('kindOf'), iC = ix('categories'), iA = ix('askedIn'), iO = ix('otherNames'), iS = ix('sensitive'), all = r0.words || [], byId = {}, out = [];
+    if (iW < 0) return null;
+    all.forEach(function (w) { byId[String(w[iI])] = w; });
+    all.forEach(function (w) {
+      var sens = String(w[iS] || '').toUpperCase() === 'TRUE', par = byId[String(w[iP] || '')] || null, ask = list(w[iA]).concat(par ? list(par[iA]) : []), cats = list(w[iC]).concat(par ? list(par[iC]) : []);
+      if (sens || !String(w[iW] || '').trim()) return;
+      out.push({ w: String(w[iW]).trim(), o: list(w[iO]), ask: ask.map(function (a) { return a.toLowerCase(); }), cats: cats });
+    });
+    return out;
+  }
+  function wordsLoad() {
+    if (WORDS.rows === null) { try { var c = JSON.parse(localStorage.getItem('cw-addwords-v1') || 'null'); if (c && c.length) WORDS.rows = c; } catch (e) {} }
+    if (WORDS.busy) return; WORDS.busy = true;
+    fetch(WGS + '?action=getCategories&words=1', { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) {
+      var rows = wordsParse(d); WORDS.busy = false;
+      if (rows && rows.length) { WORDS.rows = rows; try { localStorage.setItem('cw-addwords-v1', JSON.stringify(rows)); } catch (e) {} }
+      WORDS.subs.slice().forEach(function (f) { try { f(); } catch (e) {} });
+    }).catch(function () { WORDS.busy = false; WORDS.subs.slice().forEach(function (f) { try { f(); } catch (e) {} }); });
+  }
+  function wordsFind(v) {
+    var q = String(v || '').toLowerCase().trim(); if (q.length < 2 || !WORDS.rows) return [];
+    var first = [], later = [];
+    WORDS.rows.forEach(function (r) {
+      var names = [r.w].concat(r.o), hit = 0;
+      names.forEach(function (n) { var nl = n.toLowerCase(); if (nl.indexOf(q) === 0) hit = Math.max(hit, 3); else if (nl.split(/[^a-z0-9']+/).some(function (t) { return t.indexOf(q) === 0; })) hit = Math.max(hit, 2); });
+      if (hit >= 2) first.push([hit, r]);
+    });
+    first.sort(function (a, b) { return b[0] - a[0] || a[1].w.length - b[1].w.length; });
+    return first.map(function (x) { return x[1]; });
+  }
+  function wordsRow(w) { var L = String(w).toLowerCase().trim(), f = null; (WORDS.rows || []).some(function (r) { if (r.w.toLowerCase() === L || r.o.some(function (n) { return n.toLowerCase() === L; })) { f = r; return true; } return false; }); return f; }
   function flowOf(dk, onDone, onCancel, fo) {
     var NOREASON = !!(fo && fo.noReason);
     var SHORT = !!(fo && fo.short);
@@ -97,13 +132,14 @@
     function sentence(){return build(true);}
     function lev(a,b){var m=[],i,j;for(i=0;i<=b.length;i++)m[i]=[i];for(j=0;j<=a.length;j++)m[0][j]=j;for(i=1;i<=b.length;i++)for(j=1;j<=a.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(b[i-1]===a[j-1]?0:1));return m[b.length][a.length];}
     function stem(w){var r=w.toLowerCase();[['ers',''],['ing',''],['ists',''],['ist',''],['ians',''],['ian',''],['er',''],['es',''],['s','']].some(function(p){if(r.length>p[0].length+3&&r.slice(-p[0].length)===p[0]){r=r.slice(0,-p[0].length);return true;}return false;});return r;}
-    function findWords(v){var toks=v.toLowerCase().split(/[^a-z']+/).filter(function(t){return t.length>=2&&STOP.indexOf(t)<0;});if(!toks.length)return [];var res=[];ALLWORDS.forEach(function(w){var wl=w.toLowerCase();var parts=wl.split(/\s+/);var best=0;toks.forEach(function(t){var st=stem(t);var sc=0;if(wl.indexOf(t)>=0)sc=3;else if(st.length>=3&&wl.indexOf(st)>=0)sc=2;else if(t.length>=5&&parts.concat([wl]).some(function(p){return lev(p,t)<=(t.length>=8?2:1);}))sc=1;if(sc>best)best=sc;});if(best)res.push([best,w]);});res.sort(function(x,y){return y[0]-x[0];});return res.slice(0,3).map(function(x){return x[1];});}
-    function suggestBox(inp,list){function paint(){list.innerHTML='';var v=inp.value.trim();if(!v)return;var box=el('div',{cls:'sug'});var fw=findWords(v).filter(function(w){var kd=S.lk&&kindOf(w);return !kd||kd===S.lk;});fw.forEach(function(w){box.appendChild(btn(w,'',function(){S.typed='';pick(w);}));});if(!NOREASON)box.appendChild(btn('Use "'+v+'" as I typed it','own',function(){S.typed='';pick(v);}));else if(!fw.length)box.appendChild(el('p',{cls:'help',style:'margin:0;padding:11px 14px'},['No word on the list matches. Try another word or pick from the list below.']));list.appendChild(box);}inp.addEventListener('input',paint);inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();var v=inp.value.trim();if(NOREASON&&!inVocab(v))return;S.typed='';pick(v);}});paint();}
+    function findWords(v){var sw=wordsFind(v).slice(0,5).map(function(r){return r.w;});if(sw.length>=3)return sw;return sw.concat(findWordsOld(v).filter(function(x){return sw.indexOf(x)<0;})).slice(0,5);}
+    function findWordsOld(v){var toks=v.toLowerCase().split(/[^a-z']+/).filter(function(t){return t.length>=2&&STOP.indexOf(t)<0;});if(!toks.length)return [];var res=[];ALLWORDS.forEach(function(w){var wl=w.toLowerCase();var parts=wl.split(/\s+/);var best=0;toks.forEach(function(t){var st=stem(t);var sc=0;if(wl.indexOf(t)>=0)sc=3;else if(st.length>=3&&wl.indexOf(st)>=0)sc=2;else if(t.length>=5&&parts.concat([wl]).some(function(p){return lev(p,t)<=(t.length>=8?2:1);}))sc=1;if(sc>best)best=sc;});if(best)res.push([best,w]);});res.sort(function(x,y){return y[0]-x[0];});return res.slice(0,3).map(function(x){return x[1];});}
+    function suggestBox(inp,list){function paint(){list.innerHTML='';var v=inp.value.trim();if(!v)return;var box=el('div',{cls:'sug'});if(WORDS.busy&&v.length>=2)list.appendChild(el('p',{cls:'cwa-wait',style:'margin:6px 0 0;font-size:14px;color:#1F699E'},['Updating...']));var fw=findWords(v).filter(function(w){var kd=S.lk&&kindOf(w);return !kd||kd===S.lk;});fw.forEach(function(w){box.appendChild(btn(w,'',function(){S.typed='';pick(w);}));});if(!NOREASON)box.appendChild(btn('Use "'+v+'" as I typed it','own',function(){S.typed='';pick(v);}));else if(!fw.length)box.appendChild(el('p',{cls:'help',style:'margin:0;padding:11px 14px'},['No word on the list matches. Try another word or pick from the list below.']));list.appendChild(box);}WORDS.subs.push(function(){if(document.body.contains(inp))paint();});wordsLoad();inp.addEventListener('input',paint);inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&inp.value.trim()){e.preventDefault();var v=inp.value.trim();if(NOREASON&&!inVocab(v))return;S.typed='';pick(v);}});paint();}
     function waysFor(){return isThing()?Object.keys(TW[S.kind]):WAYS;}
     function wayNext(){return isThing()?go('vis'):go('review');}
     function el(t,a,c){var e=document.createElement(t);if(a)for(var k in a){if(k==='on')for(var ev in a.on)e.addEventListener(ev,a.on[ev]);else if(k==='cls')e.className=a[k];else e.setAttribute(k,a[k]);}(c||[]).forEach(function(x){e.appendChild(typeof x==='string'?document.createTextNode(x):x);});return e;}
     function btn(txt,cls,fn){return el('button',{type:'button',cls:cls,on:{click:fn}},[txt]);}
-    function inVocab(w){var L=String(w).toLowerCase().trim();return ALLWORDS.some(function(x){return x.toLowerCase()===L;});}
+    function inVocab(w){var L=String(w).toLowerCase().trim();return !!wordsRow(w)||ALLWORDS.some(function(x){return x.toLowerCase()===L;});}
     function finish(){var wl=(S.saved||[]).filter(function(x){return !x.free;}).map(function(x){return String(x.word||'');}).filter(function(w){return w&&['Beginner','Experienced','Guide'].indexOf(w)<0;});onDone({words:wl,freeWords:(S.saved||[]).filter(function(x){return x.free;}).map(function(x){return String(x.word||'');}).filter(Boolean),free:!!(S.wordFree||Object.keys(S.own).some(function(k){return (S.own[k]||[]).length;})||(S.xtext||'').trim()||Object.keys(S.xo).some(function(k){return (S.xo[k]||[]).length;})||Object.keys(S.xpend).some(function(k){return String(S.xpend[k]||'').trim();})),dir:S.kind==='offer'?'Offering it':'Seeking it',work:!!S.lop,kind:S.path.length?'':(S.lk||''),sub:!S.path.length&&S.lk==='Experience'?(S.lop&&S.ljs.length?S.ljs.join('|'):(S.lj||'')):'',sentence:sentence(),level:isSvc()?(S.level||''):'',ways:(isSvc()||isThing())?S.ways.slice():null,anyWay:!!S.anyWay,cue:String(S.word||''),receive:!!S.xt['Receive resources'],money:!!S.xt['Receive resources>Earn money'],value:!!S.xt['Receive resources>Exchange value']});}
     function clearPick(){S.anyWay=false;S.wordFree=false;S.level=null;S.way=null;S.ways=[];S.exchange=null;S.skipEx=false;S.xt={};S.xo={};S.xpend={};S.xother=null;S.xtext='';S.xOwnOpen=false;S.word=null;S.saved=[];S.lastN=0;}
     function go(s){if(SHORT&&s==='review')s='vis';if(s==='review'&&isSvc()){if(!S.level)s='level';else if(!S.way)s='way';}else if(s==='review'&&isThingOffer()){s=S.way?'vis':'way';}else if(s==='review'){if(S.skipEx||NOREASON)s='vis';else if(!S.exchange)s='exchange';}
@@ -120,7 +156,7 @@
      else if(E.s==='level'){undoWord();S.level=null;S.way=null;}
      else if(E.s==='way'){S.way=null;S.ways=[];}
      prev.chosen=null;S.other=false;S.screen=prev.s;render();}
-    function kindOf(w){var L=w.toLowerCase(),found=null;Object.keys(XKIND).forEach(function(x){if(x.toLowerCase()===L)found=XKIND[x];});if(found)return found;Object.keys(TREE).forEach(function(c){var sp=TREE[c].k;Object.keys(sp).forEach(function(g){var ar=sp[g];Object.keys(ar).forEach(function(a){var n=ar[a];if(n&&!Array.isArray(n)&&('Things' in n)){[['People/skills','Skill or service'],['Things','Thing'],['Space','Place']].forEach(function(p){if((n[p[0]]||[]).some(function(x){return x.toLowerCase()===L&&['beginner','experienced','guide'].indexOf(L)<0;}))found=p[1];});}});});});return found;}
+    function kindOf(w){var L=w.toLowerCase(),found=null;var sr=wordsRow(w);if(sr&&sr.ask.indexOf('skill')>-1)return 'Skill or service';Object.keys(XKIND).forEach(function(x){if(x.toLowerCase()===L)found=XKIND[x];});if(found)return found;Object.keys(TREE).forEach(function(c){var sp=TREE[c].k;Object.keys(sp).forEach(function(g){var ar=sp[g];Object.keys(ar).forEach(function(a){var n=ar[a];if(n&&!Array.isArray(n)&&('Things' in n)){[['People/skills','Skill or service'],['Things','Thing'],['Space','Place']].forEach(function(p){if((n[p[0]]||[]).some(function(x){return x.toLowerCase()===L&&['beginner','experienced','guide'].indexOf(L)<0;}))found=p[1];});}});});});return found;}
     function pick(word){if(S.otherKey){var k=S.otherKey;S.own[k]=(S.own[k]||[]).concat(word.charAt(0).toUpperCase()+word.slice(1));S.otherKey=null;render();return;}
      if(S.screen==='start'&&!S.lk){var kd=kindOf(word);if(kd)S.lk=kd;else{S.pendingWord=word;S.askCat=true;render();return;}}
      S.word=word;S.wordFree=!inVocab(word);S.lastN=1;S.saved.push({word:word,kind:S.kind,free:S.wordFree});go('review');}
@@ -196,6 +232,7 @@
     css();
     o = o || {};
     var gs = o.gs || 'https://cw-api-gate.jessieupp.workers.dev';
+    WGS = gs;
     var dk = o.dir === 'offer' ? 'offer' : 'seek';
     var someone = !!o.someone;
     var P = { screen: someone ? 'who' : 'flow', step: 0, note: '', busy: false, cats: null, savedDraft: false, flow: null, who: null, people: null, whoQ: '' };
