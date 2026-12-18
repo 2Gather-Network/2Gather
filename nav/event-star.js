@@ -47,7 +47,9 @@
       .catch(function(){
         if (want) delete starred[ev]; else starred[ev] = true;
         paintAll();
+        try { document.dispatchEvent(new CustomEvent('cw-star-change')); } catch (e) {}
       });
+    try { document.dispatchEvent(new CustomEvent('cw-star-change')); } catch (e) {}
   }
   if (on) {
     var css = document.createElement('style');
@@ -60,6 +62,7 @@
     e.preventDefault(); e.stopPropagation();
     toggle(b);
   }, true);
+  window.cwEventStarSet = function(){ if (!on || !me()) return null; setTimeout(load, 0); return starred; };
   window.cwEventStar = function(eventId){
     if (!on || !eventId || !me()) return '';
     setTimeout(load, 0);
