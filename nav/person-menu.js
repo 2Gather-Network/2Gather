@@ -76,7 +76,7 @@
   function render(){
     var b = box, code = cur.code, prof = cur.prof, v = viewing();
     var act = function (x) { return 'https://2appear.network/people/' + code + '/' + x; };
-    var me = code && !v ? myId() : '', known = !!(me && tok() && conn && connFor === me), isMine = known && mine && mine[code];
+    var me = code && !v ? myId() : '', kn = cur.known, known = !!kn || !!(me && tok() && conn && connFor === me), isMine = kn ? !!kn.mine : (known && mine && mine[code]), isConn = kn ? !!kn.connected : !!(conn && conn[code]);
     var L = [], R = [];
     if (isMine) L.push(item('note', 'Add a note', act('note')));
     if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
@@ -87,7 +87,7 @@
     if (code && !v) {
       R.push(item('cal', 'Invite to event', act('invite/event')));
       R.push(item('fire', 'Invite to group', act('invite/group')));
-      if (!me || !tok() || (known && !conn[code])) R.push(connectItem(code));
+      if (!me || !tok() || (known && !isConn)) R.push(connectItem(code));
       R.push(item('share', 'Make an intro', act('introduce')));
       if (thankFn && (!thankOk || thankOk(code))) R.push(item('plant', 'Send appreciation', '', function(){ thankFn(code, cur.name); }));
       else R.push(item('plant', 'Show appreciation', act('appreciate')));
@@ -122,7 +122,7 @@
     if (!b.hidden && anchorEl === el) { close(); return; }
     b.innerHTML = '';
     var n = document.createElement('div'); n.className = 'cwpm-n'; n.textContent = String(o.name || '').trim() || 'Someone'; b.appendChild(n);
-    cur = { code: code, name: String(o.name || ''), prof: prof };
+    cur = { code: code, name: String(o.name || ''), prof: prof, known: o.known || null };
     render();
     if (!box.querySelector('.cwpm-i')) { if (prof) { window.location.href = prof; } return; }
     anchorEl = el; try { el.setAttribute('aria-expanded', 'true'); } catch (e) {}

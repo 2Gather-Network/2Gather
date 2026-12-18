@@ -1245,9 +1245,9 @@
     var close = function () { menu.hidden = true; dots.setAttribute('aria-expanded', 'false'); };
     var cc = o.cc || null, code = String(o.code || '');
     dots.onclick = function () {
-      if (code && !o.bm && !bmViewing() && !dots.closest('#pane.stale,#bm-list.was,#cview.was') && window.cwPersonMenu && cwPersonMenu.open) {
+      if (code && !o.bm && !bmViewing() && window.cwPersonMenu && cwPersonMenu.open) {
         dots.setAttribute('data-pm-own', '1');
-        cwPersonMenu.open(dots, { code: code, name: String(o.name || (cc && cc.name) || ''), profile: o.prof || ('/hi/?v=' + encodeURIComponent(code)) });
+        cwPersonMenu.open(dots, { code: code, name: String(o.name || (cc && cc.name) || ''), profile: o.prof || ('/hi/?v=' + encodeURIComponent(code)), known: { mine: !!cc, connected: !!CONNECTED[code] } });
         return;
       }
       popMenu(dots, pm);
@@ -3370,7 +3370,7 @@
 </script>
 
 <script src="/nav/waiting-words.js?v=16"></script>
-<script src="/nav/person-menu.js?v=10"></script>
+<script src="/nav/person-menu.js?v=11"></script>
 <script src="/nav/topbar.js?v=8.47" defer></script>
 </body>
 </html>
