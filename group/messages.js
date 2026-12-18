@@ -1067,17 +1067,16 @@
           wt.appendChild(el('b', '', 'Welcome from ' + (d.welcome.by || 'the host') + ': '));
           wt.appendChild(document.createTextNode(d.welcome.note));
           wb.appendChild(wt);
-          var gotRow = el('div', 'text-align:right;margin-top:4px;');
-          var got = el('a', 'display:inline-block;font-size:12.5px;font-weight:700;color:#1F699E;cursor:pointer;', 'View');
-          got.setAttribute('role', 'link'); got.tabIndex = 0;
-          got.onclick = function () {
-            if (window.gpShow) window.gpShow('chat');
-            api('/chat/welcome/seen', { body: { groupId: gid, id: chat.ctx.meId, token: token() } }).then(function (r) {
-              if (r && r.status === 'ok') { wb.remove(); if (!body.children.length) body.appendChild(el('div', 'font-size:13.5px;color:#2F3D4F;', 'No messages yet.')); }
-            }).catch(function () {});
-          };
-          gotRow.appendChild(got);
-          wb.appendChild(gotRow);
+          var cl = document.getElementById('gp-chat-link');
+          if (cl && !cl._wSeen) {
+            cl._wSeen = true;
+            cl.addEventListener('click', function () {
+              api('/chat/welcome/seen', { body: { groupId: gid, id: chat.ctx.meId, token: token() } }).then(function (r) {
+                if (r && r.status === 'ok') { var cur = document.querySelector('#gp-rs-chat-body .gp-eb-welcome'); if (cur) cur.remove(); var bd = document.getElementById('gp-rs-chat-body'); if (bd && !bd.children.length) bd.appendChild(el('div', 'font-size:13.5px;color:#2F3D4F;', 'No messages yet.')); }
+              }).catch(function () {});
+            });
+          }
+          wb.className = 'gp-eb-welcome';
           body.appendChild(wb);
         }
         if (d.pin) line({ name: d.pin.from, body: d.pin.body }, true);
