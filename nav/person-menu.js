@@ -83,7 +83,7 @@
     if (code && !v) L.push(item('msg', 'Start chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
     if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
     if (code && !v && me && tok() && !known && tried !== me) { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; L.push(w); wanted = code; loadConnections(me); }
-    if (prof) L.push(item('user', 'View profile', prof));
+    if (prof) R.push(item('user', 'View profile', prof));
     if (code && !v) {
       R.push(item('cal', 'Invite to event', act('invite/event')));
       R.push(item('fire', 'Invite to group', act('invite/group')));
