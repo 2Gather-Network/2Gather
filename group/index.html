@@ -949,7 +949,7 @@ function pick(el, key){
     var link = function(words, go){
       var a = document.createElement('a');
       a.setAttribute('role', 'link'); a.tabIndex = 0; a.textContent = words;
-      a.style.cssText = 'display:block;color:#1F699E;font-weight:700;cursor:pointer;padding:5px 0;';
+      a.style.cssText = 'display:block;color:#1F699E;font-weight:400;font-size:14px;cursor:pointer;padding:5px 0;';
       a.onclick = function(){ go(); return false; };
       a.onkeydown = function(e){ if (e.key === 'Enter') go(); };
       sub.appendChild(a);
@@ -1835,7 +1835,7 @@ function pick(el, key){
       var _th0 = document.getElementById('gp-tile-intro-head'); if (_th0) _th0.textContent = 'Something in common';
       var _tl0 = document.getElementById('gp-tile-intro-list'); if (_tl0) { _tl0.style.display = 'none'; _tl0.textContent = ''; }
       var _tm0 = document.getElementById('gp-tile-intro-more'); if (_tm0) _tm0.style.display = 'none';
-      if (tileSub) { tileSub.textContent = ''; var _tl = document.createElement('a'); _tl.href = 'https://2appear.network/people/met/'; _tl.textContent = 'Add to your profile to find people in common'; _tl.style.cssText = 'color:#1F699E;text-decoration:none;'; _tl.addEventListener('click', function(ev){ ev.stopPropagation(); }); tileSub.appendChild(_tl); }
+      if (tileSub) { tileSub.textContent = ''; var _tl = document.createElement('a'); _tl.href = 'https://2appear.network/people/met/'; _tl.textContent = 'Add to your profile'; _tl.style.cssText = 'color:#1F699E;text-decoration:none;'; _tl.addEventListener('click', function(ev){ ev.stopPropagation(); }); tileSub.appendChild(_tl); tileSub.appendChild(document.createTextNode(' to find people in common')); }
       return;
     }
     title.style.display = '';
@@ -3105,6 +3105,26 @@ var myPill = document.getElementById('gp-myprofile-pill');
         var _slugL = String((d.group && d.group.slug) || window.CW_GROUP_SLUG || '').split(',')[0].trim();
         _manageLink.setAttribute('data-nav', _slugL ? 'https://2appear.network/group/' + encodeURIComponent(_slugL) + '/manage'
           : 'https://2appear.network/groups/admin?id=' + encodeURIComponent(groupId) + '&name=' + encodeURIComponent(groupName || ''));
+        if (_viewerIsHost && !_manageLink._menu) (function(){
+          var base = _manageLink.getAttribute('data-nav'), sep = base.indexOf('?') > -1 ? '&' : '';
+          _manageLink.removeAttribute('data-nav'); _manageLink._menu = true;
+          _manageLink.setAttribute('aria-haspopup', 'true'); _manageLink.setAttribute('aria-expanded', 'false');
+          _manageWrap.style.position = 'relative';
+          var menu = document.createElement('div'); menu.setAttribute('role', 'menu'); menu.style.cssText = 'display:none;position:absolute;right:0;top:100%;margin-top:6px;z-index:20;min-width:230px;text-align:left;background:#fff;border:1.5px solid #C9DFF3;border-radius:12px;padding:6px 0;box-shadow:0 6px 18px rgba(26,46,66,.12);';
+          [['Members','members'],['Requests','requests'],['Invite people','invite'],['Group info','info'],['Associated groups','assoc'],['Permanent changes','danger'],['My settings in this group','permissions']].forEach(function(it){
+            var a = document.createElement('a'); a.setAttribute('role', 'menuitem'); a.tabIndex = 0; a.textContent = it[0];
+            a.setAttribute('data-nav', base + '#' + it[1]); a.setAttribute('onclick', 'return _safeNavGo(this)');
+            a.style.cssText = 'display:block;padding:9px 16px;font-size:14.5px;font-weight:600;color:#1F699E;cursor:pointer;text-decoration:none;';
+            a.onkeydown = function(e){ if (e.key === 'Enter') a.click(); };
+            menu.appendChild(a);
+          });
+          _manageWrap.insertBefore(menu, _manageLink.nextSibling);
+          var shut = function(){ menu.style.display = 'none'; _manageLink.setAttribute('aria-expanded', 'false'); };
+          _manageLink.onclick = function(e){ var open = menu.style.display === 'none'; menu.style.display = open ? 'block' : 'none'; _manageLink.setAttribute('aria-expanded', open ? 'true' : 'false'); return false; };
+          _manageLink.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _manageLink.onclick(); } };
+          document.addEventListener('click', function(e){ if (!_manageWrap.contains(e.target)) shut(); });
+          document.addEventListener('keydown', function(e){ if (e.key === 'Escape') shut(); });
+        })();
         _manageWrap.style.display = 'block';
         try { window.gpLastBox(); } catch (e) {}
         var _gmb = document.getElementById('gp-tile-gmsg-btn'); if (_gmb) _gmb.setAttribute('data-nav', 'https://2appear.network/messages/?group=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)));
