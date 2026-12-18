@@ -80,7 +80,7 @@
     var L = [], R = [];
     if (isMine) L.push(item('note', 'Add a note', act('note')));
     if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
-    if (code && !v) L.push(item('msg', 'Start chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
+    if (code && !v) L.push(item('msg', 'Chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
     if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
     if (code && !v && me && tok() && !known && tried !== me) { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; L.push(w); wanted = code; loadConnections(me); }
     if (prof) R.push(item('user', 'View profile', prof));

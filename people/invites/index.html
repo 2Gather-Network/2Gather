@@ -1347,7 +1347,7 @@
       ncancel.onclick = function () { box2.hidden = true; };
       nsave.onclick = function () { saveNoteInline(cc, ta.value, nsave, nmsg); };
     }
-    if (code) { pm.appendChild(menuItem('msg', 'Start chat', o.msgHref || ('/messages/?to=' + encodeURIComponent('c:' + code)))); }
+    if (code) { pm.appendChild(menuItem('msg', 'Chat', o.msgHref || ('/messages/?to=' + encodeURIComponent('c:' + code)))); }
     var sc = menuItem('card', 'See contact info', ''); sc.setAttribute('data-view', '1'); sc.onclick = function () { close(); openView(sy); }; pm.appendChild(sc);
     var ec = menuItem('pen', 'Edit contact info', ''); ec.onclick = function () { close(); openForm(sy); }; pm.appendChild(ec);
     if (code) {
@@ -3372,7 +3372,7 @@
 </script>
 
 <script src="/nav/waiting-words.js?v=16"></script>
-<script src="/nav/person-menu.js?v=11"></script>
+<script src="/nav/person-menu.js?v=12"></script>
 <script src="/nav/topbar.js?v=8.47" defer></script>
 </body>
 </html>
