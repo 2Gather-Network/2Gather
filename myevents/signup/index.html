@@ -274,6 +274,7 @@ body.calpage .cal table{min-width:900px}
     if (!d || !d.needs) return;
     var sk = function (k) { var m = /^([A-Z][a-z]{2} [A-Z][a-z]{2}) (\d{1,2}) \d{4} /.exec(k); return m ? m[1] + ' ' + m[2] : k; };
     d.needs.forEach(function (n) {
+      if (n.rk) return;
       n.dupMe = {}; n.rk = {};
       ['taken', 'mine', 'people'].forEach(function (f) { Object.keys(n[f] || {}).forEach(function (k) { if (sk(k) !== k) n.rk[sk(k)] = k; }); });
       Object.keys(n.people || {}).forEach(function (k) { n.dupMe[sk(k)] = (n.dupMe[sk(k)] || 0) + (n.people[k] || []).filter(function (x) { return x.me; }).length; });
