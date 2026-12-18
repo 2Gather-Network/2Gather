@@ -3278,11 +3278,16 @@
     });
     ALL.sort(function (a, b) { return String(b.addedAt).localeCompare(String(a.addedAt)); });
   }
-  function loadMessaged() {
+  var MSG_EARLY = null;
+  function msgFetch() {
     return msgSession().then(function (sk) {
       return fetch(MSG_API + '/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-msg-session': sk }, body: '{}' })
         .then(function (r) { return r.json(); });
-    }).then(function (d) { addMessaged(d && d.contacts); }).catch(function () {});
+    });
+  }
+  function loadMessaged() {
+    var p = MSG_EARLY || msgFetch(); MSG_EARLY = null;
+    return p.then(function (d) { addMessaged(d && d.contacts); }).catch(function () {});
   }
 
   var AIP = Promise.resolve();
@@ -3341,6 +3346,7 @@
   (function start() {
     try { var q0 = new URLSearchParams(location.search), w0 = String(q0.get('tab') || ''); if (TAB_NAMES.some(function (t) { return t[0] === w0; })) { q0.delete('tab'); var s0 = q0.toString(); history.replaceState(null, '', location.pathname + (s0 ? '?' + s0 : '') + location.hash); } else if (/^\/network\/contacts\/?$/.test(location.pathname)) { history.replaceState(null, '', '/network/contacts' + location.search + location.hash); } } catch (e) {}
     if (!ME) { say('Sign in to see your contacts.', ['Sign in', '/signin/']); return; }
+    MSG_EARLY = msgFetch(); MSG_EARLY.catch(function () {});
     if (/^\/network\/bookmarks\/?$/.test(location.pathname)) { BM_EARLY = true; BM_STARTED = true; loadBookmarks(); } else { BM_STARTED = true; loadBookmarks(); }
     if (ctLast()) {
       say(''); CONTACTS_LOADED = true; $('pane').classList.add('stale'); $('ct-refresh').hidden = false;
