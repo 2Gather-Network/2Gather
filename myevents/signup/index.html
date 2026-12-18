@@ -88,7 +88,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
   .back::after{content:"";position:absolute;inset:-5px;}.back:hover{background:#EEF2F7;}
 </style>
 <style>.bx{border-top:1.5px solid #DDE4EE;padding:14px 0;margin:0;}.cw-card>.bx:first-child{border-top:0;padding-top:0;}.cw-card>.bx:last-child{padding-bottom:0;}.bx .showme{margin:0;}.showme{margin:10px 0 6px;display:flex;flex-direction:column;gap:8px;}.smi{display:flex;flex-direction:column;gap:1px;}.smi .lnk{align-self:flex-start;font-size:15px;font-weight:700;text-decoration:underline;}.smi span{font-size:13.5px;line-height:1.4;color:var(--soft);}.shr-a{font-size:13.5px;word-break:break-all;background:var(--grey);border-radius:12px;padding:10px 12px;margin:0 0 12px;color:var(--ink);}.shr-r{display:flex;flex-wrap:wrap;gap:6px;}.shr-p{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #1F699E;color:#1F699E;border-radius:24px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;}.shr-p svg{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}.cw-btn{max-width:100%;white-space:normal;height:auto;min-height:36px;}</style>
-<style>.slot.mine{background:var(--brand);color:#fff;border-color:var(--brand);}.slot.mine small{color:#fff;}.slot[disabled]{cursor:default;}.slot em{display:block;font-style:normal;font-size:12px;border-top:1px solid var(--line);margin-top:4px;padding-top:3px;}.addbox{flex:1 0 100%;margin:0 0 10px;}.addbox .quick,.cw-card h3~.quick,.cw-card>.cw-fchips+.quick{border:0;padding:0;margin-top:10px;}.faces{flex:1 0 100%;order:4;display:flex;gap:12px;flex-wrap:wrap;}.who{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13.5px;color:var(--soft);text-decoration:none;}a.who{color:var(--brand);font-weight:700;}.face{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;overflow:hidden;}.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}.pen{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#fff;border:1.5px solid #D4620A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;}.pen::after{content:"";position:absolute;inset:-5px;}.pen:active{background:#D4620A;}.pen:active svg{stroke:#fff;}.entry{flex:1 1 200px;display:flex;gap:8px;align-items:center;min-width:0;}.item .entry .nm{flex:0 1 auto;}.wrap>.cw-sc-upd{background:#fff;border-radius:12px;padding:2px 10px;}.editrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%;}.editrow .fld{flex:1 1 180px;width:auto;}.lnk{background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:400;color:var(--brand);cursor:pointer;text-decoration:none;}
+<style>.slot.mine{background:var(--brand);color:#fff;border-color:var(--brand);}.slot.mine small{color:#fff;}.slot[disabled]{cursor:default;}.slot em{display:block;font-style:normal;font-size:12px;border-top:1px solid var(--line);margin-top:4px;padding-top:3px;}.addbox{flex:1 0 100%;margin:0 0 10px;}.addbox .quick,.cw-card h3~.quick,.cw-card>.cw-fchips+.quick{border:0;padding:0;margin-top:10px;}.faces{flex:1 0 100%;order:4;display:flex;gap:12px;flex-wrap:wrap;}.who{display:inline-flex;align-items:center;gap:7px;min-height:44px;font-size:13.5px;color:var(--soft);text-decoration:none;}a.who{color:var(--brand);font-weight:700;}.face{position:relative;width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;overflow:hidden;}.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}.pen{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#fff;border:1.5px solid #1F699E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;position:relative;}.pen::after{content:"";position:absolute;inset:-5px;}.pen:active{background:#1F699E;}.pen:active svg{stroke:#fff;}.entry{flex:1 1 200px;display:flex;gap:8px;align-items:center;min-width:0;}.item .entry .nm{flex:0 1 auto;}.wrap>.cw-sc-upd{background:#fff;border-radius:12px;padding:2px 10px;}.editrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1 1 100%;}.editrow .fld{flex:1 1 180px;width:auto;}.lnk{background:none;border:0;padding:0;font:inherit;font-size:15px;font-weight:400;color:var(--brand);cursor:pointer;text-decoration:none;}
 .cw-fchip.other{border-color:var(--brand);color:var(--brand);font-weight:700;}
 .cw-fq.ask{margin-top:22px;}
 .share{font-size:14px;color:var(--soft);margin:0;word-break:break-all;}.share b{color:var(--ink);}
@@ -154,6 +154,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .item .rmrow{order:6;flex:1 0 100%;display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
 .item .rmrow .rmchoice{flex:1 0 100%}
 .pen.whenpen,[data-act=aboutedit].pen{border-color:#1F699E}.pen.whenpen:active,[data-act=aboutedit].pen:active{background:#1F699E}
+.item .dl{order:5;flex:1 0 100%;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 0}
+.item .dl .dd{font-size:13.5px;font-weight:700;color:#5A6878;min-width:84px}
+.item .dl .dwho{flex:1 1 auto;min-width:0}
+.item .dl .faces{margin:0}
 body.calpage .wrap{max-width:1500px}
 .calkey{display:flex;flex-wrap:wrap;gap:8px 22px;margin:12px 0 0;font-size:13.5px;color:#2F3D4F}
 .calkey span{display:inline-flex;align-items:center;gap:8px}
@@ -390,7 +394,7 @@ body.calpage .cal table{min-width:900px}
       return send('takeEventSpot', { needId: j.id, col: day }).then(function (k) { S.msg = k && k.ok ? "You're in." : 'That did not save. Try again.'; return load(true); });
     }).catch(failed);
   }
-  var PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4620A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  var PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var PENB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   function faces(list) {
     return '<div class="faces">' + list.map(function (p) {
@@ -410,13 +414,21 @@ body.calpage .cal table{min-width:900px}
   }
   function itemRow(d, n, c, things, dayName, multi) {
       var agg = things || multi, rk = n.id + '|' + (c || ''), mineCol = agg ? Object.keys(n.mine || {})[0] : '', sc = things ? (mineCol || openCol(d, n.cols) || n.cols[0]) : c, pz = things ? (!mineCol && !openCol(d, n.cols)) : d.paused.indexOf(c) > -1;
-      var openCols = multi ? n.cols.filter(function (cc) { return d.paused.indexOf(cc) < 0 && taken(n, cc) < n.spots; }) : [];
-      if (multi) { sc = mineCol || openCols[0] || n.cols[0]; pz = !mineCol && n.cols.every(function (cc) { return d.paused.indexOf(cc) > -1; }); }
-      var mine = n.mine[sc], t = things ? takenAll(n) : taken(n, sc), full = multi ? (!mineCol && !openCols.length) : t >= n.spots, pick = multi && !mine && openCols.length > 1, word = n.kind === 'Thing' ? "I'll bring this" : (n.kind === 'Place' ? "I'll offer this" : "I'll do this");
-      var label = pz ? 'Paused' : (mine ? "You're in" : (full ? 'Full' : word));
+      var openCols = multi ? n.cols.filter(function (cc) { return d.paused.indexOf(cc) < 0 && taken(n, cc) < n.spots && !n.mine[cc]; }) : [];
+      if (multi) { sc = openCols[0] || mineCol || n.cols[0]; pz = !mineCol && n.cols.every(function (cc) { return d.paused.indexOf(cc) > -1; }); }
+      var mine = multi ? false : n.mine[sc], t = things ? takenAll(n) : taken(n, sc), full = multi ? (!openCols.length) : t >= n.spots, pick = multi && openCols.length > 1, word = n.kind === 'Thing' ? "I'll bring this" : (n.kind === 'Place' ? "I'll offer this" : "I'll do this");
+      var label = pz ? 'Paused' : (mine ? "You're in" : (multi && full && mineCol ? "You're in" : (full ? 'Full' : word)));
       if (mine) S.mineAny = true;
       var own = !n.temp && (d.host || (d.mayAdd && n.added)), ren = own && !viewing && S.ren === n.id, who = (n.people && n.people[sc]) || [], names = (n.names && n.names[sc]) || [];
-      if (agg) {
+      var dlines = '';
+      if (multi) {
+        dlines = n.cols.map(function (cc) {
+          var pl = (n.people && n.people[cc]) || [], nm = (n.names && n.names[cc]) || [];
+          if (!pl.length && !nm.length) return '';
+          return '<div class="dl"><span class="dd">' + esc(short(cc)) + '</span><span class="dwho">' + (pl.length ? faces(pl) : nm.map(esc).join(', ')) + '</span>' + (n.mine[cc] && !viewing ? '<button type="button" class="cw-btn ghost sm" data-act="slot" data-n="' + esc(n.id) + '" data-c="' + esc(cc) + '">Give back</button>' : '') + '</div>';
+        }).join('');
+      }
+      if (agg && !multi) {
         var seen = {}; who = []; names = [];
         Object.keys(n.people || {}).forEach(function (k) { (n.people[k] || []).forEach(function (p) { var key = p.c || p.n; if (!seen[key]) { seen[key] = 1; who.push(p); } }); });
         Object.keys(n.names || {}).forEach(function (k) { names = names.concat(n.names[k] || []); });
@@ -430,7 +442,7 @@ body.calpage .cal table{min-width:900px}
         (own && ren ? '<span class="rmrow"><button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' +
         (!viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (rmAll ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (rmAll ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') + '</span>' : '') +
         (n.what ? '<p class="meta">' + esc(n.what) + '</p>' : '') + (n.bring ? '<p class="meta"><b>Bring:</b> ' + esc(n.bring) + '</p>' : '') + (n.by ? '<p class="meta"><b>Needed by:</b> ' + esc(n.by) + '</p>' : '') + (n.detail && n.detail !== n.by ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
-        (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : '')) + '</div>';
+        (multi ? dlines : (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : ''))) + '</div>';
   }
   function kindOf(n) { return (n.kind === 'Thing' || n.kind === 'Experience' || n.kind === 'Place') ? n.kind : 'Skill or service'; }
   function passF(d, n, c) {
@@ -440,8 +452,8 @@ body.calpage .cal table{min-width:900px}
   }
   function filterBar(d, help) {
     var cnt = function (k) { return d.needs.filter(function (n) { return kindOf(n) === k; }).length; };
-    var present = KINDS.filter(function (k) { return cnt(k[0]) > 0; });
-    if (present.length < 2 && !S.fo) return '';
+    var present = help ? KINDS : KINDS.filter(function (k) { return cnt(k[0]) > 0; });
+    if (!help && present.length < 2 && !S.fo) return '';
     return '<div class="cw-fchips" style="margin:8px 0 0">' + chip(S.fk ? '' : 'on', 'fk', '', 'All ' + d.needs.length) + present.map(function (k) { return chip(S.fk === k[0] ? 'on' : '', 'fk', k[0], k[1] + ' ' + cnt(k[0])); }).join('') + chip(S.fo ? 'on' : '', 'fo', '1', 'Open only') + '</div>';
   }
   function dayCard(d, canAdd) {
