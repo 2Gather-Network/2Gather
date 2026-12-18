@@ -275,7 +275,6 @@
   }
 
   window.gpSfPaint = function (g) {
-    if (/[?&]venture=1(&|$)/.test(location.search) && !S._vent) { S._vent = 1; S.view = 'v'; gpSfShow(); return; }
     if (S.view !== 'q') { return; }
     var W = _gpWq, wk = W.workKinds, steps = [];
     var rt = RT;
@@ -313,10 +312,6 @@
     infoAsk(d, 'What stage are you in your professional life right now? Select all that apply.', STAGES);
     pickRow(d, STAGES.map(function (x) { return x[0]; }), window._gpStage, true, plain);
     if (rt === '1') { steps[steps.length - 1].skip = true; }
-    d = step(g, function () { return true; });
-    infoAsk(d, 'Do you lead a venture?', VENT_NOTE);
-    var vm = {}, vo = ventLoad(); if (vo.lead) { vm[vo.lead] = true; }
-    pickRow(d, ['Yes', 'No'], vm, false, function () { var o2 = ventLoad(); o2.lead = keys(vm)[0] || ''; ventSave(o2); });
     d = step(g, function () { return any(_gpWqPay); });
     ask(d, 'Are you open to paid, unpaid, or exchange work right now?');
     pickRow(d, ['Paid', 'Unpaid', 'Exchange'], _gpWqPay, true, function () {
@@ -401,38 +396,6 @@
   setTimeout(function () { try { if (document.getElementById('gp-work-q') && typeof gpWqPaint === 'function') { gpWqPaint(); } } catch (e) {} }, 0);
 
 
-  var VENT_NOTE = 'A business, nonprofit, cooperative, social enterprise, project, product, or creative practice.';
-  function ventKey() { var i = ''; try { i = localStorage.getItem('cw-id') || localStorage.getItem('appear-id') || ''; } catch (e) {} return 'cw-venture-mock:' + i; }
-  function ventLoad() { try { return JSON.parse(localStorage.getItem(ventKey()) || '{}') || {}; } catch (e) { return {}; } }
-  function ventSave(o) { try { localStorage.setItem(ventKey(), JSON.stringify(o)); } catch (e) {} }
-  function ventPick(d, o, field, list) {
-    var map = o[field] = o[field] || {};
-    var row = pickRow(d, withSaved(list, map), map, true, function () { ventSave(o); });
-    var oth = E('button', chipCss(false), '+ Other'); oth.type = 'button'; oth.style.border = '1.5px solid ' + BLUE; row.appendChild(oth);
-    var line = E('div', 'display:none;gap:6px;margin:8px 0 0;'), inp = E('input', 'flex:1;min-width:0;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:6px 10px;font:inherit;font-size:13px;color:' + INK + ';');
-    inp.type = 'text'; inp.placeholder = 'Your own words'; inp.setAttribute('aria-label', 'Your own words');
-    var add = E('button', chipCss(true), 'Add'); add.type = 'button';
-    var go = function () { var v = clean(inp.value); if (!v) { inp.focus(); return; } map[v] = true; ventSave(o); gpSfShow(); };
-    add.addEventListener('click', go); inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
-    oth.addEventListener('click', function () { line.style.display = line.style.display === 'none' ? 'flex' : 'none'; if (line.style.display === 'flex') { inp.focus(); } });
-    line.appendChild(inp); line.appendChild(add); d.appendChild(line);
-  }
-  function viewVenture(v) {
-    var o = ventLoad(), d;
-    v.appendChild(E('div', 'font-size:20px;font-weight:800;color:' + INK + ';margin:0 0 14px;', 'Venture'));
-    d = E('div', ''); v.appendChild(d);
-    ask(d, 'Venture title');
-    var ti = E('input', 'width:100%;box-sizing:border-box;border:1.5px solid ' + GREY + ';background:#fff;border-radius:10px;padding:8px 12px;font:inherit;font-size:14px;color:' + INK + ';');
-    ti.type = 'text'; ti.value = o.title || ''; ti.placeholder = 'Your venture’s name'; ti.setAttribute('aria-label', 'Venture title');
-    ti.addEventListener('input', function () { o.title = ti.value; ventSave(o); }); d.appendChild(ti);
-    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
-    ask(d, 'Venture stage', true); ventPick(d, o, 'stage', ['Start-up', 'Growth', 'Mature', 'Renewal']);
-    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
-    ask(d, 'Seeking venture support', true); ventPick(d, o, 'support', ['Startup mentorship', 'Coworking opportunities', 'Local networking opportunities', 'Startup experts for hire']);
-    d = E('div', 'margin:16px 0 0;'); v.appendChild(d);
-    ask(d, 'Seeking venture expertise', true); ventPick(d, o, 'expertise', ['Lead development', 'Strategy', 'Vision / product management', 'Experience design', 'Finance', 'Project management', 'Engineering', 'Operations / systems / QA', 'Communications', 'Legal', 'IT', 'Governance / policy', 'People development', 'Analytics', 'HR']);
-  }
-
   function viewHost() {
     var ws = document.getElementById('gp-work-step'); if (!ws) { return null; }
     var v = document.getElementById('gp-sf-view');
@@ -450,7 +413,7 @@
     var h = viewHost(); if (!h) { return; }
     if (S.view === 'q') { h.ws.classList.remove('gp-sf-on'); h.v.textContent = ''; try { gpWqPaint(); } catch (e) {} try { window.scrollTo(0, 0); } catch (e) {} return; }
     h.ws.classList.add('gp-sf-on'); h.v.textContent = '';
-    ({ k: viewOpts, kt: function (x) { viewAdd(x, false); }, kr: function (x) { viewAdd(x, true); }, s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit, v: viewVenture })[S.view](h.v);
+    ({ k: viewOpts, kt: function (x) { viewAdd(x, false); }, kr: function (x) { viewAdd(x, true); }, s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit })[S.view](h.v);
     try { h.v.scrollIntoView({ block: 'start' }); } catch (e) {}
   };
 
