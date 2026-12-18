@@ -270,7 +270,28 @@ body.calpage .cal table{min-width:900px}
   function takenAll(n) { return Object.keys(n.taken || {}).reduce(function (sum, c) { return sum + (n.taken[c] || 0); }, 0); }
   function openCol(d, cols) { return cols.filter(function (c) { return d.paused.indexOf(c) < 0; })[0] || ''; }
   function chip(cls, act, v, label) { return '<button type="button" class="cw-fchip' + (cls ? ' ' + cls : '') + '"' + (act === 'day' || act === 'view' ? ' data-sc-link="1"' : '') + ' data-act="' + act + '" data-v="' + esc(v) + '">' + esc(label) + '</button>'; }
+  function fixKeys(d) {
+    if (!d || !d.needs) return;
+    var sk = function (k) { var m = /^([A-Z][a-z]{2} [A-Z][a-z]{2}) (\d{1,2}) \d{4} /.exec(k); return m ? m[1] + ' ' + m[2] : k; };
+    d.needs.forEach(function (n) {
+      n.dupMe = {};
+      Object.keys(n.people || {}).forEach(function (k) { n.dupMe[sk(k)] = (n.dupMe[sk(k)] || 0) + (n.people[k] || []).filter(function (x) { return x.me; }).length; });
+      ['taken', 'mine', 'people', 'names'].forEach(function (f) {
+        var o = n[f]; if (!o || typeof o !== 'object') return; var r = {};
+        Object.keys(o).forEach(function (k) {
+          var nk = sk(k), v = o[k];
+          if (f === 'people') { var seen = {}, out = (r[nk] || []).slice(); out.forEach(function (x) { seen[x.c || x.n] = 1; }); (v || []).forEach(function (x) { var q = x.c || x.n; if (!seen[q]) { seen[q] = 1; out.push(x); } }); r[nk] = out; }
+          else if (f === 'names') { r[nk] = Array.from(new Set((r[nk] || []).concat(v || []))); }
+          else if (f === 'taken') { r[nk] = (r[nk] || 0) + (v || 0); }
+          else { r[nk] = v; }
+        });
+        n[f] = r;
+      });
+      Object.keys(n.people || {}).forEach(function (k) { var c = (n.people[k] || []).length + ((n.names && n.names[k]) || []).length; if (c) n.taken[k] = c; });
+    });
+  }
   function draw() {
+    fixKeys(S.sheet);
     var a = $('app'), d = S.sheet, h = ''; $('rl').innerHTML = ''; $('shl').className = 'shl norail';
     if (!id) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">No event chosen</p><p class="cw-fhelp">Add ?id= and the event id to the address.</p></div>'; return; }
     if (!me) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
@@ -641,7 +662,9 @@ body.calpage .cal table{min-width:900px}
       var before = JSON.stringify({ taken: n.taken, mine: n.mine, people: n.people || null });
       var undo = function () { var b = JSON.parse(before); n.taken = b.taken; n.mine = b.mine; n.people = b.people || undefined; draw(); };
       showMine(n, c, !mine); draw(); wait(true);
-      send(mine ? 'giveEventSpot' : 'takeEventSpot', { needId: n.id, col: c }).then(function (j) {
+      var times = mine ? Math.max(1, (n.dupMe && n.dupMe[c]) || 1) : 1, chain = send(mine ? 'giveEventSpot' : 'takeEventSpot', { needId: n.id, col: c });
+      for (var ti = 1; ti < times; ti++) { chain = chain.then(function (j0) { return j0 && j0.ok ? send('giveEventSpot', { needId: n.id, col: c }) : j0; }); }
+      chain.then(function (j) {
         if (j && j.ok) S.msg = mine ? 'Your spot is open for someone else.' : "You're in.";
         else if (j && j.error === 'full') S.msg = 'That spot was just taken.';
         else if (j && j.error === 'paused') S.msg = 'That time is paused.';
