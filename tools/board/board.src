@@ -3136,7 +3136,7 @@ html .sp-box .mp-actions .mp-btn.bm-on svg{width:16px;height:16px;}
     });
     var np=Object.keys(people).length;
     var nl=allLanguages().length, parts=[np+' '+(np===1?'person':'people')].concat(rows.map(function(r){ return r.n+' '+(r.n===1?r.c[2]:r.c[3]); }));
-    if(nl) parts.push(nl+' '+(nl===1?'language':'languages'));
+    if(nl) parts.push(nl+' '+(nl===1?'language spoken':'languages spoken'));
     var line=rows.length?parts.join(' \u00b7 '):'';
     return {rows:rows,line:line};
   }
