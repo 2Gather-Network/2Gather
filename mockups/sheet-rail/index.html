@@ -274,7 +274,8 @@ body.calpage .cal table{min-width:900px}
     if (!d || !d.needs) return;
     var sk = function (k) { var m = /^([A-Z][a-z]{2} [A-Z][a-z]{2}) (\d{1,2}) \d{4} /.exec(k); return m ? m[1] + ' ' + m[2] : k; };
     d.needs.forEach(function (n) {
-      n.dupMe = {};
+      n.dupMe = {}; n.rk = {};
+      ['taken', 'mine', 'people'].forEach(function (f) { Object.keys(n[f] || {}).forEach(function (k) { if (sk(k) !== k) n.rk[sk(k)] = k; }); });
       Object.keys(n.people || {}).forEach(function (k) { n.dupMe[sk(k)] = (n.dupMe[sk(k)] || 0) + (n.people[k] || []).filter(function (x) { return x.me; }).length; });
       ['taken', 'mine', 'people', 'names'].forEach(function (f) {
         var o = n[f]; if (!o || typeof o !== 'object') return; var r = {};
@@ -662,8 +663,8 @@ body.calpage .cal table{min-width:900px}
       var before = JSON.stringify({ taken: n.taken, mine: n.mine, people: n.people || null });
       var undo = function () { var b = JSON.parse(before); n.taken = b.taken; n.mine = b.mine; n.people = b.people || undefined; draw(); };
       showMine(n, c, !mine); draw(); wait(true);
-      var times = mine ? Math.max(1, (n.dupMe && n.dupMe[c]) || 1) : 1, chain = send(mine ? 'giveEventSpot' : 'takeEventSpot', { needId: n.id, col: c });
-      for (var ti = 1; ti < times; ti++) { chain = chain.then(function (j0) { return j0 && j0.ok ? send('giveEventSpot', { needId: n.id, col: c }) : j0; }); }
+      var times = mine ? Math.max(1, (n.dupMe && n.dupMe[c]) || 1) : 1, gc = mine ? ((n.rk && n.rk[c]) || c) : c, chain = send(mine ? 'giveEventSpot' : 'takeEventSpot', { needId: n.id, col: gc });
+      for (var ti = 1; ti < times; ti++) { chain = chain.then(function (j0) { return j0 && j0.ok ? send('giveEventSpot', { needId: n.id, col: gc }) : j0; }); }
       chain.then(function (j) {
         if (j && j.ok) S.msg = mine ? 'Your spot is open for someone else.' : "You're in.";
         else if (j && j.error === 'full') S.msg = 'That spot was just taken.';
