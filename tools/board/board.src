@@ -3126,7 +3126,11 @@ html .sp-box .mp-actions .mp-btn.bm-on svg{width:16px;height:16px;}
     var first=skills.filter(function(en){ return focus[String(en.item).toLowerCase()]; }), rest=skills.filter(function(en){ return !focus[String(en.item).toLowerCase()]; });
     var inRest={}; rest.forEach(function(en){ inRest[String(en.item).toLowerCase()]=1; });
     split.skill.forEach(function(en){ (inRest[String(en.item).toLowerCase()]?rest:first).push(en); });
+@@lobby
+    var chips={'Skill or service':[first],'Thing':[split.thing],'Place':[split.space]};
+@@group
     var chips={'Skill or service':[first,rest],'Thing':[split.thing],'Place':[split.space]};
+@@end
     var posts=((data&&data.posts)||[]).filter(postPasses);
     var people={}, rows=[];
     CATS.forEach(function(c){
