@@ -244,6 +244,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mm-grid .mp-row>.mp-actions.mp-fp{position:absolute;right:16px;bottom:14px;grid-column:auto;grid-row:auto;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:32px}
 .mp-fp .mp-btn{box-sizing:border-box;height:32px;min-height:32px;padding:0 16px;border-radius:16px;font-size:13.5px;display:inline-flex;align-items:center;justify-content:center}
 .mp-fp .mp-sub{margin:0}
+.cw-sent{color:#1F699E;font:700 14px 'Nunito Sans',sans-serif}
 .mp-stats{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#1A2E42;margin:12px 0 14px}
 .mp-stats .mp-stat{display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:#1A2E42;text-decoration:none;align-self:flex-start;border-radius:14px;padding:2px 8px;margin-left:-8px}
 .mp-stats .mp-stat:hover{background:#F1F7FC}
@@ -678,7 +679,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var ars = (x.reasons || []).filter(keep);
       if (!ars.length) return;
       var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '', rv = sv && S.rev[x.card] ? S.rev[x.card] : null;
-      var acts = S.pend && S.pend[x.card] ? '<span class="cw-upd" role="status">Updating...</span>' : x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
+      var acts = S.pend && S.pend[x.card] ? '<span class="cw-upd" role="status">Updating...</span>' : x.state === 'waiting' ? '<span class="cw-sent">Request sent</span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars);
