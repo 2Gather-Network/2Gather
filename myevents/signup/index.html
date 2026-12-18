@@ -185,6 +185,7 @@ body.calpage .cal table{min-width:900px}
   var isTh = function (k) { return k === 'Thing' || k === 'Place'; };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   var id = ''; try { id = String(new URLSearchParams(location.search).get('id') || '').trim(); } catch (e) {}
+  if (!id) { try { location.replace('/myevents/signup/none/'); } catch (e) {} }
   var me = '', real = '', tok = '', viewing = false;
   try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
   try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
