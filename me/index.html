@@ -819,7 +819,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   function loadProfile(d){
     window._profRaw = d; window._profFound = true;
     NEEDS_ADDED = []; ENJOY_ADDED = []; SKILLS_ADDED = []; SKILL_METHODS_ON = []; WORK_SKILLS = []; GIG_WORK = []; OPPORTUNITIES = []; window._cwOppKind = {};
-    VALUES_ADDED = []; DOMAINS_ADDED = []; WORK_VALUES_ADDED = []; WAYS_OF_BEING = []; EXPRESSION_ADDED = ['']; SECTIONS[4].data = [];
+    VALUES_ADDED = []; DOMAINS_ADDED = []; ADVOCATING_V = []; WORK_VALUES_ADDED = []; WAYS_OF_BEING = []; EXPRESSION_ADDED = ['']; SECTIONS[4].data = [];
     try{
       _loaded={ postal:d.postal||'', postalHeld:(d.postalHeld===true||String(d.postalHeld||'').toLowerCase()==='true'), retired:d.retired||'', bringType:d.bringType||'', wantsSignupList:d.wantsSignupList||'', languages:d.languages||'', photoURL:d.photoURL||'', purpose:d.purpose||'', purposePick:d.purposePublic||'' };
       if(!_profilePhoto && d.photoURL) _profilePhoto=String(d.photoURL);
@@ -854,6 +854,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         .split('|').map(function(x){ return String(x).split(':')[0].trim(); }).filter(Boolean);
       VALUES_ADDED = parseTagStr(d.cares||d.values||'','level').map(function(x){ return { t:x.item, lvl:x.level||'' }; });
       DOMAINS_ADDED = parseTagStr(d.domains||'','level').map(function(x){ return { t:x.item, lvl:x.level||'' }; });
+      ADVOCATING_V = (Array.isArray(d.advocating)?d.advocating:String(d.advocating||'').split('|')).map(function(x){ return String(x).split(':')[0].trim(); }).filter(Boolean);
       var ea=(d.expression||'').split('|').filter(Boolean); EXPRESSION_ADDED = ea.length?ea:[''];
       SECTIONS[4].data = (d.haves||'').split('|').filter(Boolean).map(function(t){
         var p=t.split(':'), oc='', ol=false, od='';
@@ -1401,6 +1402,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   var DOMAIN_IDEAS = [];
   var VALUES_ADDED = [];
   var DOMAINS_ADDED = [];
+  var ADVOCATING_V = [];
   var WORK_VALUES_ADDED = [];
   var WAYS_OF_BEING = [];
 
@@ -2084,6 +2086,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     if(_langCard){ _skHtml=_skHtml?_skHtml.replace(/<\/div>$/,_langCard+'</div>'):pvWrap(_langCard,''); skills='<div class="pv-skills">'+_skHtml+'</div><div class="pv-langpanel" hidden>'+langsHtml+'</div>'; }
     var vals=pvWrap(_noCats(_VALUES_V,function(x){return x.t;}).map(function(v){ return pvTag(v.t,{level:v.lvl, cats:pvCats(v.t)}); }).join(''), '');
     var doms=pvWrapLine(_noCats(_DOMS_V,function(x){return x.t;}).map(function(v){ return pvTag(v.t,{level:v.lvl}); }).join(''), 'Sectors');
+    doms+=pvWrapLine(ADVOCATING_V.map(function(w){ return pvTag(w); }).join(''), 'Advocating for');
     var _haves = SECTIONS[4].data.map(function(h){
       var cat = String((h.cats && h.cats[0]) || '');
       var last = cat.split(':').pop().trim().toLowerCase();
@@ -3533,7 +3536,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var sectors=tags(d.sectors);
     var work=tags(d.workExperience);
     var purpose=String(d.purpose||'').trim();
-    var careInner=wrap(care,'')+wrap(sectors,'Sectors')
+    var careInner=wrap(care,'')+wrap(sectors,'Sectors')+wrap(tags(d.advocating),'Advocating for')
       +(purpose?'<div class="pv-sub-h">My purpose</div><div class="pv-said" style="font-style:normal;">'+esc(purpose).split('\n').join('<br>')+'</div>':'');
     var _PVQ=!/[?&]quad=0(&|$)/.test(String(location.search||''));
   var _HDR1=!/[?&]hdr=0(&|$)/.test(String(window.CW_Q0||location.search||''));
