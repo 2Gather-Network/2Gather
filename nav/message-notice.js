@@ -51,7 +51,9 @@
     top.appendChild(b); top.appendChild(x);
     var a = d.createElement('a'); a.href = href; a.textContent = 'Open chat';
     a.setAttribute('style', 'display:inline-block;margin-top:6px;color:#1F699E;font-weight:700;text-decoration:none;');
-    c.appendChild(top); c.appendChild(a);
+    var ch = d.createElement('a'); ch.href = '/account/#permissions'; ch.textContent = 'Change notifications';
+    ch.setAttribute('style', 'display:block;margin-top:6px;color:#1F699E;font-weight:700;text-decoration:none;');
+    c.appendChild(top); c.appendChild(a); c.appendChild(ch);
     d.body.appendChild(c);
     setTimeout(function () { if (c.parentNode) { c.parentNode.removeChild(c); } }, 20000);
   }
