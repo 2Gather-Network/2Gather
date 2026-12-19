@@ -2637,15 +2637,24 @@
     };
   }
   setTimeout(connectMailBox, 0);
-  var FP_BOX = 'If you both say yes, you see each other’s names and you both appear in each other’s Contacted tab. If you say not now, they are never told.';
+  var FP_BOX = 'If you agree, you both appear in each other’s Contacted tab.';
   function fpLines(box, lines) { (lines || []).forEach(function (t) { if (!t) { return; } var l = document.createElement('div'); l.className = 'line'; l.textContent = String(t); box.appendChild(l); }); }
+  var FP_ASK = '', FP_ASK_DONE = false; try { FP_ASK = String(new URLSearchParams(location.search).get('ask') || '').replace(/[^0-9a-fA-F-]/g, ''); } catch (e) {}
+  function fpAskFocus() {
+    if (!FP_ASK || FP_ASK_DONE) { return; }
+    FP_ASK_DONE = true;
+    var row = null; Array.prototype.forEach.call(document.querySelectorAll('#fp-list .fp[data-fpcard]'), function (r) { if (r.getAttribute('data-fpcard') === FP_ASK) { row = r; } });
+    if (row) { try { row.scrollIntoView({ block: 'center' }); } catch (e) {} }
+    else { var bx = $('fp-list'); if (bx) { var n = document.createElement('div'); n.className = 'line'; n.textContent = 'This has ended.'; bx.insertBefore(n, bx.firstChild); } }
+    try { var q = new URLSearchParams(location.search); q.delete('ask'); var qs = q.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
+  }
   function drawFp() {
     var cpi = $('cp-invited'); if (!cpi) { return; }
     var box = $('fp-list'); if (!box) { box = document.createElement('div'); box.id = 'fp-list'; var rq = $('in-tools'); cpi.insertBefore(box, rq && rq.parentNode === cpi ? rq.nextSibling : cpi.firstChild); }
     box.innerHTML = '';
     if (bmViewing()) { return; }
     (TABS.fpAsked || []).forEach(function (a) {
-      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp';
+      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.setAttribute('data-fpcard', String(a.card || ''));
       row.querySelector('.av').textContent = '?';
       var who = row.querySelector('.who'); fpLines(who, a.reasons);
       var bx = document.createElement('div'); bx.className = 'notice'; bx.style.margin = '10px 0 0'; var bs = document.createElement('span'); bs.textContent = FP_BOX; bx.appendChild(bs); who.appendChild(bx);
@@ -3382,7 +3391,7 @@
       draw(); syncDraw();
       introFromLink();
       actFromLink('early');
-      loadMessaged().then(function () { doneUpdating(); $('tools').hidden = !ALL.length; draw(); ctSave(); actFromLink(); }, function () { doneUpdating(); actFromLink(); });
+      loadMessaged().then(function () { doneUpdating(); $('tools').hidden = !ALL.length; draw(); ctSave(); actFromLink(); fpAskFocus(); }, function () { doneUpdating(); actFromLink(); });
       if (!BM_STARTED) { loadBookmarks(); }
     }).catch(function () { if (CONTACTS_LOADED) { keepSaved(); return; } $('ct-refresh').hidden = true; say('Your contacts did not load. Reload the page and it will try again.'); });
   })();
