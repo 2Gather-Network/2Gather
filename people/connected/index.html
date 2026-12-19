@@ -746,8 +746,8 @@
   var RT_IDEAS = ['Potential team', 'Potential client', 'To be served', 'Partner'];
   var MSG_API = 'https://cw-messages.jessieupp.workers.dev';
   var SOURCE_WORD = { message: 'Messaged', bookmark: 'Bookmarked', eventInvite: 'Event invite', connect: 'Connected', card: 'Business card', event: 'Invited to host', group: 'Group' };
-  var CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], arch: false };
-  var CFN = { ev: 'From my events', grp: 'From my groups', tags: 'Tags', l: 'How they landed here', pri: 'Priority', st: 'Status', rel: 'Relationship type', on: 'Online now', when: 'When', ans: 'Answer' };
+  var CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], fu: [], arch: false };
+  var CFN = { ev: 'From my events', grp: 'From my groups', tags: 'Tags', l: 'How they landed here', pri: 'Priority', st: 'Status', rel: 'Relationship type', on: 'Online now', when: 'When', ans: 'Answer', fu: 'Marked as Follow up' };
   var PASTEV = [], CARRIED = {}, EVNOTES = [], SHARED = [];
 
 
@@ -902,11 +902,12 @@
     if (k === 'pri') { return c.priority ? [String(c.priority)] : []; }
     if (k === 'st') { return c.status ? [String(c.status)] : []; }
     if (k === 'rel') { return c.relationshipType ? [String(c.relationshipType)] : []; }
+    if (k === 'fu') { return String(c.followUpHow || '').trim() ? ['Marked as Follow up'] : []; }
     if (k === 'grp') { return c.groupIds || (c.groupId ? [c.groupId] : []); }
     var w = landWord(c); return w ? [w] : [];
   }
   function cpass(c) {
-    return ['ev', 'grp', 'tags', 'l', 'pri', 'st', 'rel'].every(function (k) {
+    return ['ev', 'grp', 'tags', 'l', 'pri', 'st', 'rel', 'fu'].every(function (k) {
       if (!CF[k].length) { return true; }
       return cfKey(c, k).some(function (v) { return CF[k].indexOf(v) > -1; });
     });
@@ -964,9 +965,9 @@
       return [c.name, c.email, c.phone, c.metHow, c.tag, c.notes, c.roleOrg, c.organization].join(' ').toLowerCase().indexOf(q) > -1;
     });
     if (co === 'name') { shown.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || '')); }); }
-    var on = ['ev', 'grp', 'tags', 'l', 'pri', 'st', 'rel'].filter(function (k) { return CF[k].length; });
+    var on = ['ev', 'grp', 'tags', 'l', 'pri', 'st', 'rel', 'fu'].filter(function (k) { return CF[k].length; });
     $('cf-on').hidden = !on.length && !CF.arch && !NOMAN;
-    $('cf-txt').textContent = 'Showing ' + shown.length + ' of ' + live.length + (CF.arch ? ' · Archived' : '') + (NOMAN ? ' · Manually added hidden' : '') + on.map(function (k) { return ' · ' + CFN[k] + ': ' + CF[k].map(function (v) { return cfName(k, v); }).join(', '); }).join('');
+    $('cf-txt').textContent = 'Showing ' + shown.length + ' of ' + live.length + (CF.arch ? ' · Archived' : '') + (NOMAN ? ' · Manually added hidden' : '') + on.map(function (k) { return ' · ' + (k === 'fu' ? CFN[k] : CFN[k] + ': ' + CF[k].map(function (v) { return cfName(k, v); }).join(', ')); }).join('');
     var box = $('list');
     box.innerHTML = '';
     $('none').hidden = !!shown.length || !ALL.length;
@@ -1095,7 +1096,7 @@
         tg.forEach(function (t) {
           var b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = t;
           b.setAttribute('aria-pressed', CF.tags.length === 1 && CF.tags[0] === t ? 'true' : 'false');
-          b.onclick = function () { var only = CF.tags.length === 1 && CF.tags[0] === t; CF = { ev: [], grp: [], tags: only ? [] : [t], l: [], pri: [], st: [], rel: [], arch: CF.arch }; draw(); };
+          b.onclick = function () { var only = CF.tags.length === 1 && CF.tags[0] === t; CF = { ev: [], grp: [], tags: only ? [] : [t], l: [], pri: [], st: [], rel: [], fu: [], arch: CF.arch }; draw(); };
           tb.appendChild(b);
         });
         who.appendChild(tb);
@@ -1157,8 +1158,8 @@
     var ams = document.createElement('button'); ams.type = 'button'; ams.className = 'sw'; ams.setAttribute('role', 'switch'); ams.setAttribute('aria-labelledby', 'am-lbl'); ams.setAttribute('aria-checked', NOMAN ? 'false' : 'true');
     ams.onclick = function () { NOMAN = !NOMAN; ams.setAttribute('aria-checked', NOMAN ? 'false' : 'true'); draw(); try { tabFilterUi(); } catch (e) {} };
     amr.appendChild(aml); amr.appendChild(ams); box.appendChild(amr);
-    (tabPre === 'co' ? ['on', 'when', 'ev', 'grp'] : tabPre ? ['ans', 'when', 'ev', 'grp'] : full ? ['ev', 'grp', 'pri', 'st', 'rel'] : []).forEach(function (k) {
-      var vals = [], FIXED = { on: ['Online now'], when: ['This week', 'This month', 'Older'], ans: ['Accepted', 'Waiting'] }, kn = k === 'when' && tabPre === 'co' ? 'When you connected' : CFN[k];
+    (tabPre === 'co' ? ['on', 'when', 'fu', 'ev', 'grp'] : tabPre ? ['ans', 'when', 'fu', 'ev', 'grp'] : full ? ['ev', 'grp', 'pri', 'st', 'rel', 'fu'] : []).forEach(function (k) {
+      var vals = [], FIXED = { on: ['Online now'], when: ['This week', 'This month', 'Older'], ans: ['Accepted', 'Waiting'], fu: ['Marked as Follow up'] }, kn = k === 'when' && tabPre === 'co' ? 'When you connected' : k === 'when' && tabPre === 'in' ? 'When contacted' : CFN[k];
       if (FIXED[k]) { vals = FIXED[k].slice(); }
       else if (tabPre) { vals = TV[tabPre][k].slice(); }
       else if (k === 'ev') { vals = uniqSort([].concat.apply([], live.map(evNamesOf))); }
@@ -1167,10 +1168,10 @@
       if (!vals.length) { return; }
       var big = k === 'ev' || k === 'grp';
       var f = document.createElement(big ? 'details' : 'div'); f.className = big ? 'fsec' : 'field';
-      var q;
+      var q = null;
       if (big) { f.open = (tabPre ? TF[tabPre][k] : CF[k]).length > 0; q = document.createElement('summary'); q.appendChild(document.createTextNode(kn)); var ch = document.createElement('span'); ch.className = 'chev'; ch.setAttribute('aria-hidden', 'true'); q.appendChild(ch); }
-      else { q = document.createElement('span'); q.className = 'q'; q.textContent = kn; }
-      f.appendChild(q);
+      else if (k !== 'on' && k !== 'fu') { q = document.createElement('span'); q.className = 'q'; q.textContent = kn; }
+      if (q) { f.appendChild(q); }
       var rows = [];
       if (big) {
         var se = document.createElement('input'); se.type = 'search'; se.placeholder = 'Search'; se.setAttribute('aria-label', 'Search ' + kn); se.style.margin = '10px 0 4px';
@@ -1202,8 +1203,8 @@
       TF[tp] = nt; drawTabs(); return;
     }
     if (!box.querySelector('input[data-k]')) { return; }
-    var nc = { ev: [], grp: [], tags: CF.tags, l: CF.l, pri: [], st: [], rel: [], arch: false };
-    ['ev', 'grp', 'pri', 'st', 'rel'].forEach(function (k) { nc[k] = box.querySelector('input[data-k="' + k + '"]') ? pick(box, k) : CF[k]; });
+    var nc = { ev: [], grp: [], tags: CF.tags, l: CF.l, pri: [], st: [], rel: [], fu: [], arch: false };
+    ['ev', 'grp', 'pri', 'st', 'rel', 'fu'].forEach(function (k) { nc[k] = box.querySelector('input[data-k="' + k + '"]') ? pick(box, k) : CF[k]; });
     CF = nc; draw();
   }
   $('f-sets').addEventListener('change', function (ev) { if (ev.target && ev.target.matches && ev.target.matches('input[data-k]')) { fApply(); } });
@@ -1215,7 +1216,7 @@
   }
   new MutationObserver(sideSync).observe($('fveil'), { attributes: true, attributeFilter: ['hidden'] });
   var _fo = filterOpen; filterOpen = function (f) { _fo(f); sideSync(); };
-  $('cf-clear').onclick = function () { NOMAN = false; CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], arch: false }; draw(); };
+  $('cf-clear').onclick = function () { NOMAN = false; CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], fu: [], arch: false }; draw(); };
 
   var MY_LINK = null, CONSENT_P = null;
   function cardPick(id) { FROM_CARD = true; ADD_WAY = ''; $(id || 'fill-file').click(); openForm(null); aiDraw(); }
@@ -2692,7 +2693,7 @@
     var row = filterRow(); if (!row) { return; }
     var d = document.createElement('div'); d.className = 'tools'; d.id = 'tf-on';
     var t = document.createElement('span'); t.className = 'note'; t.style.cssText = 'flex:1;margin:0';
-    t.textContent = 'Showing ' + TV[pre].shown + ' of ' + TV[pre].total + Object.keys(TF[pre]).map(function (k) { return [k, k === 'when' && pre === 'co' ? 'When you connected' : CFN[k]]; }).filter(function (k) { return TF[pre][k[0]].length; }).map(function (k) { return ' \u00b7 ' + k[1] + ': ' + TF[pre][k[0]].join(', '); }).join('');
+    t.textContent = 'Showing ' + TV[pre].shown + ' of ' + TV[pre].total + Object.keys(TF[pre]).map(function (k) { return [k, k === 'when' && pre === 'co' ? 'When you connected' : k === 'when' ? 'When contacted' : CFN[k]]; }).filter(function (k) { return TF[pre][k[0]].length; }).map(function (k) { return ' \u00b7 ' + (k[0] === 'on' || k[0] === 'fu' ? k[1] : k[1] + ': ' + TF[pre][k[0]].join(', ')); }).join('');
     var c = document.createElement('button'); c.type = 'button'; c.className = 'btn ghost'; c.textContent = 'Clear filter';
     c.onclick = function () { TF[pre] = tfNew(pre); drawTabs(); };
     d.appendChild(t); d.appendChild(c);
@@ -2801,7 +2802,7 @@
     return d;
   }
 
-  function tfNew(pre) { return pre === 'co' ? { grp: [], ev: [], when: [], on: [] } : { grp: [], ev: [], when: [], ans: [] }; }
+  function tfNew(pre) { return pre === 'co' ? { grp: [], ev: [], when: [], on: [], fu: [] } : { grp: [], ev: [], when: [], ans: [], fu: [] }; }
   var TF = { co: tfNew('co'), 'in': tfNew('in') }, TV = { co: { grp: [], ev: [], shown: 0, total: 0 }, 'in': { grp: [], ev: [], shown: 0, total: 0 } };
   var RQ = {}, RQ_ARCH = false, RQ_REASONS = ['Timing', 'Fit', 'Scope', 'Focus'];
   function rqSt(r) { var k = String(r.person || r.name); if (!RQ[k]) { RQ[k] = { mode: r.answeredAt ? 'said' : 'new', tell: null, picks: (r.reasons || []).slice(), other: '', otherOn: false, at: r.answeredAt || '', text: r.reasonText || '' }; } return RQ[k]; }
@@ -2941,10 +2942,10 @@
     var q = String($(sp + '-find').value || '').trim().toLowerCase(), g = 'all', o = $(sp + '-sort').value || 'at';
     var evOf = eventsOf || function () { return []; };
     TV[pre] = { grp: uniqSort([].concat.apply([], list.map(groupsOf))), ev: uniqSort([].concat.apply([], list.map(evOf))), shown: 0, total: list.length };
-    var tg = TF[pre].grp, te = TF[pre].ev, tw = TF[pre].when || [], ta = TF[pre].ans || [], to = TF[pre].on || [];
+    var tg = TF[pre].grp, te = TF[pre].ev, tw = TF[pre].when || [], ta = TF[pre].ans || [], to = TF[pre].on || [], tfu = TF[pre].fu || [];
     var hit = function (have, want) { return !want.length || have.some(function (x) { return want.indexOf(x) > -1; }); };
     var bucket = function (at) { var t = new Date(String(at || '')).getTime(); if (isNaN(t)) { return ''; } var d = (Date.now() - t) / 86400000; return d <= 7 ? 'This week' : d <= 31 ? 'This month' : 'Older'; };
-    var out = list.filter(function (r) { return (!q || String(nameOf(r) || '').toLowerCase().indexOf(q) > -1) && (g === 'all' || groupsOf(r).indexOf(g) > -1) && hit(groupsOf(r), tg) && hit(evOf(r), te) && (!tw.length || tw.indexOf(bucket(atOf(r))) > -1) && (!ta.length || ta.indexOf(r.accepted ? 'Accepted' : 'Waiting') > -1) && (!to.length || !!(r.person && ONLINE[String(r.person).toLowerCase()] && CONNECTED[String(r.person)])) && (!NOMAN || !addedByMe(recOf(r))); });
+    var out = list.filter(function (r) { return (!q || String(nameOf(r) || '').toLowerCase().indexOf(q) > -1) && (g === 'all' || groupsOf(r).indexOf(g) > -1) && hit(groupsOf(r), tg) && hit(evOf(r), te) && (!tw.length || tw.indexOf(bucket(atOf(r))) > -1) && (!ta.length || ta.indexOf(r.accepted ? 'Accepted' : 'Waiting') > -1) && (!to.length || !!(r.person && ONLINE[String(r.person).toLowerCase()] && CONNECTED[String(r.person)])) && (!tfu.length || !!String((recOf(r) || {}).followUpHow || '').trim()) && (!NOMAN || !addedByMe(recOf(r))); });
     TV[pre].shown = out.length;
     if (o === 'name') { out.sort(function (a, b) { return String(nameOf(a) || '').localeCompare(String(nameOf(b) || '')); }); }
     else { out.sort(function (a, b) { return String(atOf(b) || '').localeCompare(String(atOf(a) || '')); }); }
