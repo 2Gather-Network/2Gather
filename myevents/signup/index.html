@@ -205,13 +205,25 @@ body.calpage .cal table{min-width:900px}
     var b = { appearId: me, meToken: tok, realMe: viewing ? real : '', eventId: id };
     try { if (window.cwSaved) { cwSaved.drop('evsheet-' + id); } } catch (e) {}
     Object.keys(body || {}).forEach(function (k) { b[k] = body[k] == null ? '' : (typeof body[k] === 'object' ? JSON.stringify(body[k]) : String(body[k])); });
-    return fetch(GS + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }, function (e) { wait(false); throw e; }).then(lapsed);
+    S.wrote = Date.now();
+    var pr = fetch(GS + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(function (r) { return r.json(); }, function (e) { wait(false); throw e; }).then(lapsed);
+    pendW.push(pr);
+    var done = function () { var i = pendW.indexOf(pr); if (i > -1) pendW.splice(i, 1); };
+    pr.then(done, done);
+    return pr;
   }
+  var pendW = [];
   function refused(d) {
     try { if (window.cwSaved) { cwSaved.drop('evsheet-' + id); cwSaved.drop('evtitle-' + id); cwSaved.drop('evwhen-' + id); } } catch (e) {}
     S.sheet = null; S.err = d.error === 'signin' ? 'signin' : (d.error === 'notfound' ? 'notfound' : 'fail'); draw();
   }
-  function ask() { return get('getEventSheet').then(function (d) { if (d && !d.ok) { refused(d); } return d; }); }
+  function ask() {
+    var t0 = Date.now();
+    return get('getEventSheet').then(function (d) {
+      if (S.wrote >= t0 || pendW.length) { return Promise.all(pendW.slice().map(function (p) { return p.catch(function () {}); })).then(function () { return get('getEventSheet'); }); }
+      return d;
+    }).then(function (d) { if (d && !d.ok) { refused(d); } return d; });
+  }
   function load(fresh) {
     var key = 'evsheet-' + id;
     var p = window.cwSaved ? cwSaved.load(key, ask, function (d) { S.sheet = d; S.err = ''; draw(); }, {
