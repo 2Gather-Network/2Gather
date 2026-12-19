@@ -2375,7 +2375,7 @@
     var bmFirst = bmSwitch(cp, 'contacts'); bmSwitch($('cp-invited'), 'invited'); bmSwitch($('cp-connected'), 'connected');
     BMSW.forEach(function (o) { o.tg.style.display = 'none'; });
     var hs = document.createElement('button'); hs.type = 'button'; hs.className = 'bmhead'; hs.setAttribute('role', 'switch'); hs.setAttribute('aria-label', 'Bookmarks'); hs.setAttribute('aria-checked', 'false');
-    hs.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="sw" aria-hidden="true"></span>';
+    hs.innerHTML = '<span class="sw" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
     var hacts = document.querySelector('.hacts'); if (hacts) { hacts.insertBefore(hs, $('add')); }
     var BMALL = false;
     var bmCur = function () { return BMSW.filter(function (x) { return x.panel.getAttribute('data-cp') === CUR_TAB; })[0]; };
