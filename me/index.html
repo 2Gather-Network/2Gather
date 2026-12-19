@@ -3220,6 +3220,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     return (window.CW && CW.refCode && _realMeId) ? String(CW.refCode(_realMeId)||'').toLowerCase() : '';
   } catch(e){ return ''; } })();
   var _codeIsMine = !!(_viewCode && _myCode && String(_viewCode).toLowerCase() === _myCode);
+  try { if (_viewCode && !_codeIsMine) { document.title = 'Profile \u00b7 ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather'); } } catch (e) {}
   var _viewingSomeoneElse = (_viewing && !_viewCode && !_idFromUrl) ? false : (_viewing || (_viewCode ? !_codeIsMine : !_isMine));
   var _bootNote = document.createElement('div');
   _bootNote.id = 'pe-booting';
