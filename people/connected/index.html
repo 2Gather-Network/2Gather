@@ -361,6 +361,8 @@
   .fill-msg[hidden],.sub-pick[hidden],#f-met[hidden]{display:none;}
   .sub-pick{margin-top:8px;}
   .check{display:flex;align-items:center;gap:8px;font-size:14px;margin-top:16px;}
+  #f-sets .check{font-weight:400;}
+  #f-sets .check input{margin:0;flex:0 0 auto;position:relative;top:1px;}
   .acts{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px;}
   .acts .left{margin-right:auto;}
   .msg{font-size:13.5px;margin:12px 0 0;}
@@ -1144,22 +1146,20 @@
     }
     var tabPre = CUR_TAB === 'invited' ? 'in' : CUR_TAB === 'connected' ? 'co' : '';
     var live = ALL.filter(function (c) { return !c.archived; });
-    var bmr = document.createElement('div'); bmr.className = 'pills'; bmr.style.cssText = 'margin:0 0 12px';
-    var bmE = document.createElement('button'), bmB = document.createElement('button');
-    [bmE, bmB].forEach(function (b) { b.type = 'button'; b.className = 'pill'; b.style.flex = '1'; });
-    bmE.textContent = 'Everyone'; bmB.textContent = 'Bookmarked only';
-    function bmPaint() { var on = !!BM_ON(); bmE.setAttribute('aria-pressed', on ? 'false' : 'true'); bmB.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    bmPaint();
-    function bmPick(want) { if (!!BM_ON() === want) { return; } if (BM_TOGGLE) { BM_TOGGLE(); var fr = filterRow(); if (fr) { fr.insertAdjacentElement('afterend', $('fveil')); } filterOpen(!BM_ON() && fr === $('tools')); return; } BMON = want; draw(); bmPaint(); }
-    bmE.onclick = function () { bmPick(false); }; bmB.onclick = function () { bmPick(true); };
-    bmr.appendChild(bmE); bmr.appendChild(bmB); box.appendChild(bmr);
+    var fur = document.createElement('div'); fur.className = 'bmsw'; fur.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px';
+    var ful = document.createElement('span'); ful.id = 'fu-lbl'; ful.textContent = 'Follow up';
+    var fus = document.createElement('button'); fus.type = 'button'; fus.className = 'sw'; fus.setAttribute('role', 'switch'); fus.setAttribute('aria-labelledby', 'fu-lbl');
+    var fui = document.createElement('input'); fui.type = 'checkbox'; fui.hidden = true; fui.value = 'Marked as Follow up'; fui.setAttribute('data-k', 'fu'); if (tabPre) { fui.setAttribute('data-t', tabPre); fui.checked = TF[tabPre].fu.length > 0; } else { fui.checked = CF.fu.length > 0; }
+    fus.setAttribute('aria-checked', fui.checked ? 'true' : 'false');
+    fus.onclick = function () { fui.checked = !fui.checked; fus.setAttribute('aria-checked', fui.checked ? 'true' : 'false'); fui.dispatchEvent(new Event('change', { bubbles: true })); };
+    fur.appendChild(ful); fur.appendChild(fus); fur.appendChild(fui); box.appendChild(fur);
     var amr = document.createElement('div'); amr.className = 'bmsw'; amr.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px';
-    var aml = document.createElement('span'); aml.id = 'am-lbl'; aml.textContent = 'Show manually added';
+    var aml = document.createElement('span'); aml.id = 'am-lbl'; aml.textContent = 'Manually added';
     var ams = document.createElement('button'); ams.type = 'button'; ams.className = 'sw'; ams.setAttribute('role', 'switch'); ams.setAttribute('aria-labelledby', 'am-lbl'); ams.setAttribute('aria-checked', NOMAN ? 'false' : 'true');
     ams.onclick = function () { NOMAN = !NOMAN; ams.setAttribute('aria-checked', NOMAN ? 'false' : 'true'); draw(); try { tabFilterUi(); } catch (e) {} };
     amr.appendChild(aml); amr.appendChild(ams); box.appendChild(amr);
-    (tabPre === 'co' ? ['on', 'when', 'fu', 'ev', 'grp'] : tabPre ? ['ans', 'when', 'fu', 'ev', 'grp'] : full ? ['ev', 'grp', 'pri', 'st', 'rel', 'fu'] : []).forEach(function (k) {
-      var vals = [], FIXED = { on: ['Online now'], when: ['This week', 'This month', 'Older'], ans: ['Accepted', 'Waiting'], fu: ['Marked as Follow up'] }, kn = k === 'when' && tabPre === 'co' ? 'When you connected' : k === 'when' && tabPre === 'in' ? 'When contacted' : CFN[k];
+    (tabPre === 'co' ? ['on', 'when', 'ev', 'grp'] : tabPre ? ['ans', 'when', 'ev', 'grp'] : full ? ['ev', 'grp', 'pri', 'st', 'rel'] : []).forEach(function (k) {
+      var vals = [], FIXED = { on: ['Online now'], when: ['This week', 'This month', 'Older'], ans: ['Accepted', 'Waiting'], fu: ['Marked as Follow up'] }, kn = k === 'when' && tabPre === 'co' ? 'When connected' : k === 'when' && tabPre === 'in' ? 'When contacted' : CFN[k];
       if (FIXED[k]) { vals = FIXED[k].slice(); }
       else if (tabPre) { vals = TV[tabPre][k].slice(); }
       else if (k === 'ev') { vals = uniqSort([].concat.apply([], live.map(evNamesOf))); }
@@ -1194,6 +1194,11 @@
     $('fveil').hidden = false;
   }
   $('filter').onclick = function () { var v = $('fveil'); if (!v.hidden && v.previousElementSibling === $('tools')) { v.hidden = true; return; } $('tools').insertAdjacentElement('afterend', v); filterOpen(!BM_ON()); };
+  function fuSync() {
+    var l = document.getElementById('fu-lbl'); if (!l) { return; }
+    var sw = l.nextSibling, i = sw && sw.nextSibling, pre = CUR_TAB === 'invited' ? 'in' : CUR_TAB === 'connected' ? 'co' : '', on = pre ? TF[pre].fu.length > 0 : CF.fu.length > 0;
+    if (sw) { sw.setAttribute('aria-checked', on ? 'true' : 'false'); } if (i) { i.checked = on; }
+  }
   function fApply() {
     var box = $('f-sets'), tin = box.querySelector('input[data-t]');
     var pick = function (src, k) { var out = []; Array.prototype.forEach.call(box.querySelectorAll('input[data-k="' + k + '"]:checked'), function (i) { out.push(i.value); }); return out; };
@@ -1208,7 +1213,7 @@
     CF = nc; draw();
   }
   $('f-sets').addEventListener('change', function (ev) { if (ev.target && ev.target.matches && ev.target.matches('input[data-k]')) { fApply(); } });
-  $('cf-clr').onclick = function () { Array.prototype.forEach.call($('f-sets').querySelectorAll('input[data-k]'), function (i) { i.checked = false; }); fApply(); };
+  $('cf-clr').onclick = function () { Array.prototype.forEach.call($('f-sets').querySelectorAll('input[data-k]'), function (i) { i.checked = false; }); fApply(); fuSync(); };
   $('cf-hide').onclick = function () { $('fveil').hidden = true; };
   function sideSync() {
     Array.prototype.forEach.call(document.querySelectorAll('.fside'), function (x) { x.classList.remove('fside'); });
@@ -1216,7 +1221,7 @@
   }
   new MutationObserver(sideSync).observe($('fveil'), { attributes: true, attributeFilter: ['hidden'] });
   var _fo = filterOpen; filterOpen = function (f) { _fo(f); sideSync(); };
-  $('cf-clear').onclick = function () { NOMAN = false; CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], fu: [], arch: false }; draw(); };
+  $('cf-clear').onclick = function () { NOMAN = false; CF = { ev: [], grp: [], tags: [], l: [], pri: [], st: [], rel: [], fu: [], arch: false }; draw(); fuSync(); };
 
   var MY_LINK = null, CONSENT_P = null;
   function cardPick(id) { FROM_CARD = true; ADD_WAY = ''; $(id || 'fill-file').click(); openForm(null); aiDraw(); }
@@ -2693,9 +2698,9 @@
     var row = filterRow(); if (!row) { return; }
     var d = document.createElement('div'); d.className = 'tools'; d.id = 'tf-on';
     var t = document.createElement('span'); t.className = 'note'; t.style.cssText = 'flex:1;margin:0';
-    t.textContent = 'Showing ' + TV[pre].shown + ' of ' + TV[pre].total + Object.keys(TF[pre]).map(function (k) { return [k, k === 'when' && pre === 'co' ? 'When you connected' : k === 'when' ? 'When contacted' : CFN[k]]; }).filter(function (k) { return TF[pre][k[0]].length; }).map(function (k) { return ' \u00b7 ' + (k[0] === 'on' || k[0] === 'fu' ? k[1] : k[1] + ': ' + TF[pre][k[0]].join(', ')); }).join('');
+    t.textContent = 'Showing ' + TV[pre].shown + ' of ' + TV[pre].total + Object.keys(TF[pre]).map(function (k) { return [k, k === 'when' && pre === 'co' ? 'When connected' : k === 'when' ? 'When contacted' : CFN[k]]; }).filter(function (k) { return TF[pre][k[0]].length; }).map(function (k) { return ' \u00b7 ' + (k[0] === 'on' || k[0] === 'fu' ? k[1] : k[1] + ': ' + TF[pre][k[0]].join(', ')); }).join('');
     var c = document.createElement('button'); c.type = 'button'; c.className = 'btn ghost'; c.textContent = 'Clear filter';
-    c.onclick = function () { TF[pre] = tfNew(pre); drawTabs(); };
+    c.onclick = function () { TF[pre] = tfNew(pre); drawTabs(); fuSync(); };
     d.appendChild(t); d.appendChild(c);
     var v = $('fveil'); (v && !v.hidden && v.previousElementSibling === row ? v : row).insertAdjacentElement('afterend', d);
   }
