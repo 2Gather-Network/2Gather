@@ -272,6 +272,9 @@
   .rmenu[hidden],.rnote[hidden]{display:none;}
   .rnote{flex-basis:100%;margin:10px 0 0;}
   .rnote textarea{width:100%;min-height:80px;}
+  .rfuq{font-size:15px;font-weight:700;margin:0 0 8px;}
+  .rnote .pills{margin:0 0 10px;}
+  .rnote .addrow{margin:0 0 10px;}
   .rnote .actions-row{margin-top:8px;}
   .card-box [hidden],.acts [hidden],.check[hidden]{display:none;}
   .pill.other{background:#fff;border:1.5px solid #1F699E;color:#1F699E;font-weight:800;}
@@ -314,6 +317,7 @@
   .addrow > .btn-sm{height:38px;border-radius:12px;padding:0 18px;}
   .chip{display:inline-flex;align-items:center;border:1.5px solid #1F699E;border-radius:24px;background:#fff;margin:0 8px 8px 0;box-sizing:border-box;height:32px;}
   .chip.on{background:#1F699E;border-color:#1F699E;}
+  .pills .chip{margin:0;}
   .chipb{background:none;border:0;font-family:inherit;font-size:13px;font-weight:700;color:#1F699E;padding:7px 4px 7px 14px;cursor:pointer;}
   .chipx{background:none;border:0;font-size:24px;line-height:1;color:#1F699E;padding:0 12px 3px 4px;cursor:pointer;}
   .chipq{font-size:13px;font-weight:700;color:#1F699E;padding:0 6px 0 14px;}
@@ -612,7 +616,7 @@
     <div class="bsum" data-s="met" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
     <div class="field bq" data-q="note"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Add a note</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-note" hidden>
-    <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" maxlength="2000"></textarea></div>
+    <div class="field"><textarea id="f-notes" aria-label="Notes" rows="3" maxlength="2000"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="note">Done</button></div>
     </div>
     <div class="bsum" data-s="note" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
@@ -641,13 +645,13 @@
         <div class="bdone"><button type="button" class="btn-sm" data-done="br">Done</button></div>
     </div>
     <div class="bsum" data-s="br" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Status</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Status</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-st" hidden>
       <div class="ol" id="ol-st" data-ph="Add a status"></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="st">Done</button></div>
     </div>
     <div class="bsum" data-s="st" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-rt" hidden>
       <div class="ol" id="ol-rt" data-ph="Add a relationship type"></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="rt">Done</button></div>
@@ -655,7 +659,7 @@
     <div class="bsum" data-s="rt" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
     <div class="field bq" data-q="ask"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>They requested</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-ask" hidden>
-    <div class="field"><label for="f-ask">They requested</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
+    <div class="field"><textarea id="f-ask" aria-label="They requested" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="ask">Done</button></div>
     </div>
     <div class="bsum" data-s="ask" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
@@ -1344,15 +1348,35 @@
     if (cc) {
       var nt = noteItem(); pm.appendChild(nt);
       box2 = document.createElement('div'); box2.className = 'rnote'; box2.hidden = true;
+      var fuSel = [], fuBox = document.createElement('div'); fuBox.className = 'rfu';
+      var fuLab = document.createElement('p'); fuLab.className = 'rfuq'; fuLab.textContent = 'How I want to follow up'; box2.appendChild(fuLab);
+      var fuPills = document.createElement('div'); fuPills.className = 'pills'; box2.appendChild(fuPills);
+      var fuOwn = document.createElement('div'); fuOwn.className = 'addrow'; fuOwn.hidden = true;
+      var fuIn = document.createElement('input'); fuIn.type = 'text'; fuIn.maxLength = 60; fuIn.setAttribute('aria-label', 'Another way'); fuIn.placeholder = 'Another way';
+      var fuAdd = document.createElement('button'); fuAdd.type = 'button'; fuAdd.className = 'btn-sm'; fuAdd.textContent = 'Add';
+      var fuF = document.createElement('div'); fuF.className = 'addf'; fuF.appendChild(fuIn); fuOwn.appendChild(fuF); fuOwn.appendChild(fuAdd);
+      var fuIdeas = ['Phone', 'Email', 'Chat'], fuShow = false;
+      function fuDraw() {
+        fuPills.innerHTML = '';
+        fuIdeas.concat(fuSel.filter(function (x) { return fuIdeas.indexOf(x) < 0; })).forEach(function (x) {
+          fuPills.appendChild(chip(x, fuSel.indexOf(x) > -1, function () { fuSel = fuSel.indexOf(x) > -1 ? fuSel.filter(function (y) { return y !== x; }) : fuSel.concat([x]); fuDraw(); }));
+        });
+        var ob = document.createElement('button'); ob.type = 'button'; ob.className = 'pill other'; ob.textContent = '+ Other'; ob.setAttribute('aria-pressed', fuShow ? 'true' : 'false');
+        ob.onclick = function () { fuShow = !fuShow; fuOwn.hidden = !fuShow; fuDraw(); if (fuShow) { fuIn.focus(); } };
+        fuPills.appendChild(ob);
+      }
+      fuAdd.onclick = function () { var v = String(fuIn.value || '').trim().slice(0, 60); if (v && fuSel.indexOf(v) < 0) { fuSel.push(v); } fuIn.value = ''; fuShow = false; fuOwn.hidden = true; fuDraw(); };
+      fuIn.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fuAdd.onclick(); } });
+      box2.appendChild(fuOwn);
       var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.setAttribute('aria-label', 'Note'); box2.appendChild(ta);
       var nrow = document.createElement('div'); nrow.className = 'actions-row';
       var nsave = document.createElement('button'); nsave.type = 'button'; nsave.className = 'btn'; nsave.textContent = 'Save';
       var ncancel = document.createElement('button'); ncancel.type = 'button'; ncancel.className = 'btn ghost'; ncancel.textContent = 'Cancel';
       var nmsg = document.createElement('span'); nmsg.className = 'note'; nmsg.style.margin = '0';
       nrow.appendChild(nsave); nrow.appendChild(ncancel); nrow.appendChild(nmsg); box2.appendChild(nrow);
-      nt.onclick = function () { close(); ta.value = cc.notes || ''; nmsg.textContent = ''; box2.hidden = false; ta.focus(); };
+      nt.onclick = function () { close(); fuSel = String(cc.followUpHow || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); fuShow = false; fuOwn.hidden = true; fuDraw(); ta.value = cc.notes || ''; nmsg.textContent = ''; box2.hidden = false; ta.focus(); };
       ncancel.onclick = function () { box2.hidden = true; };
-      nsave.onclick = function () { saveNoteInline(cc, ta.value, nsave, nmsg); };
+      nsave.onclick = function () { saveNoteInline(cc, ta.value, nsave, nmsg, fuSel.join('|')); };
     }
     if (code) { pm.appendChild(menuItem('msg', 'Chat', o.msgHref || ('/messages/?to=' + encodeURIComponent('c:' + code)))); }
     var sc = menuItem('card', 'See contact info', ''); sc.setAttribute('data-view', '1'); sc.onclick = function () { close(); openView(sy); }; pm.appendChild(sc);
@@ -1400,7 +1424,7 @@
     row.classList.add('ct'); row.appendChild(acts); row.appendChild(menu); if (mm.box2) { row.appendChild(mm.box2); }
   }
   function noteItem() {
-    var a = menuItem('pen', 'Add a note', ''); var sv = a.querySelector('svg');
+    var a = menuItem('pen', 'Follow up', ''); var sv = a.querySelector('svg');
     sv.innerHTML = '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>';
     sv.setAttribute('width', '20'); sv.setAttribute('height', '20'); sv.setAttribute('stroke-width', '1.8'); sv.setAttribute('stroke', '#1F699E'); sv.setAttribute('fill', 'none');
     return a;
@@ -1412,14 +1436,14 @@
     a.appendChild(document.createTextNode(words));
     return a;
   }
-  function saveNoteInline(c, text, btn, out) {
+  function saveNoteInline(c, text, btn, out, fu) {
     if (BUSY || SENDING) { return; }
     BUSY = true; btn.disabled = true; out.textContent = 'Saving...'; out.classList.add('saving');
     var keys = ['name', 'email', 'phone', 'metHow', 'followUpHow', 'inviteType', 'followedUpWith', 'extended', 'tag', 'url', 'groupId',
                 'roleOrg', 'askedFor', 'remindOn', 'relationshipType', 'status', 'priority', 'lastContacted'];
     var p = {};
     keys.forEach(function (k) { p[k] = c[k] == null ? '' : String(c[k]); });
-    p.notes = text; p.archived = c.archived ? 'true' : '';
+    p.notes = text; if (fu !== undefined) { p.followUpHow = fu; } p.archived = c.archived ? 'true' : '';
     if (c.contactId) { p.contactId = c.contactId; }
     if (c.person) { p.person = c.person; delete p.name; }
     var keep = c.msgOnly && c.person ? msgSession().then(function (sk) {
@@ -1958,7 +1982,7 @@
     var ef = $('edit-first'); if (ef && EDIT) { var et = MET_SENT || FA0; ef.textContent = et; ef.hidden = !et; }
   }
   document.addEventListener('click', function (ev) {
-    var d = ev.target.closest('[data-done]'); if (d) { BR[d.getAttribute('data-done')] = 'done'; branchDraw(); return; }
+    var d = ev.target.closest('[data-done]'); if (d) { var dk = d.getAttribute('data-done'); if (/Nothing added$/.test(sumOf(dk).textContent)) { branchSet(dk, ''); } else { BR[dk] = 'done'; branchDraw(); } return; }
     var e = ev.target.closest('.bsed'); if (e) { BR[e.closest('.bsum').getAttribute('data-s')] = 'yes'; branchDraw(); return; }
     if (ev.target.closest('#veil')) { setTimeout(summaryDraw, 0); }
   });
@@ -2171,7 +2195,7 @@
   }
   function personAddr(code, act) { return String(location.pathname).replace(/\/people\/.*$/, '') + '/people/' + encodeURIComponent(String(code || '').toLowerCase()) + '/' + act; }
   var MENUS = {};
-  var ACT_LABEL = { note: 'Add a note', view: 'See contact info', edit: 'Edit contact info', introduce: 'Make an intro', 'invite/event': 'Invite to event', 'invite/group': 'Invite to group', 'invite/connect': 'Invite to connect' };
+  var ACT_LABEL = { note: 'Follow up', view: 'See contact info', edit: 'Edit contact info', introduce: 'Make an intro', 'invite/event': 'Invite to event', 'invite/group': 'Invite to group', 'invite/connect': 'Invite to connect' };
   function personByCode(cd) {
     var h = ALL.filter(function (x) { return x.person && String(x.person).toLowerCase() === cd && !x.archived; })[0];
     if (h) { return h; }
@@ -3394,7 +3418,7 @@
 </script>
 
 <script src="/nav/waiting-words.js?v=16"></script>
-<script src="/nav/person-menu.js?v=13"></script>
+<script src="/nav/person-menu.js?v=14"></script>
 <script src="/nav/topbar.js?v=8.47" defer></script>
 </body>
 </html>

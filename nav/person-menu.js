@@ -78,7 +78,7 @@
     var act = function (x) { return 'https://2appear.network/people/' + code + '/' + x; };
     var me = code && !v ? myId() : '', kn = cur.known, known = !!kn || !!(me && tok() && conn && connFor === me), isMine = kn ? !!kn.mine : (known && mine && mine[code]), isConn = kn ? !!kn.connected : !!(conn && conn[code]);
     var L = [], R = [];
-    if (isMine) L.push(item('note', 'Add a note', act('note')));
+    if (isMine) L.push(item('note', 'Follow up', act('note')));
     if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
     if (code && !v) L.push(item('msg', 'Chat', '/messages/?to=' + encodeURIComponent('c:' + code)));
     if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
