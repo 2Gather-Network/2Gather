@@ -287,6 +287,7 @@
   #veil .bbox .bq + .bbox:not([hidden]){border:0;padding:0;margin:18px 0 0;border-left:2px solid #C9DFF3;padding-left:12px;border-radius:0;}
   #veil .bq .addq{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0 0 2px;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;}
   #veil .bq .addq-i{color:#1F699E;font-size:20px;line-height:1;flex:none;}
+  #veil .bq .addq[aria-expanded="true"] > span:first-child{visibility:hidden;}
   #veil .bq .addq[aria-expanded="false"] + .qsub{display:none;}
   #veil .bbox .bq:has(+ .bbox:not([hidden])){padding-bottom:0;}
   #veil .bq .qsub{margin:2px 0 0;}
