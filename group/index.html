@@ -3388,10 +3388,10 @@ function gpRuleLine(gr){
               if (stat && stat.textContent === 'Checking...') say('Still checking. The server is slow right now - please keep this page open.', false, true);
             }, 15000);
             fetch(GS_URL + '?action=' + (acc ? 'acceptInvite&nocache=1' : 'saveJoinRequest') + '&groupId=' + encodeURIComponent(groupId)
-                  + '&appearId=' + encodeURIComponent(meId)
-                  + '&passcode=' + encodeURIComponent(code)
+                  + '&appearId=' + encodeURIComponent(meId) + '&pcv=2'
                   + (!code && !acc ? '&invite=' + encodeURIComponent(_inviteKeyHere()) : '')
-                  + (interests ? '&joinInterests=' + encodeURIComponent(interests) : ''))
+                  + (interests ? '&joinInterests=' + encodeURIComponent(interests) : ''),
+                  acc ? undefined : { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: code }) })
               .then(function(r){ return r.json(); })
               .then(function(res){
                 if (acc && res && res.status === 'ok') res.joined = !res.requested;

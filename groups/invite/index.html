@@ -171,7 +171,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       if (nm) document.getElementById('page-title').textContent = 'Invite people to ' + nm;
       if (nm) document.getElementById('crumb-group').textContent = nm;
       if (nm) _groupName = nm;
-      _groupPass = String((d && d.group && d.group.passcode) || '').trim();
       _paintTextBtn();
       mineShow(mayInvite(d), d && d.group && d.group.fromSetting);
     })
@@ -205,7 +204,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     var b = document.getElementById('text-btn');
     if (!b) return;
     var nm = _groupName || 'this group';
-    var body = 'Join ' + nm + ' on 2Appear: ' + groupHref + (_groupPass ? ' Group password: ' + _groupPass : '');
+    var body = 'Join ' + nm + ' on 2Appear: ' + groupHref;
     b.setAttribute('href', 'sms:?&body=' + encodeURIComponent(body));
   }
   _paintTextBtn();

@@ -822,13 +822,12 @@ We translate self-promotion to collaboration.</textarea>
       ? document.querySelector('#f-succession .chip.on').getAttribute('data-succession') : 'close';
     var successorEmail = (document.getElementById('f-successor').value || '').trim();
 
-    var url = GS_URL + '?action=saveGroup'
+    var url = GS_URL + '?action=saveGroup&pcv=2'
       + '&hostAppearId=' + encodeURIComponent(meId)
       + '&name=' + encodeURIComponent(name)
       + '&description=' + encodeURIComponent(description)
       + '&image=' + encodeURIComponent(image)
       + '&imageLink=' + encodeURIComponent(image)
-      + '&passcode=' + encodeURIComponent(passcode)
       + '&agreements=' + encodeURIComponent(agreements)
       + '&coHostIds=' + encodeURIComponent(coHostIds.join('|'))
       + '&membersCanInvite=' + encodeURIComponent(
@@ -866,7 +865,7 @@ We translate self-promotion to collaboration.</textarea>
       + (window._cwFg ? '&fromGroupId=' + encodeURIComponent(window._cwFg.source) + '&fromInterest=' + encodeURIComponent(window._cwFg.interest || '') : '')
       + (window._cwShowFrom ? '&showFrom=' + encodeURIComponent(window._cwShowFrom) : '');
 
-    fetch(url)
+    fetch(url, { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: passcode }) })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && d.status === 'ok' && d.groupId) {

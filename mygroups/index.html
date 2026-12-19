@@ -744,8 +744,7 @@
     _goBtn.disabled = true;
     joinSay('Checking\u2026');
     var _reEnable = function(){ _goBtn.disabled = false; };
-    fetch(GS_URL + '?action=joinByPasscode&appearId=' + encodeURIComponent(meId)
-      + '&passcode=' + encodeURIComponent(code))
+    fetch(GS_URL + '?action=joinByPasscode&pcv=2&appearId=' + encodeURIComponent(meId), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: code }) })
       .then(function(r){ return r.json(); })
       .then(function(d){
         if (d && d.code === 'profile-incomplete' && d.groupId){

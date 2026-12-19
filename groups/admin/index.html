@@ -540,7 +540,8 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       <div class="q noline" style="margin-top:0;">Group password</div>
       <div class="help" id="e-pass-limit" style="margin:2px 0 6px;">Up to 10 characters.</div>
       <input type="text" id="e-passcode" maxlength="10" style="max-width:180px;">
-      <div class="help" style="margin:6px 0 0;">This code is shared with people you invite so keep it memorable 🎉</div>
+      <div class="help" style="margin:6px 0 0;">Your group password is saved scrambled so no one can see it, not even you. Type a new one here to replace it.</div>
+      <div id="e-pass-new" class="hidden" style="margin:10px 0 0;font-size:14px;color:#1A2E42;"><span id="e-pass-new-words"></span> <button class="btn sm" type="button" id="e-pass-new-copy" style="margin-left:6px;">Copy</button></div>
       <label style="display:flex;gap:9px;align-items:center;margin-top:10px;font-size:14px;cursor:pointer;"><input type="checkbox" id="e-approve" style="width:18px;height:18px;margin:0;flex:none;"> Ask me to approve people who join with the passcode</label>
 
       <div class="q noline">How does someone join?</div>
@@ -942,7 +943,8 @@ label:has(> input[type="checkbox"]){min-height:44px;}
         document.getElementById('e-description').value = g.description || g.intro || '';
         document.getElementById('e-image').value = g.image || '';
         _updateEThumb();
-        document.getElementById('e-passcode').value = g.passcode || '';
+        document.getElementById('e-passcode').value = '';
+        window._eHasPass = !!(g.passcodeSet || g.passcode);
         if (window._ePassSync) window._ePassSync();
         document.getElementById('e-agreements').value = g.agreements || '';
         if (window._eYnFromData) window._eYnFromData();
@@ -994,7 +996,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           out.push('');
           out.push('1. Open ' + link);
           out.push('2. Press Join this group');
-          if (g.passcode) out.push('3. Enter the group password: ' + g.passcode);
           out.push('');
           out.push('The first time, you will be asked a few short questions so people in the group can find you by your values, needs, interests, and offerings.');
           out.push('');
@@ -1004,7 +1005,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           var _lk = document.getElementById('invite-link');
           if (_lk) _lk.value = link;
           var _cw = document.getElementById('invite-code-wrap'), _cd = document.getElementById('invite-code');
-          if (_cw && _cd && g.passcode) { _cd.textContent = g.passcode; _cw.classList.remove('hidden'); }
           var _qk = document.getElementById('invite-quick');
           if (_qk) _qk.classList.remove('hidden');
 
@@ -2146,7 +2146,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       approve.disabled = true; decline.disabled = true;
       actionStatus.className = 'status ok'; actionStatus.textContent = 'Approving…';
       var tok = getToken() || '';
-      fetch(GS_URL + '?action=sendGroupPasscode&requestId=' + encodeURIComponent(rq.requestId)
+      fetch(GS_URL + '?action=sendGroupPasscode&pcv=2&requestId=' + encodeURIComponent(rq.requestId)
             + '&groupId=' + encodeURIComponent(groupId)
             + '&hostAppearId=' + encodeURIComponent(meId) + '&sessionToken=' + encodeURIComponent(tok))
         .then(function(r){ return r.json(); }).then(keepFreshToken)
@@ -2963,7 +2963,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     if (_missRun([
       {ok: !!document.getElementById('e-name').value.trim(), label: 'Group name', mark: document.getElementById('e-name')},
       {ok: !!String(_pl[_pl.level] || '').trim(), label: 'where this group serves', mark: document.getElementById('e-locbox')},
-      {ok: !!document.getElementById('e-passcode').value.trim(), label: 'Group passcode', mark: document.getElementById('e-passbox')}
+      {ok: !!document.getElementById('e-passcode').value.trim() || !!window._eHasPass, label: 'Group passcode', mark: document.getElementById('e-passbox')}
     ], function(k, m){ showStatus('save-info-status', k, m); })) return;
     if (_eInterests && _eInterests.ask()) return;
     btn.disabled = true;
@@ -2971,15 +2971,16 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     showStatus('save-info-status', 'ok', 'Saving…');
     function send(retried){
       var tok = getToken() || '';
-      var url = GS_URL + '?action=updateGroup'
+      var url = GS_URL + '?action=updateGroup&pcv=2'
         + '&groupId=' + encodeURIComponent(groupId)
         + '&sessionToken=' + encodeURIComponent(tok)
         + '&page=edit'
         + '&hostAppearId=' + encodeURIComponent(meId);
       Object.keys(payload).forEach(function(k){
+        if (k === 'passcode') return;
         url += '&' + k + '=' + encodeURIComponent(payload[k]);
       });
-      fetch(url)
+      fetch(url, { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: payload.passcode || '' }) })
         .then(function(r){ return r.json(); }).then(keepFreshToken)
         .then(function(d){
           if (d && d._expired && !retried) {
@@ -2997,6 +2998,13 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       if (d && d.status === 'ok') {
         var _wasP = null; try { _wasP = _infoWas ? JSON.parse(_infoWas) : null; } catch (e) {}
         _eWelcomeSave();
+        if (payload.passcode) {
+          window._eHasPass = true;
+          var _pn = document.getElementById('e-pass-new'), _pw = document.getElementById('e-pass-new-words');
+          if (_pn && _pw) { _pw.textContent = 'Your new group password is ' + payload.passcode + '. Copy it now. It will not show again.'; _pn.setAttribute('data-pc', payload.passcode); _pn.classList.remove('hidden'); }
+          document.getElementById('e-passcode').value = '';
+          if (window._ePassSync) window._ePassSync();
+        }
         _infoMark();
         try { localStorage.setItem('cw-gp-saved-' + groupId, String(Date.now())); } catch (e) {}
         try { localStorage.removeItem('cw-sc-gp-bundle-' + groupId); } catch (e) {}
@@ -3078,6 +3086,10 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   document.getElementById('invite-link-copy').addEventListener('click', function(){
     var el = document.getElementById('invite-link');
     _copyPlain(el ? el.value : '', 'invite-link-copied');
+  });
+  document.getElementById('e-pass-new-copy').addEventListener('click', function(){
+    var pn = document.getElementById('e-pass-new'), b = this;
+    try { navigator.clipboard.writeText(pn ? (pn.getAttribute('data-pc') || '') : '').then(function(){ b.textContent = 'Copied'; }, function(){}); } catch (e) {}
   });
   document.getElementById('invite-code-copy').addEventListener('click', function(){
     var el = document.getElementById('invite-code');
