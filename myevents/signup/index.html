@@ -15,6 +15,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>How can I help? · 2Gather</title>
+<script src="/nav/crash-trail.js?v=1"></script>
+<script src="/nav/share-panel.js?v=8" defer></script>
 <script src="/nav/identity.js?v=84"></script>
 <style>
 :root{--bg:#1F699E;--brand:#1F699E;--ink:#1A2E42;--soft:#2F3D4F;--muted:#5A6878;--line:#DDE4EE;--grey:#F4F6F8;--done-bg:#E7F5EA;--done-ink:#1A5A2C;--butter:#FFF8E0;}
@@ -171,7 +173,7 @@ body.calpage .cal table{min-width:900px}
 <body>
 <div class="wrap">
   <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">How can I help?</span></div>
-  <div class="shl" id="shl"><div class="shh"><h1 id="sht"></h1></div><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
+  <div class="shl" id="shl"><div class="shh"><h1 id="sht"></h1></div><div id="shp"></div><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
   <a class="back" id="back" hidden>Back to event</a>
 </div>
 <script src="/nav/saved-copy.js?v=1"></script>
@@ -366,7 +368,8 @@ body.calpage .cal table{min-width:900px}
       R.forEach(function (r) { var e = $(r[0]); if (r[0] === 'sec-cal') { if (calRows && d.needs.length) out += '<a href="?id=' + encodeURIComponent(id) + '&page=calendar"><span class="efb-dot"></span>' + esc(r[1]) + '</a>'; return; } if (e && e.firstChild) out += '<a href="#" data-act="jump" data-v="' + r[0] + '"><span class="efb-dot' + (dn[r[0]] ? ' done' : '') + '"></span>' + esc(r[1]) + '</a>'; });
       if (d.host && d.cols.length && d.needs.length) out += '<a href="#" data-act="meals"><span class="efb-dot"></span>What are the meal plans</a>';
       var sh = $('sec-share'); if (sh && sh.nextSibling) out += '<a href="#" data-act="jump" data-v="sec-share"><span class="efb-dot"></span>Share it with others</a>';
-      var top = (whenH || statsH) ? '<div class="efb-steps efb-when">' + whenH + statsH + '</div>' : '';
+      var shareH = viewing ? '' : '<p style="margin:10px 0 0"><button type="button" class="cw-btn ghost sm" data-act="share">Share</button></p>';
+      var top = (whenH || statsH || shareH) ? '<div class="efb-steps efb-when">' + whenH + statsH + shareH + '</div>' : '';
       $('rl').innerHTML = (top || out) ? top + (out ? '<nav class="efb-steps">' + out + '</nav>' : '') : ''; $('shl').className = (top || out) ? 'shl' : 'shl norail';
     })();
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
@@ -574,7 +577,7 @@ body.calpage .cal table{min-width:900px}
   function smItem(act, v, name, info) { return '<div class="smi"><button type="button" class="lnk" data-act="' + act + '"' + (v ? ' data-v="' + v + '"' : '') + '>' + name + '</button><span>' + info + '</span></div>'; }
   function setupCard(d) {
     var f = S.f;
-    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">Days or weeks</h3><p class="cw-fhelp">Choose whether people sign up by the day or by the week.</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
+    return '<div class="efb-box cw-card"><h3 style="margin:0 0 8px">Dates</h3><p class="cw-fhelp">Choose whether the sheet runs by day or by week</p><div class="cw-fchips">' + chip(f.unit === 'day' ? 'on' : '', 'unit', 'day', 'Days') + chip(f.unit === 'week' ? 'on' : '', 'unit', 'week', 'Weeks') + '</div>' +
       '<p class="cw-fq" style="margin-top:10px">How many?</p><input class="fld" id="fn" type="number" min="1" max="60" value="' + f.n + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">First day (optional)</p><input class="fld" id="fa" type="date" value="' + esc(f.anchor) + '" style="max-width:200px">' +
       '<div class="row" style="margin-top:12px"><button type="button" class="cw-btn solid sm" data-act="savecols">Save columns</button></div>' +
@@ -671,6 +674,7 @@ body.calpage .cal table{min-width:900px}
     if (a === 'pause') { var np = d.paused.indexOf(v) > -1 ? d.paused.filter(function (x) { return x !== v; }) : d.paused.concat([v]); wait(true); send('saveEventSheet', { unit: d.unit, anchor: d.anchor, cols: d.cols, paused: np }).then(function () { return load(true); }); return; }
     if (a === 'allcols') { S.add.cols = S.add.cols.length === d.cols.length ? [] : d.cols.slice(); draw(); return; }
     if (a === 'pcol') { var i = S.add.cols.indexOf(v); if (i > -1) S.add.cols.splice(i, 1); else S.add.cols.push(v); draw(); return; }
+    if (a === 'share') { if (window.cwSharePanel) { cwSharePanel({ after: $('shp'), url: location.origin + location.pathname + '?id=' + encodeURIComponent(id), title: S.title || 'How can I help?', text: S.title || '' }); } return; }
     if (a === 'saveneed') { addSave(); return; }
     if (a === 'rm') { var rkey = v + '|' + (t.getAttribute('data-c') || ''); S.rmv = S.rmv === rkey ? '' : rkey; draw(); return; }
     if (a === 'rmday' || a === 'rmall') { rmNeed(v, a === 'rmall', t.getAttribute('data-c')); return; }
