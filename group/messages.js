@@ -49,17 +49,18 @@
     return n;
   }
   function btn(label, kind) {
-    var b = el('button', 'font:inherit;font-size:14px;font-weight:700;border-radius:22px;padding:8px 18px;cursor:pointer;border:1.5px solid #1F699E;'
+    var b = el('button', 'font:inherit;font-size:14px;font-weight:700;border-radius:18px;height:36px;box-sizing:border-box;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;border:1.5px solid #1F699E;'
       + (kind === 'ghost' ? 'background:#fff;color:#1F699E;' : kind === 'quiet' ? 'background:#fff;color:#2F3D4F;border-color:#DDE4EE;' : 'background:#1F699E;color:#fff;'), label);
     b.type = 'button';
     return b;
   }
   function smallPill(b) {
-    b.style.fontSize = '12.5px';
-    b.style.padding = '3px 10px';
+    b.style.fontSize = '13.5px';
+    b.style.padding = '0 16px';
     b.style.border = '1.5px solid ' + (b.style.borderColor || '#B5D3EA');
     b.style.lineHeight = '1.4';
-    b.style.height = '26px'; b.style.boxSizing = 'border-box'; b.style.display = 'inline-flex'; b.style.alignItems = 'center';
+    b.style.borderRadius = '16px';
+    b.style.height = '32px'; b.style.boxSizing = 'border-box'; b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.justifyContent = 'center';
     return b;
   }
   var SCROLL_TEST = false;
@@ -75,7 +76,7 @@
     var wrap = el('div', 'position:relative;');
     box.parentNode.insertBefore(wrap, box);
     wrap.appendChild(box);
-    var pill = el('button', 'position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;font:inherit;font-size:13.5px;font-weight:700;background:#1F699E;color:#fff;border:0;border-radius:20px;padding:7px 16px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.22);', 'Latest messages');
+    var pill = el('button', 'position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:none;font:inherit;font-size:13.5px;font-weight:700;background:#1F699E;color:#fff;border:0;border-radius:16px;padding:0 16px;height:32px;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.22);', 'Latest messages');
     pill.type = 'button';
     wrap.appendChild(pill);
     var kit = {
@@ -507,7 +508,7 @@
         sub.appendChild(a);
       } else sub.appendChild(el('b', 'font-size:12.5px;', nm));
       if (code) {
-        var gp = el('button', 'font:inherit;font-size:12.5px;font-weight:700;color:#1F699E;background:#fff;border:1.5px solid #B5D3EA;border-radius:22px;padding:3px 10px;height:26px;box-sizing:border-box;display:inline-flex;align-items:center;line-height:1.4;cursor:pointer;', 'Shared groups');
+        var gp = el('button', 'font:inherit;font-size:13.5px;font-weight:700;color:#1F699E;background:#fff;border:1.5px solid #B5D3EA;border-radius:16px;padding:0 16px;height:32px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;cursor:pointer;', 'Shared groups');
         gp.type = 'button';
         gp.onclick = function () {
           if (groupsList.style.display !== 'none') { groupsList.style.display = 'none'; return; }
@@ -750,7 +751,7 @@
     return row;
   }
   function roundBtn(label) {
-    var b = el('button', 'width:40px;height:40px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;', '');
+    var b = el('button', 'width:36px;height:36px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;', '');
     b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
     return b;
   }
