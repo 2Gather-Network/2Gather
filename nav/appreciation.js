@@ -9,6 +9,7 @@
     if (!got.length) { host.appendChild(el('p', 'none', 'Nothing here yet.')); return false; }
     var cnt = {}, order = [];
     ((d && d.received) || []).forEach(function (x) { (x.showedUpAs || []).forEach(function (k) { if (!cnt[k]) { cnt[k] = 0; order.push(k); } cnt[k]++; }); });
+    var tt = d && d.totals; if (tt && typeof tt === 'object') { cnt = {}; order = []; Object.keys(tt).forEach(function (k) { if (tt[k] > 0) { cnt[k] = tt[k]; order.push(k); } }); }
     order.sort(function (a, b) { return cnt[b] - cnt[a]; });
     if (order.length) { var tp = el('p', 'tot', ''); if (opts && opts.label) { var tl = el('span', '', opts.label + ':'); tl.style.cssText = 'display:inline-block;margin-right:14px;font-size:14px;font-weight:400;'; tp.appendChild(tl); } tp.style.cssText = 'font-size:14px;font-weight:400;line-height:1.5;margin:6px 0;'; order.forEach(function (k) { var tc = el('span', '', '(' + cnt[k] + ') ' + k); tc.style.cssText = 'display:inline-block;margin-right:14px;font-size:14px;font-weight:400;'; tp.appendChild(tc); }); host.appendChild(tp); }
     got.forEach(function (x) {
