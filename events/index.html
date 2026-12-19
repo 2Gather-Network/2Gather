@@ -1523,11 +1523,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           <div id="f-group-checks" style="display:flex;flex-direction:column;gap:6px;"></div>
           <input type="hidden" id="f-group-ids">
           <div id="f-group-chosen" style="display:none;font-size:12px;color:var(--cw-blue);font-weight:600;line-height:1.5;"></div>
-          <label id="gjr-row" style="display:none;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin-top:4px;">
-            <input type="checkbox" id="f-group-join" onchange="_gjrPaint()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
-            <span id="gjr-label">Let people who RSVP ask to join these groups?</span>
-          </label>
-          <p id="gjr-note" style="display:none;font-size:13.5px;color:#1A2E42;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:4px 0 0;line-height:1.5;">A group that lets anyone with its group password join shows the group password to everyone who RSVPs, with no approval. Anyone who copies it keeps it, so reset the group's password if you need to.</p>
         </div>
     </div>
     <div id="efb-life-box">
@@ -6100,7 +6095,6 @@ function loadEditForm(id) {
   _syncBoardGate();
   try {
     var _egId = String(ev.groupId || "").trim();
-    { var _gj = document.getElementById("f-group-join"); if (_gj) _gj.checked = String(ev.groupJoinOnRsvp || "").toLowerCase() === "true"; setTimeout(function () { try { _gjrPaint(); } catch (e) {} }, 0); }
     var _egNm = "";
     try { var _u = new URLSearchParams(window.location.search); _egNm = String(_u.get("groupName") || "").trim(); } catch(e){}
     if (!_egNm && typeof GROUP_NAMES !== "undefined" && GROUP_NAMES[_egId]) _egNm = GROUP_NAMES[_egId];
@@ -6576,16 +6570,6 @@ function _grpSaid(ids, names) {
   return '';
 }
 
-function _gjrPaint() {
-  var row = document.getElementById("gjr-row"); if (!row) return;
-  var n = String((document.getElementById("f-group-ids") || {}).value || "").split("|").filter(function (x) { return String(x).trim(); }).length;
-  row.style.display = n ? "flex" : "none";
-  var note = document.getElementById("gjr-note"), cbx = document.getElementById("f-group-join");
-  if (note) note.style.display = (n && cbx && cbx.checked) ? "" : "none";
-  var lab = document.getElementById("gjr-label");
-  if (lab) lab.textContent = n === 1 ? "Let people who RSVP ask to join this group above" : "Let people who RSVP ask to join these groups above";
-  if (!n) { var cb = document.getElementById("f-group-join"); if (cb) cb.checked = false; }
-}
 function onGroupPick() {
   var host = document.getElementById("f-group-checks");
   var said = document.getElementById("f-group-chosen");
@@ -6602,7 +6586,6 @@ function onGroupPick() {
     });
   }
   var joined = ids.filter(Boolean).join("|");
-  setTimeout(function () { try { _gjrPaint(); } catch (e) {} }, 0);
   try {
     var _allBox = document.getElementById("grp-check-all");
     var _every = host ? host.querySelectorAll(".grp-check").length : 0;
@@ -8006,7 +7989,7 @@ async function submitEvent() {
     var _gAssocRow = document.getElementById("share-opt-group");
     if (_gAssocRow && _gAssocRow.style.display !== "none") {
       eventData.groupId = String((document.getElementById("f-group-ids") || {}).value || "").trim();
-      eventData.groupJoinOnRsvp = (eventData.groupId && (document.getElementById("f-group-join") || {}).checked) ? "true" : "false";
+      eventData.groupJoinOnRsvp = "false";
     }
   }
 

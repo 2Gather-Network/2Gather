@@ -685,7 +685,6 @@ function _paintBookmarkSlot() {
   try { _paintHostingBtn(); } catch (e) {}
   if (known && k.hosts) { try { cwGrpBtnPaint(); } catch (e) {} try { cwHiPaint(); } catch (e) {} }
   try { if (window.cwHostTools) cwHostTools(_currentEv, !!(known && k.hosts)); } catch (e) {}
-  if (known || failed) { try { cwGjrPaint(false); } catch (e) {} }
 }
 
 function _superViewer() {
@@ -1538,7 +1537,6 @@ function render(ev) {
         </div>
       </div>
       <div style="margin-bottom:8px;">${engagementSection}</div>
-      <div id="cw-gjr-slot"></div>
       ${potluckSection}
       <div class="meta" id="ev-meta">${lines}</div>
       ${ev.occurrenceNote ? `<div style="background:#FFF8E7;border:1.5px solid #F0B429;border-radius:10px;padding:14px 16px;margin-bottom:16px;"><p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#7B5800;margin-bottom:6px;">Note from the host - this event only</p><p style="font-size:14px;color:#374151;line-height:1.6;white-space:pre-wrap;">${esc(ev.occurrenceNote)}</p></div>` : ""}
@@ -1731,7 +1729,6 @@ function applyRegisteredUI() {
   _paintHostingBtn();
   try { if (!document.documentElement.classList.contains("cw-is-host") && btn) btn.style.display = "none"; _cwGoingLine(true); } catch (err) {}
   try { cwSeenLinkPaint(); } catch (err) {}
-  try { cwGjrPaint(true); } catch (err) {}
   const cancelArea = document.getElementById("cancel-rsvp-area");
   if (cancelArea) cancelArea.style.display = "block";
   const confirmed = document.getElementById("interest-confirmed");
@@ -3302,86 +3299,6 @@ function cwGrpEnded(ev) {
   var today = new Date(); today.setHours(0, 0, 0, 0);
   var d = new Date((ev.endDate && ev.endDate > ev.date ? ev.endDate : ev.date) + "T00:00:00");
   return !isNaN(d) && d < today;
-}
-function cwGjrPaint(registered) {
-  if (typeof _currentEv === "undefined" || !_currentEv) return;
-  var ev = _currentEv, slot = document.getElementById("cw-gjr-slot"); if (!slot) return;
-  var n = String(ev.groupId || "").split("|").filter(function (x) { return String(x).trim(); }).length;
-  if (String(ev.groupJoinOnRsvp || "").toLowerCase() !== "true" || !n || ev.cancelled) { slot.innerHTML = ""; return; }
-  if (document.documentElement.classList.contains("cw-is-host")) { slot.innerHTML = ""; return; }
-  var info = "background:#E8F2F9;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;color:#1A2E42;margin:0 0 12px;";
-  if (!registered) {
-    if (window.cwGjrAsked === ev.id) return;
-    slot.innerHTML = '<p style="' + info + '">' + (n === 1 ? "This event has an associated group that you can join when you RSVP." : "This event has associated groups that you can join when you RSVP.") + '</p>';
-    return;
-  }
-  if (window.cwGjrAsked === ev.id) return;
-  window.cwGjrAsked = ev.id;
-  var me = ""; try { me = getRealMemberId() || ""; } catch (e) {}
-  var pass = (window.CW && CW.passParam) ? CW.passParam() : "";
-  if (!me) return;
-  slot.innerHTML = '<p style="' + info + '"><span class="cw-loading">Looking up the groups from this event</span></p>';
-  fetch(GS_URL + "?action=getEventSeen&eventGroups=1&eventId=" + encodeURIComponent(ev.id) + "&appearId=" + encodeURIComponent(me) + pass + "&t=" + Date.now())
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var gs = (d && d.status === "ok" && d.groups) || [];
-      if (!gs.length) { slot.innerHTML = ""; return; }
-      var btn = "display:inline-flex;align-items:center;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;white-space:nowrap;";
-      var rows = gs.map(function (g, i) {
-        var right = g.member
-          ? '<a href="' + esc(g.url) + '" target="_blank" rel="noopener" style="font-size:13px;color:#1F699E;font-weight:700;">You’re a member</a>'
-          : g.mode === "passcode"
-            ? '<button type="button" data-gjr-ask="' + i + '" data-gjr-label="Join this group" style="' + btn + 'background:#1F699E;color:#fff;border:1.5px solid #1F699E;">Join this group</button>'
-            : '<button type="button" data-gjr-ask="' + i + '" style="' + btn + 'background:#fff;color:#1F699E;border:1.5px solid #1F699E;">Ask to join</button>';
-        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap;"><span style="font-size:15px;color:#1A2E42;">' + esc(g.name) + '</span>' + right + '</div>'
-          + '<p id="cw-gjr-st-' + i + '" style="display:none;font-size:13.5px;margin:0 0 6px;line-height:1.5;"></p>';
-      }).join("");
-      slot.innerHTML = '<div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:14px 16px;margin:0 0 12px;">'
-        + '<p style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 4px;">' + (gs.length === 1 ? "Group from this event" : "Groups from this event") + '</p>' + rows + '</div>';
-      slot.querySelectorAll("[data-gjr-copy]").forEach(function (b) {
-        b.onclick = function () {
-          var g = gs[+b.getAttribute("data-gjr-copy")];
-          var done = function () { b.textContent = "Copied"; setTimeout(function () { b.textContent = "Copy"; }, 2500); };
-          try { navigator.clipboard.writeText(String(g.passcode || "")).then(done, done); } catch (e) { done(); }
-        };
-      });
-      slot.querySelectorAll("[data-gjr-ask]").forEach(function (b) {
-        b.onclick = function () {
-          var i = +b.getAttribute("data-gjr-ask"), g = gs[i], st = document.getElementById("cw-gjr-st-" + i);
-          var lab = b.getAttribute("data-gjr-label") || "Ask to join";
-          b.disabled = true; b.textContent = lab === "Ask to join" ? "Asking…" : "Joining…";
-          var tell = function (t, ok) { if (st) { st.style.display = ""; st.style.color = ok ? "#1A5A2C" : "#1A2E42"; st.innerHTML = t; } };
-          fetch(GS_URL + "?action=saveJoinRequest&groupId=" + encodeURIComponent(g.groupId) + "&fromEvent=" + encodeURIComponent(ev.id) + "&appearId=" + encodeURIComponent(me) + pass + "&t=" + Date.now())
-            .then(function (r) { return r.json(); })
-            .then(function (a) {
-              if (a && (a.ok || a.status === "ok")) { b.textContent = a.joined ? "Joined" : "Asked"; tell(a.joined ? "You’re in." : "Asked. The group’s host will let you know.", true); return; }
-              if (a && a.code === "interests-needed") { b.textContent = lab; cwGjrPick(st, b, g, a, ev.id, me, pass); return; }
-              b.disabled = false; b.textContent = lab;
-              if (a && a.code === "profile-incomplete") { tell("Before joining a group, add " + esc((a.missing || []).join(", ")) + ' to your <a href="' + (window.cwProfileHome?window.cwProfileHome('https://2gather.network/ikigai/'):'https://2gather.network/ikigai/') + '" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">profile</a>.', false); return; }
-              tell('Ask from the <a href="' + esc(g.url) + '" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">group’s page</a>.', false);
-            })
-            .catch(function () { b.disabled = false; b.textContent = lab; tell("That did not go through. Try again.", false); });
-        };
-      });
-    })
-    .catch(function () { slot.innerHTML = ""; });
-}
-function cwGjrPick(st, b, g, a, evId, me, pass) {
-  if (!st) return;
-  st.style.display = ""; st.style.color = "#1A2E42"; st.innerHTML = "";
-  var send = function (chosen, go, err) {
-    go.disabled = true; go.textContent = "Sending…";
-    fetch(GS_URL + "?action=saveJoinRequest&groupId=" + encodeURIComponent(g.groupId) + "&fromEvent=" + encodeURIComponent(evId) + "&appearId=" + encodeURIComponent(me) + "&joinInterests=" + encodeURIComponent(chosen) + pass + "&t=" + Date.now())
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        if (d && (d.ok || d.status === "ok")) { b.textContent = d.joined ? "Joined" : "Asked"; st.style.color = "#1A5A2C"; st.textContent = d.joined ? "You’re in." : "Asked. The group’s host will let you know."; return; }
-        go.disabled = false; go.textContent = "Send my request";
-        err.innerHTML = 'That did not go through. Ask from the <a href="' + esc(g.url) + '" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">group’s page</a>.';
-      })
-      .catch(function () { go.disabled = false; go.textContent = "Send my request"; err.textContent = "That did not go through. Try again."; });
-  };
-  cwJoinQuestions.ask({ box: st, name: g.name || "this group", res: a, gs: GS_URL, goText: "Send my request", send: send,
-    goCss: "display:inline-flex;align-items:center;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;background:#1F699E;color:#fff;border:1.5px solid #1F699E;" });
 }
 function cwHiPaint() {
   if (typeof _currentEv === "undefined" || !_currentEv || String(_currentEv.hostType || "") !== "socializer") return;
