@@ -2056,6 +2056,7 @@ function _orgBlockHTML(ev) {
        + '<p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">Organization</p>'
        + '<div style="font-size:14px;">' + body + '</div>'
        + (String(ev.host || '').trim() && String(ev.host).trim().toLowerCase() !== name.toLowerCase() ? '<p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin:14px 0 8px;">Hosted by</p><div style="font-size:14px;">' + esc(String(ev.host).trim()) + '</div>' : '')
+       + _pageHostQHTML(ev, true)
        + '</div>';
 }
 
@@ -2179,10 +2180,11 @@ function _socPaintHostQ() {
   var pb = document.getElementById('ev-hostbtn');
   if (pb) { pb.hidden = !want; }
 }
-function _pageHostQHTML(ev) {
+function _pageHostQHTML(ev, inOrg) {
   if (!ev || !ev.id || ev.cancelled) return '';
-  return '<div id="ev-hostq" class="cw-page-hostq" style="margin-top:20px;" hidden>'
-    +   '<a role="button" tabindex="0" onclick="cwPageHostQ()" style="cursor:pointer;color:var(--primary);font-weight:600;font-size:14px;">Are you the host of this event?</a>'
+  if (!inOrg && _orgOwnsHostLine(ev)) return '';
+  return '<div id="ev-hostq" class="cw-page-hostq" style="margin-top:' + (inOrg ? '10' : '20') + 'px;" hidden>'
+    +   '<a role="button" tabindex="0" onclick="cwPageHostQ()" style="cursor:pointer;color:var(--primary);font-weight:600;font-size:' + (inOrg ? '12' : '14') + 'px;">Are you the host of this event?</a>'
     +   '<div id="ev-hostq-msg" hidden style="margin-top:8px;font-size:14px;line-height:1.55;color:#374151;">'
     +     (window.cwHostReqHTML ? cwHostReqHTML(ev) : '<p style="margin:0;">If you are the host of this event, you can ask for edit privileges. Once approved, it is yours to edit as you wish.</p><button type="button" class="btn btn-outline" style="width:100%;margin-top:12px;" data-nav="' + esc('https://2gather.network/support/?topic=claim-event&event=' + encodeURIComponent(String(ev.id))) + '" onclick="return cwSocToSupport(this)">Request host access</button>')
     +   '</div>'

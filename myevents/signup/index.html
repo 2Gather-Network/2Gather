@@ -406,6 +406,7 @@ body.calpage .cal table{min-width:900px}
   function addSave() {
     var x = S.add, d = S.sheet, title = x.text.trim(), thing = isTh(x.kind), cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
     var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: isTh(x.kind) ? '' : timeText(x) };
+    if (x.mode === 'needed') body.needed = '1';
     var day = thing ? openCol(d, cols) : (cols.indexOf(S.day) > -1 ? S.day : cols[0]), take = x.mode === 'bring' && cols.indexOf(day) > -1;
     S.view = (thing || S.view === 'help') ? 'help' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
     var tmp = { id: 'tmp', temp: true, title: title, kind: body.kind, spots: body.spots, cols: cols, detail: body.detail, taken: {}, mine: {} };
@@ -420,6 +421,10 @@ body.calpage .cal table{min-width:900px}
   }
   var PEN = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
   var PENB = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+  function poster(p) {
+    var nm = String(p.n || '');
+    return '<span class="who" role="img" aria-label="' + esc(nm) + '" title="' + esc(nm) + '"><span class="face">' + esc(nm.charAt(0).toUpperCase()) + (/^https:\/\//.test(p.p || '') ? '<img src="' + esc(p.p) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span></span>';
+  }
   function faces(list) {
     return '<div class="faces">' + list.map(function (p) {
       var inner = '<span class="face" aria-hidden="true">' + esc(String(p.n || '').charAt(0).toUpperCase()) + (/^https:\/\//.test(p.p || '') ? '<img src="' + esc(p.p) + '" alt="" referrerpolicy="no-referrer">' : '') + '</span><span>' + esc(p.n) + '</span>';
@@ -466,7 +471,7 @@ body.calpage .cal table{min-width:900px}
         (own && ren ? '<span class="rmrow"><button type="button" class="cw-btn sm" data-act="rm" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '" aria-expanded="' + (S.rmv === rk) + '">Remove</button>' +
         (!viewing && S.rmv === rk ? '<div class="rmchoice"><button type="button" class="cw-btn ghost sm" data-act="' + (rmAll ? 'rmall' : 'rmday') + '" data-v="' + esc(n.id) + '" data-c="' + esc(c || '') + '">Remove from here</button>' + (rmAll ? '' : '<button type="button" class="cw-btn ghost sm" data-act="rmall" data-v="' + esc(n.id) + '">Remove from all days</button>') + '</div>' : '') + '</span>' : '') +
         (n.what ? '<p class="meta">' + esc(n.what) + '</p>' : '') + (n.bring ? '<p class="meta"><b>Bring:</b> ' + esc(n.bring) + '</p>' : '') + (n.by ? '<p class="meta"><b>Needed by:</b> ' + esc(n.by) + '</p>' : '') + (n.detail && n.detail !== n.by ? '<p class="meta">' + esc(n.detail) + '</p>' : '') +
-        (multi ? dlines : (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : ''))) + '</div>';
+        (n.needed && n.poster ? poster(n.poster) : '') + (multi ? dlines : (who.length ? faces(who) : (names.length ? '<p class="meta">' + names.map(esc).join(', ') + '</p>' : ''))) + '</div>';
   }
   function kindOf(n) { return (n.kind === 'Thing' || n.kind === 'Experience' || n.kind === 'Place') ? n.kind : 'Skill or service'; }
   function passF(d, n, c) {

@@ -10872,9 +10872,40 @@ html.cw-railview #fbar-search::before{display:none !important}
 #cwf-host .cwf-sw{gap:2px 18px}
 #cal-sort{-webkit-appearance:none;appearance:none;width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;border:1.5px solid #C9D6E2;color:transparent;background:#fff url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%231F699E%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M3%209l4%20-4l4%204m-4%20-4v14%22/%3E%3Cpath%20d%3D%22M21%2015l-4%204l-4%20-4m4%204v-14%22/%3E%3C/svg%3E") no-repeat center / 18px 18px;cursor:pointer;font-size:14px}
 #cal-sort option{color:#1A2E42}
+.cw-sortmenu{position:absolute;top:38px;left:auto;right:0;z-index:60;min-width:190px;background:#fff;border:1px solid #C9D6E2;border-radius:12px;padding:6px;box-sizing:border-box}
+.cw-sortmenu[hidden]{display:none}
+.cw-sortmenu button{display:block;width:100%;text-align:left;border:0;background:#fff;color:#1A2E42;font:inherit;font-size:14px;padding:9px 12px;border-radius:8px;cursor:pointer}
+.cw-sortmenu button:hover,.cw-sortmenu button:focus-visible{background:#EEF1F5;outline:none}
+.cw-sortmenu button[aria-checked="true"]{font-weight:700;background:#F3F5F8}
 </style>
 <script>
 var _calSort = "soon";
+(function () {
+  function init() {
+    var sel = document.getElementById("cal-sort"); if (!sel || sel._cwMenu) { return; }
+    sel._cwMenu = true;
+    var wrap = sel.parentNode; wrap.style.position = "relative";
+    var menu = document.createElement("div"); menu.className = "cw-sortmenu"; menu.setAttribute("role", "menu"); menu.hidden = true;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "menuitemradio"); b.textContent = o.text; b.dataset.v = o.value;
+      b.onclick = function () { sel.value = o.value; close(); calSortSet(o.value); };
+      menu.appendChild(b);
+    });
+    wrap.appendChild(menu);
+    function paint() { Array.prototype.forEach.call(menu.children, function (b) { b.setAttribute("aria-checked", b.dataset.v === sel.value ? "true" : "false"); }); }
+    function open() { paint(); menu.hidden = false; sel.setAttribute("aria-expanded", "true"); var c = menu.querySelector('[aria-checked="true"]') || menu.firstChild; if (c) { c.focus(); } }
+    function close() { menu.hidden = true; sel.setAttribute("aria-expanded", "false"); }
+    sel.setAttribute("aria-haspopup", "menu"); sel.setAttribute("aria-expanded", "false");
+    sel.addEventListener("mousedown", function (e) { e.preventDefault(); if (menu.hidden) { open(); } else { close(); } });
+    sel.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); open(); } });
+    menu.addEventListener("keydown", function (e) {
+      var items = Array.prototype.slice.call(menu.children), i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { close(); sel.focus(); } else if (e.key === "ArrowDown") { e.preventDefault(); items[(i + 1) % items.length].focus(); } else if (e.key === "ArrowUp") { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
+    });
+    document.addEventListener("mousedown", function (e) { if (!menu.hidden && !menu.contains(e.target) && e.target !== sel) { close(); } });
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", init); } else { init(); }
+})();
 function calSortSet(v) { _calSort = v; try { renderEvents(); } catch (e) {} }
 function _calSortList(list) {
   if (_calSort === "soon") { return list; }
