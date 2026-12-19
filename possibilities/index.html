@@ -594,15 +594,15 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var it = function (cls, t, w) { var x = esc(t); if (w) { var lw = String(w).toLowerCase().trim(), c = cap(w); x = esc(t.slice(0, t.length - c.length)) + '<a class="mp-word" data-act="word" data-v="' + esc(lw) + '">' + esc(c) + '</a>'; } return '<div class="mp-item"><span class="dot ' + cls + '"></span><div class="mp-item-text">' + x + '</div></div>'; };
     (texts || []).forEach(function (t) {
       var x = String(t || ''), m;
-      if ((m = x.match(/^Seeking (.+), which you offer$/))) { g.seek.push(it('seekme', 'You can help: ' + cap(m[1]), m[1])); cats.theySeek = 1; }
-      else if (x === 'They are seeking something you offer') { g.seek.push(it('seekme', 'You can help: something you offer')); cats.theySeek = 1; }
-      else if ((m = x.match(/^You are both seeking (.+)$/))) { g.both.push(it('coseek', 'Seeking the same: ' + cap(m[1]), m[1])); cats.bothSeek = 1; }
-      else if ((m = x.match(/^Offers (.+), which you are seeking$/))) { g.offer.push(it('comp', 'They can help: ' + cap(m[1]), m[1])); cats.theyOffer = 1; }
-      else if (x === 'They offer something you are seeking') { g.offer.push(it('comp', 'They can help: something you are seeking')); cats.theyOffer = 1; }
+      if ((m = x.match(/^Seeking (.+), which you offer$/))) { g.seek.push(it('seekme', 'They need/ you offer: ' + cap(m[1]), m[1])); cats.theySeek = 1; }
+      else if (x === 'They are seeking something you offer') { g.seek.push(it('seekme', 'They need/ you offer: something you offer')); cats.theySeek = 1; }
+      else if ((m = x.match(/^You are both seeking (.+)$/))) { g.both.push(it('coseek', 'You both seek: ' + cap(m[1]), m[1])); cats.bothSeek = 1; }
+      else if ((m = x.match(/^Offers (.+), which you are seeking$/))) { g.offer.push(it('comp', 'They offer/ you need: ' + cap(m[1]), m[1])); cats.theyOffer = 1; }
+      else if (x === 'They offer something you are seeking') { g.offer.push(it('comp', 'They offer/ you need: something you are seeking')); cats.theyOffer = 1; }
       else if ((m = x.match(/^You both enjoy (.+)$/))) { g.joy.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both care about (.+)$/))) { g.care.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both work in (.+)$/))) { g.sector.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
-      else if ((m = x.match(/^You both offer (.+)$/))) { g.skill.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
+      else if ((m = x.match(/^You both offer (.+)$/))) { g.skill.push(it('share', 'You both offer: ' + cap(m[1]), m[1])); cats.common = 1; }
       else { g.joy.push(it('share', x)); cats.common = 1; }
     });
     var left = g.seek.concat(g.offer, g.both, g.joy), right = g.care.concat(g.sector, g.skill);
