@@ -95,8 +95,8 @@ select.cw-select:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(
   .cohost .x{color:var(--muted);cursor:pointer;font-size:13px;font-weight:700;padding:2px 8px;}
   .cohost .x:hover{color:#B42318;}
   .actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;flex-wrap:wrap;}
-  .btn{background:var(--brand);color:#fff;border:0;padding:11px 22px;border-radius:26px;
-       font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;}
+  .btn{background:var(--brand);color:#fff;border:0;height:36px;box-sizing:border-box;padding:0 16px;border-radius:18px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;
+       font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;}
   .btn:disabled{opacity:.5;cursor:not-allowed;}
   .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--brand);}
   .imgbox{display:flex;align-items:center;gap:14px;background:var(--panel);border:1.5px solid var(--panel-line);
@@ -199,7 +199,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       <div class="thumb" id="img-thumb" style="width:44px;height:44px;font-size:18px;overflow:hidden;">🖼️</div>
       <input type="hidden" id="f-image">
       <input type="url" id="f-image-in" placeholder="Paste an image or a link to one, or upload" aria-label="Group image" style="flex:1;min-width:0;border:1.5px solid transparent;background:transparent;padding:8px 4px;">
-      <button type="button" class="btn ghost" id="img-upload" style="font-size:13px;padding:8px 14px;white-space:nowrap;">Upload</button>
+      <button type="button" class="btn ghost" id="img-upload" style="font-size:13.5px;height:32px;padding:0 16px;border-radius:16px;white-space:nowrap;">Upload</button>
     </div>
     <div class="help" id="img-note" style="margin:6px 0 0;"></div>
 
@@ -275,7 +275,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     <div id="f-res-wrap" style="display:none;margin-top:10px;">
     <p class="help">Links to your group’s own workflows. They show up for everyone in the group, and you can add more anytime.</p>
     <div id="resources-list" style="display:flex;flex-direction:column;gap:8px;"></div>
-    <div style="margin-top:8px;"><button type="button" class="btn ghost" id="add-resource" style="font-size:13px;padding:8px 14px;">+ Add another resource</button></div>
+    <div style="margin-top:8px;"><button type="button" class="btn ghost" id="add-resource" style="font-size:13.5px;height:32px;padding:0 16px;border-radius:16px;">+ Add another resource</button></div>
     </div>
 
     <div class="q noline">Do you want to add group agreements?</div>
