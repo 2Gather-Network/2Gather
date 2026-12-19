@@ -751,7 +751,7 @@
     return row;
   }
   function roundBtn(label) {
-    var b = el('button', 'width:36px;height:36px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;', '');
+    var b = el('button', 'width:32px;height:32px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;', '');
     b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
     return b;
   }
@@ -821,7 +821,8 @@
     });
     var muteBtn = moon.btn;
     if (window.name !== 'cw-group-chat-window') {
-      var popBtn = smallPill(btn('Open in new window', 'ghost'));
+      var popBtn = roundBtn('Open in new window');
+      popBtn.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6H7a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5"/><path d="M11 13l9-9"/><path d="M15 4h5v5"/></svg>';
       popBtn.onclick = function () {
         var m = /^\/group\/([^\/]+)/.exec(location.pathname);
         if (!m) return;
