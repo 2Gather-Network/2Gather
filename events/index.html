@@ -4906,6 +4906,18 @@ function matchesQuery(e, q) {
   return cats.toLowerCase().indexOf(q) !== -1;
 }
 
+var _EV_CAT_MOOD = { "play":"playful", "arts & expression":"expressed", "food & drink":"nourished", "movement":"energized", "rest & recovery":"rested", "community & culture":"connected" };
+function _evMoodList(e) {
+  var own = String(e.experience || "").toLowerCase().split(",").map(function(s){return s.trim();}).filter(Boolean);
+  if (own.length) return own;
+  var cats = Array.isArray(e.categories) ? e.categories : [e.category].filter(Boolean);
+  var out = [];
+  cats.forEach(function (c) {
+    var m = _EV_CAT_MOOD[String(c || "").toLowerCase().replace(/\s+and\s+/g, " & ").trim()];
+    if (m && out.indexOf(m) === -1) out.push(m);
+  });
+  return out;
+}
 function _passesEventFilters(e, opts) {
   if (_showLife && !_isLife(e.keywords)) return false;
   opts = opts || {};
@@ -4977,7 +4989,7 @@ function _passesEventFilters(e, opts) {
   }
   var matchMood = true;
   if (!opts.skipMood && _selectedMoods.size > 0) {
-    var expList = String(e.experience || "").toLowerCase().split(",").map(function(s){return s.trim();});
+    var expList = _evMoodList(e);
     matchMood = false;
     _selectedMoods.forEach(function(m){ if (expList.indexOf(m) !== -1) matchMood = true; });
   }
@@ -5066,7 +5078,7 @@ function _applyChipDims(baseListForCat, baseListForMood, everything) {
   } catch (e) {}
   var moodCounts = { connected:0, expressed:0, nourished:0, energized:0, playful:0, rested:0 };
   baseListForMood.forEach(function(e) {
-    var expList = String(e.experience || "").toLowerCase().split(",").map(function(s){return s.trim();});
+    var expList = _evMoodList(e);
     Object.keys(moodCounts).forEach(function(m) { if (expList.indexOf(m) !== -1) moodCounts[m]++; });
   });
   Object.keys(moodCounts).forEach(function(m) {
@@ -10774,7 +10786,7 @@ html.cw-railview #fbar-search::before{display:none !important}
                 var ok = false; try { ok = _mf(e, { skipMood: true }); } catch (x) {}
                 if (!ok) { return; }
                 var sk = String(e.seriesId || e.id) + '|';
-                String(e.experience || '').toLowerCase().split(',').forEach(function (m) { m = m.trim(); if (m && !_mseen[sk + m]) { _mseen[sk + m] = 1; _mc[m] = (_mc[m] || 0) + 1; } });
+                _evMoodList(e).forEach(function (m) { if (m && !_mseen[sk + m]) { _mseen[sk + m] = 1; _mc[m] = (_mc[m] || 0) + 1; } });
               });
             }
             var _mall = [['connected', '\ud83c\udf10 Connected'], ['expressed', '\ud83c\udfa8 Expressed'], ['nourished', '\ud83e\udd58 Nourished'], ['energized', '\ud83c\udf00 Energized'], ['playful', '\ud83c\udfd3 Playful'], ['rested', '\ud83d\udc99 Rested']];
