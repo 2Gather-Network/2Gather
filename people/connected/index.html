@@ -287,7 +287,7 @@
   #veil .bbox .bq + .bbox:not([hidden]){border:0;padding:0;margin:18px 0 0;border-left:2px solid #C9DFF3;padding-left:12px;border-radius:0;}
   #veil .bq .addq{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;background:none;border:0;padding:0 0 2px;font-family:inherit;font-size:15px;font-weight:700;color:var(--ink);text-align:left;cursor:pointer;}
   #veil .bq .addq-i{color:#1F699E;font-size:20px;line-height:1;flex:none;}
-  #veil .bq .addq[aria-expanded="true"] > span:first-child{visibility:hidden;}
+  #veil .bq .addq[aria-expanded="true"] .addq-i{display:none;}
   #veil .bq .addq[aria-expanded="false"] + .qsub{display:none;}
   #veil .bbox .bq:has(+ .bbox:not([hidden])){padding-bottom:0;}
   #veil .bq .qsub{margin:2px 0 0;}
@@ -356,7 +356,7 @@
   .cspill{display:inline-flex;align-items:center;border:1.5px solid #1F699E;color:#1F699E;background:#fff;border-radius:24px;padding:4px 12px;font-size:13px;font-weight:700;}
   .cspill.csp-pri{border-color:#C9382B;color:#A32D2D;}
   .csdot{width:9px;height:9px;border-radius:50%;background:#C9382B;margin-right:6px;flex:none;}
-  .cssent{margin:12px 0 0;padding-top:12px;border-top:1.5px solid #EEF1F5;font-size:14px;line-height:1.55;color:#2F3D4F;}
+  .cssent{margin:12px 0 0;font-size:14px;line-height:1.55;color:#2F3D4F;}
   #met-own:empty{display:none;}
   .ox{background:none;border:0;color:var(--soft);font-size:16px;line-height:1;padding:4px 6px;margin-left:-6px;cursor:pointer;}
   .fill{background:var(--panel);border:1.5px solid var(--panel-line);border-radius:14px;padding:12px 14px;margin-top:10px;}
@@ -609,6 +609,9 @@
     <div class="field two"><div><label for="f-role">Role</label><input type="text" id="f-role" maxlength="100" placeholder="Ex: Founder" autocomplete="off"></div><div><label for="f-org">Organization</label><input type="text" id="f-org" maxlength="100" placeholder="Ex: Corner Café" autocomplete="off"></div></div>
     <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" maxlength="254" autocomplete="off"></div>
     <div class="field"><label for="f-phone">Phone</label><input type="tel" id="f-phone" maxlength="40" autocomplete="off"></div>
+    <div class="field"><label for="f-tags">Tags</label><input type="text" id="f-tags" maxlength="200" placeholder="Ex: Conference, Partner" autocomplete="off"></div>
+    <div class="field"><label for="f-url">URL</label><input type="url" id="f-url" maxlength="500" placeholder="Ex: https://their-site.org" autocomplete="off"></div>
+    <div class="field"><label for="f-group">Group</label><select id="f-group"><option value="">None</option></select></div>
     <div class="field bq" data-q="met"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Where we met</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-met" hidden>
     <div class="field"><div class="pills" aria-label="Where we met" data-f="metHow" data-set="met"></div>
@@ -619,7 +622,7 @@
         <div class="bdone"><button type="button" class="btn-sm" data-done="met">Done</button></div>
     </div>
     <div class="bsum" data-s="met" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="note"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add a note</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
+    <div class="field bq" data-q="note"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Add a note</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-note" hidden>
     <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" maxlength="2000"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="note">Done</button></div>
@@ -647,31 +650,27 @@
     <div class="field bq" data-q="br"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Grow this relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-br" hidden>
     <div class="field" id="bx-pri"><span class="q">Priority</span><div class="pills" data-f="priority" data-set="priority"></div></div>
-    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Status</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
-    <div class="bbox" id="bx-st" hidden>
-      <div class="ol" id="ol-st" data-ph="Add a status"></div>
-    </div>
-    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
-    <div class="bbox" id="bx-rt" hidden>
-      <div class="ol" id="ol-rt" data-ph="Add a relationship type"></div>
-    </div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="br">Done</button></div>
     </div>
     <div class="bsum" data-s="br" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
+    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Status</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="bbox" id="bx-st" hidden>
+      <div class="ol" id="ol-st" data-ph="Add a status"></div>
+        <div class="bdone"><button type="button" class="btn-sm" data-done="st">Done</button></div>
+    </div>
+    <div class="bsum" data-s="st" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
+    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="bbox" id="bx-rt" hidden>
+      <div class="ol" id="ol-rt" data-ph="Add a relationship type"></div>
+        <div class="bdone"><button type="button" class="btn-sm" data-done="rt">Done</button></div>
+    </div>
+    <div class="bsum" data-s="rt" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
     <div class="field bq" data-q="ask"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>They requested</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-ask" hidden>
     <div class="field"><label for="f-ask">They requested</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="ask">Done</button></div>
     </div>
     <div class="bsum" data-s="ask" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="more"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Details</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
-    <div class="bbox" id="bx-more" hidden>
-    <div class="field"><label for="f-tags">Tags</label><input type="text" id="f-tags" maxlength="200" placeholder="Ex: Conference, Partner" autocomplete="off"></div>
-    <div class="field"><label for="f-url">URL</label><input type="url" id="f-url" maxlength="500" placeholder="Ex: https://their-site.org" autocomplete="off"></div>
-    <div class="field"><label for="f-group">Group</label><select id="f-group"><option value="">None</option></select></div>
-        <div class="bdone"><button type="button" class="btn-sm" data-done="more">Done</button></div>
-    </div>
-    <div class="bsum" data-s="more" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
     <label class="check" id="arch-wrap" hidden><input type="checkbox" id="f-arch"> Archive this contact</label>
     <div class="confirm" id="confirm" hidden>
       <div id="confirm-text"></div>
@@ -1567,19 +1566,10 @@
     if (v === 'Other') { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
   var MET_OWN_SEL = '';
-  function chip(text, on, pick, forget, noX) {
-    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : '');
+  function chip(text, on, pick) {
+    var c = document.createElement('span'); c.className = 'chip nox' + (on ? ' on' : '');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb'; b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = pick;
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Delete ' + text);
-    x.onclick = function () {
-      c.className = 'chip del'; c.innerHTML = '';
-      var q = document.createElement('span'); q.className = 'chipq'; q.textContent = 'Delete?';
-      var y = document.createElement('button'); y.type = 'button'; y.className = 'chipy'; y.textContent = 'Yes'; y.onclick = forget;
-      var n = document.createElement('button'); n.type = 'button'; n.className = 'chipn'; n.textContent = 'No';
-      n.onclick = function () { c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : ''); c.innerHTML = ''; c.appendChild(b); c.appendChild(x); };
-      c.appendChild(q); c.appendChild(y); c.appendChild(n);
-    };
-    c.appendChild(b); if (!noX) { c.appendChild(x); } return c;
+    c.appendChild(b); return c;
   }
   function metOwnDraw() {
     var box = $('met-own'); box.innerHTML = '';
@@ -1826,7 +1816,7 @@
     pills();
     EDIT = c || null;
     $('edit-h').textContent = c ? 'Edit person' : 'Add person';
-    var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0; $('edit-first-q').hidden = !fa0;
+    var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; FA0 = fa0; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0; $('edit-first-q').hidden = true;
     $('f-name').value = c ? (c.name || '') : '';
     $('f-name').disabled = !!(c && c.person);
     $('f-role').value = c ? (c.roleOrg || '') : '';
@@ -1850,13 +1840,12 @@
     branchSet('rem', has('remindOn') ? 'yes' : '');
     branchSet('done', has('followedUpWith') || has('lastContacted') ? 'yes' : '');
     branchSet('ext', has('extended') ? 'yes' : '');
-    branchSet('br', has('priority') || has('status') || has('relationshipType') ? 'yes' : '');
+    branchSet('br', has('priority') ? 'yes' : '');
     branchSet('st', has('status') ? 'yes' : '');
     branchSet('rt', has('relationshipType') ? 'yes' : '');
     branchSet('ask', has('askedFor') ? 'yes' : '');
     branchSet('met', has('metHow') ? 'yes' : '');
-    branchSet('more', has('tag') || has('url') || has('groupId') ? 'yes' : '');
-    olSet('rt', c ? (c.relationshipType || '') : '');
+        olSet('rt', c ? (c.relationshipType || '') : '');
     olSet('st', c ? (c.status || '') : '');
     olSet('fu', c ? String(c.followUpHow || '').replace(/^Call$/, 'Phone').replace(/\|Call(?=\||$)/, '|Phone').replace(/^Call\|/, 'Phone|') : '');
     pillsSet('priority', c ? (c.priority || '') : '');
@@ -1895,7 +1884,7 @@
     var anchor = $('arch-wrap'), parent = anchor.parentNode;
     if (!FORM_FIRST) { FORM_FIRST = Array.prototype.slice.call(parent.children).filter(function (n) { return n.classList.contains('field') || n.classList.contains('bbox') || n.id === 'fill'; }); }
     var keys = FORM_KEYS.slice();
-    if (editing) { keys = ['@fu', 'bx-fu'].concat(keys.filter(function (k) { return k !== '@fu' && k !== 'bx-fu'; })); keys.splice(EDIT && EDIT.facePhoto ? 3 : 2, 0, 'face-pick'); }
+    if (editing) { keys = ['@fu', 'bx-fu', '@br', 'bx-br', '@st', 'bx-st', '@rt', 'bx-rt', '@note', 'bx-note', '@ask', 'bx-ask', '@met', 'bx-met', 'f-name', 'f-role', 'f-email', 'f-phone', 'f-tags', 'f-url', 'f-group', 'fill']; keys.splice(EDIT && EDIT.facePhoto ? 3 : 2, 0, 'face-pick'); }
     if (editing && EDIT && EDIT.cardPhoto) { keys.splice(EDIT.facePhoto ? 2 : 1, 0, 'card-field'); }
     var order = editing ? keys.map(formBox).filter(Boolean) : FORM_FIRST;
     FORM_FIRST.forEach(function (n) { if (order.indexOf(n) < 0) { order.push(n); } });
@@ -1957,14 +1946,15 @@
     if (k === 'fu') { var p = [olVal('fu').split('|').join(', '), $('f-remind').value ? 'by ' + longDate($('f-remind').value + 'T12:00:00') : ''].filter(Boolean); return line('Follow up', p.join(', ')); }
     if (k === 'pri') { return line('Priority', pillsGet('priority')); }
     if (k === 'st') { return line('Status', olVal('st')); }
-    if (k === 'rt') { return line('Relationship type', olVal('rt')); }
-    if (k === 'br') { var q = [pillsGet('priority') ? pillsGet('priority') + ' priority' : '', olVal('rt'), olVal('st')].filter(Boolean).join(', '); return document.createTextNode(q || 'Nothing added'); }
+    if (k === 'rt') { return line('Relationship', olVal('rt')); }
+    if (k === 'br') { var q = pillsGet('priority') ? pillsGet('priority') + ' priority' : ''; return document.createTextNode(q || 'Nothing added'); }
     if (k === 'ask') { return line('They asked for', String($('f-ask').value || '').trim()); }
     if (k === 'more') { var m = [String($('f-tags').value || '').trim(), String($('f-url').value || '').trim(), $('f-group').value && $('f-group').selectedOptions[0] ? $('f-group').selectedOptions[0].textContent : ''].filter(Boolean); return line('More details', m.join(', ')); }
     return document.createTextNode('');
   }
   var HOW_WORDS = { Appear: 'on 2Appear', Text: 'text', Call: 'phone', Phone: 'phone', Email: 'email' };
   var MARK = { tree: '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><radialGradient id="tg" gradientUnits="userSpaceOnUse" cx="9" cy="6" r="15"><stop offset="0" stop-color="#EAF7D8"/><stop offset="0.45" stop-color="#8CCB63"/><stop offset="1" stop-color="#3E8E2E"/></radialGradient></defs><rect x="10.7" y="17.5" width="2.6" height="4.5" rx="1" fill="#8A5A2B" stroke="#6B4421" stroke-width="1"/><g fill="url(#tg)" stroke="#3E8E2E" stroke-width="0.8"><circle cx="8.6" cy="5.1" r="2.5"/><circle cx="12.3" cy="3.9" r="2.7"/><circle cx="15.8" cy="5.4" r="2.4"/><circle cx="12" cy="6.6" r="2.6"/><circle cx="5.2" cy="8.4" r="2.6"/><circle cx="9" cy="8.9" r="2.8"/><circle cx="13.2" cy="9.2" r="2.7"/><circle cx="18.6" cy="8.7" r="2.5"/><circle cx="4.9" cy="12.6" r="2.5"/><circle cx="8.8" cy="12.9" r="2.8"/><circle cx="14.4" cy="13.2" r="2.7"/><circle cx="19" cy="12.4" r="2.6"/><circle cx="7.4" cy="16.2" r="2.3"/><circle cx="11.2" cy="16.6" r="2.6"/><circle cx="15.1" cy="16.3" r="2.5"/><circle cx="17.4" cy="15.9" r="2"/></g><g fill="url(#tg)"><circle cx="8.6" cy="5.1" r="2.1"/><circle cx="12.3" cy="3.9" r="2.3"/><circle cx="15.8" cy="5.4" r="2"/><circle cx="12" cy="6.6" r="2.2"/><circle cx="5.2" cy="8.4" r="2.2"/><circle cx="9" cy="8.9" r="2.4"/><circle cx="13.2" cy="9.2" r="2.3"/><circle cx="18.6" cy="8.7" r="2.1"/><circle cx="4.9" cy="12.6" r="2.1"/><circle cx="8.8" cy="12.9" r="2.4"/><circle cx="14.4" cy="13.2" r="2.3"/><circle cx="19" cy="12.4" r="2.2"/><circle cx="7.4" cy="16.2" r="1.9"/><circle cx="11.2" cy="16.6" r="2.2"/><circle cx="15.1" cy="16.3" r="2.1"/><circle cx="17.4" cy="15.9" r="1.6"/></g></svg>', plant: '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21v-9" stroke="#2E7D32" stroke-width="2.2"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z" fill="#66BB6A" stroke="#2E7D32" stroke-width="1.2"/><path d="M12 16c0-3-2-5-6-5 0 3 2 5 6 5z" fill="#4CAF50" stroke="#2E7D32" stroke-width="1.2"/></svg>', plus: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F699E"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>' };
+  var MET_SENT = '', FA0 = '';
   function summaryDraw() {
     var box = $('csum'); if (!box) { return; }
     box.innerHTML = '';
@@ -1983,17 +1973,18 @@
     [rtv, stv].forEach(function (x) { if (x) { var q = document.createElement('span'); q.className = 'cspill'; q.textContent = x; pl.appendChild(q); } });
     if (pl.childNodes.length) { rt.appendChild(pl); }
     top.appendChild(ph); top.appendChild(rt); box.appendChild(top);
-    var mw = metWords(), parts = [];
+    var mw = metWords(), parts = []; MET_SENT = '';
     if (nm && mw) {
       var when = EDIT && EDIT.addedAt ? longDate(EDIT.addedAt) : longDate(new Date().toISOString());
       var v = pillsGet('metHow'), how = v === 'Online' ? 'online' : v === 'Referral' ? 'through a referral' : v === 'Event' ? 'at ' + (mw.replace(/^Event, /, '') === 'Event' ? 'an event' : mw.replace(/^Event, /, '')) : v === 'Group' ? 'in ' + (mw.replace(/^Group, /, '') === 'Group' ? 'a group' : mw.replace(/^Group, /, '')) : '(' + mw + ')';
-      parts.push('I met ' + nm + ' on ' + when + ' ' + how + '.');
+      MET_SENT = 'I met ' + nm + ' on ' + when + ' ' + how + '.';
     }
     var ask = String($('f-ask').value || '').trim(); if (ask) { parts.push('They asked for ' + ask.replace(/[.\s]+$/, '') + '.'); }
     var fhs = olVal('fu').split('|').filter(Boolean).map(function (x) { return HOW_WORDS[x] || x.toLowerCase(); });
     if (fhs.length) { var rd = $('f-remind').value; parts.push('I want to follow up by ' + (fhs.length > 1 ? fhs.slice(0, -1).join(', ') + ' and ' + fhs[fhs.length - 1] : fhs[0]) + (rd ? ' by ' + longDate(rd + 'T12:00:00') : '') + '.'); }
     if (parts.length) { var l3 = document.createElement('p'); l3.className = 'cssent'; l3.textContent = parts.join(' '); box.appendChild(l3); }
     box.hidden = !EDIT && !nm && !parts.length && !pr && !rtv && !stv;
+    var ef = $('edit-first'); if (ef && EDIT) { var et = MET_SENT || FA0; ef.textContent = et; ef.hidden = !et; }
   }
   document.addEventListener('click', function (ev) {
     var d = ev.target.closest('[data-done]'); if (d) { BR[d.getAttribute('data-done')] = 'done'; branchDraw(); return; }
