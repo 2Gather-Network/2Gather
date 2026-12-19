@@ -1980,19 +1980,22 @@ var activeCats = new Set();
 var _selectedMoods = new Set();
 function toggleMoodFilter(m) {
   var btn = document.getElementById("filter-mood-" + m);
-  if (!btn) return;
   if (_selectedMoods.has(m)) {
     _selectedMoods.delete(m);
+    if (btn) {
     btn.style.background = "#fff";
     btn.style.color = "#1B6896";
     btn.style.border = "1.5px solid #AED6F1";
     btn.style.fontWeight = "600";
+    }
   } else {
     _selectedMoods.add(m);
+    if (btn) {
     btn.style.background = "var(--cw-blue)";
     btn.style.color = "#fff";
     btn.style.border = "none";
     btn.style.fontWeight = "600";
+    }
   }
   try { if (typeof _syncFeelingClear === "function") _syncFeelingClear(); } catch(e) {}
   try { renderEvents(); } catch(e) {}
@@ -9200,6 +9203,7 @@ function _fbarClearFeelings() {
   try {
     if (typeof _selectedMoods === "undefined" || !_selectedMoods) return;
     Array.from(_selectedMoods).forEach(function (m) { toggleMoodFilter(m); });
+    _selectedMoods.clear();
   } catch (e) {}
   _syncFeelingClear();
 }
@@ -10745,10 +10749,23 @@ html.cw-railview #fbar-search::before{display:none !important}
         key: c.key, label: c.label,
         value: function () { return val(c.key); },
         open: function (box) {
+          if (c.key === 'feeling') {
+            var wrap = document.createElement('div');
+            wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:4px 0';
+            [['connected', '\ud83c\udf10 Connected'], ['expressed', '\ud83c\udfa8 Expressed'], ['nourished', '\ud83e\udd58 Nourished'], ['energized', '\ud83c\udf00 Energized'], ['playful', '\ud83c\udfd3 Playful'], ['rested', '\ud83d\udc99 Rested']].forEach(function (o) {
+              var on = _selectedMoods.has(o[0]), bt = document.createElement('button');
+              bt.type = 'button'; bt.textContent = o[1]; bt.setAttribute('aria-pressed', on ? 'true' : 'false');
+              bt.style.cssText = 'padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;' + (on ? 'background:#1F699E;color:#fff;border:1.5px solid #1F699E' : 'background:#fff;color:#1B6896;border:1.5px solid #AED6F1');
+              bt.addEventListener('click', function () { toggleMoodFilter(o[0]); busy = false; refresh(); });
+              wrap.appendChild(bt);
+            });
+            box.appendChild(wrap);
+            return;
+          }
           var panel = document.getElementById('fbar-panel-' + c.key);
           if (panel && !DD[c.key]) { box.appendChild(panel); panel.style.display = 'block'; return; }
           var b = document.querySelector('#fbar-controls .fbar-btn[data-key="' + c.key + '"]');
-          var menu = b && b.parentNode && b.parentNode.querySelector('.fbar-menu');
+          var menu = b && b.parentNode && b.parentNode.classList.contains('fbar-dd') && b.parentNode.querySelector('.fbar-menu');
           if (menu) {
             var m = menu.cloneNode(true);
             m.removeAttribute('hidden');
