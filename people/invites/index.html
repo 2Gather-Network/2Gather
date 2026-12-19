@@ -2201,6 +2201,16 @@
     var want = ACT_LABEL[act], hit = Array.prototype.filter.call(o.pm.querySelectorAll('.pmi'), function (x) { return x.textContent.trim() === want; })[0];
     if (hit) { hit.click(); } else { say('That is not available for this person.'); }
   }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('.cwpm-i[href]') : null;
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+    var m = String(a.getAttribute('href')).match(/\/people\/([0-9a-z]{6})\/(note|view|edit|introduce|invite\/(?:event|group|connect))\/?$/i);
+    var mo = m && MENUS[m[1].toLowerCase()];
+    if (!mo || !(mo.alt || [mo]).some(function (y) { return y.row && y.row.offsetParent; })) { return; }
+    e.preventDefault(); e.stopPropagation();
+    try { cwPersonMenu.close(); } catch (x) {}
+    ACT_PATH = '/people/' + m[1].toLowerCase() + '/' + m[2].toLowerCase(); actFromLink();
+  }, true);
   function introFromLink() {
     var q = new URLSearchParams(location.search), w = String(q.get('intro') || '').replace(/^c:/i, '').trim();
     if (!w) { return; }
