@@ -71,6 +71,11 @@
   #post-crumb .sep { color:#fff; margin:0 8px; }
   #post-crumb span:last-child { font-weight:800; }
   html.cw-choice-open #post-crumb { display:block; }
+  #form-crumb { display:none; margin:0 0 22px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
+  #form-crumb a { color:#fff; text-decoration:none; }
+  #form-crumb .sep { color:#fff; margin:0 8px; }
+  #form-crumb span:last-child { font-weight:800; }
+  #post-modal.open #form-crumb { display:block; }
   html:has(#post-modal.open) .page-body, html:has(#paste-modal.open) .page-body { display:none !important; }
   #post-modal.open, #paste-modal.open { position:static; display:block; background:transparent; padding:24px 20px; max-width:820px; margin:0 auto; box-sizing:border-box; min-height:100vh; z-index:auto; }
   #post-modal.open .modal, #paste-modal.open .modal { max-width:none; max-height:none; overflow:visible; box-shadow:none; border-radius:16px; transform:none; margin:0 !important; }
@@ -1100,6 +1105,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 </div>
 
 <div class="modal-overlay" id="post-modal" style="z-index:300;">
+  <div id="form-crumb"><a href="/events/" onclick="cancelForm();return false;">Events</a><span class="sep">&rsaquo;</span><span id="form-crumb-t">Post an event</span></div>
   <div class="modal modal-form">
     <div class="modal-header">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;gap:10px 12px;">
@@ -7767,6 +7773,13 @@ if (/^#(post|new)$/i.test(window.location.hash) || /^\/events\/new\/?$/i.test(wi
   setTimeout(function() { openChoiceModal(); }, 800);
 }
 (function () {
+  (function () {
+    var t = document.getElementById("modal-title"), c = document.getElementById("form-crumb-t");
+    if (!t || !c || !window.MutationObserver) { return; }
+    var sync = function () { var v = (t.textContent || "").trim(); if (v && c.textContent !== v) { c.textContent = v; } };
+    new MutationObserver(sync).observe(t, { childList: true, characterData: true, subtree: true });
+    sync();
+  })();
   ["post-modal", "paste-modal"].forEach(function (id) {
     var el = document.getElementById(id); if (!el || !window.MutationObserver) return;
     var was = el.classList.contains("open");
@@ -9342,6 +9355,8 @@ function fbarPickGroup(id) {
 }
 
 function fbarPickFormat(v) {
+  var _curFmt = (typeof _activeFormat !== "undefined") ? _activeFormat : "all";
+  if (v === _curFmt && v !== "all") { v = "all"; }
   if (typeof setFilterFormat === "function") { setFilterFormat(v); }
   _fbarOpen = "";
   renderEvents();
@@ -10752,7 +10767,20 @@ html.cw-railview #fbar-search::before{display:none !important}
           if (c.key === 'feeling') {
             var wrap = document.createElement('div');
             wrap.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;padding:4px 0';
-            [['connected', '\ud83c\udf10 Connected'], ['expressed', '\ud83c\udfa8 Expressed'], ['nourished', '\ud83e\udd58 Nourished'], ['energized', '\ud83c\udf00 Energized'], ['playful', '\ud83c\udfd3 Playful'], ['rested', '\ud83d\udc99 Rested']].forEach(function (o) {
+            var _mc = {}, _mseen = {}, _mlist = (window._calPre || window._calAll || []), _mf = window._cwF0;
+            if (_mf && _mlist.length) {
+              _mlist.forEach(function (e) {
+                if (!e) { return; }
+                var ok = false; try { ok = _mf(e, { skipMood: true }); } catch (x) {}
+                if (!ok) { return; }
+                var sk = String(e.seriesId || e.id) + '|';
+                String(e.experience || '').toLowerCase().split(',').forEach(function (m) { m = m.trim(); if (m && !_mseen[sk + m]) { _mseen[sk + m] = 1; _mc[m] = (_mc[m] || 0) + 1; } });
+              });
+            }
+            var _mall = [['connected', '\ud83c\udf10 Connected'], ['expressed', '\ud83c\udfa8 Expressed'], ['nourished', '\ud83e\udd58 Nourished'], ['energized', '\ud83c\udf00 Energized'], ['playful', '\ud83c\udfd3 Playful'], ['rested', '\ud83d\udc99 Rested']];
+            var _mshow = _mall.filter(function (o) { return (_mc[o[0]] || 0) > 0 || _selectedMoods.has(o[0]); });
+            if (!_mshow.length) { _mshow = _mall; }
+            _mshow.forEach(function (o) {
               var on = _selectedMoods.has(o[0]), bt = document.createElement('button');
               bt.type = 'button'; bt.textContent = o[1]; bt.setAttribute('aria-pressed', on ? 'true' : 'false');
               bt.style.cssText = 'padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;' + (on ? 'background:#1F699E;color:#fff;border:1.5px solid #1F699E' : 'background:#fff;color:#1B6896;border:1.5px solid #AED6F1');
@@ -10935,6 +10963,9 @@ function _calSortList(list) {
 #cw-showrow button.on b{background:#fff;color:#1F699E}
 #cw-rl-seg{display:none !important}
 .tw-pp .fbar-fp{display:inline-flex;align-items:center}
+.tw-pp .cw-zero{display:none !important}
+#show-from.cw-sf-none{display:none !important}
+@media (min-width:769px){.range-chips .tw-show-from{flex-wrap:nowrap;align-items:flex-start;max-width:100%}.range-chips .tw-show-from .tw-l{padding-top:6px}.range-chips .tw-show-from .tw-pp{flex-wrap:wrap}}
 .tw-pp .cw-pc{font:800 12px "Nunito Sans",sans-serif;background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:12px;height:22px;min-width:34px;padding:0 8px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;margin-left:8px;vertical-align:middle}
 .tw-pp .fbar-fp.on .cw-pc{border-color:#fff}
 html body .ev-soc.cw-soc-mine{background:#1F699E;color:#fff;border-color:#1F699E}
@@ -11131,6 +11162,15 @@ function _showRowDraw() {
   var mc = _matchGroupCounts();
   var mb = document.getElementById("pill-mat"); if (mb) { _pillCount(mb, "My matches", mc.m); }
   var gb = document.getElementById("pill-grp"); if (gb) { _pillCount(gb, "My groups", mc.g); }
+  var _sfEl = document.getElementById("show-from"), _any = false;
+  ["pill-mat", "pill-grp", "pill-host", "pill-my-att", "pill-my-soc", "pill-my-star"].forEach(function (pid) {
+    var pb = document.getElementById(pid); if (!pb) { return; }
+    var pc = pb.querySelector(".cw-pc");
+    var zero = !!pc && pc.textContent === "0" && !pb.classList.contains("on");
+    pb.classList.toggle("cw-zero", zero);
+    if (!zero && pb.style.display !== "none") { _any = true; }
+  });
+  if (_sfEl && !_sfEl.querySelector(".cw-sf-load") && !(document.getElementById("pill-grp-link") || {}).offsetParent) { _sfEl.classList.toggle("cw-sf-none", !_any); }
 }
 (function () {
   var f0 = null;
