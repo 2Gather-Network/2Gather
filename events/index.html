@@ -66,14 +66,14 @@
   html.cw-choice-open #choice-modal.open .modal { max-width:none; max-height:none; overflow:visible; box-shadow:none; border-radius:16px; padding:28px 36px 36px; transform:none; margin:0 !important; text-align:left; }
   html.cw-choice-open #choice-modal.open .modal::before { display:none; }
   html.cw-choice-open #choice-step-1, html.cw-choice-open #choice-step-2 { min-height:300px; }
-  #post-crumb { display:none; margin:0 0 22px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
+  #post-crumb { display:none; margin:0 0 24px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
   #post-crumb a { color:#fff; text-decoration:none; }
-  #post-crumb .sep { color:#fff; margin:0 8px; }
+  #post-crumb .sep { color:#fff; margin:0; white-space:pre; }
   #post-crumb span:last-child { font-weight:800; }
   html.cw-choice-open #post-crumb { display:block; }
-  #form-crumb { display:none; margin:0 0 22px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
+  #form-crumb { display:none; margin:0 0 24px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
   #form-crumb a { color:#fff; text-decoration:none; }
-  #form-crumb .sep { color:#fff; margin:0 8px; }
+  #form-crumb .sep { color:#fff; margin:0; white-space:pre; }
   #form-crumb span:last-child { font-weight:800; }
   #post-modal.open #form-crumb { display:block; }
   html:has(#post-modal.open) .page-body, html:has(#paste-modal.open) .page-body { display:none !important; }
@@ -989,7 +989,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 </div>
 
 <div class="modal-overlay" id="choice-modal">
-    <div id="post-crumb"><a href="/events/" onclick="leaveChoicePage();return false;">Events</a><span class="sep">&rsaquo;</span><span>Post an event</span></div>
+    <div id="post-crumb"><a href="/events/" onclick="leaveChoicePage();return false;">Events</a><span class="sep"> / </span><span>Post an event</span></div>
   <div class="modal choice-modal">
 
     <div id="choice-step-1">
@@ -1105,7 +1105,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 </div>
 
 <div class="modal-overlay" id="post-modal" style="z-index:300;">
-  <div id="form-crumb"><a href="/events/" onclick="cancelForm();return false;">Events</a><span class="sep">&rsaquo;</span><span id="form-crumb-t">Post an event</span></div>
+  <div id="form-crumb"><a href="/events/" onclick="cancelForm();return false;">Events</a><span class="sep"> / </span><span id="form-crumb-t">Post an event</span></div>
   <div class="modal modal-form">
     <div class="modal-header">
       <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;gap:10px 12px;">
