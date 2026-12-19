@@ -2623,20 +2623,6 @@
     lines.forEach(function (t) { if (!t) { return; } var l = document.createElement('div'); l.className = 'line'; l.textContent = t; who.appendChild(l); });
     row.appendChild(av); row.appendChild(who); return row;
   }
-  function connectMailBox() {
-    if (!/[?&]mail=connect(&|$)/.test(location.search) || $('cm-box') || bmViewing()) { return; }
-    var seg = $('ctabs'); if (!seg) { setTimeout(connectMailBox, 400); return; }
-    var bx = document.createElement('div'); bx.id = 'cm-box'; bx.className = 'bmsw'; bx.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:12px';
-    var lb = document.createElement('span'); lb.id = 'cm-lbl'; lb.textContent = 'Email me when someone asks to connect, and when we connect';
-    var sw = document.createElement('button'); sw.type = 'button'; sw.className = 'sw'; sw.setAttribute('role', 'switch'); sw.setAttribute('aria-labelledby', 'cm-lbl'); sw.setAttribute('aria-checked', 'true'); sw.disabled = true;
-    bx.appendChild(lb); bx.appendChild(sw); seg.parentNode.insertBefore(bx, seg);
-    send('getConnectMail57b', {}).then(function (d) { if (d && d.status === 'ok') { sw.setAttribute('aria-checked', d.mailOff ? 'false' : 'true'); sw.disabled = false; } });
-    sw.onclick = function () {
-      var on = sw.getAttribute('aria-checked') !== 'true'; sw.disabled = true;
-      send('setConnectMail57b', { off: on ? '0' : '1' }).then(function (d) { if (d && d.status === 'ok') { sw.setAttribute('aria-checked', d.mailOff ? 'false' : 'true'); } sw.disabled = false; }).catch(function () { sw.disabled = false; });
-    };
-  }
-  setTimeout(connectMailBox, 0);
   var FP_BOX = 'If you both say yes, you see each other’s names and you both appear in each other’s Contacted tab. If you say not now, they are never told.';
   function fpLines(box, lines) { (lines || []).forEach(function (t) { if (!t) { return; } var l = document.createElement('div'); l.className = 'line'; l.textContent = String(t); box.appendChild(l); }); }
   function drawFp() {
