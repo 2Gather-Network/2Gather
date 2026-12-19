@@ -10,7 +10,7 @@
     var cnt = {}, order = [];
     ((d && d.received) || []).forEach(function (x) { (x.showedUpAs || []).forEach(function (k) { if (!cnt[k]) { cnt[k] = 0; order.push(k); } cnt[k]++; }); });
     order.sort(function (a, b) { return cnt[b] - cnt[a]; });
-    if (order.length) { host.appendChild(el('p', 'tot', order.map(function (k) { return k + ' ' + cnt[k]; }).join(' \u00B7 '))); }
+    if (order.length) { var tp = el('p', 'tot', ''); tp.style.cssText = 'font-size:14px;font-weight:400;line-height:1.5;margin:6px 0;'; order.forEach(function (k) { var tc = el('span', '', k + ' ' + cnt[k]); tc.style.cssText = 'display:inline-block;margin-right:14px;font-size:14px;font-weight:400;'; tp.appendChild(tc); }); host.appendChild(tp); }
     got.forEach(function (x) {
       var w = el('div', 'ln'), t = el('div', 'tx'), as = (x.showedUpAs || []);
       var pic = el('span', '', '');
