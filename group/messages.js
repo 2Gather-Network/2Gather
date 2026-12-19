@@ -441,11 +441,11 @@
     if (pick2) box.appendChild(pick2);
     box.appendChild(ta);
     box.appendChild(el('div', 'font-size:13px;color:#6B7A8D;margin-top:6px;line-height:1.45;', 'They see it as a request first and choose whether to reply. A host sees it straight away.'));
-    var bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px;');
+    var bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;');
     var send = btn('Send');
     typing(ta, send);
     var note = el('span', 'font-size:14px;font-weight:700;');
-    bar.appendChild(send); bar.appendChild(note);
+    bar.appendChild(note); bar.appendChild(send);
     box.appendChild(bar);
     send.onclick = function () {
       var text = ta.value.trim();
