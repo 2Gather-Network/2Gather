@@ -653,7 +653,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   var STAGE_W = { met: 'Met', contacted: 'Contacted', connected: 'Connected' };
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
-  function tabsReady() { var w = function (k) { return S.st[k] === 'wait' || S.st[k] === undefined; }; return !w('mm:mine') && (S.grpHide || !w('mm:groups')) && !(S.mm && S.mm.findMe === 'on' && w('mm:anon')); }
+  function tabsReady() { return S.mm !== null && S.mm !== undefined; }
   function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating latest possibilities...</span></p>'; return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
   function people() {
     var d = S.mm;
