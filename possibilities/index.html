@@ -193,7 +193,8 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .vt a .n{font-weight:400}
 .vt a .w{font-weight:400;animation:cw-breathe 1.6s ease-in-out infinite}
 @media(max-width:768px){.vt a{padding:8.5px 10px}}
-@media(max-width:600px){.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
+.vtrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:4px 0 14px}.vtrow .vt{margin:0}
+@media(max-width:600px){.vtrow{gap:6px}.vtrow .vt{display:contents}.vt{display:flex;flex-wrap:wrap;gap:6px;border:0;padding:0;background:transparent}.vt a{border:1.5px solid #C9DFF3;background:#fff}.vt a.on{border-color:#1F699E;box-shadow:none}}
 .src{display:table;margin-top:3px;background:#fff;color:#5A6878;border:1px solid #DDE4EE;border-radius:16px;padding:1px 9px;font-size:11.5px;font-weight:700}
 .mp-stage{display:table;box-sizing:border-box;height:32px;line-height:29px;margin-top:6px;padding:0 14px;border:1.5px solid #C9DFF3;border-radius:16px;background:#fff;color:#1F699E;font:700 13.5px 'Nunito Sans',sans-serif;white-space:nowrap}
 .srcrow{display:flex;align-items:center;gap:6px;margin-top:3px}.srcrow .src{margin-top:0}.srcrow .mp-star{margin-left:0}
@@ -656,7 +657,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
   function tabsReady() { return S.mm !== null && S.mm !== undefined; }
-  function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating latest possibilities...</span></p>'; return '<nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>'; }
+  function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating latest possibilities...</span></p>'; return '<div class="vtrow"><nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>' + upd(['posts', 'mm:mine', 'mm:anon', 'mm:groups']) + '</div>'; }
   function people() {
     var d = S.mm;
     if (d === null) return '<p style="margin:0 0 12px"><span class="cw-inload">Loading information...</span></p>';
@@ -819,7 +820,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function list() {
     var h = crumb('', 'Opportunities') + '<div class="layout"><div><div class="cw-card">';
-    h += '<div class="mainhead"><h2>Possibilities</h2>' + upd(['posts', 'mm:mine', 'mm:anon', 'mm:groups']) + shareBtn() + '</div>';
+    h += '<div class="mainhead"><h2>Possibilities</h2>' + shareBtn() + '</div>';
     h += '<p class="cw-fhelp" style="margin:0 0 12px">Where you can find the people, work opportunities, and resources you want.</p>';
     if (S.list === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div></div>' + rail() + '</div>';
     var body = people(); h += tabs() + body;
