@@ -190,7 +190,7 @@
   .field label,.field .q{display:block;font-size:14px;font-weight:700;margin:0 0 6px;color:var(--ink);}
   .field .opt{font-weight:400;color:var(--soft);}
   .pills{display:flex;flex-wrap:wrap;gap:8px;}
-  .pill{background:#fff;border:1.5px solid #9AA9B8;color:var(--ink);border-radius:22px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+  .pill{background:#fff;border:1.5px solid #1F699E;color:#1F699E;border-radius:22px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .pill[aria-pressed="true"]{background:#1F699E;border-color:#1F699E;color:#fff;}
   .card-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
   .card-box img{max-width:160px;max-height:110px;border-radius:8px;border:1px solid var(--line);display:block;}
@@ -248,8 +248,8 @@
   .rnote textarea{width:100%;min-height:80px;}
   .rnote .actions-row{margin-top:8px;}
   .card-box [hidden],.acts [hidden],.check[hidden]{display:none;}
-  .pill.other{background:#fff;border:1.5px solid #1F699E;color:#1F699E;font-weight:700;}
-  .pill.other[aria-pressed="true"]{background:#1F699E;color:#fff;}
+  .pill.other{background:#fff;border:1.5px solid #134A73;color:#134A73;font-weight:700;}
+  .pill.other[aria-pressed="true"]{background:#134A73;color:#fff;}
   .field.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   @media(max-width:600px){.field.two{grid-template-columns:1fr;}}
   .bbox[hidden],.bq[hidden]{display:none;}
@@ -495,7 +495,7 @@
     <div class="field"><label for="f-phone">Phone</label><input type="tel" id="f-phone" maxlength="40" autocomplete="off"></div>
     <div class="field bq" data-q="met"><span class="q">Do you want to add how you met?</span><div class="pills qa"><button type="button" class="pill" data-a="yes">Yes</button><button type="button" class="pill" data-a="no">No</button></div></div>
     <div class="bbox" id="bx-met" hidden>
-    <div class="field"><div class="pills" aria-label="I met this person" data-f="metHow" data-set="met"></div>
+    <div class="field"><div class="pills" aria-label="Where we met" data-f="metHow" data-set="met"></div>
       <div class="addrow" id="met-find" hidden><div class="addf"><input type="text" id="f-met-q" maxlength="150" autocomplete="off"></div><button type="button" class="btn-sm" id="met-findadd" hidden>Add</button></div>
       <div class="pills" id="met-hits" hidden></div>
       <div class="addrow" id="met-add" hidden><div class="addf"><input type="text" id="f-met" maxlength="200" placeholder="In my own words" aria-label="How I met this person, in my own words" autocomplete="off"><span class="entw" id="met-enter" hidden><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="M9 10l-4 4 4 4"/></svg><span>to add</span></span><button type="button" class="clr" id="f-met-clr" hidden aria-label="Clear">×</button></div><button type="button" class="btn-sm" id="met-addbtn">Add</button></div>
@@ -520,7 +520,7 @@
     </div>
     <div hidden id="legacy-fu">
     <div class="field"><span class="q">What type of invite I want to send</span><div class="pills" data-f="inviteType" data-set="invite"></div></div>
-    <div class="field"><span class="q">I followed up with</span><div class="pills" data-f="followedUpWith" data-set="howdone"></div></div>
+    <div class="field"><span class="q">Followed up how</span><div class="pills" data-f="followedUpWith" data-set="howdone"></div></div>
     <div class="field"><label for="f-last">Last contacted</label>
       <div class="pills dq" data-for="f-last"><button type="button" class="pill" data-add="0">Today</button><button type="button" class="pill" data-add="-7">Last week</button><button type="button" class="pill" data-add="mm1">Last month</button><button type="button" class="pill" data-add="pick">Add date</button></div><input type="date" id="f-last" hidden><p class="note" id="f-last-auto" hidden></p></div>
     <div class="field"><span class="q">I extended this</span><div class="pills" data-f="extended" data-set="invite"></div></div>
@@ -544,7 +544,7 @@
     <div class="bsum" data-s="br" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
     <div class="field bq" data-q="ask"><span class="q">Did they ask for anything from you?</span><div class="pills qa"><button type="button" class="pill" data-a="yes">Yes</button><button type="button" class="pill" data-a="no">No</button></div></div>
     <div class="bbox" id="bx-ask" hidden>
-    <div class="field"><label for="f-ask">What they asked me for</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
+    <div class="field"><label for="f-ask">They requested</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="ask">Done</button></div>
     </div>
     <div class="bsum" data-s="ask" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
@@ -1247,11 +1247,19 @@
     if (v === 'Other') { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
   var MET_OWN_SEL = '';
-  function chip(text, on, pick, forget, xOnOn) {
-    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (xOnOn ? ' nox' : '');
+  function chip(text, on, pick, forget, noX) {
+    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : '');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb'; b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = pick;
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Stop remembering ' + text); x.onclick = forget;
-    c.appendChild(b); if (!xOnOn) { c.appendChild(x); } return c;
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Delete ' + text);
+    x.onclick = function () {
+      c.className = 'chip del'; c.innerHTML = '';
+      var q = document.createElement('span'); q.className = 'chipq'; q.textContent = 'Delete?';
+      var y = document.createElement('button'); y.type = 'button'; y.className = 'chipy'; y.textContent = 'Yes'; y.onclick = forget;
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'chipn'; n.textContent = 'No';
+      n.onclick = function () { c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : ''); c.innerHTML = ''; c.appendChild(b); c.appendChild(x); };
+      c.appendChild(q); c.appendChild(y); c.appendChild(n);
+    };
+    c.appendChild(b); if (!noX) { c.appendChild(x); } return c;
   }
   function metOwnDraw() {
     var box = $('met-own'); box.innerHTML = '';
@@ -1663,7 +1671,7 @@
   var OLC = {
     fu: { key: 'fu', ideas: ['Phone', 'Email', 'Chat'], single: false, inline: true },
     st: { key: 'st', ideas: ['Need to contact', 'Following up', 'Waiting on them', 'Scheduled', 'Connected', 'Parked'], single: true },
-    rt: { key: 'rt', ideas: ['Client', 'Partner', 'Team member', 'Potential partner', 'Job candidate'], single: true }
+    rt: { key: 'rt', ideas: ['Client', 'Partner', 'Team member', 'Potential partner', 'Job candidate'], single: true, inline: true }
   };
   var OLS = {};
   function olLoad(k, part) { var a = CL && CL[k] ? CL[k][part] : []; return Array.isArray(a) ? a.slice(0, 40) : []; }
@@ -1719,8 +1727,8 @@
     var ideas = C.ideas.filter(function (x) { return !olHas(S.gone, x) && !olHas(S.own, x); });
     if (C.inline) {
       var pl = document.createElement('div'); pl.className = 'pills';
-      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
-      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
+      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, null, true)); });
+      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olForget(k, x); })); });
       var other = document.createElement('button'); other.type = 'button'; other.className = 'pill other'; other.textContent = '+ Other';
       other.setAttribute('aria-pressed', S.show ? 'true' : 'false');
       other.onclick = function () { S.show = !S.show; olDraw(k); };

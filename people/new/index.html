@@ -214,7 +214,7 @@
   .field label,.field .q{display:block;font-size:15px;font-weight:700;margin:0 0 6px;color:var(--ink);}
   .field .opt{font-weight:400;color:var(--soft);}
   .pills{display:flex;flex-wrap:wrap;gap:8px;}
-  .pill{background:#fff;border:1.5px solid #9AA9B8;color:var(--ink);border-radius:22px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;}
+  .pill{background:#fff;border:1.5px solid #1F699E;color:#1F699E;border-radius:22px;padding:7px 14px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .pill[aria-pressed="true"]{background:#1F699E;border-color:#1F699E;color:#fff;}
   .card-box{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
   .card-box img{max-width:160px;max-height:110px;border-radius:8px;border:1px solid var(--line);display:block;}
@@ -274,8 +274,8 @@
   .rnote textarea{width:100%;min-height:80px;}
   .rnote .actions-row{margin-top:8px;}
   .card-box [hidden],.acts [hidden],.check[hidden]{display:none;}
-  .pill.other{background:#fff;border:1.5px solid #1F699E;color:#1F699E;font-weight:700;}
-  .pill.other[aria-pressed="true"]{background:#1F699E;color:#fff;}
+  .pill.other{background:#fff;border:1.5px solid #134A73;color:#134A73;font-weight:700;}
+  .pill.other[aria-pressed="true"]{background:#134A73;color:#fff;}
   .pill,.pill.other{box-sizing:border-box;height:32px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;line-height:1;}
   .field.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
   @media(max-width:600px){.field.two{grid-template-columns:1fr;}}
@@ -314,7 +314,10 @@
   .chip{display:inline-flex;align-items:center;border:1.5px solid #1F699E;border-radius:24px;background:#fff;margin:0 8px 8px 0;box-sizing:border-box;height:32px;}
   .chip.on{background:#1F699E;border-color:#1F699E;}
   .chipb{background:none;border:0;font-family:inherit;font-size:13px;font-weight:700;color:#1F699E;padding:7px 4px 7px 14px;cursor:pointer;}
-  .chipx{background:none;border:0;font-size:15px;line-height:1;color:#1F699E;padding:7px 12px 7px 6px;cursor:pointer;}
+  .chipx{background:none;border:0;font-size:24px;line-height:1;color:#1F699E;padding:0 12px 3px 4px;cursor:pointer;}
+  .chipq{font-size:13px;font-weight:700;color:#1F699E;padding:0 6px 0 14px;}
+  .chipy,.chipn{background:#fff;border:1.5px solid #1F699E;border-radius:24px;color:#1F699E;font-family:inherit;font-size:12px;font-weight:700;height:22px;padding:0 10px;margin-right:6px;cursor:pointer;line-height:1;}
+  .chip.del{background:#fff;}
   .chip.on .chipb,.chip.on .chipx{color:#fff;}
   .chip.nox .chipb{padding-right:14px;}
   .clr{background:none;border:0;color:#1F699E;font-weight:800;font-size:16px;cursor:pointer;padding:0 2px;}
@@ -593,9 +596,9 @@
     <div class="field two"><div><label for="f-role">Role</label><input type="text" id="f-role" maxlength="100" placeholder="Ex: Founder" autocomplete="off"></div><div><label for="f-org">Organization</label><input type="text" id="f-org" maxlength="100" placeholder="Ex: Corner Café" autocomplete="off"></div></div>
     <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" maxlength="254" autocomplete="off"></div>
     <div class="field"><label for="f-phone">Phone</label><input type="tel" id="f-phone" maxlength="40" autocomplete="off"></div>
-    <div class="field bq" data-q="met"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I met this person…</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="met"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Where we met</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-met" hidden>
-    <div class="field"><div class="pills" aria-label="I met this person" data-f="metHow" data-set="met"></div>
+    <div class="field"><div class="pills" aria-label="Where we met" data-f="metHow" data-set="met"></div>
       <div class="addrow" id="met-find" hidden><div class="addf"><input type="text" id="f-met-q" maxlength="150" autocomplete="off"></div><button type="button" class="btn-sm" id="met-findadd" hidden>Add</button></div>
       <div class="pills" id="met-hits" hidden></div>
       <div class="addrow" id="met-add" hidden><div class="addf"><input type="text" id="f-met" maxlength="200" placeholder="In my own words" aria-label="How I met this person, in my own words" autocomplete="off"><span class="entw" id="met-enter" hidden><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="M9 10l-4 4 4 4"/></svg><span>to add</span></span><button type="button" class="clr" id="f-met-clr" hidden aria-label="Clear">×</button></div><button type="button" class="btn-sm" id="met-addbtn">Add</button></div>
@@ -603,13 +606,13 @@
         <div class="bdone"><button type="button" class="btn-sm" data-done="met">Done</button></div>
     </div>
     <div class="bsum" data-s="met" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="note"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add a note</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="note"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add a note</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-note" hidden>
     <div class="field"><label for="f-notes">Notes</label><textarea id="f-notes" rows="3" maxlength="2000"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="note">Done</button></div>
     </div>
     <div class="bsum" data-s="note" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="fu"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Follow up</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="fu"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Follow up</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-fu" hidden>
     <div class="field"><span class="q">How I want to follow up</span>
       <div class="ol" id="ol-fu" data-ph="Another way"></div>
@@ -620,7 +623,7 @@
     </div>
     <div hidden id="legacy-fu">
     <div class="field"><span class="q">What type of invite I want to send</span><div class="pills" data-f="inviteType" data-set="invite"></div></div>
-    <div class="field"><span class="q">I followed up with</span><div class="pills" data-f="followedUpWith" data-set="howdone"></div></div>
+    <div class="field"><span class="q">Followed up how</span><div class="pills" data-f="followedUpWith" data-set="howdone"></div></div>
     <div class="field"><label for="f-last">Last contacted</label>
       <div class="pills dq" data-for="f-last"><button type="button" class="pill" data-add="0">Today</button><button type="button" class="pill" data-add="-7">Last week</button><button type="button" class="pill" data-add="mm1">Last month</button><button type="button" class="pill" data-add="pick">Add date</button></div><input type="date" id="f-last" hidden><p class="note" id="f-last-auto" hidden></p></div>
     <div class="field"><span class="q">I extended this</span><div class="pills" data-f="extended" data-set="invite"></div></div>
@@ -628,27 +631,27 @@
         <div class="bdone"><button type="button" class="btn-sm" data-done="fu">Done</button></div>
     </div>
     <div class="bsum" data-s="fu" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="br"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Grow relationship</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="br"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Grow this relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-br" hidden>
     <div class="field" id="bx-pri"><span class="q">Priority</span><div class="pills" data-f="priority" data-set="priority"></div></div>
-    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add a status</span><span class="addq-i" aria-hidden="true">+</span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="field bq" data-q="st"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Status</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
     <div class="bbox" id="bx-st" hidden>
       <div class="ol" id="ol-st" data-ph="Add a status"></div>
     </div>
-    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add a relationship type</span><span class="addq-i" aria-hidden="true">+</span></button><p class="qsub">I can later filter on whatever I add.</p></div>
+    <div class="field bq" data-q="rt"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Relationship</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button><p class="qsub">I can later filter on whatever I add.</p></div>
     <div class="bbox" id="bx-rt" hidden>
       <div class="ol" id="ol-rt" data-ph="Add a relationship type"></div>
     </div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="br">Done</button></div>
     </div>
     <div class="bsum" data-s="br" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="ask"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>They asked me for…</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="ask"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>They requested</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-ask" hidden>
-    <div class="field"><label for="f-ask">What they asked me for</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
+    <div class="field"><label for="f-ask">They requested</label><textarea id="f-ask" rows="2" maxlength="1000" placeholder="Ex: an intro to a grant writer"></textarea></div>
         <div class="bdone"><button type="button" class="btn-sm" data-done="ask">Done</button></div>
     </div>
     <div class="bsum" data-s="ask" hidden><span class="bst"></span><button type="button" class="btn ghost bsed">Edit</button></div>
-    <div class="field bq" data-q="more"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>I want to add more details</span><span class="addq-i" aria-hidden="true">+</span></button></div>
+    <div class="field bq" data-q="more"><button type="button" class="addq" data-a="yes" aria-expanded="false"><span>Details</span><span class="addq-i" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg></span></button></div>
     <div class="bbox" id="bx-more" hidden>
     <div class="field"><label for="f-tags">Tags</label><input type="text" id="f-tags" maxlength="200" placeholder="Ex: Conference, Partner" autocomplete="off"></div>
     <div class="field"><label for="f-url">URL</label><input type="url" id="f-url" maxlength="500" placeholder="Ex: https://their-site.org" autocomplete="off"></div>
@@ -1534,11 +1537,19 @@
     if (v === 'Other') { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
   var MET_OWN_SEL = '';
-  function chip(text, on, pick, forget, xOnOn) {
-    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (xOnOn ? ' nox' : '');
+  function chip(text, on, pick, forget, noX) {
+    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : '');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb'; b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = pick;
-    var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Stop remembering ' + text); x.onclick = forget;
-    c.appendChild(b); if (!xOnOn) { c.appendChild(x); } return c;
+    var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Delete ' + text);
+    x.onclick = function () {
+      c.className = 'chip del'; c.innerHTML = '';
+      var q = document.createElement('span'); q.className = 'chipq'; q.textContent = 'Delete?';
+      var y = document.createElement('button'); y.type = 'button'; y.className = 'chipy'; y.textContent = 'Yes'; y.onclick = forget;
+      var n = document.createElement('button'); n.type = 'button'; n.className = 'chipn'; n.textContent = 'No';
+      n.onclick = function () { c.className = 'chip' + (on ? ' on' : '') + (noX ? ' nox' : ''); c.innerHTML = ''; c.appendChild(b); c.appendChild(x); };
+      c.appendChild(q); c.appendChild(y); c.appendChild(n);
+    };
+    c.appendChild(b); if (!noX) { c.appendChild(x); } return c;
   }
   function metOwnDraw() {
     var box = $('met-own'); box.innerHTML = '';
@@ -1891,7 +1902,7 @@
   }
   function dqSyncAll() { Array.prototype.forEach.call(document.querySelectorAll('.dq'), dqSync); }
   var BR = {};
-  function branchSet(k, v) { BR[k] = v; Array.prototype.forEach.call(document.querySelectorAll('.bq[data-q="' + k + '"] .addq'), function (b) { b.setAttribute('aria-expanded', v === 'yes' ? 'true' : 'false'); b.lastChild.innerHTML = v === 'yes' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 15l7-7 7 7"/></svg>' : '+'; }); branchDraw(); }
+  function branchSet(k, v) { BR[k] = v; Array.prototype.forEach.call(document.querySelectorAll('.bq[data-q="' + k + '"] .addq'), function (b) { b.setAttribute('aria-expanded', v === 'yes' ? 'true' : 'false'); b.lastChild.innerHTML = v === 'yes' ? '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 15l7-7 7 7"/></svg>' : '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#1F699E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block"><path d="M5 9l7 7 7-7"/></svg>'; }); branchDraw(); }
   function branchDraw() {
     Array.prototype.forEach.call(document.querySelectorAll('.bq'), function (q) {
       var k = q.getAttribute('data-q'), bx = $('bx-' + k), sm = document.querySelector('.bsum[data-s="' + k + '"]');
@@ -1966,7 +1977,7 @@
   var OLC = {
     fu: { key: 'fu', ideas: ['Phone', 'Email', 'Chat'], single: false, inline: true },
     st: { key: 'st', ideas: ['Need to contact', 'Following up', 'Waiting on them', 'Scheduled', 'Connected', 'Parked'], single: true },
-    rt: { key: 'rt', ideas: ['Client', 'Partner', 'Team member', 'Potential partner', 'Job candidate'], single: true }
+    rt: { key: 'rt', ideas: ['Client', 'Partner', 'Team member', 'Potential partner', 'Job candidate'], single: true, inline: true }
   };
   var OLS = {};
   function olLoad(k, part) { var a = CL && CL[k] ? CL[k][part] : []; return Array.isArray(a) ? a.slice(0, 40) : []; }
@@ -2022,8 +2033,8 @@
     var ideas = C.ideas.filter(function (x) { return !olHas(S.gone, x) && !olHas(S.own, x); });
     if (C.inline) {
       var pl = document.createElement('div'); pl.className = 'pills';
-      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
-      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
+      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, null, true)); });
+      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olForget(k, x); })); });
       var other = document.createElement('button'); other.type = 'button'; other.className = 'pill other'; other.textContent = '+ Other';
       other.setAttribute('aria-pressed', S.show ? 'true' : 'false');
       other.onclick = function () { S.show = !S.show; olDraw(k); };
