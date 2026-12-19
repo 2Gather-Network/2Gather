@@ -466,7 +466,7 @@
     <p class="fill-msg" id="form-say" hidden></p>
     <div id="csum" hidden></div>
     <div class="field" id="face-field"><span class="q">Their photo <span class="opt">(only you can see it)</span></span>
-      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="face-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="face-img" alt="Additional photo" hidden></span><span class="itxt" id="face-hint">Only you can see it. Take a photo of someone only with their OK.</span></div>
+      <div class="ibox"><span class="itile"><svg viewBox="0 0 24 24" aria-hidden="true" id="face-icon"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg><img id="face-img" alt="Additional photo" hidden></span><span class="itxt" id="face-hint">Edit Photo only you can see</span></div>
         <div class="iunder"><button class="btn-o" type="button" id="face-drop" hidden>Remove the photo</button><button class="btn-o" type="button" id="face-pick">Add image</button></div>
         <div class="photo-two" id="face-two" hidden><button class="btn-o solid" type="button" id="face-take">Take a photo</button><button class="btn-o" type="button" id="face-choose">Choose a photo</button></div>
         <input type="file" id="face-file" accept="image/*" capture="user" hidden>
@@ -658,7 +658,7 @@
   var ACT_PATH = String(location.pathname);
   var ACT_HASH = String(location.hash || '');
   var ME = '', HOSTS = true, HOSTS_G = true, AIOK = false, BMCODE = {}, ALL = [], GROUPS = [], EVENTS = [], EDIT = null, BUSY = false, SENDING = 0;
-  var PIC = { card: { id: '', url: '', blank: 'A photo of their business card', remove: 'Remove the card' }, face: { id: '', url: '', blank: 'Only you can see it. Take a photo of someone only with their OK.', remove: 'Remove the photo' } };
+  var PIC = { card: { id: '', url: '', blank: 'A photo of their business card', remove: 'Remove the card' }, face: { id: '', url: '', blank: 'Edit Photo only you can see', remove: 'Remove the photo' } };
   try { var _m = CW.me(); ME = _m && _m.id ? String(_m.id).trim() : ''; } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
