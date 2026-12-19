@@ -405,7 +405,7 @@ html.look-counts .ps-cat .bp-pill{border-radius:999px;padding:6px 16px 6px 6px;g
   <script src="/group/address.js?v=3"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
 @@group
-<script src="/nav/person-menu.js?v=12"></script>
+<script src="/nav/person-menu.js?v=13"></script>
 @@end
 </head>
 <body>

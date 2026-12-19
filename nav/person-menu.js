@@ -24,8 +24,8 @@
     + 'button.cwpm-i{width:100%;text-align:left;background:transparent;border:0;font-family:inherit;cursor:pointer}'
     + '@media(min-width:768px){.cwpm.two{width:480px;columns:2;column-gap:4px}.cwpm.two .cwpm-n{column-span:all}.cwpm.two .cwpm-i{break-inside:avoid}.cwpm.cwpm-cols{width:480px}.cwpm.cwpm-cols .cwpm-g{display:flex;gap:4px;align-items:flex-start}.cwpm.cols .cwpm-c{flex:1;min-width:0}.cwpm.ic{width:480px}}'
     + '.cwpm-icv{padding:6px 12px 4px}'
-    + '.cwpm-foot{display:flex;padding:12px 12px 6px}'
-    + '.cwpm-back{background:transparent;color:#1F699E;border:1.5px solid #1F699E;min-height:36px;padding:0 16px;border-radius:18px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}';
+    + '.cwpm-foot{display:flex;justify-content:flex-end;padding:12px 12px 6px}'
+    + '.cwpm-back{background:transparent;color:#1F699E;border:1.5px solid #1F699E;height:32px;min-height:32px;padding:0 14px;border-radius:24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}';
   (function(){ if (window.cwInCommon) return; var sc = document.createElement('script'); sc.src = '/nav/in-common.js?v=1'; sc.async = true; sc.onload = function(){ settle(); }; (document.head || document.documentElement).appendChild(sc); })();
   var box = null, anchorEl = null, thankFn = null, thankOk = null;
   function viewing(){ try { var m = window.CW && CW.me && CW.me(); if (m && m.viewing) return true; if (window.CW && CW.viewingAs && CW.viewingAs()) return true; } catch (e) {} return false; }
@@ -106,8 +106,8 @@
     b.innerHTML = ''; b.appendChild(n); b.classList.remove('cwpm-cols'); b.classList.add('ic'); inCommon = true;
     var v = document.createElement('div'); v.className = 'cwpm-icv'; b.appendChild(v);
     var f = document.createElement('div'); f.className = 'cwpm-foot';
-    var bk = document.createElement('button'); bk.type = 'button'; bk.className = 'cwpm-back'; bk.textContent = 'Back';
-    bk.onclick = function(){ render(); var x = box.querySelector('.cwpm-i'); if (x) { try { x.focus({ preventScroll: true }); } catch (e) {} } };
+    var bk = document.createElement('button'); bk.type = 'button'; bk.className = 'cwpm-back'; bk.textContent = 'Close';
+    bk.onclick = function(){ var a = anchorEl; close(); if (a) { try { a.focus({ preventScroll: true }); } catch (e) {} } };
     f.appendChild(bk); b.appendChild(f);
     window.cwInCommon.show(v, { code: cur.code, name: cur.name });
     place(anchorEl || b);
