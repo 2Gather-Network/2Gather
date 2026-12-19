@@ -107,6 +107,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=17"></script>
 <title>My profile</title>
+<script>try{document.title='My profile \u00b7 '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');}catch(e){}</script>
 <style>
   #pv-appr .ap-su{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle;}
   #pv-appr .ap-suc{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:20px;padding:3px 10px;font-size:13px;color:var(--ink);background:#fff;}
@@ -3179,7 +3180,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   window._guestGate = _guestGate;
   var _viewOff = _guestGate;
   if (_guestGate) {
-    try { document.title = 'A profile \u00b7 ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather'); } catch (e) {}
+    try { document.title = 'Profile \u00b7 ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather'); } catch (e) {}
     (function(){
       var box = document.getElementById('profile-view');
       if (box) {
@@ -3193,7 +3194,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       var bt = document.getElementById('pe-booting'); if (bt) bt.style.display = 'none';
     })();
   } else if (_viewOff) {
-    try { document.title = 'A profile \u00b7 ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather'); } catch (e) {}
+    try { document.title = 'Profile \u00b7 ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather'); } catch (e) {}
     (function(){
       var box = document.getElementById('profile-view');
       if (box) {
@@ -3530,7 +3531,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     try{ var _mv={}; (d.workFocus||[]).forEach(function(w){ _mv[String(w).trim().toLowerCase()]=1; }); d.skills=(d.skills||[]).filter(function(s){ var t=String((s&&typeof s==='object')?(s.text||s.t||s.name||''):s).trim().toLowerCase(); return !!_mv[t]; }); }catch(e){ d.skills=[]; }
     var nm=String(d.name||'').trim();
     if(nm && nm===nm.toLowerCase()) nm=nm.replace(/(^|\s)(\S)/g,function(m,a,b){ return a+b.toUpperCase(); });
-    document.title=(nm||'A profile')+' · '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
+    document.title='Profile · '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
     function _capFirstV(x){ x=String(x||''); return x.charAt(0).toUpperCase()+x.slice(1); }
     var care=tags(d.careAbout);
     var sectors=tags(d.sectors);
@@ -3589,7 +3590,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       try { window._earlyOff(); } catch (e) {}
       loadProfile(d.view);
       if(window._loadError) throw new Error(window._loadError);
-      document.title=(_profileName||'A profile')+' \u00b7 '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
+      document.title='Profile \u00b7 '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
       renderProfileView();
       var _after=function(){
         try { [].forEach.call(document.querySelectorAll('#profile-view .pv-acts, #profile-view #pv-common-out, #profile-view .v2-foot'), function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); } catch(e){}
@@ -3644,7 +3645,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 
   function notShared(){
     try { window._earlyOff(); } catch (e) {}
-    document.title='A profile · '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
+    document.title='Profile · '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
     pv.innerHTML='<div class="cw-pub-empty"><strong>This profile is not being shared.</strong><br>'
       +'The link works, but the person it belongs to has not turned their public profile on. '
       +'If it is yours, open <a href="https://2appear.network/account/#permissions">your account</a>, and turn it on under permissions.</div>';
