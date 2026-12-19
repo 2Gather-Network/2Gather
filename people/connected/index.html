@@ -1407,7 +1407,7 @@
       };
       var wh = o.who || row.querySelector('.who'); if (wh) { wh.appendChild(rmOut); }
     }
-    if (code && !MENUS[code]) { MENUS[code] = { pm: pm, menu: menu, dots: dots, row: row }; }
+    if (code) { var me1 = { pm: pm, menu: menu, dots: dots, row: row }; if (!MENUS[code]) { MENUS[code] = me1; MENUS[code].alt = []; } MENUS[code].alt.push(me1); }
     if (!pm.querySelector('a.pmi,[data-view]')) { dots.setAttribute('data-nolink', '1'); }
     return { box2: box2 };
   }
@@ -2211,6 +2211,9 @@
     }
     ACT_PATH = ''; try { history.replaceState(null, '', m.input); } catch (e) {}
     var code = m[1].toLowerCase(), act = m[2].toLowerCase(), o = MENUS[code];
+    var seen = function (x) { return (x.alt || [x]).filter(function (y) { return y.row && y.row.offsetParent; })[0]; };
+    if (o && !seen(o) && PG.ct) { PG.ct.n = Math.max(PG.ct.n, ALL.length); draw(); o = MENUS[code] || o; }
+    if (o && seen(o)) { o = seen(o); }
     if (act === 'introduce' && /(^|[#&])with=/.test(ACT_HASH)) {
       var hq = new URLSearchParams(ACT_HASH.replace(/^#/, '')), wc = String(hq.get('with') || '').toLowerCase().replace(/^c:/, '').trim(), ww = String(hq.get('word') || '').replace(/\s+/g, ' ').trim().slice(0, 200);
       ACT_HASH = '';
