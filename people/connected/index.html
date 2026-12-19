@@ -316,6 +316,7 @@
   .chipb{background:none;border:0;font-family:inherit;font-size:13px;font-weight:700;color:#1F699E;padding:7px 4px 7px 14px;cursor:pointer;}
   .chipx{background:none;border:0;font-size:15px;line-height:1;color:#1F699E;padding:7px 12px 7px 6px;cursor:pointer;}
   .chip.on .chipb,.chip.on .chipx{color:#fff;}
+  .chip.nox .chipb{padding-right:14px;}
   .clr{background:none;border:0;color:#1F699E;font-weight:800;font-size:16px;cursor:pointer;padding:0 2px;}
   .clr[hidden]{display:none;}
   .stepbox{border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;padding:14px 16px;margin:0 0 12px;}
@@ -1562,11 +1563,11 @@
     if (v === 'Other') { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
   var MET_OWN_SEL = '';
-  function chip(text, on, pick, forget) {
-    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '');
+  function chip(text, on, pick, forget, xOnOn) {
+    var c = document.createElement('span'); c.className = 'chip' + (on ? ' on' : '') + (xOnOn && !on ? ' nox' : '');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb'; b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = pick;
     var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Stop remembering ' + text); x.onclick = forget;
-    c.appendChild(b); c.appendChild(x); return c;
+    c.appendChild(b); if (!(xOnOn && !on)) { c.appendChild(x); } return c;
   }
   function metOwnDraw() {
     var box = $('met-own'); box.innerHTML = '';
@@ -2050,8 +2051,8 @@
     var ideas = C.ideas.filter(function (x) { return !olHas(S.gone, x) && !olHas(S.own, x); });
     if (C.inline) {
       var pl = document.createElement('div'); pl.className = 'pills';
-      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olForget(k, x); })); });
-      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olForget(k, x); })); });
+      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
+      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olPick(k, x); }, true)); });
       var other = document.createElement('button'); other.type = 'button'; other.className = 'pill other'; other.textContent = '+ Other';
       other.setAttribute('aria-pressed', S.show ? 'true' : 'false');
       other.onclick = function () { S.show = !S.show; olDraw(k); };
