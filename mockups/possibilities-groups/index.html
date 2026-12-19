@@ -235,10 +235,11 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-body{flex:1;min-width:0}
 .mp-name{font-size:14px;font-weight:700;color:#1A2E42;margin:0 0 4px}
 .mp-where{font-size:12px;color:#2F3D4F;margin-bottom:6px;overflow-wrap:anywhere}
-.mp-list{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.mp-list{display:flex;flex-direction:column;gap:0;margin-top:6px}
+.mp-seemore{text-align:right;margin-top:4px}.mp-more{background:none;border:0;padding:0;color:var(--brand);font:700 13px 'Nunito Sans',sans-serif;cursor:pointer}
 .mp-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}
-@media(max-width:600px){.mp-cols{grid-template-columns:1fr}}
-.mm-grid .mp-cols{grid-template-columns:minmax(0,1fr);gap:8px 0}
+@media(max-width:600px){.mp-cols{grid-template-columns:1fr;gap:0}}
+.mm-grid .mp-cols{grid-template-columns:minmax(0,1fr);gap:0}
 .mp-name a{color:inherit;text-decoration:none}
 .mp-btn.dots{padding:6px 13px}
 .mm-grid .mp-row:has(.mp-fp){position:relative;padding-bottom:62px}
@@ -588,7 +589,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (!S.wcat || S.wcat === 'loading') { loadRef(); return true; }
     return words.some(function (w) { var c = S.wcat[w]; return c && S.fs.cat.some(function (k) { return c[k]; }); });
   }
-  function sort6(texts) {
+  function sort6(texts, key) {
     var g = { seek: [], offer: [], both: [], joy: [], care: [], sector: [], skill: [] }, cats = {};
     var cap = function (w) { w = String(w || ''); return w.charAt(0).toUpperCase() + w.slice(1); };
     var it = function (cls, t, w) { var x = esc(t); if (w) { var lw = String(w).toLowerCase().trim(), c = cap(w); x = esc(t.slice(0, t.length - c.length)) + '<a class="mp-word" data-act="word" data-v="' + esc(lw) + '">' + esc(c) + '</a>'; } return '<div class="mp-item"><span class="dot ' + cls + '"></span><div class="mp-item-text">' + x + '</div></div>'; };
@@ -605,8 +606,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       else if ((m = x.match(/^You both offer (.+)$/))) { g.skill.push(it('share', 'You both offer: ' + cap(m[1]), m[1])); cats.common = 1; }
       else { g.joy.push(it('share', x)); cats.common = 1; }
     });
-    var left = g.seek.concat(g.offer, g.both, g.joy), right = g.care.concat(g.sector, g.skill);
-    var html = '<div class="mp-cols">' + (left.length ? '<div class="mp-list">' + left.join('') + '</div>' : '') + (right.length ? '<div class="mp-list">' + right.join('') + '</div>' : '') + '</div>';
+    var left = g.seek.concat(g.offer, g.both, g.joy), right = g.care.concat(g.sector, g.skill), more = '';
+    if (key && left.length + right.length > 10 && !(S.exp && S.exp[key])) { var room = 10; left = left.slice(0, room); room -= left.length; right = right.slice(0, Math.max(room, 0)); more = '<div class="mp-seemore"><button type="button" class="mp-more" data-act="seemore" data-v="' + esc(key) + '">See more</button></div>'; }
+    var html = '<div class="mp-cols">' + (left.length ? '<div class="mp-list">' + left.join('') + '</div>' : '') + (right.length ? '<div class="mp-list">' + right.join('') + '</div>' : '') + '</div>' + more;
     return { html: html, cats: cats };
   }
   function wordView() {
@@ -673,7 +675,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var rs = (k.reasons || []).filter(keep);
       if (!rs.length) return;
       var name = String(k.name || '').trim() || 'Someone';
-      var g6 = sort6(rs), alsoG = !!(pk && viaOf[pk] && viaOf[pk].length), via = ((k.via && k.via.length ? k.via : alsoG ? viaOf[pk] : []) || []).filter(Boolean), viaN = k.viaN || (alsoG ? viaNOf[pk] : 0) || 0, viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + (viaN > Math.min(via.length, 3) ? ' and ' + (viaN - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (pk && mineP[pk]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + (ksrc === 'people' && STAGE_W[k.stage] ? '<span class="src">' + STAGE_W[k.stage] + '</span>' : srcChip(ksrc)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
+      var g6 = sort6(rs, 'k:' + (pk || name)), alsoG = !!(pk && viaOf[pk] && viaOf[pk].length), via = ((k.via && k.via.length ? k.via : alsoG ? viaOf[pk] : []) || []).filter(Boolean), viaN = k.viaN || (alsoG ? viaNOf[pk] : 0) || 0, viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + (viaN > Math.min(via.length, 3) ? ' and ' + (viaN - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (pk && mineP[pk]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + (ksrc === 'people' && STAGE_W[k.stage] ? '<span class="src">' + STAGE_W[k.stage] + '</span>' : srcChip(ksrc)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '') + viaHtml;
       rows.push({ src: ksrc, alsoG: ksrc === 'people' && alsoG, gr: (pk && viaOf[pk]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
     });
     var AN = S.mma && S.mma.anon ? S.mma.anon : [];
@@ -684,7 +686,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var acts = S.pend && S.pend[x.card] ? '<span class="cw-upd" role="status">Updating...</span>' : x.state === 'waiting' ? '<span class="cw-sent">Request sent</span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
-      var a6 = sort6(ars);
+      var a6 = sort6(ars, 'a:' + x.card);
       rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions mp-fp">' + acts + '</div></div>' });
     });
     var hidN = 0;
@@ -696,7 +698,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       if (!prs.length) return;
       var nm = named ? String(p.poster.name || '').trim() || 'Someone' : 'Someone on 2Appear';
       var where = named && p.poster.group ? 'In ' + p.poster.group + ' with you' : named && p.poster.event ? 'At ' + p.poster.event + ' with you' : '';
-      var p6 = sort6(prs.map(function (r) { return r.text; }));
+      var p6 = sort6(prs.map(function (r) { return r.text; }), 'p:' + p.postId);
       rows.push({ src: psrc, p: p, gr: named && p.poster.group ? [String(p.poster.group)] : [], okF: pass(p), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), n: prs.length, nm: nm, cats: p6.cats, words: prs.map(function (r) { return String(r.word || '').toLowerCase().trim(); }).filter(Boolean), hay: (nm + ' ' + (p.title || '') + ' ' + prs.map(function (r) { return r.word; }).join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(nm, named ? p.poster.photo : '', !named) + '<div class="mp-body"><div class="mp-name">' + esc(nm) + (named && p.poster.staff ? '<span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + srcChip(psrc) + '</div>' + (where ? '<div class="mp-where">' + esc(where) + '</div>' : '') + '<div class="mp-where">' + esc(niceTitle(p.title)) + '</div>' + (p.place ? '<div class="mp-where">' + esc(p.place) + '</div>' : '') + p6.html + '</div><div class="mp-actions"><a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a></div></div>' });
     });
     S.tabN = { people: 0, groups: 0, new: 0, all: rows.length }; rows.forEach(function (r) { if (S.tabN[r.src] !== undefined) S.tabN[r.src]++; if (r.alsoG) S.tabN.groups++; });
@@ -1203,6 +1205,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'cap') S.dir = v;
     else if (a === 'myonly') S.myOnly = !S.myOnly;
     else if (a === 'fo') S.open[k] = !S.open[k];
+    else if (a === 'seemore') { S.exp = S.exp || {}; S.exp[v] = 1; }
     else if (a === 'nextpage') S.pageN = (S.pageN || 12) + 12;
     else if (a === 'fall') S.fs[k] = [];
     else if (a === 'lped') { S.locEdit = k; S.locQ = ''; draw(); var lq = document.getElementById('lpq'); if (lq) lq.focus(); return; }
