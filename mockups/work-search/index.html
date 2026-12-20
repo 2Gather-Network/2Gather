@@ -24,7 +24,7 @@
 .cw-2g-sw{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:12px;cursor:pointer;background:radial-gradient(circle 9px at 12px 50%,#fff 98%,transparent 100%),#C6CDD8;transition:background .15s}.cw-2g-sw:checked{background:radial-gradient(circle 9px at 30px 50%,#fff 98%,transparent 100%),#1F699E}.cw-2g-sw:focus-visible{outline:2px solid #1F699E;outline-offset:2px}.uc-next{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;vertical-align:middle;background:transparent;color:var(--primary);border:1.5px solid var(--primary);border-radius:24px;padding:0;cursor:pointer;}.uc-next:hover{background:var(--primary);color:#fff;}.uc-next svg{transform:translateX(1px);}.uc-hid{font-weight:400;}.uc-hid-link{color:var(--primary);font-weight:400;text-decoration:underline;cursor:pointer;}.ch-card{background:#fff;border:1.5px solid #8DB4D8;border-radius:14px;padding:12px;margin:10px 0 14px;}.ch-help{background:#EEF6FF;border:1px solid #C9DFF3;border-radius:10px;padding:10px 14px;}.ch-help p{font-size:13px;font-weight:400;color:#374151;line-height:1.5;margin:0;}.ch-help p+p{margin-top:6px;}.ch-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}.ch-btn{background:var(--primary);color:#fff;border:1.5px solid var(--primary);border-radius:20px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}.ch-cancel{background:#fff;color:var(--primary);border:1.5px solid var(--primary);border-radius:20px;padding:5px 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}.ch-list{list-style:none;margin:10px 0 0;padding:0 2px;}.ch-list li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #eef2f6;font-size:13px;color:#374151;}.ch-t{font-weight:700;}.ch-w{color:var(--muted);white-space:nowrap;}.ch-more-row{text-align:right;}.ch-more{display:inline-block;margin:8px 2px 0;color:var(--primary);font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer;}</style>
 <meta property="og:site_name" content="2Gather">
 <meta property="og:title" content="Community Events · 2Gather">
-<title>Events · 2Gather</title>
+<title>Work · 2Appear</title>
 <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/2Gather-Network/events/main/images/2gather_logo.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -11722,5 +11722,67 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   sync();
 })();
 </script>
+<script>
+(function(){
+var WK=[
+{t:'jobs',kind:'Job',title:'Garden coordinator, Riverside Food Forest',who:'Riverside Food Forest',pay:'Volunteer',paynote:'Volunteer, meals shared',type:'Part time',where:'In person',level:'Entry',seek:'Someone to coordinate Saturday work parties',best:'A friendly organizer who likes outdoor teamwork',why:'You listed gardening and community organizing',open:['Paid','Exchange','Pro bono'],renew:18,trail:1,n:5},
+{t:'jobs',kind:'Job',title:'Part-time bookkeeper for a small co-op',who:'Harbor Makers Co-op',pay:'Paid',paynote:'Paid, hourly',type:'Part time',where:'Online',level:'Experienced',seek:'A bookkeeper',best:'Someone who knows nonprofit accounts',why:'You listed bookkeeping',open:['Paid'],renew:6,trail:2,n:4},
+{t:'jobs',kind:'Job',title:'Weekend event helper, farmers market',who:'Sample market team',pay:'Paid',paynote:'Paid, per shift',type:'Gig',where:'In person',level:'Entry',seek:'Two helpers for setup and teardown',best:'A reliable early riser',why:'You listed event setup',open:['Paid'],renew:9,trail:0,n:3},
+{t:'projects',kind:'Community',title:'Neighborhood tool library',who:'Sample neighbor group',pay:'Exchange',paynote:'Skills trade offered',projkind:'Community',help:'Knowledge',seek:'Knowledge, A resource',best:'A repair or woodworking teacher with spare tools',why:'You listed repair and teaching',open:['Exchange','Pro bono'],renew:25,trail:0,roles:'Advisor, Volunteer, Intern',n:2},
+{t:'projects',kind:'Publication',title:'Watershed stories zine',who:'Sample editors',pay:'Not paid',paynote:'Pro bono, copies shared',projkind:'Publication',help:'Feedback',seek:'Feedback, Funding',best:'An editor, and someone who can fund printing',why:'You listed editing',open:['Paid','Pro bono'],renew:11,trail:3,roles:'Feedback provider, Funder',n:1},
+{t:'projects',kind:'Course',title:'Free evening course: build a rain garden',who:'Sample teachers',pay:'Paid',paynote:'Teachers paid by grant',projkind:'Course',help:'Knowledge',seek:'Knowledge, Accountability',best:'A landscape designer who can teach',why:'You listed landscape design',open:['Paid','Exchange'],renew:30,trail:1,roles:'Coach, Tutor',n:0}];
+var F={show:'both',pay:'',type:'',where:'',level:'',kind:'',help:''};
+var DEFS=[['pay','Pay',['Paid','Not paid','Volunteer','Exchange'],'jobs'],['type','Work type',['Part time','Full time','Gig'],'jobs'],['where','Where',['Online','In person'],'jobs'],['level','Level',['Entry','Experienced'],'jobs'],['kind','Kind',['Community','Course','Publication'],'projects'],['help','Help type',['Knowledge','Feedback','A resource'],'projects']];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function q(){var a=document.getElementById('list-search'),b=document.getElementById('search-input');return ((a&&a.value)||(b&&b.value)||'').toLowerCase()}
+function vis(w){if(F.show!=='both'&&w.t!==F.show)return false;
+if(w.t==='jobs'&&((F.pay&&w.pay!==F.pay)||(F.type&&w.type!==F.type)||(F.where&&w.where!==F.where)||(F.level&&w.level!==F.level)))return false;
+if(w.t==='projects'&&((F.kind&&w.projkind!==F.kind)||(F.help&&w.help!==F.help)))return false;
+if(F.pay&&w.t==='projects'&&w.pay!==F.pay)return false;
+var s=q();if(s&&(w.title+w.seek+w.best+w.who).toLowerCase().indexOf(s)<0)return false;return true}
+function card(w){var steps=['Sent','Seen','Talking','Closed'];
+return '<div class="event-card" style="cursor:pointer"><div class="event-card-top"><div class="wk-kind">'+esc(w.kind)+'</div><div class="event-title">'+esc(w.title)+'</div><div class="ev-where">'+esc(w.who)+'</div></div>'+
+'<div class="event-card-body"><div class="wk-line"><b>Seeking:</b> '+esc(w.seek)+'</div><div class="wk-line"><b>Who could best help:</b> '+esc(w.best)+'</div>'+
+(w.roles?'<div class="wk-line"><b>Roles:</b> '+esc(w.roles)+'</div>':'')+
+'<div class="wk-line"><b>Pay:</b> '+esc(w.paynote)+'</div><div class="wk-line"><b>Open to:</b> '+esc(w.open.join(', '))+'</div>'+
+'<div class="wk-why">Why this matches you: '+esc(w.why)+'</div></div>'+
+'<div class="event-card-footer" style="flex-direction:column;align-items:flex-start;gap:8px"><div class="wk-line" style="margin:0">Still open? Poster renews in '+w.renew+' days</div>'+
+'<div class="wk-trail">'+steps.map(function(s,i){return '<span'+(w.trail>0&&i<=w.trail?' class="on"':'')+'>'+s+'</span>'}).join('')+'</div></div></div>'}
+var sortMode='new';
+function drawWork(){var list=WK.filter(vis);
+list.sort(function(a,b){return sortMode==='az'?a.title.localeCompare(b.title):a.n-b.n});
+var g=document.getElementById('event-grid');if(g)g.innerHTML=list.map(card).join('')||'<div class="wk-line">No work matches yet.</div>';
+var c=document.getElementById('upcoming-count');if(c)c.textContent='Showing '+list.length+' of '+WK.length;
+chrome()}
+function pills(){var pp=document.querySelector('.tw-pp');if(!pp)return;
+if(pp.getAttribute('data-wk')!==F.show){pp.setAttribute('data-wk',F.show);pp.setAttribute('aria-label','Show');
+pp.innerHTML=[['jobs','Jobs'],['projects','Projects'],['both','Both']].map(function(p){return '<button type="button" class="fbar-fp'+(F.show===p[0]?' on':'')+'" aria-pressed="'+(F.show===p[0])+'" data-wk-show="'+p[0]+'">'+p[1]+'</button>'}).join('')}}
+function controls(){var cc=document.getElementById('fbar-controls');if(!cc)return;var sig=F.show+'|'+JSON.stringify(F);if(cc.getAttribute('data-wk')===sig)return;cc.setAttribute('data-wk',sig);
+cc.innerHTML=DEFS.filter(function(d){return F.show==='both'||F.show===d[3]}).map(function(d){var on=F[d[0]];
+return '<span class="fbar-dd"><button type="button" class="fbar-btn'+(on?' on':'')+'" data-wk-dd="'+d[0]+'">'+d[1]+' <b class="cw-sv'+(on?'':' cw-cnt')+'">'+(on||'All')+'</b> <span class="fbar-car">▾</span></button><div class="fbar-menu" hidden><button type="button" class="fbar-mi'+(on?'':' pick')+'" data-wk-pick="'+d[0]+'|">All</button>'+d[2].map(function(o){return '<button type="button" class="fbar-mi'+(on===o?' pick':'')+'" data-wk-pick="'+d[0]+'|'+o+'">'+o+'</button>'}).join('')+'</div></span>'}).join('')+'<button type="button" class="fbar-btn" data-wk-reset="1">Reset</button>'}
+function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
+function chrome(){pills();controls();
+['list-search','search-input'].forEach(function(id){var e=document.getElementById(id);if(e&&e.placeholder!=='🔍  Search work')e.placeholder='🔍  Search work';if(e)e.setAttribute('aria-label','Search work')});
+setText(document.getElementById('upcoming-head'),'Work');
+var pe=document.getElementById('post-event-top');if(pe){setText(pe,'+ Post');pe.onclick=function(ev){ev.preventDefault();location.href='/possibilities/work/seeking-skills'}}
+var s=document.getElementById('cal-sort');if(s&&s.getAttribute('data-wk')!=='1'){s.setAttribute('data-wk','1');s.setAttribute('aria-label','Sort work');s.innerHTML='<option value="new">Newest posted</option><option value="az">A to Z</option>';s.onchange=function(){sortMode=this.value;drawWork()}}
+var hide=['when-btn','show-all-tg','cw-info-btn'];hide.forEach(function(id){var e=document.getElementById(id);if(e){var t=e.closest('.when-dd')||e;if(t.style.display!=='none')t.style.display='none'}});
+var wk=document.querySelector('.rc-seg-b[data-view=week]');if(wk&&wk.style.display!=='none')wk.style.display='none';
+document.querySelectorAll('[aria-label="Show events from"],.tw-show-from .tw-l').forEach(function(e){if(e.classList.contains('tw-l'))setText(e,'Show')});
+}
+window.renderEvents=drawWork;window.fbarDraw=function(){chrome()};window.renderPills=function(){chrome()};window.renderForYou=function(){};
+document.addEventListener('click',function(e){var t=e.target;
+var sh=t.closest('[data-wk-show]');if(sh){F.show=sh.getAttribute('data-wk-show');drawWork();return}
+var dd=t.closest('[data-wk-dd]');if(dd){var m=dd.nextElementSibling;var o=m.hidden;document.querySelectorAll('#fbar-controls .fbar-menu').forEach(function(x){x.hidden=true});m.hidden=!o;e.stopPropagation();return}
+var pk=t.closest('[data-wk-pick]');if(pk){var p=pk.getAttribute('data-wk-pick').split('|');F[p[0]]=p[1];drawWork();return}
+if(t.closest('[data-wk-reset]')){F.pay=F.type=F.where=F.level=F.kind=F.help='';F.show='both';drawWork();return}
+document.querySelectorAll('#fbar-controls .fbar-menu').forEach(function(x){x.hidden=true})},true);
+document.addEventListener('input',function(e){if(e.target.id==='list-search'||e.target.id==='search-input')drawWork()},true);
+var css=document.createElement('style');css.textContent='.wk-line{font-size:13.5px;color:#4B5A6D;margin:6px 0 0;line-height:1.45}.wk-line b{color:#1A2E42}.wk-why{font-size:13px;color:#1F699E;font-weight:700;margin:8px 0 0}.wk-kind{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1F699E;margin-bottom:4px}.wk-trail{display:flex;gap:6px;flex-wrap:wrap}.wk-trail span{font-size:12px;padding:3px 10px;border:1.5px solid #DDE4EE;border-radius:20px;color:#6B7A8D}.wk-trail span.on{border-color:#1F699E;color:#1F699E;font-weight:700}';document.head.appendChild(css);
+var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(chrome,60)}).observe(document.body,{childList:true,subtree:true});
+document.addEventListener('DOMContentLoaded',drawWork);window.addEventListener('load',function(){drawWork();setTimeout(drawWork,800);setTimeout(drawWork,2500)});
+})();
+</script>
+
 </body>
 </html>
