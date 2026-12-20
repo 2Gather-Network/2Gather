@@ -8229,8 +8229,30 @@ async function submitEvent() {
       var _cwPostAsk = function () {
         formDirty = false;
         var _url = "https://2appear.network/event/?id=" + encodeURIComponent(newId);
-        try { if (window._efbSignupOn && window._efbSignupOn()) { window.location.href = "https://2appear.network/myevents/signup/?id=" + encodeURIComponent(newId); return; } } catch (e) {}
-        try { if (window._efbNeedsOn && window._efbNeedsOn()) { window.location.href = "https://2appear.network/opportunities/?add=need&fromEvent=" + encodeURIComponent(newId) + "&t=" + encodeURIComponent(String((newEv && newEv.title) || "").slice(0, 120)); return; } } catch (e) {}
+        var _goSheet = function () { window.location.href = "https://2appear.network/myevents/signup/?id=" + encodeURIComponent(newId); };
+        var _goNeeds = function () { window.location.href = "https://2appear.network/opportunities/?add=need&fromEvent=" + encodeURIComponent(newId) + "&t=" + encodeURIComponent(String((newEv && newEv.title) || "").slice(0, 120)); };
+        var _wantSheet = false, _wantNeeds = false;
+        try { _wantSheet = !!(window._efbSignupOn && window._efbSignupOn()); _wantNeeds = !!(window._efbNeedsOn && window._efbNeedsOn()); } catch (e) {}
+        if (_wantSheet && _wantNeeds) {
+          var _rowB = submitBtn && submitBtn.parentNode;
+          if (_rowB) {
+            _rowB.style.display = "none";
+            var _b = document.createElement("div");
+            _b.id = "cw-post-help";
+            _b.style.cssText = "margin:12px 0 0;padding:14px 16px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;";
+            _b.innerHTML = '<p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#1A2E42;">Which would you like to start with?</p>'
+              + '<p style="margin:0 0 12px;font-size:13.5px;color:#2F3D4F;">Your event is posted. You can do the other any time from Manage event.</p>'
+              + '<div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-outline" id="cw-ph-sheet">Sign-up sheet</button>'
+              + '<button type="button" class="btn btn-outline" id="cw-ph-needs">Post your needs</button></div>';
+            _rowB.parentNode.insertBefore(_b, _rowB.nextSibling);
+            try { _b.scrollIntoView({ block: "center" }); } catch (e) {}
+            document.getElementById("cw-ph-sheet").onclick = _goSheet;
+            document.getElementById("cw-ph-needs").onclick = _goNeeds;
+            return;
+          }
+        }
+        if (_wantSheet) { _goSheet(); return; }
+        if (_wantNeeds) { _goNeeds(); return; }
         if (!newEv || !newEv.date || newEv.date === "TBD") { window.location.href = _url; return; }
         var _row = submitBtn && submitBtn.parentNode;
         if (!_row) { window.location.href = _url; return; }
