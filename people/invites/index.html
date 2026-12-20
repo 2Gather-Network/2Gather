@@ -1580,7 +1580,7 @@
   function metPh(paren) {
     return metList().map(function (x) { return x.k === 'Event' ? 'at ' + (x.n || 'an event') : x.k === 'Group' ? 'in ' + (x.n || 'a group') : x.k === 'Online' ? 'online' : x.k === 'Referral' ? 'through a referral' : (paren ? '(' + x.n + ')' : x.n); });
   }
-  function metLabel(x) { return (x.title || x.name || '') + (x.date ? ' · ' + String(x.date).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$2/$3/$1') : ''); }
+  function metLabel(x) { return (x.title || x.name || '') + (x.date ? ' · ' + String(x.date).slice(0, 10).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$2/$3/$1') : ''); }
   function metMine(k) {
     var list = k === 'Event' ? EVENTS.concat(PASTEV) : GROUPS, key = k === 'Event' ? 'eventId' : 'groupId';
     return list.map(function (x) { return { id: x[key] || '', label: metLabel(x) }; }).filter(function (x) { return x.label; });
@@ -1685,7 +1685,7 @@
   function metGet() {
     var out = [];
     metSel().forEach(function (v) {
-      if (v === 'Event' || v === 'Group') { if (v === MET_ACT) { metAddFound(); } var pk = MET_PICKS[v]; out.push(pk && !pk.id ? v + ', ' + pk.label : v); }
+      if (v === 'Event' || v === 'Group') { if (v === MET_ACT) { metAddFound(); } var pk = MET_PICKS[v]; out.push(pk && pk.label ? v + ', ' + String(pk.label).replace(/\|/g, ' ') : v); }
       else if (v === 'Other') { out.push(String(MET_OWN_SEL || $('f-met').value || '').trim().replace(/\|/g, ' ') || 'Other'); }
       else { out.push(v); }
     });
@@ -1930,10 +1930,10 @@
     $('f-role').value = c ? (c.roleOrg || '') : '';
     $('f-org').value = c ? (c.organization || '') : '';
     $('f-ask').value = c ? (c.askedFor || '') : '';
-    $('f-remind').value = c ? (c.remindOn || '') : '';
+    $('f-remind').value = c ? dateIn(c.remindOn) : '';
     $('f-remind').hidden = true;
     var auto = c ? lastTouch(c) : '';
-    $('f-last').value = c ? (c.lastContacted || auto || '') : '';
+    $('f-last').value = c ? dateIn(c.lastContacted || auto) : '';
     $('f-last').hidden = true;
     dqSyncAll();
     $('f-last-auto').hidden = !(c && !c.lastContacted && auto);
@@ -2773,6 +2773,7 @@
   var BMSHOW = /\/people\/met\/bookmarks\/?$/.test(String(location.pathname));
   var _dt0 = drawTabs;
   drawTabs = function () { _dt0(); try { $('tn-invited').textContent = ivPeople(TABS.invited) || ''; $('tn-connected').textContent = TABS.connected.length || ''; $('in-tools').hidden = !TABS.invited.length; if ($('co-empty')) { $('co-empty').hidden = !!TABS.connected.length; } } catch (e) {} };
+  function dateIn(v) { v = String(v || ''); if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { return v; } var d = new Date(v); if (isNaN(d.getTime())) { return ''; } return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function longDate(at) { var d = new Date(String(at || '')); if (isNaN(d.getTime())) { return ''; } return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); }
   function personRow(name, lines, lbl) {
     var row = document.createElement('div'); row.className = 'row';
