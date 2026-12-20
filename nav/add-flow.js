@@ -87,7 +87,7 @@
     (function walk(n){if(Array.isArray(n)){n.forEach(function(w){if(ALLWORDS.indexOf(w)<0)ALLWORDS.push(w);});return;}Object.keys(n).forEach(function(k){walk(n[k].k||n[k]);});})(TREE);
     Object.keys(XKIND).forEach(function(w){if(ALLWORDS.indexOf(w)<0)ALLWORDS.push(w);});
     ALLWORDS=ALLWORDS.filter(function(w){return ['Beginner','Experienced','Guide'].indexOf(w)<0;});
-    var S={tick:{},own:{},otherKey:null,lastN:0,hist:[],screen:'start',kind:dk,path:[],word:null,top:null,saved:[],exchange:null,skipEx:false,other:false,typed:'',lk:null,lj:null,lkApplied:{},askCat:false,pendingWord:null,level:null,way:null,ways:[],xt:{},xo:{},xtext:'',xother:null,wpick:{},ljs:[],xOwnOpen:false,xpend:{}};
+    var S={tick:{},own:{},otherKey:null,lastN:0,hist:[],screen:'start',kind:dk,path:[],word:null,top:null,saved:[],exchange:null,skipEx:false,other:false,typed:'',lk:null,lj:null,lkApplied:{},askCat:false,pendingWord:null,level:null,way:null,ways:[],xt:{},xo:{},xtext:'',xother:null,wpick:{},ljs:[],xOwnOpen:false,xpend:{}};if(fo&&fo.work){S.lk='Experience';S.lop=true;S.lx='Work';}
     var root=null,app=null;
     function icon(k){var sp=el('span',{cls:'ico'});sp.innerHTML='<svg width="28" height="28" viewBox="0 0 24 24">'+ICON[k]+'</svg>';return sp;}
     function listOf(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' or '+a[a.length-1];}
@@ -472,7 +472,7 @@
       A.forceAnon = REASONS.some(function (w) { return t.indexOf(' ' + w + ' ') > -1; });
       A.stay = A.forceAnon ? 'Keep me anonymous until we both say yes' : 'Show my name to people who know me';
       P.screen = 'post'; P.step = 0; P.note = ''; draw(); top();
-    }, function () { if (E) { P.screen = 'post'; P.step = 0; P.note = ''; draw(); top(); } else if (someone) { P.screen = 'who'; draw(); top(); } else if (o.onExit) o.onExit(); }, { noReason: someone, what: o.onWhat, short: !!o.draftOnly });
+    }, function () { if (E) { P.screen = 'post'; P.step = 0; P.note = ''; draw(); top(); } else if (someone) { P.screen = 'who'; draw(); top(); } else if (o.onExit) o.onExit(); }, { noReason: someone, what: o.onWhat, short: !!o.draftOnly, work: !!o.work && !someone });
     loadCats();
     if (someone) loadPeople();
     var eJob = false; if (E) { try { eJob = !!(typeof E.answers === 'string' ? JSON.parse(E.answers || '{}') : E.answers || {}).job; } catch (e) {} }
@@ -490,6 +490,6 @@
       screen: function () { return P.screen; }
     };
   }
-  function fromHash(h) { var m = String(h == null ? location.hash : h).match(/^#(someone-)?(offer|seek)$/); return m ? { dir: m[2], someone: !!m[1] } : null; }
+  function fromHash(h) { var m = String(h == null ? location.hash : h).match(/^#(someone-)?(offer|seek)(-work)?$/); return m ? { dir: m[2], someone: !!m[1], work: !!m[3] } : null; }
   window.CWAdd = { start: start, fromHash: fromHash };
 })();
