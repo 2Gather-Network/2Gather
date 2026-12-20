@@ -11753,6 +11753,7 @@ function drawWork(){var list=WK.filter(vis);
 list.sort(function(a,b){return sortMode==='az'?a.title.localeCompare(b.title):a.n-b.n});
 var g=document.getElementById('event-grid');if(g)g.innerHTML=list.map(card).join('')||'<div class="wk-line">No work matches yet.</div>';
 var c=document.getElementById('upcoming-count');if(c)c.textContent='Showing '+list.length+' of '+WK.length;
+var ub=document.getElementById('upcoming-box');if(ub)ub.style.display='block';var gw=document.getElementById('group-events-wrap');if(gw)gw.style.display='none';
 chrome()}
 function pills(){var pp=document.querySelector('.tw-pp');if(!pp)return;
 if(pp.getAttribute('data-wk')!==F.show){pp.setAttribute('data-wk',F.show);pp.setAttribute('aria-label','Show');
@@ -11778,7 +11779,7 @@ var pk=t.closest('[data-wk-pick]');if(pk){var p=pk.getAttribute('data-wk-pick').
 if(t.closest('[data-wk-reset]')){F.pay=F.type=F.where=F.level=F.kind=F.help='';F.show='both';drawWork();return}
 document.querySelectorAll('#fbar-controls .fbar-menu').forEach(function(x){x.hidden=true})},true);
 document.addEventListener('input',function(e){if(e.target.id==='list-search'||e.target.id==='search-input')drawWork()},true);
-var css=document.createElement('style');css.textContent='.wk-line{font-size:13.5px;color:#4B5A6D;margin:6px 0 0;line-height:1.45}.wk-line b{color:#1A2E42}.wk-why{font-size:13px;color:#1F699E;font-weight:700;margin:8px 0 0}.wk-kind{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1F699E;margin-bottom:4px}.wk-trail{display:flex;gap:6px;flex-wrap:wrap}.wk-trail span{font-size:12px;padding:3px 10px;border:1.5px solid #DDE4EE;border-radius:20px;color:#6B7A8D}.wk-trail span.on{border-color:#1F699E;color:#1F699E;font-weight:700}';document.head.appendChild(css);
+var css=document.createElement('style');css.textContent='.wk-line{font-size:13.5px;color:#4B5A6D;margin:6px 0 0;line-height:1.45}.wk-line b{color:#1A2E42}.wk-why{font-size:13px;color:#1F699E;font-weight:700;margin:8px 0 0}.wk-kind{font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#1F699E;margin-bottom:4px}.cw-ev-upd,.when-dd,#show-all-tg,#cw-info-btn,#show-all-wrap,#cw-boot-pill{display:none!important}.wk-trail{display:flex;gap:6px;flex-wrap:wrap}.wk-trail span{font-size:12px;padding:3px 10px;border:1.5px solid #DDE4EE;border-radius:20px;color:#6B7A8D}.wk-trail span.on{border-color:#1F699E;color:#1F699E;font-weight:700}';document.head.appendChild(css);
 var t=0;new MutationObserver(function(){clearTimeout(t);t=setTimeout(chrome,60)}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('DOMContentLoaded',drawWork);window.addEventListener('load',function(){drawWork();setTimeout(drawWork,800);setTimeout(drawWork,2500)});
 })();
