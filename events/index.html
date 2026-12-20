@@ -66,6 +66,11 @@
   html.cw-choice-open #choice-modal.open .modal { max-width:none; max-height:none; overflow:visible; box-shadow:none; border-radius:16px; padding:28px 36px 36px; transform:none; margin:0 !important; text-align:left; }
   html.cw-choice-open #choice-modal.open .modal::before { display:none; }
   html.cw-choice-open #choice-step-1, html.cw-choice-open #choice-step-2 { min-height:300px; }
+  .cw-pageback { display:none; margin:18px 0 0; }
+  .cw-pageback a { position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:#1F699E; font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
+  .cw-pageback a::after { content:""; position:absolute; inset:-1px; }
+  .cw-pageback a:hover { background:#EEF2F7; }
+  html.cw-choice-open #choice-modal.open .cw-pageback, #post-modal.open .cw-pageback { display:block; }
   #post-crumb { display:none; margin:0 0 24px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
   #post-crumb a { color:#fff; text-decoration:none; }
   #post-crumb .sep { color:#fff; margin:0; white-space:pre; }
@@ -1042,6 +1047,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
 
   </div>
+  <div class="cw-pageback"><a href="/events/" onclick="leaveChoicePage();return false;">Back</a></div>
 </div>
 
 <div class="modal-overlay" id="paste-modal">
@@ -1775,6 +1781,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </aside>
   </div>
+  <div class="cw-pageback"><a href="/events/" onclick="cancelForm();return false;">Back</a></div>
 </div>
 
 <div class="modal-overlay" id="bulk-clone-modal">
