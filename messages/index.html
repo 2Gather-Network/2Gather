@@ -131,11 +131,12 @@
   var ref = null;
   try { var u = new URL(document.referrer); if (u.origin === location.origin && !/^\/messages\b/.test(u.pathname)) { ref = u; } } catch (e) {}
   var back = document.getElementById('msg-back');
-  if (back) {
+  var _from = ''; try { var _u = new URL(document.referrer); if (/^https?:$/.test(_u.protocol) && !(_u.origin === location.origin && /^\/messages\b/.test(_u.pathname))) _from = _u.href; } catch (e) {}
+  if (back && !_from) { var _br = back.parentNode; if (_br && _br.className === 'backrow') _br.style.display = 'none'; }
+  if (back && _from) {
     back.onclick = function () {
       if (ref) { window.location.href = ref.pathname + ref.search; }
-      else if (history.length > 1) { history.back(); }
-      else { window.location.href = 'https://2appear.network/'; }
+      else { window.location.href = _from; }
     };
   }
 })();
