@@ -591,7 +591,7 @@
 
 <div class="veil" id="veil" hidden>
   <div class="sheet" aria-labelledby="edit-h">
-    <button type="button" class="cv-top" id="close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="sh"><h2 id="edit-h">Add person</h2></div>
+    <div class="sh"><h2 id="edit-h">Add person</h2></div>
     <p class="line" id="edit-added" hidden></p>
     <p class="fill-msg" id="form-say" hidden></p>
     <div id="csum" hidden></div>
@@ -2207,7 +2207,7 @@
     var box = $('cview'); box.innerHTML = '';
     box.classList.toggle('was', $('pane').classList.contains('stale'));
     var el = function (t, cls, txt) { var e = document.createElement(t); if (cls) { e.className = cls; } if (txt != null) { e.textContent = txt; } return e; };
-    var back = el('button', 'cv-back'); back.type = 'button'; back.innerHTML = cvIcon('<path d="M15 5l-7 7 7 7"/>'); back.appendChild(document.createTextNode('Back'));
+    var back = el('button', 'cv-back'); back.type = 'button'; back.innerHTML = ''; back.appendChild(document.createTextNode('Back'));
     back.onclick = function () { VIEWING = null; onlyPanel(''); };
     var head = el('div', 'cv-head');
     var av = el('div', 'cv-av', initials(c.name || ''));
@@ -2549,7 +2549,6 @@
     shrink(f).then(function (blob) { sendPic('card', blob); }).catch(function () {});
   };
   $('add-fetch').onclick = function () { var u = String($('add-url').value || '').trim(); FROM_CARD = false; openForm(null); $('fill-url').value = u; $('fill-fetch').click(); };
-  $('close').onclick = closeForm;
   $('cancel').onclick = closeForm;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (!$('veil').hidden || !$('addveil').hidden)) { closeForm(); } else if (e.key === 'Escape' && !$('cview').hidden) { VIEWING = null; onlyPanel(''); } if (e.key === 'Escape' && !$('fveil').hidden) { $('fveil').hidden = true; } });
 

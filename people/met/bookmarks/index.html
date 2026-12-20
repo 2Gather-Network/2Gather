@@ -1842,7 +1842,7 @@
     var box = $('cview'); box.innerHTML = '';
     box.classList.toggle('was', $('pane').classList.contains('stale'));
     var el = function (t, cls, txt) { var e = document.createElement(t); if (cls) { e.className = cls; } if (txt != null) { e.textContent = txt; } return e; };
-    var back = el('button', 'cv-back'); back.type = 'button'; back.innerHTML = cvIcon('<path d="M15 5l-7 7 7 7"/>'); back.appendChild(document.createTextNode('Back'));
+    var back = el('button', 'cv-back'); back.type = 'button'; back.innerHTML = ''; back.appendChild(document.createTextNode('Back'));
     back.onclick = function () { VIEWING = null; onlyPanel(''); };
     var head = el('div', 'cv-head');
     var av = el('div', 'cv-av', initials(c.name || ''));
