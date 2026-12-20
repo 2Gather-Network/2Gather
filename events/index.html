@@ -8241,13 +8241,15 @@ async function submitEvent() {
             _b.id = "cw-post-help";
             _b.style.cssText = "margin:12px 0 0;padding:14px 16px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;";
             _b.innerHTML = '<p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#1A2E42;">Which would you like to start with?</p>'
-              + '<p style="margin:0 0 12px;font-size:13.5px;color:#2F3D4F;">Your event is posted. You can do the other any time from Manage event.</p>'
+              + '<p style="margin:0 0 12px;font-size:13.5px;color:#2F3D4F;">Your event is posted and we emailed you its link with the ability to manage it as a host.</p>'
               + '<div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-outline" id="cw-ph-sheet">Sign-up sheet</button>'
-              + '<button type="button" class="btn btn-outline" id="cw-ph-needs">Post your needs</button></div>';
+              + '<button type="button" class="btn btn-outline" id="cw-ph-needs">Post your needs</button>'
+              + '<button type="button" class="btn btn-outline" id="cw-ph-view">View event</button></div>';
             _rowB.parentNode.insertBefore(_b, _rowB.nextSibling);
             try { _b.scrollIntoView({ block: "center" }); } catch (e) {}
             document.getElementById("cw-ph-sheet").onclick = _goSheet;
             document.getElementById("cw-ph-needs").onclick = _goNeeds;
+            document.getElementById("cw-ph-view").onclick = function () { window.location.href = _url; };
             return;
           }
         }
