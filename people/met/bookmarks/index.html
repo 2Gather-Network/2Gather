@@ -2712,7 +2712,7 @@
       var acts = document.createElement('div'); acts.className = 'actions-row';
       var g = document.createElement('a'); g.className = 'btn ghost'; g.textContent = 'View profile';
       var v = String(p.vanity || '').trim();
-      g.href = v ? 'https://2gather.network/hi/' + encodeURIComponent(v) : 'https://2gather.network/hi/?v=' + encodeURIComponent(p.code ? String(p.code) : String(p.appearId || '').trim().replace(/^c:/i, ''));
+      g.href = 'https://2gather.network/hi/?v=' + encodeURIComponent(p.code ? String(p.code) : String(p.appearId || '').trim().replace(/^c:/i, ''));
       var msgHref = '/messages/?to=' + encodeURIComponent(p.code ? 'c:' + p.code : String(p.appearId || ''));
       var dots = document.createElement('button'); dots.type = 'button'; dots.className = 'ibtn'; dots.setAttribute('aria-label', 'More'); dots.setAttribute('aria-expanded', 'false');
       dots.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#1F699E" stroke="#1F699E" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
