@@ -2867,11 +2867,16 @@ async function bulkPost() {
       });
     });
     (ans.skipped || []).forEach(function (id) { _bulk.found.forEach(function (e) { if (e.id === id) { e.posted = true; e.pick = false; } }); });
+    (ans.needsReview || []).forEach(function (r) { _bulk.review = (_bulk.review || []).concat([r]); });
     done += chunks[i].length;
   }
   try { renderEvents(); } catch (e) {}
   _bulkRender();
-  _bulkMsg("Posted " + _bulk.added.length + " event" + (_bulk.added.length === 1 ? "" : "s") + " to the calendar. If any are wrong, Remove these events takes them all off again.");
+  _bulkMsg("Posted " + _bulk.added.length + " event" + (_bulk.added.length === 1 ? "" : "s") + " to the calendar. If any are wrong, Remove these events takes them all off again."
+    + ((_bulk.review && _bulk.review.length) ? " Review these: " + _bulk.review.map(function (r) {
+      var W = { categories: "no category", format: "no format", startTime: "no start time", experience: "no experience", venue: "no venue", county: "no county", imageUrl: "no image" };
+      return r.title + " (" + r.missing.map(function (k) { return W[k] || k; }).join(", ") + ")";
+    }).join("; ") : ""));
   document.getElementById("bulk-undo-btn").style.display = _bulk.added.length ? "inline-flex" : "none";
   btn.disabled = true;
 }
