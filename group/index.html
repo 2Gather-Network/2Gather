@@ -324,10 +324,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     <div id="gp-page-header" style="display:flex;align-items:center;gap:14px;background:#fff;border-radius:14px;padding:14px 18px;margin-bottom:14px;">
       <img id="gp-header-avatar" alt="" style="width:48px;height:48px;border-radius:12px;object-fit:cover;flex-shrink:0;">
       <div style="min-width:0;flex:1;"><div id="gp-header-name" style="font-size:18px;font-weight:800;color:#1A2E42;line-height:1.2;"></div></div>
-      <a id="gp-gather-btn" href="https://2gather.network/commons/"
-         style="display:none;align-items:center;gap:7px;background:#1F699E;color:#fff;font-size:14px;font-weight:700;
-                padding:9px 18px;border-radius:22px;text-decoration:none;margin-left:auto;flex-shrink:0;white-space:nowrap;">
-        <span aria-hidden="true" style="font-size:18px;line-height:1;">&#9728;&#xFE0E;</span> Gather</a>
     </div>
 
     <div id="gp-tools-band" style="display:none;background:#fff;border-radius:14px;padding:12px 18px;margin-bottom:14px;">
@@ -340,6 +336,13 @@ label:has(> input[type="checkbox"]){min-height:44px;}
         </div>
 <button type="button" id="gp-share-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>Share</span></button>
       </div>
+    </div>
+
+    <div id="gp-gather-box" style="display:none;background:#fff;border:1px solid #DDE4EE;border-radius:16px;padding:16px 18px;margin-bottom:14px;">
+      <h2 style="margin:0 0 8px;font-size:17px;color:#1A2E42;">Gather</h2>
+      <p style="margin:0 0 8px;font-size:15px;color:#1A2E42;line-height:1.5;">Gathering in real time shows on 2Gather.</p>
+      <p style="margin:0 0 14px;font-size:15px;color:#1A2E42;line-height:1.5;">2Gather is our site supporting synchronous events. Connect virtually with others there. Same login, so once you're logged in here, you don't have to log in again.</p>
+      <a id="gp-gather-go" class="btn" href="https://2gather.network/commons/" target="_blank" rel="noopener">Continue</a>
     </div>
 
     <div style="display:grid;grid-template-columns:1fr 320px;gap:18px;" id="gp-layout">
@@ -2565,7 +2568,7 @@ function pick(el, key){
       if (d.group) {
         try { gpSetGroupCats(d.group.offeringCategories); } catch (e) {}
         try { if (d.group.slug) { window._gpSlug = d.group.slug; window.cwGroupAddress(d.group.slug, window.cwGroupSectionOfView(window._gpView)); } } catch (e) {}
-        try { var _gb = document.getElementById('gp-gather-btn'); if (_gb) _gb.style.display = (d.group.virtualCommons === true) ? 'inline-flex' : 'none'; } catch (e) {}
+        window._gpGatherOn = (d.group.virtualCommons === true);
         if (d.group.name) {
           groupName = d.group.name;
           document.title = 'Group: ' + groupName;
@@ -3008,6 +3011,23 @@ var myPill = document.getElementById('gp-myprofile-pill');
               _qd.addEventListener('click', function(){ gpShow('doc'); });
               _qd.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gpShow('doc'); } });
               _qt.insertBefore(_qd, _qt.firstChild);
+            }
+            if (window._gpGatherOn) {
+              var _qg = document.createElement('a'); _qg.setAttribute('role', 'link'); _qg.tabIndex = 0; _qg.className = 'gp-rs-pill gp-rs-view'; _qg.setAttribute('style', 'text-decoration:none;cursor:pointer;');
+              _qg.innerHTML = '<span aria-hidden="true" style="font-size:16px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather</span>';
+              var _gUrl = 'https://2gather.network/commons/', _gKey = 'cw-xsite-seen-gather';
+              var _gGo = function(){
+                var seen = false; try { seen = localStorage.getItem(_gKey) === '1'; } catch (e) {}
+                if (seen) { window.open(_gUrl, '_blank', 'noopener'); return; }
+                var bx = document.getElementById('gp-gather-box'); if (!bx) { window.open(_gUrl, '_blank', 'noopener'); return; }
+                bx.style.display = bx.style.display === 'none' ? 'block' : 'none';
+                if (bx.style.display === 'block') bx.scrollIntoView({ block: 'nearest' });
+              };
+              _qg.addEventListener('click', _gGo);
+              _qg.addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); _gGo(); } });
+              _qt.appendChild(_qg);
+              var _gc = document.getElementById('gp-gather-go');
+              if (_gc && !_gc._wired) { _gc._wired = true; _gc.addEventListener('click', function(){ try { localStorage.setItem(_gKey, '1'); } catch (e) {} var bx = document.getElementById('gp-gather-box'); if (bx) setTimeout(function(){ bx.style.display = 'none'; }, 0); }); }
             }
             _qt.style.display = _qt.children.length ? 'flex' : 'none';
           }
