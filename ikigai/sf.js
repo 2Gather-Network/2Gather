@@ -185,6 +185,7 @@
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-hd] > button:not([data-sf-pen]){font-size:26px !important;line-height:1 !important;padding:0 4px !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] > :not([data-sf-hd]):not([data-sf-line]){margin-top:22px !important;}'
         + '[data-sf-hd]{display:flex !important;align-items:flex-start !important;gap:6px !important;}'
+        + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-hd]{align-items:center !important;}'
         + '[data-sf-hd] > :first-child{flex:1 !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) [data-sf-done]{display:none !important;}';
       document.head.appendChild(st);
@@ -217,14 +218,13 @@
       var stb = hd.querySelector('[data-sf-star]'), isF = false; try { isF = gpIsFocus(nm); } catch (x) {}
       stb.textContent = isF ? '\u2605' : '\u2606'; stb.style.color = BLUE; stb.setAttribute('aria-pressed', isF ? 'true' : 'false'); stb.setAttribute('aria-label', (isF ? 'Remove focus from ' : 'Mark as focused skill: ') + nm);
       var fnote = c.querySelector('[data-sf-fnote]'), fi = hd.querySelector('[data-sf-fi]');
-      if (isF && !fi) {
+      if (!fi) {
         fi = E('button', 'box-sizing:border-box;width:36px;height:36px;margin:-7px -7px;padding:0;border:0;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;', ''); fi.type = 'button'; fi.setAttribute('data-sf-fi', '1'); fi.setAttribute('aria-label', 'What a focused skill is'); fi.setAttribute('aria-expanded', 'false');
         var fic = E('span', 'display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;border-radius:50%;width:22px;height:22px;padding:0;line-height:1;font:800 14px/1 \'Nunito Sans\',sans-serif;font-style:normal;border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';', 'i'); fic.setAttribute('aria-hidden', 'true'); fi.appendChild(fic);
         fi.addEventListener('click', function (e) { e.stopPropagation(); var n = c.querySelector('[data-sf-fnote]'); if (n) { var open = n.style.display === 'none'; n.style.display = open ? '' : 'none'; fi.setAttribute('aria-expanded', open ? 'true' : 'false'); fic.style.background = open ? BLUE : '#fff'; fic.style.color = open ? '#fff' : BLUE; } });
         hd.insertBefore(fi, hd.querySelector('[data-sf-star]').nextSibling);
         if (!fnote) { fnote = E('div', 'background:#E8F2F9;border-radius:10px;padding:10px 14px;color:#1A2E42;font-size:13.5px;font-weight:400;line-height:1.5;'); var fh = E('div', 'font-weight:800;color:#1A2E42;margin:0 0 4px;'); fh.appendChild(document.createTextNode('Focused skills ')); fh.appendChild(E('span', 'color:' + BLUE + ';', '\u2605')); fnote.appendChild(fh); fnote.appendChild(document.createTextNode('Focused skills show up as skills you\u2019re prioritizing above all the rest. These show up first in your profile.')); fnote.setAttribute('data-sf-fnote', '1'); fnote.style.display = 'none'; hd.parentNode.insertBefore(fnote, hd.nextSibling); }
       }
-      if (!isF && fi) { fi.parentNode.removeChild(fi); if (fnote) { fnote.parentNode.removeChild(fnote); } }
       var sel = c.querySelector('select'), ln = c.querySelector('[data-sf-line]');
       if (!ln) {
         ln = E('div', 'font-size:12.5px;color:' + SOFT + ';margin:4px 0 0;'); ln.setAttribute('data-sf-line', '1'); hd.parentNode.insertBefore(ln, hd.nextSibling);
