@@ -63,6 +63,12 @@
 
   try { if (history && history.replaceState) { history.replaceState({}, '', '/hi/' + name + (wantTab ? '/contact' : '')); } } catch (e) {}
 
+  try {
+    var _nz = function (x) { return String(x || '').split('.').join('').toLowerCase(); };
+    var _ov = String(localStorage.getItem('cw-vanity') || '').toLowerCase(), _of = localStorage.getItem('cw-vanity-for') || '', _oi = localStorage.getItem('cw-id') || localStorage.getItem('appear-id') || '';
+    if (!wantTab && _ov && _ov === name && _nz(_of) && _nz(_of) === _nz(_oi) && localStorage.getItem('cw-token') && !localStorage.getItem('cw-view-as') && sessionStorage.getItem('cw-view-out') !== '1') { openHere('?mine=1'); return; }
+  } catch (e) {}
+
   fetch(GS + '?action=vanity&slug=' + encodeURIComponent(name))
     .then(function (r) { return r.json(); })
     .then(function (d) {
