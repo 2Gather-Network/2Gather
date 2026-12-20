@@ -4632,7 +4632,7 @@ function _rangeBounds(f) {
   return null;
 }
 function setEventView(v) {
-  activeView = v;
+  activeView = v; window._wkShift = 0;
   try { localStorage.setItem("cw-cal-view", v); } catch (e) {}
   renderEvents();
 }
@@ -4779,12 +4779,13 @@ function pickRange(f) {
   if (activeDateFilter === f) { f = "upcoming"; }
   setDateFilter(f);
 }
+function weekNext() { window._wkShift = (window._wkShift || 0) + 1; renderEvents(); }
 function _renderWeekView(list) {
   var box = document.getElementById("week-grid");
   if (!box) return;
   var days = [];
   var rb = _rangeBounds(activeDateFilter);
-  var base = rb ? Math.round((rb[0] - _dayStart(0)) / 86400000) : 0;
+  var base = (rb ? Math.round((rb[0] - _dayStart(0)) / 86400000) : 0) + 7 * (window._wkShift || 0);
   for (var i = 0; i < 7; i++) { days.push({ start: _dayStart(base + i), end: _dayStart(base + i + 1), items: [] }); }
   list.forEach(function (ev) {
     var t = new Date(ev.date + "T" + (ev.time || "00:00")).getTime();
@@ -4875,8 +4876,8 @@ function renderLoadMore(total, shown) {
     } catch (e) { _hid = 0; }
     _uc.innerHTML = "Showing " + shown + " of " + total
       + (_hid ? ' <span class="uc-hid">\u00b7 <a href="javascript:void(0)" class="uc-hid-link" onclick="calHiddenOpen()" aria-expanded="false">Hiding ' + _hid + '</a></span>' : "")
-      + (total > shown
-          ? ' <button type="button" class="uc-next" onclick="loadMoreEvents()" aria-label="Show the next events" title="Show the next events"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
+      + (total > shown || activeView === "week"
+          ? ' <button type="button" class="uc-next" onclick="' + (activeView === "week" ? "weekNext()" : "loadMoreEvents()") + '" aria-label="Show the next events" title="Show the next events"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
           : "");
   }
 
@@ -8451,7 +8452,7 @@ function setTab(tab) {
 }
 
 function setDateFilter(f) {
-  activeDateFilter = f;
+  activeDateFilter = f; window._wkShift = 0;
   const sel = document.getElementById("date-filter-select");
   if (sel) {
     sel.value = f;
