@@ -321,6 +321,11 @@
   .chip.on{background:#1F699E;border-color:#1F699E;}
   .pills .chip{margin:0;}
   .chipb{background:none;border:0;font-family:inherit;font-size:13px;font-weight:700;color:#1F699E;padding:7px 4px 7px 14px;cursor:pointer;}
+  .ol,.metbox{position:relative;}
+  .olpen{position:absolute;top:-6px;right:0;width:32px;height:32px;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;z-index:1;}
+  .olpen svg{width:16px;height:16px;display:block;}
+  .olpen[aria-pressed="true"]{background:#1F699E;color:#fff;}
+  .ol .pills,.metbox > .pills[data-f]{padding-right:42px;}
   .chipx{background:none;border:0;font-size:24px;line-height:1;color:#1F699E;padding:0 12px 3px 4px;cursor:pointer;}
   .chipq{font-size:13px;font-weight:700;color:#1F699E;padding:0 6px 0 14px;}
   .chipy,.chipn{background:#fff;border:1.5px solid #1F699E;border-radius:24px;color:#1F699E;font-family:inherit;font-size:12px;font-weight:700;height:22px;padding:0 10px;margin-right:6px;cursor:pointer;line-height:1;}
@@ -1637,28 +1642,41 @@
     }
     metHits();
     var t = $('f-met'), oth = sel.indexOf('Other') > -1;
-    $('met-add').hidden = !oth;
+    $('met-add').hidden = !(oth || MET_EDIT);
     if (!oth) { t.value = ''; MET_OWN_SEL = ''; metOwnDraw(); }
     if (oth) { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
-  var MET_OWN_SEL = '';
-  function chip(text, on, pick) {
-    var c = document.createElement('span'); c.className = 'chip nox' + (on ? ' on' : '');
+  var MET_OWN_SEL = '', MET_EDIT = false;
+  function penBtn(on, fn) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'olpen'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-label', on ? 'Finish editing' : 'Edit these');
+    b.innerHTML = on ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
+    b.onclick = function (ev) { ev.preventDefault(); fn(); }; return b;
+  }
+  function chip(text, on, pick, del) {
+    var c = document.createElement('span'); c.className = 'chip' + (typeof del === 'function' ? '' : ' nox') + (on ? ' on' : '');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'chipb'; b.textContent = text; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = pick;
-    c.appendChild(b); return c;
+    c.appendChild(b);
+    if (typeof del === 'function') { var x = document.createElement('button'); x.type = 'button'; x.className = 'chipx'; x.textContent = '\u00d7'; x.setAttribute('aria-label', 'Remove ' + text); x.onclick = function (ev) { ev.stopPropagation(); del(); }; c.appendChild(x); }
+    return c;
   }
   function metOwnDraw() {
     var box = $('met-own'); box.innerHTML = '';
     ownMet().forEach(function (x) {
       box.appendChild(chip(x, MET_OWN_SEL === x,
         function () { var on = MET_OWN_SEL === x; metPill('Other', !on); metShow(); MET_OWN_SEL = on ? '' : x; metOwnDraw(); },
-        function () { ownMetSave(ownMet().filter(function (y) { return y !== x; })); if (MET_OWN_SEL === x) { MET_OWN_SEL = ''; } metOwnDraw(); }));
+        MET_EDIT ? function () { ownMetSave(ownMet().filter(function (y) { return y !== x; })); if (MET_OWN_SEL === x) { MET_OWN_SEL = ''; } metOwnDraw(); } : null));
     });
+    var mf = document.querySelector('.pills[data-f="metHow"]').parentNode;
+    if (mf) {
+      mf.classList.add('metbox');
+      Array.prototype.forEach.call(mf.querySelectorAll(':scope > .olpen'), function (o) { o.remove(); });
+      mf.appendChild(penBtn(MET_EDIT, function () { MET_EDIT = !MET_EDIT; $('met-add').hidden = !(MET_EDIT || metSel().indexOf('Other') > -1); metOwnDraw(); }));
+    }
   }
   function metAddTyped() {
     var t = $('f-met'), v = String(t.value || '').trim();
     if (!v) { return; }
-    ownMetAdd(v); MET_OWN_SEL = v; t.value = ''; $('met-enter').hidden = true; $('f-met-clr').hidden = true; metOwnDraw();
+    ownMetAdd(v); if (!MET_EDIT) { MET_OWN_SEL = v; } t.value = ''; $('met-enter').hidden = true; $('f-met-clr').hidden = true; metOwnDraw();
   }
   $('met-addbtn').onclick = metAddTyped;
   $('f-met').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (String($('f-met').value || '').trim()) { entMark(); } metAddTyped(); } });
@@ -2100,11 +2118,11 @@
     else { S.sel = C.single ? [v] : S.sel.concat([v]); }
     olDraw(k); branchDraw();
   }
-  function olAdd(k, v) {
+  function olAdd(k, v, keep) {
     v = String(v || '').trim().slice(0, 60); if (!v) { return; }
     var S = ol(k), C = OLC[k];
     if (!olHas(S.own, v) && !(C.inline && olHas(C.ideas, v))) { S.own.push(v); olSave(k); }
-    if (!olHas(S.sel, v)) { S.sel = C.single ? [v] : S.sel.concat([v]); }
+    if (!keep && !olHas(S.sel, v)) { S.sel = C.single ? [v] : S.sel.concat([v]); }
     olDraw(k); branchDraw();
   }
   function olForget(k, v) {
@@ -2129,7 +2147,7 @@
     var en = document.createElement('span'); en.innerHTML = '<span class="entw" hidden><svg class="enter" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H5"/><path d="M9 10l-4 4 4 4"/></svg><span>to add</span></span>'; en = en.firstChild;
     var clr = document.createElement('button'); clr.type = 'button'; clr.className = 'clr'; clr.hidden = true; clr.setAttribute('aria-label', 'Clear'); clr.textContent = '\u00d7';
     var add = document.createElement('button'); add.type = 'button'; add.className = 'btn-sm'; add.textContent = 'Add';
-    var go = function () { var v = inp.value; inp.value = ''; olAdd(k, v); };
+    var go = function () { var v = inp.value; inp.value = ''; olAdd(k, v, !!S.edit); };
     inp.addEventListener('input', function () { var e = !String(inp.value || '').trim(); en.hidden = e; clr.hidden = e; });
     inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); if (String(inp.value || '').trim()) { entMark(); } go(); } });
     clr.onclick = function () { inp.value = ''; en.hidden = true; clr.hidden = true; inp.focus(); };
@@ -2143,13 +2161,18 @@
     var ideas = C.ideas.filter(function (x) { return !olHas(S.gone, x) && !olHas(S.own, x); });
     if (C.inline) {
       var pl = document.createElement('div'); pl.className = 'pills';
-      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, null, true)); });
-      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, function () { olForget(k, x); })); });
-      var other = document.createElement('button'); other.type = 'button'; other.className = 'pill other'; other.textContent = '+ Other';
-      other.setAttribute('aria-pressed', S.show ? 'true' : 'false');
-      other.onclick = function () { S.show = !S.show; olDraw(k); };
-      pl.appendChild(other); box.appendChild(pl);
-      if (S.show) { box.appendChild(olField(k)); }
+      var ed = !!S.edit;
+      ideas.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, ed ? function () { olForget(k, x); } : null)); });
+      S.own.forEach(function (x) { pl.appendChild(chip(x, olHas(S.sel, x), function () { olPick(k, x); }, ed ? function () { olForget(k, x); } : null)); });
+      if (!ed) {
+        var other = document.createElement('button'); other.type = 'button'; other.className = 'pill other'; other.textContent = '+ Other';
+        other.setAttribute('aria-pressed', S.show ? 'true' : 'false');
+        other.onclick = function () { S.show = !S.show; olDraw(k); };
+        pl.appendChild(other);
+      }
+      box.appendChild(pl);
+      box.appendChild(penBtn(ed, function () { S.edit = !S.edit; S.show = false; olDraw(k); }));
+      if (ed || S.show) { box.appendChild(olField(k)); }
       return;
     }
     box.appendChild(olField(k));
