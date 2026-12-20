@@ -11758,11 +11758,18 @@ chrome()}
 function pills(){var pp=document.querySelector('.tw-pp');if(!pp)return;
 if(pp.getAttribute('data-wk')!==F.show){pp.setAttribute('data-wk',F.show);pp.setAttribute('aria-label','Show');
 pp.innerHTML=[['jobs','Jobs'],['projects','Projects'],['both','Both']].map(function(p){return '<button type="button" class="fbar-fp'+(F.show===p[0]?' on':'')+'" aria-pressed="'+(F.show===p[0])+'" data-wk-show="'+p[0]+'">'+p[1]+'</button>'}).join('')}}
+var openRow='';
+function mountRail(){var h=document.getElementById('cwf-host');if(!h||!window.cwFilters)return;var sig=JSON.stringify(F)+'|'+openRow;if(h.getAttribute('data-wk')===sig)return;h.setAttribute('data-wk',sig);
+var rows=DEFS.filter(function(d){return F.show==='both'||F.show===d[3]}).map(function(d){return {key:d[0],label:d[1],value:function(){return F[d[0]]},open:function(box){var wrap=document.createElement('div');wrap.style.cssText='display:flex;gap:8px;flex-wrap:wrap;padding:4px 0';
+['All'].concat(d[2]).forEach(function(o){var on=(o==='All'&&!F[d[0]])||F[d[0]]===o;var b=document.createElement('button');b.type='button';b.textContent=o;b.setAttribute('aria-pressed',on?'true':'false');b.style.cssText='padding:6px 14px;border-radius:20px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;'+(on?'background:#1F699E;color:#fff;border:1.5px solid #1F699E':'background:#fff;color:#1A2E42;border:1.5px solid #DDE4EE');
+b.onclick=function(ev){ev.stopPropagation();F[d[0]]=(o==='All'?'':o);openRow=d[0];drawWork()};wrap.appendChild(b)});box.appendChild(wrap)}}});
+cwFilters(h,{startOpen:window.innerWidth>768,startRow:openRow,rows:rows,switches:[],onRow:function(k){openRow=k||''},onReset:function(){F.pay=F.type=F.where=F.level=F.kind=F.help='';openRow='';drawWork()}});
+h.setAttribute('data-wk',sig)}
 function controls(){var cc=document.getElementById('fbar-controls');if(!cc)return;var sig=F.show+'|'+JSON.stringify(F);if(cc.getAttribute('data-wk')===sig)return;cc.setAttribute('data-wk',sig);
 cc.innerHTML=DEFS.filter(function(d){return F.show==='both'||F.show===d[3]}).map(function(d){var on=F[d[0]];
 return '<span class="fbar-dd"><button type="button" class="fbar-btn'+(on?' on':'')+'" data-wk-dd="'+d[0]+'">'+d[1]+' <b class="cw-sv'+(on?'':' cw-cnt')+'">'+(on||'All')+'</b> <span class="fbar-car">▾</span></button><div class="fbar-menu" hidden><button type="button" class="fbar-mi'+(on?'':' pick')+'" data-wk-pick="'+d[0]+'|">All</button>'+d[2].map(function(o){return '<button type="button" class="fbar-mi'+(on===o?' pick':'')+'" data-wk-pick="'+d[0]+'|'+o+'">'+o+'</button>'}).join('')+'</div></span>'}).join('')+'<button type="button" class="fbar-btn" data-wk-reset="1">Reset</button>'}
 function setText(el,t){if(el&&el.textContent!==t)el.textContent=t}
-function chrome(){pills();controls();
+function chrome(){pills();controls();try{mountRail()}catch(e){}document.querySelectorAll('.when-dd').forEach(function(e){e.style.setProperty('display','none','important')});
 ['list-search','search-input'].forEach(function(id){var e=document.getElementById(id);if(e&&e.placeholder!=='🔍  Search work')e.placeholder='🔍  Search work';if(e)e.setAttribute('aria-label','Search work')});
 setText(document.getElementById('upcoming-head'),'Work');
 var pe=document.getElementById('post-event-top');if(pe){setText(pe,'+ Post');pe.onclick=function(ev){ev.preventDefault();location.href='/possibilities/work/seeking-skills'}}
