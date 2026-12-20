@@ -160,6 +160,7 @@
   #cview .cv-name{font-size:20px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;}
   #cview .rmenu.cv-list{display:block !important;position:static;}
   #cview .rmenu.cv-list .pmn{display:none;}
+  #cview .rmenu.cv-list[hidden]{display:none !important;}
   #cview.was::before{content:'Updating...';display:block;color:#1F699E;font-size:14px;font-weight:400;text-align:right;margin:0 0 10px;animation:bm-breathe 1.6s ease-in-out infinite;}
   #cview.was .rmenu.cv-list button.pmi{display:none;}
   #cview .cv-edit{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:7px 14px;border-radius:24px;font-size:13px;flex:none;}
@@ -2156,11 +2157,10 @@
     head.appendChild(av); head.appendChild(who);
     var ed = el('button', 'btn cv-edit'); ed.type = 'button'; ed.innerHTML = cvIcon('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>'); ed.appendChild(document.createTextNode('Edit contact'));
     ed.onclick = function () { openForm(c); };
-    var vdots = el('button', 'ibtn'); vdots.type = 'button'; vdots.setAttribute('aria-label', 'More'); vdots.setAttribute('aria-expanded', 'false');
-    vdots.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#1F699E" stroke="#1F699E" stroke-width="2" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>';
+    var vdots = el('button', 'cs-eng', 'Engage'); vdots.type = 'button'; vdots.setAttribute('aria-expanded', 'false');
     var vmenu = el('div', 'rmenu cv-list'); var vpm = el('div', 'pm'); vmenu.appendChild(vpm); vpm.appendChild(el('div', 'pmn', c.name || 'Someone'));
     var vrow = el('div', 'cv-menurow');
-    var vmm = menuFor({ pm: vpm, menu: vmenu, dots: vdots, row: vrow, name: c.name, code: c.person || '', cc: c, who: who });
+    var vmm = menuFor({ pm: vpm, menu: vmenu, dots: vdots, row: vrow, name: c.name, code: c.person || '', cc: c, who: who }); vmenu.hidden = true; who.appendChild(vdots);
     if (!Array.prototype.some.call(vpm.querySelectorAll('.pmi'), function (x) { return x.textContent.trim() === 'Edit contact info'; })) { head.appendChild(ed); } box.appendChild(head); box.appendChild(vmenu); if (vmm && vmm.box2) { box.appendChild(vmm.box2); } box.appendChild(vrow);
     var F = function (l, v) { var f = el('div', 'cv-f'); f.appendChild(el('div', 'cv-l', l)); var vv = el('div', 'cv-v'); if (typeof v === 'string') { vv.textContent = v; } else { vv.appendChild(v); } f.appendChild(vv); return f; };
     var has = function (v) { return String(v == null ? '' : v).trim() !== ''; };
