@@ -1287,12 +1287,11 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div class="field" id="efb-pubpriv">
       <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
-      <p class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Private events are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p>
+      <div class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;"><p style="margin:0 0 8px;"><strong>Private events</strong> are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p><p style="margin:0 0 8px;"><strong>Closed events</strong> are not shared with everyone. Only members of your group(s) can see them.</p><p style="margin:0;"><strong>Public events</strong> are seen by all who are signed out or signed in.</p></div>
       <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="priv">Private</span></div>
       <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
       <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:0;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button><button type="button" class="efb-i" data-help="i-closed" aria-label="What does closed to my groups mean?"><span>i</span></button></div>
-      <p class="field-help efb-help" id="i-closed" style="font-size:12px;color:var(--muted);margin:6px 0 0;">Only members of your group(s) can see this event on the calendar. It is not shared with everyone.</p>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:0;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button></div>
       <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Who is involved.</p>
     </div>
     <input type="hidden" id="f-group-assoc-id">
@@ -1472,7 +1471,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <p id="hostlink-checking" style="display:none;font-size:12px;color:#1F699E;font-weight:600;margin:6px 0 0;">Finding your Appear Network page...</p>
         <p id="hostlink-confirm" style="display:none;font-size:12px;color:#1B6896;font-weight:600;margin:6px 0 0;">Your event will show your name linked directly to your Appear Network page.</p>
         <p id="hostlink-error" style="display:none;font-size:12px;color:#c0392b;margin:6px 0 0;">We could not find an Appear Network page for you. <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:#c0392b;font-weight:700;">Build yours here</a>, then tick this again.</p>
-        <div id="appear-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">Appear Network is another tool we offer to help you build and tend to your network through a shareable page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
+        <div id="appear-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">2Appear offers a shareable profile page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
       </div>
     <div class="field" id="efb-grp-block">
       <div style="display:none;">
@@ -9951,6 +9950,7 @@ var _fyInviteOpen = false;
 function _fyInviteDone() { _fyInviteOpen = false; try { renderForYou(); } catch (e) {} }
 function _fyInvite(on) {
   var el = document.getElementById("fy-invite");
+  try { if (on && window.matchMedia("(max-width:700px)").matches) { on = false; } } catch (e) {}
   if (!on) { if (el) el.remove(); return; }
   var before = document.getElementById("group-events-wrap") || document.getElementById("upcoming-box");
   if (!before || !before.parentNode) return;
@@ -10006,6 +10006,38 @@ function _fyInvite(on) {
   var box = document.getElementById("fy-invite-topic");
   if (box) { box.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); _fyInviteAdd(); } }); }
 }
+
+var _siTimer = null, _siNo = {};
+function _siPaint() {
+  var old = document.getElementById("si-ask"); if (old) old.remove();
+  try { if (!window.matchMedia("(max-width:700px)").matches || !getMemberId()) return; } catch (e) { return; }
+  var inp = document.getElementById("search-input"); if (!inp) return;
+  var v = String(inp.value || "").trim();
+  if (v.length < 3 || _siNo[v.toLowerCase()]) return;
+  var have = []; try { have = loadInterests().map(function (x) { return String(x).toLowerCase(); }); } catch (e) {}
+  if (have.indexOf(v.toLowerCase()) > -1) return;
+  var row = inp.closest(".filter-row") || inp.parentNode; if (!row || !row.parentNode) return;
+  var el = document.createElement("div");
+  el.id = "si-ask";
+  el.setAttribute("style", "border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;padding:12px 14px;margin:8px 0 12px;");
+  el.innerHTML = '<div style="font-size:14px;font-weight:700;color:#1A2E42;line-height:1.35;">Would you like to add ' + esc(v) + ' to your interest list?</div>'
+    + '<div style="display:flex;gap:8px;margin-top:10px;"><button type="button" id="si-yes" style="flex:1;background:#1F699E;color:#fff;border:0;border-radius:20px;padding:8px 0;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">Yes</button>'
+    + '<button type="button" id="si-no" style="flex:1;background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:20px;padding:7px 0;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;">No</button></div>';
+  row.parentNode.insertBefore(el, row.nextSibling);
+  document.getElementById("si-yes").onclick = function () {
+    var rb = document.getElementById("interests-input");
+    if (rb) { rb.value = v; try { onTopicAddClick(); } catch (e) {} }
+    el.remove();
+  };
+  document.getElementById("si-no").onclick = function () { _siNo[v.toLowerCase()] = 1; el.remove(); };
+}
+(function () {
+  function hook() {
+    var inp = document.getElementById("search-input"); if (!inp) return;
+    inp.addEventListener("input", function () { clearTimeout(_siTimer); var o = document.getElementById("si-ask"); if (o) o.remove(); _siTimer = setTimeout(_siPaint, 1000); });
+  }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", hook); } else { hook(); }
+})();
 function _fyInviteAdd() {
   var box = document.getElementById("fy-invite-topic");
   var v = box ? String(box.value || "").trim() : "";
