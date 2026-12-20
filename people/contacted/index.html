@@ -143,6 +143,7 @@
   .photo-two .btn-o.solid{background:#1F699E;color:#fff;}
   #cview .cv-back{background:none;border:0;padding:6px 0;margin:0 0 4px;font-family:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
   #cview .cv-back svg{width:18px;height:18px;}
+  .cv-top{background:none;border:0;padding:6px 0;margin:0 0 6px;font-family:inherit;font-size:14px;font-weight:700;color:#1F699E;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
   #cv-bottom{margin:16px 0 0;}
   #cv-bottom[hidden]{display:none;}
   #cview .cv-back{display:none;}
@@ -349,12 +350,14 @@
   #csum{background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 16px;margin:0 0 14px;}
   #csum[hidden]{display:none;}
   .csrow{display:flex;gap:12px;align-items:flex-start;}
-  .csph{position:relative;width:58px;height:58px;border-radius:12px;border:1.5px solid #C9DFF3;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;}
-  .csph img{width:100%;height:100%;object-fit:cover;border-radius:10.5px;display:block;}
-  .csph.ini{font-size:18px;font-weight:700;color:#1F699E;}
+  .csph{position:relative;width:138px;height:138px;border-radius:16px;border:1.5px solid #C9DFF3;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;}
+  .csph img{width:100%;height:100%;object-fit:cover;border-radius:14.5px;display:block;}
+  .cs-eng{margin:10px 0 0;align-self:flex-start;height:38px;min-width:0;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#1F699E;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  #csum .rmenu{margin:10px 0 0;}
+  .csph.ini{font-size:26px;font-weight:700;color:#1F699E;}
   .csmk{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
   .csmk svg{width:18px;height:18px;display:block;}
-  .csr{flex:1;min-width:0;min-height:58px;display:flex;flex-direction:column;justify-content:space-between;}
+  .csr{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-start;}
   .csn{font-size:17px;font-weight:800;line-height:22px;}
   .cspills{display:flex;flex-wrap:wrap;gap:6px;}
   .cspill{display:inline-flex;align-items:center;border:1.5px solid #1F699E;color:#1F699E;background:#fff;border-radius:24px;padding:4px 12px;font-size:13px;font-weight:700;}
@@ -446,7 +449,7 @@
   #pane .row.ct.nmtop{flex-wrap:wrap;row-gap:6px;}
   #pane .row.ct.nmtop > .name{flex:0 0 100%;min-width:0;font-size:15px;font-weight:400;color:var(--ink);overflow-wrap:anywhere;}
   @media(max-width:600px){#pane .row.ct.nmtop > .name{grid-column:1 / 3;grid-row:1;align-self:center;}#pane .row.ct.nmtop > .av{grid-row:2;align-self:start;}}
-  @media(max-width:600px){#pane .row.ct.nmtop > .av{grid-column:1;}#pane .row.ct.nmtop .who > .more-line{grid-column:2 / -1;grid-row:2;margin:0;align-self:center;}}
+  @media(max-width:600px){#pane .row.ct.nmtop > .av{grid-column:1;}#pane .row.ct.nmtop .who > .line:first-child{grid-column:2 / -1;grid-row:2;margin:0;align-self:center;}}
   .stat-link .stat-w{color:#1F699E;}
   .fabox{background:#EEF4FA;border:1.5px solid #C9DFF3;border-radius:12px;padding:10px 14px;margin:4px 0 6px;font-size:14px;line-height:1.5;color:#1A2E42;}
   .fabox[hidden]{display:none;}
@@ -570,7 +573,7 @@
 
 <div class="veil" id="veil" hidden>
   <div class="sheet" aria-labelledby="edit-h">
-    <div class="sh"><h2 id="edit-h">Add person</h2><button class="x" type="button" aria-label="Close" id="close">✕</button></div>
+    <button type="button" class="cv-top" id="close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><div class="sh"><h2 id="edit-h">Add person</h2></div>
     <p class="line" id="edit-added" hidden></p>
     <p class="fill-msg" id="form-say" hidden></p>
     <div id="csum" hidden></div>
@@ -1807,9 +1810,20 @@
     reader.readAsDataURL(file);
   };
 
+  var ENG = null;
   function openForm(c) {
     pills();
     EDIT = c || null;
+    ENG = null;
+    if (c) {
+      var eb = document.createElement('button'); eb.type = 'button'; eb.className = 'cs-eng'; eb.textContent = 'Engage'; eb.setAttribute('aria-expanded', 'false');
+      var em = document.createElement('div'); em.className = 'rmenu cv-list'; em.hidden = true;
+      var epm = document.createElement('div'); epm.className = 'pm'; em.appendChild(epm);
+      var epn = document.createElement('div'); epn.className = 'pmn'; epn.textContent = c.name || 'Someone'; epm.appendChild(epn);
+      var erow = document.createElement('div'); erow.className = 'cv-menurow';
+      var emm = menuFor({ pm: epm, menu: em, dots: eb, row: erow, name: c.name, code: c.person || '', cc: c, who: document.createElement('div') });
+      ENG = { btn: eb, menu: em, box2: emm && emm.box2, row: erow };
+    }
     $('edit-h').textContent = c ? 'Edit person' : 'Add person';
     var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; FA0 = fa0; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0; $('edit-first-q').hidden = true;
     $('f-name').value = c ? (c.name || '') : '';
@@ -1830,7 +1844,7 @@
     BR = {};
     var has = function (k) { return !!(c && String(c[k] || '').trim()); };
     branchSet('note', has('notes') ? 'yes' : '');
-    branchSet('fu', has('followUpHow') || has('inviteType') || has('remindOn') || has('followedUpWith') || has('extended') || has('lastContacted') ? 'yes' : '');
+    branchSet('fu', EDIT || has('followUpHow') || has('inviteType') || has('remindOn') || has('followedUpWith') || has('extended') || has('lastContacted') ? 'yes' : '');
     branchSet('inv', has('inviteType') ? 'yes' : '');
     branchSet('rem', has('remindOn') ? 'yes' : '');
     branchSet('done', has('followedUpWith') || has('lastContacted') ? 'yes' : '');
@@ -1963,11 +1977,13 @@
     if (kind) { var mk = document.createElement('span'); mk.className = 'csmk'; mk.innerHTML = kind === 'tree' ? treeSvg() : (kind === 'plus' ? '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#1F699E"/><path d="M8 16l.6-2.6 5.6-5.6a1.4 1.4 0 012 2L10.6 15.4 8 16z" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>' : MARK[kind]); if (kind === 'plus') { mk.setAttribute('role', 'button'); mk.setAttribute('tabindex', '0'); mk.setAttribute('aria-label', 'Add or change their photo'); mk.style.cursor = 'pointer'; var ptog = function (ev) { ev.preventDefault(); $('face-field').hidden = !$('face-field').hidden; }; mk.onclick = ptog; mk.onkeydown = function (ev) { if (ev.key === 'Enter' || ev.key === ' ') { ptog(ev); } }; } ph.appendChild(mk); }
     var rt = document.createElement('div'); rt.className = 'csr';
     var nn = document.createElement('div'); nn.className = 'csn'; nn.textContent = nm || 'New contact'; rt.appendChild(nn);
+    if (EDIT && ENG) { rt.appendChild(ENG.btn); }
     var pl = document.createElement('div'); pl.className = 'cspills';
     if (pr) { var pp = document.createElement('span'); pp.className = 'cspill csp-pri'; var dd = document.createElement('span'); dd.className = 'csdot'; pp.appendChild(dd); pp.appendChild(document.createTextNode(pr + ' priority')); pl.appendChild(pp); }
     [rtv, stv].forEach(function (x) { if (x) { var q = document.createElement('span'); q.className = 'cspill'; q.textContent = x; pl.appendChild(q); } });
     if (pl.childNodes.length) { rt.appendChild(pl); }
     top.appendChild(ph); top.appendChild(rt); box.appendChild(top);
+    if (EDIT && ENG) { box.appendChild(ENG.menu); if (ENG.box2) { box.appendChild(ENG.box2); } box.appendChild(ENG.row); }
     var mw = metWords(), parts = []; MET_SENT = '';
     if (nm && mw) {
       var when = EDIT && EDIT.addedAt ? longDate(EDIT.addedAt) : longDate(new Date().toISOString());
@@ -2081,6 +2097,7 @@
   function drawCrumb(id) {
     var el = document.getElementById('breadcrumb'); if (!el) { return; }
     el.innerHTML = '';
+    var hh = document.querySelector('.hrow h2'); if (hh) { hh.textContent = id === 'veil' && EDIT ? 'Edit contact card' : 'My people'; }
     var c = id === 'cview' ? VIEWING : (id === 'veil' ? EDIT : (id === 'introveil' ? INTRO_FOR : null));
     if (!c) { return; }
     var nm = c.name || 'No name';
