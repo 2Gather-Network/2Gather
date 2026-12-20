@@ -8255,11 +8255,10 @@ async function submitEvent() {
             return;
           }
         }
-        if (_wantSheet) { _goSheet(); return; }
-        if (_wantNeeds) { _goNeeds(); return; }
-        if (!newEv || !newEv.date || newEv.date === "TBD") { window.location.href = _url; return; }
+        var _after = _wantSheet ? _goSheet : _wantNeeds ? _goNeeds : function () { window.location.href = _url; };
+        if (!newEv || !newEv.date || newEv.date === "TBD") { _after(); return; }
         var _row = submitBtn && submitBtn.parentNode;
-        if (!_row) { window.location.href = _url; return; }
+        if (!_row) { _after(); return; }
         _row.style.display = "none";
         var _q = document.createElement("div");
         _q.id = "cw-post-cal";
@@ -8270,7 +8269,7 @@ async function submitEvent() {
           + '<button type="button" class="btn btn-outline" id="cw-pc-yes">Yes</button></div>';
         _row.parentNode.insertBefore(_q, _row.nextSibling);
         try { _q.scrollIntoView({ block: "center" }); } catch (e) {}
-        document.getElementById("cw-pc-no").onclick = function () { window.location.href = _url; };
+        document.getElementById("cw-pc-no").onclick = _after;
         document.getElementById("cw-pc-yes").onclick = function () { window.location.href = _url + "&cal=1"; };
       };
       var _goToNew = function () {

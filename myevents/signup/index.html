@@ -25,6 +25,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px;}
 .cw-breadcrumb{color:#fff;font-size:15px;font-weight:500;opacity:.92;margin-bottom:18px;}
 .cw-breadcrumb .now{font-weight:800;}
+#crev:not(:empty)::before{content:" / ";white-space:pre;}
 .cw-card{background:#fff;border-radius:14px;padding:22px 24px;border:1px solid var(--line);margin:0 0 16px;}
 .cw-btn{background:#fff;color:var(--brand);border:0;padding:10px 18px;border-radius:24px;font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;display:inline-block;}
 .cw-btn.solid{background:var(--brand);color:#fff;}
@@ -172,7 +173,7 @@ body.calpage .cal table{min-width:900px}
 </head>
 <body>
 <div class="wrap">
-  <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">How can I help?</span></div>
+  <div class="cw-breadcrumb" id="crumb"><a href="/events/" style="color:#fff;text-decoration:none">Events</a><a id="crev" style="color:#fff;text-decoration:none"></a> / <span class="now">How can I help?</span></div>
   <div class="shl" id="shl"><div class="shh"><h1 id="sht"></h1></div><div id="shp"></div><div id="app"><div class="efb-box cw-card"><p class="cw-sc-upd" style="margin:0" role="status">Updating...</p></div></div><aside class="efb-side rl" id="rl" aria-label="Parts of this sheet"></aside></div>
   <a class="back" id="back" hidden>Back to event</a>
 </div>
@@ -194,7 +195,7 @@ body.calpage .cal table{min-width:900px}
   var S = { tpls: [], tplOpen: false, fk: '', fo: false, arr: {}, aboutEd: false, kind: '', att: false, sheet: null, title: '', err: '', msg: '', setup: false, f: { unit: 'day', n: 7, anchor: '' }, add: null, ed: null, ev: null, day: '', said: '', ren: '', rentext: '', rmv: '', view: '', meal: null, menu: false, mineAny: false };
   var PAGE = ''; try { PAGE = new URLSearchParams(location.search).get('page') || ''; } catch (e) {}
   var W = document.querySelector('.wrap');
-  if (PAGE === 'calendar') { document.body.className = 'calpage'; var cr = $('crumb'); cr.innerHTML = '<a href="/events/" style="color:#fff;text-decoration:none">Events</a> / <a id="crev" style="color:#fff;text-decoration:none"></a> / <a href="/myevents/signup/?id=' + encodeURIComponent(id) + '" style="color:#fff;text-decoration:none">How can I help?</a> / <span class="now">Calendar</span>'; }
+  if (PAGE === 'calendar') { document.body.className = 'calpage'; var cr = $('crumb'); cr.innerHTML = '<a href="/events/" style="color:#fff;text-decoration:none">Events</a><a id="crev" style="color:#fff;text-decoration:none"></a> / <a href="/myevents/signup/?id=' + encodeURIComponent(id) + '" style="color:#fff;text-decoration:none">How can I help?</a> / <span class="now">Calendar</span>'; }
   function wait(on) { try { if (window.cwSaved) { cwSaved.mark(W, on); } } catch (e) {} }
   if (id) { var evUrl = '/event/?id=' + encodeURIComponent(id); $('crev').href = evUrl; $('back').href = evUrl; $('back').hidden = false; if (PAGE === 'calendar') { $('back').href = '/myevents/signup/?id=' + encodeURIComponent(id); $('back').textContent = 'Back to the sheet'; } }
   var signin = '/signin/?next=' + encodeURIComponent(location.pathname + location.search);
