@@ -2044,7 +2044,7 @@ function _evSavedPut(name, d) { try { if (window.cwSaved) { cwSaved.put(name, d)
 function _evSavedDrop(name) { try { if (window.cwSaved) { cwSaved.drop(name); } } catch (e) {} }
 var _evCalHad = false, _evCatsP = null, _evLinkHit = false;
 function _evCalOk(s) { return Array.isArray(s.events) && s.events.length > 0; }
-async function _evCalFresh() { const d = await fetchEvents(); if (d && _evCalOk(d)) { _evSavedPut("ev-cal", d); } return d; }
+async function _evCalFresh() { return { events: [] }; }
 
 const WORKER_URL = "https://findatime.jessieupp.workers.dev/";
 
@@ -3193,7 +3193,7 @@ function jsonp(params) {
 
 async function loadEvents() {
   var categoriesReady = null;
-  var _again = _evCalHad, _saved = _again ? null : _evSavedGet("ev-cal", _evCalOk), _failed = false;
+  var _again = _evCalHad, _saved = null, _failed = false;
   try {
     var _lb0 = document.getElementById("loading-bar");
     if (_lb0) { if (window._lbOrig === undefined) { window._lbOrig = [_lb0.getAttribute("style") || "", _lb0.innerHTML]; } else { _lb0.setAttribute("style", window._lbOrig[0]); _lb0.innerHTML = window._lbOrig[1]; } }
