@@ -170,7 +170,7 @@
       var code = String(c.person).replace(/^c:/i, '').toLowerCase();
       var b = el('button', 'pk-row'); b.type = 'button';
       var body = el('div', 'pk-body'); body.appendChild(el('p', 'pk-name', c.name || 'Someone'));
-      if (c.metHow) { body.appendChild(el('p', 'pk-sub', c.metHow)); }
+      if (c.metHow) { body.appendChild(el('p', 'pk-sub', String(c.metHow).split('|').join(' · '))); }
       b.appendChild(avatar(c)); b.appendChild(body);
       b.onclick = function () { choose(c, code); };
       box.appendChild(b);

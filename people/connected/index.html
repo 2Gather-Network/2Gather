@@ -860,6 +860,17 @@
     return '';
   }
   function metLine(c) {
+    var mh = String((c && c.metHow) || '').trim();
+    if (mh.indexOf('|') > -1) {
+      var ph = [];
+      mh.split('|').forEach(function (s) {
+        s = s.trim(); if (!s) { return; }
+        var m = /^(Event|Group)(?:, (.+))?$/.exec(s);
+        if (m) { var ev = m[1] === 'Event', n = m[2] || ''; if (!n) { var id = ev ? c.metEventId : c.metGroupId; var x = id ? (ev ? EVENTS.concat(PASTEV) : GROUPS).filter(function (y) { return (ev ? y.eventId : y.groupId) === id; })[0] : null; n = x ? (ev ? x.title : x.name) || '' : ''; } ph.push((ev ? 'at ' : 'in ') + (n || (ev ? 'an event' : 'a group'))); }
+        else if (s === 'Online') { ph.push('online'); } else if (s === 'Referral') { ph.push('through a referral'); } else { ph.push(s); }
+      });
+      return ph.length ? 'Met ' + andJoin(ph) : '';
+    }
     var m = /^(Event|Group)(?:, (.+))?$/.exec(String((c && c.metHow) || '').trim());
     if (!m) { return ''; }
     var ev = m[1] === 'Event', n = m[2] || '';
@@ -889,7 +900,7 @@
     return out;
   }
   function howLine(c) {
-    if (c.metHow) { return c.metHow; }
+    if (c.metHow) { return String(c.metHow).split('|').join(' · '); }
     if (c.sourceKind === 'bookmark') {
       var bev = c.sourceId ? PASTEV.filter(function (e) { return e.eventId === c.sourceId; })[0] : null;
       return bev ? 'Bookmarked at ' + bev.title : '';
@@ -1519,9 +1530,14 @@
         if ((kind === 'met' || kind === 'invite') && it[0] === 'Other') { b.className = 'pill other'; }
         b.onclick = function () {
           var on = b.getAttribute('aria-pressed') === 'true';
-          Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
-          b.setAttribute('aria-pressed', on ? 'false' : 'true');
-          if (kind === 'met') { metShow(on ? '' : it[0]); }
+          if (kind === 'met') {
+            var fk = it[0] === 'Event' || it[0] === 'Group';
+            if (on && fk && MET_ACT !== it[0]) { MET_ACT = it[0]; } else { b.setAttribute('aria-pressed', on ? 'false' : 'true'); if (!on && fk) { MET_ACT = it[0]; } }
+            metShow();
+          } else {
+            Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', 'false'); });
+            b.setAttribute('aria-pressed', on ? 'false' : 'true');
+          }
           if (box.getAttribute('data-f') === 'followUpHow') { branchDraw(); }
         };
         box.appendChild(b);
@@ -1529,7 +1545,26 @@
     });
   }
   var MET_PICK = null, PUB = null, PUB_ASKED = false;
-  function metKind() { var v = pillsGet('metHow'); return v === 'Event' || v === 'Group' ? v : ''; }
+  var MET_PICKS = { Event: null, Group: null }, MET_ACT = '';
+  function metSel() { return pillsGet('metHow').split('|').filter(Boolean); }
+  function metKind() { return MET_ACT; }
+  function metPickSet(x) { MET_PICK = x; if (MET_ACT) { MET_PICKS[MET_ACT] = x; } }
+  function metPill(v, on) { var b = document.querySelector('.pills[data-f="metHow"] [data-v="' + v + '"]'); if (b) { b.setAttribute('aria-pressed', on ? 'true' : 'false'); } }
+  function metEvId() { return metSel().indexOf('Event') > -1 && MET_PICKS.Event ? MET_PICKS.Event.id : ''; }
+  function metGrpId() { return metSel().indexOf('Group') > -1 && MET_PICKS.Group ? MET_PICKS.Group.id : ''; }
+  function andJoin(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : (a[0] || ''); }
+  function metList() {
+    var out = [];
+    metSel().forEach(function (v) {
+      if (v === 'Event' || v === 'Group') { var q = v === MET_ACT ? String($('f-met-q').value || '').trim() : '', pk = MET_PICKS[v]; out.push({ k: v, n: q || (pk && pk.label) || '' }); }
+      else if (v === 'Other') { var o = MET_OWN_SEL || String($('f-met').value || '').trim(); if (o) { out.push({ k: 'Other', n: o }); } }
+      else { out.push({ k: v, n: '' }); }
+    });
+    return out;
+  }
+  function metPh(paren) {
+    return metList().map(function (x) { return x.k === 'Event' ? 'at ' + (x.n || 'an event') : x.k === 'Group' ? 'in ' + (x.n || 'a group') : x.k === 'Online' ? 'online' : x.k === 'Referral' ? 'through a referral' : (paren ? '(' + x.n + ')' : x.n); });
+  }
   function metLabel(x) { return (x.title || x.name || '') + (x.date ? ' · ' + String(x.date).replace(/^(\d{4})-0?(\d+)-0?(\d+)$/, '$2/$3/$1') : ''); }
   function metMine(k) {
     var list = k === 'Event' ? EVENTS.concat(PASTEV) : GROUPS, key = k === 'Event' ? 'eventId' : 'groupId';
@@ -1564,7 +1599,7 @@
     out.forEach(function (x) {
       var b = document.createElement('button'), on = x === MET_PICK; b.type = 'button'; b.className = 'pill'; b.textContent = x.label;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.onclick = function () { MET_PICK = on ? null : x; $('f-met-q').value = ''; metHits(); };
+      b.onclick = function () { metPickSet(on ? null : x); $('f-met-q').value = ''; metHits(); };
       box.appendChild(b);
     });
     box.hidden = !out.length;
@@ -1573,25 +1608,28 @@
     var q = String($('f-met-q').value || '').trim();
     if (!q) { return; }
     var same = metMine(metKind()).filter(function (x) { return x.label.toLowerCase() === q.toLowerCase(); })[0];
-    MET_PICK = same || { id: '', label: q }; $('f-met-q').value = ''; metHits();
+    metPickSet(same || { id: '', label: q }); $('f-met-q').value = ''; metHits();
   }
   $('met-findadd').onclick = metAddFound;
   $('f-met-q').addEventListener('input', metHits);
   $('f-met-q').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); metAddFound(); } });
-  function metShow(v) {
-    var found = v === 'Event' || v === 'Group';
-    MET_PICK = null; $('f-met-q').value = '';
-    $('met-find').hidden = !found;
-    if (found) {
-      $('f-met-q').placeholder = v === 'Event' ? 'Search events' : 'Search my groups';
+  function metShow() {
+    var sel = metSel();
+    if (MET_ACT && sel.indexOf(MET_ACT) < 0) { MET_ACT = ''; }
+    if (!MET_ACT) { MET_ACT = sel.indexOf('Event') > -1 ? 'Event' : sel.indexOf('Group') > -1 ? 'Group' : ''; }
+    ['Event', 'Group'].forEach(function (k) { if (sel.indexOf(k) < 0) { MET_PICKS[k] = null; } });
+    MET_PICK = MET_ACT ? MET_PICKS[MET_ACT] : null; $('f-met-q').value = '';
+    $('met-find').hidden = !MET_ACT;
+    if (MET_ACT) {
+      $('f-met-q').placeholder = MET_ACT === 'Event' ? 'Search events' : 'Search my groups';
       $('f-met-q').setAttribute('aria-label', $('f-met-q').placeholder);
-      if (v === 'Event') { metPublic(); }
+      if (MET_ACT === 'Event') { metPublic(); }
     }
     metHits();
-    var t = $('f-met');
-    $('met-add').hidden = v !== 'Other';
-    if (v !== 'Other') { t.value = ''; MET_OWN_SEL = ''; metOwnDraw(); }
-    if (v === 'Other') { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
+    var t = $('f-met'), oth = sel.indexOf('Other') > -1;
+    $('met-add').hidden = !oth;
+    if (!oth) { t.value = ''; MET_OWN_SEL = ''; metOwnDraw(); }
+    if (oth) { setTimeout(function () { try { t.focus(); } catch (e) {} }, 20); }
   }
   var MET_OWN_SEL = '';
   function chip(text, on, pick) {
@@ -1603,7 +1641,7 @@
     var box = $('met-own'); box.innerHTML = '';
     ownMet().forEach(function (x) {
       box.appendChild(chip(x, MET_OWN_SEL === x,
-        function () { var on = MET_OWN_SEL === x; pillsSet('metHow', on ? '' : 'Other'); metShow(on ? '' : 'Other'); MET_OWN_SEL = on ? '' : x; metOwnDraw(); },
+        function () { var on = MET_OWN_SEL === x; metPill('Other', !on); metShow(); MET_OWN_SEL = on ? '' : x; metOwnDraw(); },
         function () { ownMetSave(ownMet().filter(function (y) { return y !== x; })); if (MET_OWN_SEL === x) { MET_OWN_SEL = ''; } metOwnDraw(); }));
     });
   }
@@ -1617,26 +1655,29 @@
   $('f-met').addEventListener('input', function () { var e = !String(this.value || '').trim(); $('met-enter').hidden = e; $('f-met-clr').hidden = e; });
   $('f-met-clr').onclick = function () { $('f-met').value = ''; $('met-enter').hidden = true; this.hidden = true; $('f-met').focus(); };
   function metGet() {
-    var v = pillsGet('metHow');
-    if (v === 'Event' || v === 'Group') { metAddFound(); return MET_PICK && !MET_PICK.id ? v + ', ' + MET_PICK.label : v; }
-    if (v !== 'Other') { return v; }
-    var typed = String($('f-met').value || '').trim();
-    return MET_OWN_SEL || typed || 'Other';
+    var out = [];
+    metSel().forEach(function (v) {
+      if (v === 'Event' || v === 'Group') { if (v === MET_ACT) { metAddFound(); } var pk = MET_PICKS[v]; out.push(pk && !pk.id ? v + ', ' + pk.label : v); }
+      else if (v === 'Other') { out.push(String(MET_OWN_SEL || $('f-met').value || '').trim().replace(/\|/g, ' ') || 'Other'); }
+      else { out.push(v); }
+    });
+    return out.join('|');
   }
   function metSet(c) {
-    var v = String((c && c.metHow) || '').trim();
-    var known = ['Event', 'Group', 'Online', 'Referral'];
-    if (!v) { pillsSet('metHow', ''); metShow(''); metOwnDraw(); return; }
-    if (known.indexOf(v) > -1) {
-      pillsSet('metHow', v); metShow(v);
-      var id = v === 'Event' ? c.metEventId : v === 'Group' ? c.metGroupId : '';
-      if (id) { MET_PICK = metMine(v).filter(function (x) { return x.id === id; })[0] || { id: id, label: '' }; metHits(); }
-      return;
-    }
-    var named = /^(Event|Group), (.+)$/.exec(v);
-    if (named) { pillsSet('metHow', named[1]); metShow(named[1]); MET_PICK = { id: '', label: named[2] }; metHits(); return; }
-    pillsSet('metHow', 'Other'); metShow('Other');
-    if (v !== 'Other') { ownMetAdd(v); MET_OWN_SEL = v; } $('f-met').value = ''; metOwnDraw();
+    var v = String((c && c.metHow) || '').trim(), want = [], own = '';
+    MET_PICKS = { Event: null, Group: null }; MET_ACT = '';
+    v.split('|').forEach(function (part) {
+      part = part.trim(); if (!part) { return; }
+      var named = /^(Event|Group), (.+)$/.exec(part);
+      if (['Event', 'Group', 'Online', 'Referral'].indexOf(part) > -1) { want.push(part); }
+      else if (named) { want.push(named[1]); MET_PICKS[named[1]] = { id: '', label: named[2] }; }
+      else { want.push('Other'); if (part !== 'Other') { ownMetAdd(part); own = part; } }
+    });
+    [['Event', c && c.metEventId], ['Group', c && c.metGroupId]].forEach(function (x) {
+      if (want.indexOf(x[0]) > -1 && x[1] && !MET_PICKS[x[0]]) { MET_PICKS[x[0]] = metMine(x[0]).filter(function (y) { return y.id === x[1]; })[0] || { id: x[1], label: '' }; }
+    });
+    pillsSet('metHow', want.join('|')); MET_OWN_SEL = own; $('f-met').value = '';
+    metShow(); metOwnDraw();
   }
   function pillsGet(f) {
     var box = document.querySelector('.pills[data-f="' + f + '"]'), out = [];
@@ -1974,13 +2015,10 @@
   function line(label, value) { var f = document.createDocumentFragment(); var b = document.createElement('b'); b.textContent = label + ': '; f.appendChild(b); f.appendChild(document.createTextNode(value || 'Nothing added')); return f; }
   function pickedText(f) { var v = pillsGet(f); if (!v) { return ''; } var box = document.querySelector('.pills[data-f="' + f + '"]'), out = []; Array.prototype.forEach.call(box.children, function (b) { if (b.getAttribute('aria-pressed') === 'true') { out.push(b.textContent.replace(/^\+ /, '')); } }); return out.join(', '); }
   function metWords() {
-    var v = pillsGet('metHow');
-    if (v === 'Event' || v === 'Group') { var q = String($('f-met-q').value || '').trim() || (MET_PICK && MET_PICK.label) || ''; return q ? v + ', ' + q : v; }
-    if (v === 'Other') { return MET_OWN_SEL || String($('f-met').value || '').trim(); }
-    return v;
+    return metPh(false).join(', ');
   }
   function sumOf(k) {
-    if (k === 'met') { var mv = pillsGet('metHow'), mw2 = metWords(); var t = mv === 'Event' ? 'Met at ' + (mw2.replace(/^Event, /, '') === 'Event' ? 'an event' : mw2.replace(/^Event, /, '')) : mv === 'Group' ? 'Met in ' + (mw2.replace(/^Group, /, '') === 'Group' ? 'a group' : mw2.replace(/^Group, /, '')) : mv === 'Online' ? 'Met online' : mv === 'Referral' ? 'Met through a referral' : mw2 ? 'Met: ' + mw2 : 'How I met this person: Nothing added'; return document.createTextNode(t); }
+    if (k === 'met') { var ph = metPh(false), ml = metList(); return document.createTextNode(!ph.length ? 'How I met this person: Nothing added' : ml.length === 1 && ml[0].k === 'Other' ? 'Met: ' + ph[0] : 'Met ' + andJoin(ph)); }
     if (k === 'note') { return line('Note', String($('f-notes').value || '').trim()); }
     if (k === 'fu') { var p = [olVal('fu').split('|').join(', '), $('f-remind').value ? 'by ' + longDate($('f-remind').value + 'T12:00:00') : ''].filter(Boolean); return line('Follow up', p.join(', ')); }
     if (k === 'pri') { return line('Priority', pillsGet('priority')); }
@@ -2017,7 +2055,7 @@
     var mw = metWords(), parts = []; MET_SENT = '';
     if (nm && mw) {
       var when = EDIT && EDIT.addedAt ? longDate(EDIT.addedAt) : longDate(new Date().toISOString());
-      var v = pillsGet('metHow'), how = v === 'Online' ? 'online' : v === 'Referral' ? 'through a referral' : v === 'Event' ? 'at ' + (mw.replace(/^Event, /, '') === 'Event' ? 'an event' : mw.replace(/^Event, /, '')) : v === 'Group' ? 'in ' + (mw.replace(/^Group, /, '') === 'Group' ? 'a group' : mw.replace(/^Group, /, '')) : '(' + mw + ')';
+      var how = andJoin(metPh(true));
       MET_SENT = 'I met ' + nm + ' on ' + when + ' ' + how + '.';
     }
     var ask = String($('f-ask').value || '').trim(); if (ask) { parts.push('They asked for ' + ask.replace(/[.\s]+$/, '') + '.'); }
@@ -2571,10 +2609,10 @@
     if (BUSY || !MANY) { return; }
     var how = { metHow: '', metEventId: '', metGroupId: '' };
     if (MANY_HOME) {
-      if (pillsGet('metHow') === 'Other' && String($('f-met').value || '').trim()) { metAddTyped(); }
+      if (metSel().indexOf('Other') > -1 && String($('f-met').value || '').trim()) { metAddTyped(); }
       how.metHow = metGet(); if (how.metHow === 'Other') { how.metHow = ''; }
-      how.metEventId = pillsGet('metHow') === 'Event' && MET_PICK ? MET_PICK.id : '';
-      how.metGroupId = pillsGet('metHow') === 'Group' && MET_PICK ? MET_PICK.id : '';
+      how.metEventId = metEvId();
+      how.metGroupId = metGrpId();
     }
     var todo = MANY.rows.filter(function (r) { return r.tick.checked && r.name.value.trim(); }), total = todo.length, done = 0, last = null, run = MANY_N;
     BUSY = true; manyCount();
@@ -2614,14 +2652,14 @@
 
   $('save-top').onclick = function () { if (!$('save').disabled) { $('save').click(); $('msg').scrollIntoView({ block: 'center' }); } };
   $('save').onclick = function () {
-    if (pillsGet('metHow') === 'Other' && String($('f-met').value || '').trim()) { metAddTyped(); }
+    if (metSel().indexOf('Other') > -1 && String($('f-met').value || '').trim()) { metAddTyped(); }
     if (BUSY || SENDING) { return; }
     var name = String($('f-name').value || '').trim();
     var person = EDIT && EDIT.person ? EDIT.person : '';
     if (!name && !person) { msg('Add a name. It is the only thing a contact needs.', true); $('f-name').focus(); return; }
     BUSY = true; $('save').disabled = true; msg('Saving...');
     var p = {
-      name: name, email: $('f-email').value, phone: $('f-phone').value, metHow: metGet(), metEventId: pillsGet('metHow') === 'Event' && MET_PICK ? MET_PICK.id : '', metGroupId: pillsGet('metHow') === 'Group' && MET_PICK ? MET_PICK.id : '',
+      name: name, email: $('f-email').value, phone: $('f-phone').value, metHow: metGet(), metEventId: metEvId(), metGroupId: metGrpId(),
       followUpHow: olVal('fu'), inviteType: pillsGet('inviteType'),
       followedUpWith: pillsGet('followedUpWith'), extended: pillsGet('extended'),
       notes: $('f-notes').value, tag: $('f-tags').value, url: $('f-url').value,
