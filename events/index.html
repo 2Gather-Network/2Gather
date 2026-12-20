@@ -69,7 +69,7 @@
   @media (min-width:700px) { #choice-step-1 .choice-options { flex-direction:row; flex-wrap:wrap; width:auto; } #choice-step-1 .choice-btn { flex:0 1 360px; } }
   .cw-calpill-on { border:1.5px solid #16A94F !important; background:#F1FAF4 !important; color:#1A2E42 !important; }
   .cw-calpill-on .cw-tick { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#16A94F; color:#fff; margin-right:9px; vertical-align:-3px; }
-  html.cw-soc #post-modal #evtpl-start, html.cw-soc #post-modal .field:has(#f-image-url), html.cw-soc #post-modal .field:has(#f-keywords), html.cw-soc #post-modal #efb-pubpriv, html.cw-soc #post-modal #s-hosts, html.cw-soc #post-modal .efb-steps a[href="#s-hosts"], html.cw-soc #post-modal #efb-life-box, html.cw-soc #post-modal #efb-needhelp, html.cw-soc #post-modal .field:has(#snotes-on), html.cw-soc #post-modal #twog-field, html.cw-soc #post-modal #efb-pay, html.cw-soc #post-modal #efb-contact, html.cw-soc #post-modal #efb-detail { display:none !important; }
+  html.cw-soc #post-modal #evtpl-start, html.cw-soc #post-modal .field:has(#f-image-url), html.cw-soc #post-modal .field:has(#f-keywords), html.cw-soc #post-modal #efb-pubpriv, html.cw-soc #post-modal #hc-radios, html.cw-soc #post-modal #host-field-label, html.cw-soc #post-modal #host-field-share-hint, html.cw-soc #post-modal #f-host, html.cw-soc #post-modal #host-find-open, html.cw-soc #post-modal #host-find-box, html.cw-soc #post-modal #hi-box, html.cw-soc #post-modal #cohost-row, html.cw-soc #post-modal #cohost-field, html.cw-soc #post-modal #host-box .field:has(#f-org), html.cw-soc #post-modal #host-profile-opt, html.cw-soc #post-modal .efb-sub:has(#serving-form-chips), html.cw-soc #post-modal #s-extras, html.cw-soc #post-modal .efb-steps a[href="#s-extras"] { display:none !important; }
   .cw-pageback { display:none; margin:18px 0 0; }
   .cw-pageback a { position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:#1F699E; font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
   .cw-pageback a::after { content:""; position:absolute; inset:-1px; }
@@ -1465,7 +1465,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
       <div id="host-profile-opt" style="display:flex;flex-direction:column;gap:8px;">
         <div id="hostlink-row">
-          <label class="cw-q field-label efb-q">Add my profile on the public event page? <button type="button" class="efb-i" data-help="appear-info" aria-label="What is an Appear Network page?"><span>i</span></button></label>
+          <label class="cw-q field-label efb-q">Add your profile link on event page? <button type="button" class="efb-i" data-help="appear-info" aria-label="What is an Appear Network page?"><span>i</span></button></label>
           <div class="pills efb-yn" data-cb="show-hostlink"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
           <input type="checkbox" id="show-hostlink" class="efb-hide" onchange="toggleLinkFields()">
         </div>
@@ -1474,6 +1474,24 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <p id="hostlink-error" style="display:none;font-size:12px;color:#c0392b;margin:6px 0 0;">We could not find an Appear Network page for you. <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:#c0392b;font-weight:700;">Build yours here</a>, then tick this again.</p>
         <div id="appear-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 2px;line-height:1.5;">Appear Network is another tool we offer to help you build and tend to your network through a shareable page. Checking this puts your name on the event and links it straight to your page. New to it? Same login - <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:var(--primary);font-weight:700;">build yours here</a>.</div>
       </div>
+    <div class="field" id="efb-grp-block">
+      <div style="display:none;">
+        <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;flex:1;">
+          <input type="checkbox" id="show-group" onchange="toggleGroupPick()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
+          <span>Socialize this event within a group</span>
+        </label>
+        <button type="button" class="efb-i" data-help="group-info" aria-label="What does associating a group do?"><span>i</span></button>
+      </div>
+      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within your group(s)?</label>
+      <div class="pills efb-yn" id="efb-grp-yn" data-grp="1"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+      <p id="group-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
+      <div id="efb-grp-slot" class="efb-follow"></div>
+      <div id="share-opt-group" style="display:none;flex-direction:column;gap:6px;margin-bottom:14px;">
+          <div id="f-group-checks" style="display:flex;flex-direction:column;gap:6px;"></div>
+          <input type="hidden" id="f-group-ids">
+          <div id="f-group-chosen" style="display:none;font-size:12px;color:var(--cw-blue);font-weight:600;line-height:1.5;"></div>
+        </div>
+    </div>
     </div>
     </div>
     <div class="efb-sub" style="border:1.5px solid #DDE4EE;border-radius:14px;padding:14px 16px;margin:0 0 14px;">
@@ -1527,24 +1545,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div class="efb-bh"><h2 id="s-extras-h">Extras</h2></div>
     <div class="field"><label class="cw-q field-label efb-q">Would you like to see event extras?</label><div class="pills efb-yn" data-ui="extras"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div></div>
     <div id="efb-extras-body" data-ui-show="extras" style="display:none;">
-    <div class="field">
-      <div style="display:none;">
-        <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;flex:1;">
-          <input type="checkbox" id="show-group" onchange="toggleGroupPick()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
-          <span>Socialize this event within a group</span>
-        </label>
-        <button type="button" class="efb-i" data-help="group-info" aria-label="What does associating a group do?"><span>i</span></button>
-      </div>
-      <label class="cw-q field-label efb-q" id="efb-grp-q">Socialize this event within your group(s)?</label>
-      <div class="pills efb-yn" id="efb-grp-yn" data-grp="1"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
-      <p id="group-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 10px;line-height:1.5;">Associate any of your groups with this event, where people find each other based on needs, interests, skills, and offers.</p>
-      <div id="efb-grp-slot" class="efb-follow"></div>
-      <div id="share-opt-group" style="display:none;flex-direction:column;gap:6px;margin-bottom:14px;">
-          <div id="f-group-checks" style="display:flex;flex-direction:column;gap:6px;"></div>
-          <input type="hidden" id="f-group-ids">
-          <div id="f-group-chosen" style="display:none;font-size:12px;color:var(--cw-blue);font-weight:600;line-height:1.5;"></div>
-        </div>
-    </div>
     <div id="efb-life-box">
     <div class="field">
       <div style="display:flex;align-items:baseline;gap:6px;">
@@ -11635,7 +11635,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var gr = $("vm-grp-row"), noGroups = gr ? !shown(gr) : false, grpOn = false;
     try { grpOn = !!_vmGrpOn; } catch (e) {}
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
-    disp($("efb-grp-slot"), !(ui.grp !== undefined && !grpOn));
+    disp($("efb-grp-slot"), grpOn);
     var vn = visNow(), vAns = pubAnswered();
     root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && (p.getAttribute("data-vis") === vn || (vn === "grp" && p.getAttribute("data-vis") === "priv"))); });
     var _ct = $("efb-closed-tg");
