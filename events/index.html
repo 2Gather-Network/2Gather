@@ -1551,8 +1551,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <label class="cw-q field-label efb-q">Does it run for a stretch of time?</label>
       <div class="pills efb-yn" data-ui="lifelen"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
       <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p>
-        <label class="cw-q field-label efb-q" style="margin:16px 0 6px;">Do you want to turn on How can I help?</label>
-        <div class="pills efb-yn" data-ui="signup"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
 </div>
       <div id="life-priv" style="display:none;margin-top:16px;">
         <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Do you want this to be a private event? <button type="button" class="efb-i" data-help="i-priv" aria-label="What does this mean?"><span>i</span></button></label>
@@ -1563,6 +1561,17 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </div>
       </div>
     </div>
+    </div>
+    <div class="field" id="efb-needhelp">
+      <label class="cw-q field-label efb-q">Need help with this event?</label>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin:0 0 10px;">
+        <input type="checkbox" id="efb-nh-signup" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
+        <span><strong>Turn on "How can I help?"</strong><br><span style="font-size:13px;color:var(--muted);">This will turn on a feature for you to create a sign up sheet for people you know who can help you.</span></span>
+      </label>
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin:0;">
+        <input type="checkbox" id="efb-nh-needs" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
+        <span><strong>Post your needs</strong><br><span style="font-size:13px;color:var(--muted);">You can request help and get matched to people open to help: paid, unpaid, exchange. You can also do this later from Manage event, Manage needs.</span></span>
+      </label>
     </div>
     <div class="field">
       
@@ -8218,6 +8227,7 @@ async function submitEvent() {
         formDirty = false;
         var _url = "https://2appear.network/event/?id=" + encodeURIComponent(newId);
         try { if (window._efbSignupOn && window._efbSignupOn()) { window.location.href = "https://2appear.network/myevents/signup/?id=" + encodeURIComponent(newId); return; } } catch (e) {}
+        try { if (window._efbNeedsOn && window._efbNeedsOn()) { window.location.href = "https://2appear.network/opportunities/?add=need&fromEvent=" + encodeURIComponent(newId) + "&t=" + encodeURIComponent(String((newEv && newEv.title) || "").slice(0, 120)); return; } } catch (e) {}
         if (!newEv || !newEv.date || newEv.date === "TBD") { window.location.href = _url; return; }
         var _row = submitBtn && submitBtn.parentNode;
         if (!_row) { window.location.href = _url; return; }
@@ -11452,6 +11462,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   function pubAnswered() { var L = null; try { L = _evLoaded; } catch (e) {} var v = visNow(); return !!ui.pubpriv || !!L || v !== "pub"; }
   window._efbGrpAsk = function () { ui.grp = true; };
   window._efbSignupOn = function () { return !!ui.signup; };
+  window._efbNeedsOn = function () { return !!ui.needs; };
   window._efbPubAnswered = function () { try { return pubAnswered(); } catch (e) { return true; } };
   function uiState(k) {
     switch (k) {
@@ -11469,6 +11480,11 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     return false;
   }
 
+  root.addEventListener("change", function (ev) {
+    var t = ev.target; if (!t) return;
+    if (t.id === "efb-nh-signup") { ui.signup = !!t.checked; try { formDirty = true; } catch (e) {} }
+    if (t.id === "efb-nh-needs") { ui.needs = !!t.checked; try { formDirty = true; } catch (e) {} }
+  });
   root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-other") { extra.lifeKind = String(ev.target.value || "").trim() || "Other"; try { formDirty = true; } catch (e) {} } });
   root.addEventListener("click", function (ev) {
     var i = ev.target.closest(".efb-i[data-help]");
@@ -11499,8 +11515,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
         if (k === "pay") clear(["efb-paylink"]);
         if (k === "contact") clear(["f-contact-email", "f-contact-phone"]);
         if (k === "detail") { clear(["f-detail-image-url"]); try { _detailBlob = null; } catch (e) {} var fn = $("detail-file-name"); if (fn) fn.textContent = ""; try { _coverPreview("", "detail-thumb"); } catch (e) {} }
-        if (k === "life") { ui.lifelen = false; ui.signup = false; extra.lifeKind = ""; extra.lifeOtherOn = false; clear(["efb-life-until", "efb-life-other"]); }
-        if (k === "lifelen") { ui.signup = false; clear(["efb-life-until"]); }
+        if (k === "life") { ui.lifelen = false; extra.lifeKind = ""; extra.lifeOtherOn = false; clear(["efb-life-until", "efb-life-other"]); }
+        if (k === "lifelen") { clear(["efb-life-until"]); }
       }
     }
     else if (p.hasAttribute("data-other")) {
@@ -11560,6 +11576,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     root.querySelectorAll("[data-pick] .pill").forEach(function (p) { tog(p, "on", p.hasAttribute("data-other") ? (!!extra.lifeOtherOn || _otherKind(extra.lifeKind)) : extra[p.parentElement.getAttribute("data-pick")] === p.textContent); });
     root.querySelectorAll("[data-ui-show]").forEach(function (e) { disp(e, uiState(e.getAttribute("data-ui-show"))); });
     var _lb = $("efb-life-box"); if (_lb) tog(_lb, "on", uiState("life"));
+    var _ns = $("efb-nh-signup"); if (_ns) _ns.checked = !!ui.signup;
+    var _nn = $("efb-nh-needs"); if (_nn) _nn.checked = !!ui.needs;
 
     var tbd = !!($("f-date-tbd") || {}).checked, rec = !!($("f-recurring") || {}).checked;
     disp(root.querySelector(".efb-tbd-note"), tbd);

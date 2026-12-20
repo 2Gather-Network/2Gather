@@ -1012,6 +1012,7 @@ function cwExtraItems(ic) {
   var d = _sheetKnown[cwSheetId()], html = '';
   var item = function (k, icon, words) { return '<button type="button" role="menuitem" data-k="' + k + '">' + icon + words + '</button>'; };
   if (d) html += (!d.off && (d.set || (d.needs && d.needs.length))) ? item('sheetoff', list, 'Turn off How can I help?') : item('sheeton', list, 'Add How can I help?');
+  html += item('needs', ic('<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>'), 'Manage needs');
   html += _currentEv.sharedNotesEnabled ? item('docoff', doc, 'Turn off shared doc') : item('docask', doc, 'Add shared doc');
   return html;
 }
@@ -1037,6 +1038,7 @@ function cwExtraTap(k, m, b) {
   var ev = _currentEv;
   if (!ev) return;
   if (k === 'cancel') { m.hidden = true; return; }
+  if (k === 'needs') { location.href = '/opportunities/?add=need&fromEvent=' + encodeURIComponent(String(ev.id)) + '&t=' + encodeURIComponent(String(ev.title || '').slice(0, 120)); return; }
   if (k === 'docask') {
     m.innerHTML = '<p class="cw-hm-ask">Would you like to add a shared doc to this event?</p><div class="cw-hm-yn"><button type="button" data-k="docon">Yes</button><button type="button" data-k="cancel">Cancel</button></div>';
     return;
