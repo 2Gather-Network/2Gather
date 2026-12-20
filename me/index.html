@@ -4466,7 +4466,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
                 isolate(leaf.closest('.gp-going')||leaf.parentNode,root); return true;
               };
               var watch=function(d,root){
-                var t=0; new fr.contentWindow.MutationObserver(function(){ clearTimeout(t); apply(d,root); t=setTimeout(function(){ if(!fr.isConnected||apply(d,root)) return; if(missing++) return; done.click(); },1500); }).observe(root,{childList:true,subtree:true});
+                var t=0, shut=0; new fr.contentWindow.MutationObserver(function(){ if(shut) return; clearTimeout(t); try{ var gg=[].slice.call(root.querySelectorAll('.gp-going')).filter(function(g){ return plain(g.textContent).indexOf(lw)===0; })[0]; if(gg&&fr.isConnected){ shut=1; done.click(); return; } }catch(x){} apply(d,root); t=setTimeout(function(){ if(shut||!fr.isConnected||apply(d,root)) return; if(missing++) return; shut=1; done.click(); },1500); }).observe(root,{childList:true,subtree:true});
               };
               var trim=function(){
                 if(shown||!fr.isConnected) return;
