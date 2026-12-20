@@ -4783,6 +4783,7 @@ function pickRange(f) {
   if (activeDateFilter === f) { f = "upcoming"; }
   setDateFilter(f);
 }
+function weekPrev() { window._wkShift = Math.max(0, (window._wkShift || 0) - 1); renderEvents(); }
 function weekNext() { window._wkShift = (window._wkShift || 0) + 1; renderEvents(); }
 function _renderWeekView(list) {
   var box = document.getElementById("week-grid");
@@ -4880,6 +4881,9 @@ function renderLoadMore(total, shown) {
     } catch (e) { _hid = 0; }
     _uc.innerHTML = "Showing " + shown + " of " + total
       + (_hid ? ' <span class="uc-hid">\u00b7 <a href="javascript:void(0)" class="uc-hid-link" onclick="calHiddenOpen()" aria-expanded="false">Hiding ' + _hid + '</a></span>' : "")
+      + (activeView === "week" && (window._wkShift || 0) > 0
+          ? ' <button type="button" class="uc-next" onclick="weekPrev()" aria-label="Show the week before" title="Show the week before"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
+          : "")
       + (total > shown || activeView === "week"
           ? ' <button type="button" class="uc-next" onclick="' + (activeView === "week" ? "weekNext()" : "loadMoreEvents()") + '" aria-label="Show the next events" title="Show the next events"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
           : "");
