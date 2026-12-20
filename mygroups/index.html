@@ -557,6 +557,7 @@
   var _INV_HIDE = 'cw-inv-hidden-v2';
   var _invList = null, _invFailed = false, _invInfo = {}, _invTouched = false, _invCanHide = false;
   var _invAsked = /[?&]tab=invites(&|$)/.test(location.search);
+  var _invOpenedHere = false;
   function _invHidden(){
     try { return JSON.parse(localStorage.getItem(_INV_HIDE) || '{}') || {}; } catch(err){ return {}; }
   }
@@ -1243,12 +1244,19 @@
   ['inv-back','inv-crumb'].forEach(function(id){
     var el = document.getElementById(id); if (!el) return;
     var go = function(){ _invTouched = true; _pane = _paneBefore === 'invites' ? 'all' : _paneBefore; showInvites(false); foldRail(false); renderRail(); window.scrollTo(0, 0); };
-    el.addEventListener('click', go);
-    if (el.tagName === 'A') el.addEventListener('keydown', function(e){ if (e.key === 'Enter') go(); });
+    var out = function(){
+      var ref = ''; try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && !(u.origin === location.origin && u.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, ''))) ref = u.href; } catch (e) {}
+      if (ref) window.location.href = ref;
+      else if (history.length > 1) history.back();
+      else window.location.href = 'https://2appear.network/';
+    };
+    var onClick = (id === 'inv-back') ? function(){ if (_invOpenedHere) go(); else out(); } : go;
+    el.addEventListener('click', onClick);
+    if (el.tagName === 'A') el.addEventListener('keydown', function(e){ if (e.key === 'Enter') onClick(); });
   });
   (function(){
     var b = document.getElementById('seg-invites');
-    if (b) b.addEventListener('click', function(){ _invTouched = true; showInvites(true); foldRail(false); });
+    if (b) b.addEventListener('click', function(){ _invTouched = true; _invOpenedHere = true; showInvites(true); foldRail(false); });
   })();
 
   var _fresh = '';
