@@ -32,6 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 .cw-breadcrumb a{color:#fff;text-decoration:none;cursor:pointer}
 .cw-lede{color:#fff;font-size:15px;font-weight:500;margin:-12px 0 24px}
 .cw-card{background:var(--card);border-radius:14px;padding:22px 24px;border:1px solid var(--line)}
+#addroot,#addbackw{max-width:640px}
 .cw-chip{display:inline-block;background:#fff;color:var(--brand);border:1px solid var(--panel-line);border-radius:16px;padding:5px 12px;font-size:13px;font-weight:700}
 .cw-badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:10px}
 .cw-badge.host{background:var(--done-bg);color:var(--done-ink)}
@@ -395,7 +396,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function nameOf(p) { var j = p && p.answers && p.answers.job; return j && j.title ? j.title : shortTitle(p && p.title); }
   function shortTitle(t) { var x = niceTitle(t).replace(/^I'm (?:offering|seeking): /i, ''); x = x.split(/ to (?=[a-z])| because |, |\.$/)[0].replace(/\.$/, '').trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : 'Possibility'; }
   function fromDash() { try { return /\/dashboard\//.test(document.referrer) || sessionStorage.getItem('ao-from-dash') === '1'; } catch (e) { return false; } }
-  try { if (/\/dashboard\//.test(document.referrer) || new URLSearchParams(location.search).get('from') === 'dashboard') sessionStorage.setItem('ao-from-dash', '1'); } catch (e) {}
+  try { if (/\/dashboard\//.test(document.referrer) || ['from', 'ref'].some(function (k) { return new URLSearchParams(location.search).get(k) === 'dashboard'; })) sessionStorage.setItem('ao-from-dash', '1'); } catch (e) {}
+  try { if (location.pathname.indexOf('/possibilities/') === 0 && /[?&](ref|from)=/.test(location.search)) { var q0 = new URLSearchParams(location.search); q0.delete('ref'); q0.delete('from'); var q1 = q0.toString(); history.replaceState(null, '', location.pathname + (q1 ? '?' + q1 : '') + location.hash); } } catch (e) {}
   function crumb(mid, now) { if (now === 'My possibilities') return '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/dashboard/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <span class="now">My shares</span></div>'; var root = now === 'Possibilities' || now === 'Opportunities' || now === 'My possibilities'; if (mid === 'My possibilities') mid = ''; return (root && !fromDash()) ? '' : '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/dashboard/">Dashboard</a> / ' : '') + (root ? '<span class="now">Possibilities</span>' : '<a href="/possibilities/">Possibilities</a> / ' + (mid ? esc(mid) + ' / ' : '') + '<span class="now">' + esc(now) + '</span>') + '</div>'; }
   var IC = {
     need: '<path d="M4 12v8h16v-8"/><path d="M12 3v11"/><path d="M8 10l4 4 4-4"/>',
@@ -1124,7 +1126,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function myCode() { try { return ME && CW.refCode ? String(CW.refCode(ME) || '') : ''; } catch (e) { return ''; } }
   var ON_MEMBERS = location.pathname.indexOf('/possibilities/') === 0;
-  function setPath(p) { if (!ON_MEMBERS) return; try { if (location.pathname !== p) history.replaceState(null, '', p + location.search.replace(/([?&])add=[^&]*&?/, '$1').replace(/[?&]$/, '')); } catch (e) {} }
+  function setPath(p) { if (!ON_MEMBERS) return; try { var q = new URLSearchParams(location.search); ['add', 'ref', 'from'].forEach(function (k) { q.delete(k); }); var qs = q.toString(), h = /^#(someone-)?(offer|seek)$/.test(location.hash) ? '' : location.hash, to = p + (qs ? '?' + qs : '') + h; if (to !== location.pathname + location.search + location.hash) history.replaceState(null, '', to); } catch (e) {} }
   function startFlow(dk, some) { S.editP = null; S.addDir = dk; S.addSome = !!some; S.addm = null; S.screen = 'share'; S.note = ''; setPath('/possibilities/'); draw(); window.scrollTo(0, 0); }
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'lpq') { S.locQ = e.target.value; draw(); var lq = document.getElementById('lpq'); if (lq) { lq.focus(); var lv = lq.value; lq.value = ''; lq.value = lv; } return; }
