@@ -592,6 +592,7 @@
 
 <div class="veil" id="veil" hidden>
   <div class="sheet" aria-labelledby="edit-h">
+    <button type="button" class="cv-top" id="close">Back</button>
     <div class="sh"><h2 id="edit-h">Add person</h2></div>
     <p class="line" id="edit-added" hidden></p>
     <p class="fill-msg" id="form-say" hidden></p>
@@ -2559,6 +2560,7 @@
     shrink(f).then(function (blob) { sendPic('card', blob); }).catch(function () {});
   };
   $('add-fetch').onclick = function () { var u = String($('add-url').value || '').trim(); FROM_CARD = false; openForm(null); $('fill-url').value = u; $('fill-fetch').click(); };
+  $('close').onclick = closeForm;
   $('cancel').onclick = closeForm;
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (!$('veil').hidden || !$('addveil').hidden)) { closeForm(); } else if (e.key === 'Escape' && !$('cview').hidden) { VIEWING = null; onlyPanel(''); } if (e.key === 'Escape' && !$('fveil').hidden) { $('fveil').hidden = true; } });
 
