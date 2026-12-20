@@ -3383,5 +3383,20 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
 <script src="/nav/topbar.js?v=8.47" defer></script>
 <script>(function(){function fit(t){if(!t||t.readOnly||t.classList.contains('decline-note')||!t.offsetParent)return;t.style.overflow='hidden';t.style.resize='none';t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight)+'px';}function all(){[].forEach.call(document.querySelectorAll('textarea'),fit);}document.addEventListener('input',function(e){if(e.target&&e.target.tagName==='TEXTAREA')fit(e.target);});document.addEventListener('click',function(){setTimeout(all,60);});window.addEventListener('resize',all);window.addEventListener('load',function(){all();[600,1500,3500].forEach(function(ms){setTimeout(all,ms);});});})();</script>
+<script>
+(function(){
+  var w = document.querySelector('.wrap'); if (!w) return;
+  var row = document.createElement('div'); row.style.cssText = 'margin:18px 0 0;';
+  var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Back';
+  b.style.cssText = 'position:relative;display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px "Nunito Sans","DM Sans",sans-serif;cursor:pointer;';
+  b.onclick = function(){
+    var ref = ''; try { var u = new URL(document.referrer); if (/^https?:$/.test(u.protocol) && !(u.origin === location.origin && u.pathname === location.pathname)) ref = u.href; } catch (e) {}
+    if (ref) window.location.href = ref;
+    else if (history.length > 1) history.back();
+    else window.location.href = 'https://2appear.network/';
+  };
+  row.appendChild(b); w.appendChild(row);
+})();
+</script>
 </body>
 </html>
