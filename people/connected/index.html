@@ -622,6 +622,13 @@
     <div class="field"><label for="f-name">Name</label><input type="text" id="f-name" maxlength="120" autocomplete="off"></div>
     <div class="field two"><div><label for="f-role">Role</label><input type="text" id="f-role" maxlength="100" placeholder="Ex: Founder" autocomplete="off"></div><div><label for="f-org">Organization</label><input type="text" id="f-org" maxlength="100" placeholder="Ex: Corner Café" autocomplete="off"></div></div>
     <div class="field"><label for="f-email">Email</label><input type="email" id="f-email" maxlength="254" autocomplete="off"></div>
+    <div class="field" id="inv-block"><span class="q">Invite them to 2Appear</span><div class="pills" id="inv-yn"><button type="button" class="pill" id="inv-yes" aria-pressed="false">Yes</button><button type="button" class="pill" id="inv-no" aria-pressed="false">No</button></div>
+      <div id="inv-box" hidden>
+        <div class="field"><label for="inv-first">First name</label><input type="text" id="inv-first" maxlength="60" autocomplete="off"></div>
+        <div class="field"><label for="inv-email">Email</label><input type="email" id="inv-email" maxlength="254" autocomplete="off"></div>
+        <div class="actions-row"><button type="button" class="btn-sm" id="inv-send">Send invite</button><span class="note" id="inv-msg" style="margin:0" aria-live="polite"></span></div>
+      </div>
+    </div>
     <div class="field"><label for="f-phone">Phone</label><input type="tel" id="f-phone" maxlength="40" autocomplete="off"></div>
     <div class="field"><label for="f-tags">Tags</label><input type="text" id="f-tags" maxlength="200" placeholder="Ex: Conference, Partner" autocomplete="off"></div>
     <div class="field"><label for="f-url">URL</label><input type="url" id="f-url" maxlength="500" placeholder="Ex: https://their-site.org" autocomplete="off"></div>
@@ -1949,6 +1956,7 @@
     olSet('fu', c ? String(c.followUpHow || '').replace(/^Call$/, 'Phone').replace(/\|Call(?=\||$)/, '|Phone').replace(/^Call\|/, 'Phone|') : '');
     pillsSet('priority', c ? (c.priority || '') : '');
     $('f-email').value = c ? (c.email || '') : '';
+    invReset(!!c);
     $('f-phone').value = c ? (c.phone || '') : '';
     $('f-notes').value = c ? (c.notes || '') : '';
     $('f-tags').value = c ? (c.tag || '') : '';
@@ -1979,6 +1987,35 @@
     var el = $(k) || document.querySelector('[data-f="' + k + '"]'); if (!el) { return null; }
     return (el.id === 'fill' || el.classList.contains('bbox')) ? el : el.closest('.field');
   }
+  function invReset(editing) {
+    var b = $('inv-block'); if (!b) { return; }
+    b.hidden = !!editing;
+    $('inv-yes').setAttribute('aria-pressed', 'false'); $('inv-no').setAttribute('aria-pressed', 'false');
+    $('inv-box').hidden = true; $('inv-msg').textContent = ''; $('inv-send').disabled = false;
+    $('inv-first').value = ''; $('inv-email').value = '';
+  }
+  (function () {
+    var yes = $('inv-yes'), no = $('inv-no'), box = $('inv-box'), btn = $('inv-send'), msg = $('inv-msg');
+    if (!yes || !no || !box || !btn) { return; }
+    yes.onclick = function () {
+      yes.setAttribute('aria-pressed', 'true'); no.setAttribute('aria-pressed', 'false');
+      if (box.hidden) {
+        $('inv-first').value = String($('f-name').value || '').trim().split(/\s+/)[0] || '';
+        $('inv-email').value = String($('f-email').value || '').trim();
+        msg.textContent = '';
+      }
+      box.hidden = false;
+    };
+    no.onclick = function () { no.setAttribute('aria-pressed', 'true'); yes.setAttribute('aria-pressed', 'false'); box.hidden = true; msg.textContent = ''; };
+    btn.onclick = function () {
+      if (btn.disabled) { return; }
+      btn.disabled = true; msg.textContent = 'Sending\u2026';
+      send('sendAppearInvite', { hostAppearId: ME, toEmail: $('inv-email').value.trim(), toName: $('inv-first').value.trim() }).then(function (r) {
+        msg.textContent = r && r.status === 'ok' ? 'Invitation sent.' : String((r && r.message) || 'That could not be sent. Try again in a moment.');
+        btn.disabled = false;
+      }).catch(function () { msg.textContent = 'That could not be sent. Try again in a moment.'; btn.disabled = false; });
+    };
+  })();
   function formOrder(editing) {
     var anchor = $('arch-wrap'), parent = anchor.parentNode;
     if (!FORM_FIRST) { FORM_FIRST = Array.prototype.slice.call(parent.children).filter(function (n) { return n.classList.contains('field') || n.classList.contains('bbox') || n.id === 'fill'; }); }
