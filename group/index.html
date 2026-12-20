@@ -2870,9 +2870,11 @@ var myPill = document.getElementById('gp-myprofile-pill');
         _leaveWrap.setAttribute('style', 'max-width:1040px;margin:26px auto 0;text-align:right;');
         var _leave = document.createElement('button');
         _leave.type = 'button';
-        _leave.textContent = 'Leave this group';
-        _leave.setAttribute('style', 'background:none;border:0;font-family:inherit;font-size:13px;'
-          + 'color:rgba(255,255,255,.6);cursor:pointer;padding:4px 6px;');
+        _leave.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2"/><path d="M9 12h12l-3-3m0 6 3-3"/></svg>';
+        _leave.appendChild(document.createTextNode('Leave this group'));
+        _leave.setAttribute('style', 'display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 14px;'
+          + 'background:transparent;border:1.5px solid #fff;border-radius:20px;font-family:inherit;font-size:14px;font-weight:500;'
+          + 'color:#fff;cursor:pointer;');
         var _leaveSay = document.createElement('div');
         _leaveSay.setAttribute('style', 'font-size:13px;color:rgba(255,255,255,.75);margin-top:8px;');
         var _confirming = false;
@@ -2900,8 +2902,11 @@ var myPill = document.getElementById('gp-myprofile-pill');
           if (!_confirming) {
             _confirming = true;
             _leave.textContent = 'Yes, leave this group';
-            _leave.style.color = '#FFD9C9';
-            _leaveSay.textContent = 'You can come back with the group password. Press again to leave.';
+            _leaveSay.textContent = '';
+            _leaveSay.appendChild(document.createTextNode('You can come back with the group password. People you '));
+            var _only = document.createElement('strong'), _onlyI = document.createElement('em');
+            _onlyI.textContent = 'only'; _only.appendChild(_onlyI); _leaveSay.appendChild(_only);
+            _leaveSay.appendChild(document.createTextNode(' know through this group will no longer show under \u201cMy people\u201d unless you contacted them. People you have messaged, bookmarked, or connected with stay. Also, people you share another group with stay. Press again to confirm you want to leave.'));
             return;
           }
           _leave.disabled = true;
