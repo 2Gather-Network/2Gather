@@ -1172,7 +1172,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         el.addEventListener('click', function(){ if(it.drill){ renderNav(path.concat(it.name)); } else { addJoyCard(it.name, [], true); } });
         row.appendChild(el);
       });
-      if (path.length){ var other=chip('+ Other',false,'more'); other.addEventListener('click', function(){ showAddOwn(path); }); row.appendChild(other); }
+      if (path.length){ var other=chip('+ Other',false,'more other'); other.addEventListener('click', function(){ showAddOwn(path); }); row.appendChild(other); }
       catzone.appendChild(row);
     }
     renderNav([]);
@@ -1191,7 +1191,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       someList.appendChild(it); refreshSome(); if(!text) inp.focus();
     }
     EXPRESS.forEach(function(e){ var el=chip(e,false); el.addEventListener('click', function(){ addExpression(e); }); erow.appendChild(el); });
-    var other=chip('+ Other',false,'more'); other.addEventListener('click', function(){ addExpression(''); }); erow.appendChild(other);
+    var other=chip('+ Other',false,'more other'); other.addEventListener('click', function(){ addExpression(''); }); erow.appendChild(other);
     if(EXPRESSION_ADDED.length){ addExpression(EXPRESSION_ADDED[0]||'', false); EXPRESSION_ADDED.slice(1).filter(Boolean).forEach(function(x){ addExpression(x, true); }); }
     else { addExpression('', false); }
   }
@@ -1271,7 +1271,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         more.addEventListener('click', function(){ more.remove(); rest.forEach(addChip); row.appendChild(other); });
         row.appendChild(more);
       }
-      var other=chip('+ Other',false,'more');
+      var other=chip('+ Other',false,'more other');
       other.addEventListener('click', function(){
         var line=document.createElement('div'); line.className='addown-line'; line.style.marginTop='10px';
         var inp=document.createElement('input'); inp.type='text'; inp.className='need-own'; inp.placeholder='Which language?';
@@ -1382,7 +1382,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         el.addEventListener('click', function(){ if(it.drill){ renderNav(path.concat(it.name)); } else { addSkillCard(it.name, path[0], ''); } });
         row.appendChild(el);
       });
-      if (path.length){ var other=chip('+ Other',false,'more'); other.addEventListener('click', function(){ showAddOwn(path); }); row.appendChild(other); }
+      if (path.length){ var other=chip('+ Other',false,'more other'); other.addEventListener('click', function(){ showAddOwn(path); }); row.appendChild(other); }
       catzone.appendChild(row);
     }
     renderNav([]);
@@ -1500,7 +1500,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         el.addEventListener('click', function(){ if(mode==='values') addCard(vSec, name, 'Value', ''); else addCard(dSec, name, 'Domain', ''); });
         row.appendChild(el);
       });
-      var other=chip('+ Other',false,'more'); other.addEventListener('click', function(){ showAddOwn(); }); row.appendChild(other);
+      var other=chip('+ Other',false,'more other'); other.addEventListener('click', function(){ showAddOwn(); }); row.appendChild(other);
       ideasZone.appendChild(row);
     }
     var vChip=chip('Values',false); vChip.addEventListener('click', function(){ mode='values'; toggle.querySelectorAll('.cat').forEach(function(x){x.classList.remove('on');}); vChip.classList.add('on'); renderIdeas(); });
@@ -1565,13 +1565,13 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         if(!personSub){
           var row=document.createElement('div'); row.className='cat-row';
           PERSON_SUBS.forEach(function(sub){ var el=chip(sub,false); el.onclick=function(){ personSub=sub; skillPath=[]; renderFlow(); }; row.appendChild(el); });
-          var other=chip('+ Other',false,'more'); other.onclick=function(){ personSub='Other'; skillPath=[]; renderFlow(); }; row.appendChild(other);
+          var other=chip('+ Other',false,'more other'); other.onclick=function(){ personSub='Other'; skillPath=[]; renderFlow(); }; row.appendChild(other);
           flow.appendChild(row);
         } else if(personSub==='Recreation buddy'){
           var idea=document.createElement('div'); idea.className='ideas'; idea.textContent='Here are some ideas to get you started.'; flow.appendChild(idea);
           var rrow=document.createElement('div'); rrow.className='cat-row';
           recFlatPool().slice(0,28).forEach(function(name){ var el=chip(name,false); el.onclick=function(){ if(el.classList.contains('on'))return; el.classList.add('on'); openAddPerson(name,'Recreation buddy',''); }; rrow.appendChild(el); });
-          var ro=chip('+ Other',false,'more'); ro.onclick=function(){ showNeedAddOwn(flow, function(v){ openAddPerson(v,'Recreation buddy',''); }, 'Recreation buddy'); }; rrow.appendChild(ro);
+          var ro=chip('+ Other',false,'more other'); ro.onclick=function(){ showNeedAddOwn(flow, function(v){ openAddPerson(v,'Recreation buddy',''); }, 'Recreation buddy'); }; rrow.appendChild(ro);
           flow.appendChild(rrow);
         } else {
           flow.appendChild(makeSearchBox('Search to add…',
@@ -1603,7 +1603,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         if(path.length){ var idea=document.createElement('div'); idea.className='ideas'; idea.textContent='Here are some ideas to get you started.'; zone.appendChild(idea); }
         var row=document.createElement('div'); row.className='cat-row';
         items(path).forEach(function(it){ var el=chip(it.name,false); el.onclick=function(){ if(it.drill){ nav(path.concat(it.name)); } else { openAddPerson(it.name, path[0], ''); } }; row.appendChild(el); });
-        var other=chip('+ Other',false,'more'); other.onclick=function(){ showNeedAddOwn(host, function(v){ openAddPerson(v, path[0]||'', ''); }, path[0]||'your list'); }; row.appendChild(other);
+        var other=chip('+ Other',false,'more other'); other.onclick=function(){ showNeedAddOwn(host, function(v){ openAddPerson(v, path[0]||'', ''); }, path[0]||'your list'); }; row.appendChild(other);
         zone.appendChild(row);
       }
       nav(skillPath);
@@ -5127,3 +5127,9 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
 </script>
+
+<style>.addown input,.addown-line input,.v2card .v2-sk-oline .v2-qe-in,.v2card .v2-qe-in{box-sizing:border-box;min-height:38px;border:1.5px solid #DDE4EE;border-radius:12px;padding:8px 16px;font-size:14px;font-weight:600;color:#1A2E42;background:#fff;}
+.addown input:focus,.addown-line input:focus,.v2card .v2-qe-in:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(31,105,158,.18);}
+.addown-line .addown-btn,.addown-btn,.v2card .v2-sk-oline .v2-qe-btn.solid{box-sizing:border-box;height:38px;min-height:38px;border-radius:12px !important;padding:0 18px;font-size:14px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center;}
+.v2card .v2-sk-chip.v2-sk-other,.v2-sk-chip.v2-sk-other{background:#fff !important;border:1.5px solid #17598A !important;color:#1F699E !important;font-weight:700 !important;}
+.cat.more.other{background:#fff;border:1.5px solid #17598A;color:#1F699E;font-weight:700;}.cat.more.other:hover{background:#fff;border-color:#17598A;color:#1F699E;}</style>
