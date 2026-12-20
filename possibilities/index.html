@@ -373,7 +373,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   var ROLES = { Paid: ['Building', 'Speaking', 'Fundraising', 'Other'], Unpaid: ['Volunteering', 'Building', 'Board seat', 'Speaking', 'Other'] };
   var PHOW = ['Solo work', 'Collaborative work', 'Both'];
   var JOB = { type: ['Full-time employment', 'Part-time employment', 'Temp work'], where: ['Onsite full-time', 'Hybrid', 'Remote full-time'], pay: ['Paid work', 'Unpaid work', 'Both'], how: ['Freelance/gig work', 'Subcontractor work', 'Through my own entity', 'Other'] };
-  var FILT = [{ k: 'place', l: 'Location', g: [{ k: 'region', l: 'Region', o: REGIONS }, { k: 'country', l: 'Country', o: COUNTRIES }, { k: 'state', l: 'State', o: STATES }] }, { k: 'cat', l: 'Category' }, { k: 'fmt', l: 'Format', o: ['Virtual', 'In person', 'Hybrid'] }, { k: 'ex', l: 'Circulation', o: ['Gift', 'Paid', 'Exchange'], g: [{ k: 'exg', l: 'Gift', o: ['Volunteer'], when: 'Gift' }, { k: 'exp', l: 'Paid', o: ['Hourly', 'On call', 'Salary'], when: 'Paid' }, { k: 'exx', l: 'Exchange', o: ['Trade', 'Time bank'], when: 'Exchange' }] }, { k: 'time', l: 'Time', o: TIMES }];
+  var FILT = [{ k: 'place', l: 'Location', g: [{ k: 'region', l: 'Region', o: REGIONS }, { k: 'country', l: 'Country', o: COUNTRIES }, { k: 'state', l: 'State', o: STATES }] }, { k: 'cat', l: 'Category' }, { k: 'fmt', l: 'Format', o: ['Virtual', 'In person', 'Hybrid'] }, { k: 'ex', l: 'Exchange', o: ['Gift', 'Paid', 'Exchange'], g: [{ k: 'exg', l: 'Gift', o: ['Volunteer'], when: 'Gift' }, { k: 'exp', l: 'Paid', o: ['Hourly', 'On call', 'Salary'], when: 'Paid' }, { k: 'exx', l: 'Exchange', o: ['Trade', 'Time bank'], when: 'Exchange' }] }, { k: 'time', l: 'Time', o: TIMES }];
   function regionOf(c) { return COUNTRIES.indexOf(c) > -1 ? 'North America' : ''; }
   function val(p, k) {
     var a = p.answers || {};
@@ -639,7 +639,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   var FKINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
   function fkOf(p) { var sb = String(p.sub || '').split('|'); return p.kind === 'Experience' && (sb.indexOf('Job') > -1 || sb.indexOf('Project') > -1) ? 'Opportunity' : String(p.kind || ''); }
-  var MAINROWS = [{ k: 'type', l: 'Type' }, { k: 'match', l: 'Matches' }];
+  var MAINROWS = [{ k: 'type', l: 'Type of opportunity' }, { k: 'match', l: 'Matches' }];
   var MKINDS = [['m:need', 'comp', 'Matching need/offer'], ['m:seek', 'coseek', 'Both seek this'], ['m:common', 'share', 'In common']];
   function mCat(r, v) { var c = r.cats || {}; return v === 'm:need' ? !!(c.theySeek || c.theyOffer) : v === 'm:seek' ? !!c.bothSeek : !!c.common; }
   function mainBox(key) {
