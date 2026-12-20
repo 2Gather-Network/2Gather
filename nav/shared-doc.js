@@ -1,4 +1,4 @@
-/* Copyright Creating Works. Shared doc: one plain text page that a group (or an event) shares. Version 2: bold (**word**) and bullets (- line) with Bold and Bullets buttons; plain text is what is saved. */
+/* Copyright Creating Works. Shared doc: one plain text page that a group (or an event) shares. Version 3: bold (**word**), italic (_word_) and bullets (- line) with Bold, Italic and Bullets buttons, and a Google Docs paste keeps them; plain text is what is saved. */
 (function(){
   if (window.cwSharedDoc) return;
   var CSS = '.cwsd-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}'
@@ -7,7 +7,10 @@
     + '.cwsd-page{box-sizing:border-box;display:block;width:100%;min-height:300px;resize:none;overflow:hidden;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:16px;font-family:inherit;font-size:16px;line-height:1.6;color:#1A2E42;outline:none}'
     + '.cwsd-page:focus{border-color:#1F699E}'
     + '.cwsd-page[hidden],.cwsd-tools[hidden],.cwsd-view[hidden]{display:none}'
-    + '.cwsd-tools{display:flex;gap:8px;margin-bottom:10px}'
+    + '.cwsd-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}'
+    + '.cwsd-tool{display:inline-flex;align-items:center;gap:6px}.cwsd-tool svg{width:16px;height:16px;flex:none}'
+    + '.cwsd-hint{flex-basis:100%;font-size:13px;color:#2F3D4F}'
+    + '.cwsd-view em{font-style:italic}'
     + '.cwsd-tool{box-sizing:border-box;height:32px;padding:0 14px;border-radius:16px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:inherit;font-size:14px;font-weight:700;cursor:pointer}'
     + '.cwsd-tool:focus-visible{outline:2px solid #1F699E;outline-offset:2px}'
     + '.cwsd-view{box-sizing:border-box;width:100%;min-height:300px;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:16px;font-size:16px;line-height:1.6;color:#1A2E42;cursor:text;overflow-wrap:anywhere;white-space:pre-wrap}'
@@ -51,13 +54,52 @@
     return { text: theirs + (theirs && !/\n$/.test(theirs) ? '\n' : '') + mine.slice(m.p, mine.length - m.s), kept: false };
   }
   function inline(parent, text){
-    var re = /\*\*([^*\n]+?)\*\*/g, at = 0, m;
+    var re = /\*\*([^*\n]+?)\*\*|(^|[^A-Za-z0-9_])_([^_\n]+?)_(?![A-Za-z0-9_])/g, at = 0, m;
     while ((m = re.exec(text))) {
-      if (m.index > at) parent.appendChild(document.createTextNode(text.slice(at, m.index)));
-      parent.appendChild(el('strong', '', m[1]));
+      var lead = m[1] != null ? '' : (m[2] || ''), start = m.index + lead.length;
+      if (start > at) parent.appendChild(document.createTextNode(text.slice(at, start)));
+      var w = el(m[1] != null ? 'strong' : 'em'); inline(w, m[1] != null ? m[1] : m[3]); parent.appendChild(w);
       at = m.index + m[0].length;
     }
     if (at < text.length) parent.appendChild(document.createTextNode(text.slice(at)));
+  }
+  var TOOL = {
+    b: '<path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/>',
+    i: '<path d="M11 5h6M7 19h6M14 5l-4 14"/>',
+    l: '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/>'
+  };
+  function tool(icon, words){
+    var b = el('button', 'cwsd-tool'); b.type = 'button';
+    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + TOOL[icon] + '</svg>';
+    b.appendChild(document.createTextNode(words)); return b;
+  }
+  function fromHtml(html){
+    var doc; try { doc = new DOMParser().parseFromString(html, 'text/html'); } catch (e) { return null; }
+    var out = '', BLOCK = /^(P|DIV|H[1-6]|LI|UL|OL|TR|BLOCKQUOTE|PRE|TABLE)$/;
+    function nl(){ if (out && !/\n$/.test(out) && !/(^|\n)- $/.test(out)) out += '\n'; }
+    function walk(n, b, i){
+      if (n.nodeType === 3) { var t = n.nodeValue.replace(/[\u00A0\s]+/g, ' '); if (!t.trim()) { if (t && out && !/[\s]$/.test(out)) out += ' '; return; }
+        var lead = /^\s/.test(t) ? ' ' : '', tail = /\s$/.test(t) ? ' ' : '', core = t.trim();
+        if (i) core = '_' + core + '_'; if (b) core = '**' + core + '**';
+        if (lead && /\n$|^$/.test(out)) lead = '';
+        out += lead + core + tail; return; }
+      if (n.nodeType !== 1) return;
+      var tag = n.tagName, st = n.style || {};
+      if (/^(SCRIPT|STYLE|META|TITLE|HEAD)$/.test(tag)) return;
+      if (tag === 'BR') { out += '\n'; return; }
+      var fw = st.fontWeight || '', fs = st.fontStyle || '';
+      var nb = b, ni = i;
+      if (tag === 'B' || tag === 'STRONG' || /^H[1-6]$/.test(tag)) nb = true;
+      if (fw === 'normal' || fw === '400' || (+fw && +fw < 600)) nb = false; else if (fw === 'bold' || +fw >= 600) nb = true;
+      if (tag === 'I' || tag === 'EM') ni = true;
+      if (fs === 'normal') ni = false; else if (fs === 'italic') ni = true;
+      if (BLOCK.test(tag)) nl();
+      if (tag === 'LI') out += '- ';
+      for (var c = n.firstChild; c; c = c.nextSibling) walk(c, nb, ni);
+      if (BLOCK.test(tag)) { out = out.replace(/ +$/, ''); nl(); }
+    }
+    walk(doc.body, false, false);
+    return out.replace(/\*\*\*\*/g, '').replace(/__/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
   }
   function draw(into, text){
     into.textContent = '';
@@ -84,9 +126,9 @@
     bar.appendChild(say);
     var area = el('textarea', 'cwsd-page'); area.setAttribute('aria-label', o.label || 'Shared doc'); area.maxLength = max; area.hidden = true;
     var tools = el('div', 'cwsd-tools'); tools.hidden = true;
-    var boldBtn = el('button', 'cwsd-tool', 'Bold'), bulBtn = el('button', 'cwsd-tool', 'Bullets');
-    boldBtn.type = 'button'; bulBtn.type = 'button'; boldBtn.style.fontWeight = '800';
-    tools.appendChild(boldBtn); tools.appendChild(bulBtn);
+    var boldBtn = tool('b', 'Bold'), itBtn = tool('i', 'Italic'), bulBtn = tool('l', 'Bullets');
+    tools.appendChild(boldBtn); tools.appendChild(itBtn); tools.appendChild(bulBtn);
+    tools.appendChild(el('div', 'cwsd-hint', 'Pasting from a Google Doc keeps bold, italic and bullets.'));
     var view = el('div', 'cwsd-view'); view.hidden = true; view.tabIndex = 0; view.setAttribute('aria-label', (o.label || 'Shared doc') + ', press to edit');
     var meta = el('div', 'cwsd-meta');
     host.appendChild(bar); host.appendChild(tools); host.appendChild(area); host.appendChild(view); host.appendChild(meta);
@@ -192,7 +234,7 @@
       if (e.relatedTarget && tools.contains(e.relatedTarget)) return;
       editing = false; fit();
     });
-    [boldBtn, bulBtn].forEach(function(b){ b.addEventListener('mousedown', function(e){ e.preventDefault(); }); });
+    [boldBtn, itBtn, bulBtn].forEach(function(b){ b.addEventListener('mousedown', function(e){ e.preventDefault(); }); });
     function put(from, to, text, selFrom, selTo){
       area.focus(); area.setRangeText(text, from, to, 'preserve');
       area.setSelectionRange(selFrom, selTo);
@@ -203,6 +245,21 @@
       if (v.slice(a - 2, a) === '**' && v.slice(z, z + 2) === '**' && a >= 2) { put(a - 2, z + 2, v.slice(a, z), a - 2, z - 2); return; }
       if (a === z) { put(a, z, '****', a + 2, a + 2); return; }
       put(a, z, '**' + v.slice(a, z) + '**', a + 2, z + 2);
+    });
+    itBtn.addEventListener('click', function(){
+      var v = area.value, a = area.selectionStart, z = area.selectionEnd;
+      if (v.slice(a - 1, a) === '_' && v.slice(z, z + 1) === '_' && a >= 1) { put(a - 1, z + 1, v.slice(a, z), a - 1, z - 1); return; }
+      if (a === z) { put(a, z, '__', a + 1, a + 1); return; }
+      put(a, z, '_' + v.slice(a, z) + '_', a + 1, z + 1);
+    });
+    area.addEventListener('paste', function(ev){
+      var cd = ev.clipboardData; if (!cd) return;
+      var html = cd.getData('text/html'); if (!html) return;
+      var md = fromHtml(html); if (md == null || !md.trim()) return;
+      ev.preventDefault();
+      var a = area.selectionStart, z = area.selectionEnd, room = max - (area.value.length - (z - a));
+      if (md.length > room) md = md.slice(0, Math.max(0, room));
+      put(a, z, md, a + md.length, a + md.length);
     });
     bulBtn.addEventListener('click', function(){
       var v = area.value, a = area.selectionStart, z = area.selectionEnd;
