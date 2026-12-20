@@ -284,7 +284,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 #gp-tile-intro .mp-key-dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
 #gp-tile-intro .mp-key-dot.share{background:#2E9E7A;}#gp-tile-intro .mp-key-dot.comp{background:#D9781A;}#gp-tile-intro .mp-key-dot.coseek{background:#7F77DD;}
 </style>
-  <script src="/nav/share-panel.js?v=8"></script>
+  <script src="/nav/share-panel.js?v=9"></script>
   <script src="/nav/online-status.js?v=2"></script>
   <script src="/nav/join-questions.js?v=2"></script>
   <script src="/group/share-invite.js?v=22"></script>
@@ -335,6 +335,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           <div id="gp-links-list" style="display:none;flex-direction:column;align-items:flex-start;text-align:left;gap:10px;position:absolute;top:100%;left:0;margin-top:6px;z-index:20;min-width:220px;max-width:320px;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 14px;"></div>
         </div>
 <button type="button" id="gp-share-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/></svg><span>Share</span></button>
+<button type="button" id="gp-invite-people-btn" class="gp-rs-pill gp-rs-view" aria-expanded="false" style="display:none;justify-content:center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6.5 6.5-6.5s6.5 2.9 6.5 6.5"/><path d="M19 8v6M16 11h6"/></svg><span>Invite people</span></button>
       </div>
     </div>
 
@@ -3173,23 +3174,32 @@ var myPill = document.getElementById('gp-myprofile-pill');
           if (!sb || sb._wired) return;
           sb._wired = true;
           if (location.hash === '#share') setTimeout(gpOpenShare, 0);
-          sb.addEventListener('click', function(){
+          var ib = document.getElementById('gp-invite-people-btn');
+          function gpShareOpen(inviteFirst){
+            var btn = inviteFirst ? ib : sb, other = inviteFirst ? sb : ib;
+            if (other) { other.classList.remove('on'); other.setAttribute('aria-expanded', 'false'); }
             var slug = String((d.group && d.group.slug) || window.CW_GROUP_SLUG || '').split(',')[0].trim();
             var url = slug ? 'https://2appear.network/group/' + encodeURIComponent(slug)
                            : 'https://2appear.network/group/?id=' + encodeURIComponent(groupId);
             var nm = (d.group && d.group.name) || 'this group';
             var mayInvite = !!d.meIsOperator || !!d.meIsHost || (String((d.group && d.group.membersCanInvite) || '').trim().toLowerCase() === 'true' && !!meId);
             if (window.cwSharePanel) {
-              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-band') || say || sb, url: url, title: nm, text: 'Join ' + nm + ' on 2Appear', noEmail: true,
-                onClose: function(){ sb.classList.remove('on'); sb.setAttribute('aria-expanded', 'false'); },
+              var _spb = window.cwSharePanel({ after: document.getElementById('gp-tools-band') || say || sb, url: url, key: url + (inviteFirst ? '#invite' : ''), belowFirst: !!inviteFirst, title: nm, text: 'Join ' + nm + ' on 2Appear', noEmail: true,
+                onClose: function(){ btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); },
                 heading: 'Share this group', lede: 'Help share ' + nm + ' in the way you want.', fileName: (slug || 'group') + '-qr',
-                below: (mayInvite && window.cwShareInvite) ? function(){ return window.cwShareInvite({ inviteHref: d.meIsHost ? (slug ? url + '/manage' : 'https://2appear.network/groups/admin/?id=' + encodeURIComponent(groupId)) + '#invite' : 'https://2appear.network/groups/invite/?id=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)), GS_URL: GS_URL, groupId: String((d.group && d.group.groupId) || groupId), meId: meId, url: url, text: 'Join ' + nm + ' on 2Appear' }); } : null });
-              if (_spb) { sb.classList.add('on'); sb.setAttribute('aria-expanded', 'true'); } else { sb.classList.remove('on'); sb.setAttribute('aria-expanded', 'false'); }
+                below: (mayInvite && window.cwShareInvite) ? function(){ var _ih = d.meIsHost ? (slug ? url + '/manage' : 'https://2appear.network/groups/admin/?id=' + encodeURIComponent(groupId)) + '#invite' : 'https://2appear.network/groups/invite/?id=' + encodeURIComponent(String((d.group && d.group.groupId) || groupId)); var _iw = window.cwShareInvite({ inviteHref: _ih, GS_URL: GS_URL, groupId: String((d.group && d.group.groupId) || groupId), meId: meId, url: url, text: 'Join ' + nm + ' on 2Appear' }); if (_iw) { var _ml = document.createElement('a'); _ml.href = _ih; _ml.textContent = 'Manage invitations'; _ml.setAttribute('style', 'display:inline-block;margin-top:12px;font-size:14px;font-weight:700;color:#1F699E;text-decoration:none;'); _iw.appendChild(_ml); } return _iw; } : null });
+              if (_spb) { btn.classList.add('on'); btn.setAttribute('aria-expanded', 'true'); } else { btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
               return;
             }
             try { navigator.clipboard.writeText(url).then(function(){ if (say) say.textContent = 'Link copied'; }, function(){ window.prompt('Copy this link', url); }); }
             catch (e) { window.prompt('Copy this link', url); }
-          });
+          }
+          sb.addEventListener('click', function(){ gpShareOpen(false); });
+          if (ib) {
+            var _mayInv = !!d.meIsOperator || !!d.meIsHost || (String((d.group && d.group.membersCanInvite) || '').trim().toLowerCase() === 'true' && !!meId);
+            ib.addEventListener('click', function(){ gpShareOpen(true); });
+            ib.style.display = (_viewerInGroup && _mayInv && window.cwSharePanel && window.cwShareInvite) ? 'inline-flex' : 'none';
+          }
         })();
       }
       (function(){

@@ -39,9 +39,9 @@
     var host = o.after;
     if (!host || !host.parentNode) return null;
     var old = document.getElementById('cw-share-panel');
-    if (old) { old.remove(); if (old._close) old._close(); if (old._for === o.url) return null; }
+    if (old) { old.remove(); if (old._close) old._close(); if (old._for === (o.key || o.url)) return null; }
     var box = el('div', 'margin-top:12px;text-align:left;background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:16px;position:relative;');
-    box.id = 'cw-share-panel'; box._for = o.url;
+    box.id = 'cw-share-panel'; box._for = o.key || o.url;
     function closeBox(){ box.remove(); if (o.onClose) o.onClose(); }
     var x = el('button', 'position:absolute;top:8px;right:10px;background:none;border:0;font-size:22px;line-height:1;color:#2F3D4F;cursor:pointer;padding:4px;', '×');
     x.type = 'button'; x.setAttribute('aria-label', 'Close');
@@ -85,10 +85,12 @@
         wrap.appendChild(ul);
       }, function(){ wait.textContent = 'The QR code did not load. Try again in a moment.'; });
     }, 'qr');
+    var bw = o.below ? o.below() : null;
+    if (bw && o.belowFirst) { bw.style.marginTop = '0'; bw.style.paddingTop = '0'; bw.style.borderTop = '0'; bw.style.paddingBottom = '14px'; bw.style.marginBottom = '14px'; bw.style.borderBottom = '1.5px solid #DDE4EE'; box.appendChild(bw); }
     box.appendChild(row);
     box.appendChild(say);
     box.appendChild(qrSlot);
-    if (o.below) { var bw = o.below(); if (bw) box.appendChild(bw); }
+    if (bw && !o.belowFirst) box.appendChild(bw);
     var doneRow = el('div', 'display:flex;justify-content:flex-end;margin-top:12px;');
     var done = el('button', 'font:inherit;font-size:13px;font-weight:700;line-height:1.3;color:#fff;background:#1F699E;border:1.5px solid #1F699E;border-radius:24px;padding:7px 14px;cursor:pointer;', 'Done');
     done.type = 'button';
