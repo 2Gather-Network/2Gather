@@ -240,6 +240,7 @@
     var someone = !!o.someone;
     var P = { screen: someone ? 'who' : 'flow', step: 0, note: '', busy: false, cats: null, savedDraft: false, flow: null, who: null, people: null, whoQ: '' };
     P.ans = { dir: dk === 'offer' ? 'Offering it' : 'Seeking it', kind: '', sub: '', paid: [], roles: [], type: [], where: [], pay: [], how: [], time: [], cat: '', cats: [], catGuess: '', catTouched: false, detailOn: '', detail: '', local: false, anyWay: false, receive: false, money: false, value: false, editEx: false, ex: [], needs: '', stay: 'Show my name to people who know me', kindKnown: false, subKnown: false, exAsked: false, ways: [], level: '', sentence: '', words: [], forceAnon: false };
+    var DLEV = [['country', 'My country'], ['state', 'My state'], ['county', 'My county'], ['city', 'My city']];
     var E = o.edit || null;
     if (E) {
       var A0 = P.ans, ea = {};
@@ -247,6 +248,7 @@
       A0.kind = String(E.kind || ''); A0.sub = String(E.sub || ''); A0.kindKnown = !!A0.kind; A0.subKnown = !!A0.sub; A0.time = String(E.time || '').split('|').filter(Boolean);
       A0.cats = (E.categories && E.categories.length ? E.categories : [E.category]).map(String).filter(Boolean); A0.cat = A0.cats[0] || ''; A0.catGuess = A0.cat; A0.catTouched = !!A0.cats.length; A0.sentence = A0.needs = String(E.needs || '');
       A0.words = String(E.words || '').split('|').filter(Boolean);
+      if (E.localDepth) A0.depth = E.localDepth === 'any' ? 'Anywhere' : (DLEV.filter(function (l) { return l[0] === E.localDepth; })[0] || ['', ''])[1];
       Object.keys(ea || {}).forEach(function (k) { if (k === 'local') A0.local = ea.local === 'Local'; else if (k in A0 && k !== 'stay') A0[k] = ['paid', 'roles', 'type', 'where', 'pay', 'how'].indexOf(k) > -1 ? arr(ea[k]) : ea[k]; });
       var ex0 = String(E.ex || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       if (A0.kind === 'Skill or service' || A0.kind === 'Thing') { A0.exAsked = true; A0.ways = ex0; } else if (ex0.length) { A0.ex = ex0; A0.receive = A0.editEx = true; }
@@ -277,6 +279,8 @@
       ['paid', 'roles', 'type', 'where', 'pay', 'how'].forEach(function (k) { arr(x[k]).forEach(function (v) { r.push(v); }); });
       return r;
     }
+    function depthLevels() { var h = typeof o.home === 'function' ? o.home() : o.home; h = h || {}; return DLEV.filter(function (l) { return String(h[l[0]] || '').trim(); }); }
+    function depthValue() { var A = P.ans; if (A.depth === undefined || !A.depth) return undefined; if (A.depth === 'Anywhere') return 'any'; var f = DLEV.filter(function (l) { return l[1] === A.depth; })[0]; return f ? f[0] : undefined; }
     function steps() {
       var A = P.ans, out = [];
       if (!A.kindKnown) out.push({ q: 'What kind of possibility is it?', help: 'Pick the one that fits best.', key: 'kind', opts: KINDS });
@@ -296,6 +300,11 @@
       }
       if (timeAsked()) out.push({ q: 'How much time does it take?', help: 'Pick any that fit.', key: 'time', multi: true, opts: TIMES });
       out.push({ q: A.catGuess ? 'Is this the right category?' : 'Which categories fit?', help: A.catGuess ? 'Pick any others that fit.' : 'Pick any that fit.', key: 'cats', multi: true, emo: true, search: true, opts: (P.cats || []).map(function (c) { return c.label; }) });
+      var DL = depthLevels();
+      if (!someone && DL.length && !hasSub('Job')) {
+        if (!A.depth) A.depth = E && !E.localDepth ? DL[DL.length - 1][1] : 'Anywhere';
+        out.push({ q: 'How local is this?', help: '', key: 'depth', opts: ['Anywhere'].concat(DL.map(function (l) { return l[1]; })), after: 'People near you can see this, from your country down to the place you pick.' });
+      }
       if (askEx()) out.push({ q: someone ? 'What are they open to?' : 'What are you open to?', help: 'Pick any that fit.', key: 'ex', multi: true, opts: exOpts() });
       if (A.kind === 'Skill or service') out.push({ q: 'Do you want to add any detail?', help: '', key: 'detailOn', detail: true, opts: ['Yes', 'No'] });
       var ti = out.map(function (q) { return q.key; }).indexOf('type');
@@ -370,6 +379,7 @@
             opts = A.cats.filter(function (c) { return !isTop(c); }).concat(opts);
           }
           h += '<div class="cw-fchips">'; opts.forEach(function (v) { var on = q.multi ? (A[q.key] || []).indexOf(v) > -1 : A[q.key] === v, em = q.emo ? catEmoji(v) : '', kd = isC && isTop(v) ? catKind(v) : ''; h += '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-cwa="' + (q.multi ? 'pickm' : 'pick') + '" data-k="' + q.key + '" data-v="' + esc(v) + '" data-txt="' + esc(v.toLowerCase()) + '"' + (kd ? ' data-kind="' + kd + '"' + (kd !== P.catOpen ? ' style="display:none"' : '') : '') + '>' + (em ? '<span aria-hidden="true">' + esc(em) + '</span>' : '') + esc(v) + '</button>'; }); h += '</div>';
+          if (q.after) h += '<p class="cw-fhelp" style="margin:12px 0 0">' + esc(q.after) + '</p>';
         }
       return h;
     }
@@ -407,7 +417,7 @@
     function save(draft) {
       var A = P.ans;
       P.busy = draft ? 'draft' : true; draw();
-      var body = { dir: A.dir, kind: A.kind, sub: A.kind === 'Experience' ? A.sub : '', time: timeAsked() ? arr(A.time).join('|') : '', category: A.cats[0] || '', categories: A.cats.join('|'), answers: A.kind === 'Skill or service' ? svcAnswers() : answersJson(), ex: A.exAsked ? A.ways.join(', ') : exPicked().join(', '), words: (A.words || []).join('|'), needs: String(A.needs + (A.detailOn === 'Yes' && String(A.detail || '').trim() ? ' ' + String(A.detail).trim() : '')).slice(0, 600), who: 'Anyone', stayAnonymous: A.stay.indexOf('anonymous') > -1 ? 'TRUE' : 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
+      var body = { dir: A.dir, kind: A.kind, sub: A.kind === 'Experience' ? A.sub : '', time: timeAsked() ? arr(A.time).join('|') : '', category: A.cats[0] || '', categories: A.cats.join('|'), answers: A.kind === 'Skill or service' ? svcAnswers() : answersJson(), ex: A.exAsked ? A.ways.join(', ') : exPicked().join(', '), words: (A.words || []).join('|'), needs: String(A.needs + (A.detailOn === 'Yes' && String(A.detail || '').trim() ? ' ' + String(A.detail).trim() : '')).slice(0, 600), who: 'Anyone', localDepth: depthValue(), stayAnonymous: A.stay.indexOf('anonymous') > -1 ? 'TRUE' : 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       if (someone && P.who) { body.via = 'someone'; body.viaFor = P.who.code; body.stayAnonymous = 'FALSE'; }
       if (E) body.editId = String(E.postId || '');
       Promise.resolve(o.send('saveOpportunity', body)).then(function (j) { P.busy = false; if (j && j.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; } if (j && j.ok) { P.savedDraft = draft; P.screen = 'done'; P.note = ''; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } top(); } else P.note = j && j.error === 'word' ? 'That word can\'t be used on a post about someone else. Pick a word from the list.' : 'That did not save. Please try again.'; draw(); }).catch(function () { P.busy = false; P.note = 'That did not save. Please try again.'; draw(); });
