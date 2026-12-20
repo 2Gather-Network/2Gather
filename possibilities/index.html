@@ -364,7 +364,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var DOT = { need: '#D2822F', seek: '#7B6BD6', common: '#4F9F7A' };
-  var S = { rev: {}, revBusy: {}, revAll: false, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
+  var S = { local: '', home: null, rev: {}, revBusy: {}, revAll: false, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
   var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Washington D.C."];
   var REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'];
   var COUNTRIES = ['United States', 'Canada', 'Mexico'];
@@ -423,13 +423,28 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var f = FILT.filter(function (x) { return x.k === k; })[0];
     return (f && f.o) || [];
   }
+  var LLEV = [['country', 'Country', 'placeCountry'], ['state', 'State', 'placeState'], ['county', 'County', 'placeCounty'], ['city', 'City', 'place']];
+  function homeLevels() { var h = S.home || {}; return LLEV.filter(function (l) { return h[l[0]]; }); }
+  function localOk(p) {
+    if (!S.local || !S.home) return true;
+    var ok = true;
+    for (var i = 0; i < LLEV.length; i++) { var l = LLEV[i], a = String(p[l[2]] || '').trim().toLowerCase(), b = String(S.home[l[0]] || '').trim().toLowerCase(); if (!b || !a || a !== b) { ok = false; break; } if (l[0] === S.local) break; }
+    return ok;
+  }
+  function localBox() {
+    var lv = homeLevels(), h = S.home || {}, c = '';
+    lv.forEach(function (l) { c += '<div class="cat-row"><button type="button" class="cat-pill' + (S.local === l[0] ? ' active' : '') + '" data-act="flocal" data-v="' + l[0] + '" aria-pressed="' + (S.local === l[0] ? 'true' : 'false') + '">' + l[1] + '</button><span class="cat-n"></span></div>'; });
+    if (S.local && h[S.local]) c += '<div class="cat-row"><span class="help" style="margin:6px 0 0">' + esc(lv.filter(function (l) { return LLEV.indexOf(l) <= LLEV.map(function (x) { return x[0]; }).indexOf(S.local); }).map(function (l) { return h[l[0]]; }).reverse().join(', ')) + '</span></div>';
+    return c;
+  }
   function pass(p) {
     if (!(p.reasons && p.reasons.length)) return false;
+    if (!localOk(p)) return false;
     for (var k in S.fs) { if (!S.fs[k].length || (k === 'region' && S.fs[k][0] === 'North America')) continue; var v = val(p, k); var hit = Array.isArray(v) ? v.some(function (x) { return S.fs[k].indexOf(x) > -1; }) : S.fs[k].indexOf(v) > -1; if (!hit) return false; }
     return true;
   }
   var EXKEYS = ['ex', 'exg', 'exp', 'exx'], OWNKEYS = EXKEYS.concat(['time', 'fmt']);
-  function fits(p, keys, skip) { return keys.every(function (k) { if (!S.fs[k].length || skip.indexOf(k) > -1 || (k === 'region' && S.fs[k][0] === 'North America')) return true; var v = val(p, k); return Array.isArray(v) ? v.some(function (x) { return S.fs[k].indexOf(x) > -1; }) : S.fs[k].indexOf(v) > -1; }); }
+  function fits(p, keys, skip) { return localOk(p) && keys.every(function (k) { if (!S.fs[k].length || skip.indexOf(k) > -1 || (k === 'region' && S.fs[k][0] === 'North America')) return true; var v = val(p, k); return Array.isArray(v) ? v.some(function (x) { return S.fs[k].indexOf(x) > -1; }) : S.fs[k].indexOf(v) > -1; }); }
   function countOf(k, o) { var n = 0; (S.list || []).forEach(function (p) { if (!(p.reasons && p.reasons.length)) return; var v = val(p, k); if (Array.isArray(v) ? v.indexOf(o) > -1 : v === o) n++; }); return n; }
   function rows(k, list, all) {
     var c = '';
@@ -534,9 +549,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var narrow = window.matchMedia && window.matchMedia('(max-width:768px)').matches;
     S.cwApi = cwFilters(host, {
       startOpen: S.cwOpen != null ? S.cwOpen : !narrow,
-      rows: MAINROWS.map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
+      rows: MAINROWS.filter(function (f) { return f.k !== 'local' || homeLevels().length; }).map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
       foot: footSw(),
-      onReset: function () { for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
+      onReset: function () { S.local = ''; for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
     });
     if (S.cwRow) { var lab = (MAINROWS.concat(FILT, [{ k: 'grp', l: 'Groups' }]).filter(function (f) { return f.k === S.cwRow; })[0] || {}).l; Array.prototype.forEach.call(host.querySelectorAll('.cwf-row'), function (b) { if (lab && b.querySelector('.cwf-l').textContent === lab) b.click(); }); }
   }
@@ -639,16 +654,18 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   var FKINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
   function fkOf(p) { var sb = String(p.sub || '').split('|'); return p.kind === 'Experience' && (sb.indexOf('Job') > -1 || sb.indexOf('Project') > -1) ? 'Opportunity' : String(p.kind || ''); }
-  var MAINROWS = [{ k: 'type', l: 'Type of opportunity' }, { k: 'match', l: 'Matches' }];
+  var MAINROWS = [{ k: 'type', l: 'Type of opportunity' }, { k: 'match', l: 'Matches' }, { k: 'local', l: 'Local to me' }];
   var MKINDS = [['m:need', 'comp', 'Matching need/offer'], ['m:seek', 'coseek', 'Both seek this'], ['m:common', 'share', 'In common']];
   function mCat(r, v) { var c = r.cats || {}; return v === 'm:need' ? !!(c.theySeek || c.theyOffer) : v === 'm:seek' ? !!c.bothSeek : !!c.common; }
   function mainBox(key) {
+    if (key === 'local') return localBox();
     var pill = function (v, l, on, act) { return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : '') + '" data-act="' + act + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(l) + '</button><span class="cat-n"></span></div>'; };
     if (key === 'match') return MKINDS.map(function (k) { var c = (S.counts && S.counts.m && S.counts.m[k[0]]) || [0, 0], on = S.fSel.indexOf(k[0]) > -1; return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : c[0] ? '' : ' dim') + '" data-act="fkind" data-v="' + k[0] + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="dot ' + k[1] + '" style="margin-right:8px;vertical-align:middle;' + (on ? 'box-shadow:0 0 0 2px #fff' : '') + '"></span>' + k[2] + '</button><span class="cat-n">' + nOf(c) + '</span></div>'; }).join('');
     if (key === 'from') return pill('', 'Show all', !S.fSel.length, 'fall2') + pill('mine', 'Show mine', S.fSel.indexOf('mine') > -1, 'fkind');
     return FKINDS.map(function (k) { var c = (S.counts && S.counts.type[k[0]]) || [0, 0], on = S.fSel.indexOf(k[0]) > -1; return '<div class="cat-row"><button type="button" class="cat-pill' + (on ? ' active' : c[0] ? '' : ' dim') + '" data-act="fkind" data-v="' + esc(k[0]) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(k[1]) + '</button><span class="cat-n">' + nOf(c) + '</span></div>'; }).join('');
   }
   function mainVal(key) {
+    if (key === 'local') return S.local ? (LLEV.filter(function (l) { return l[0] === S.local; })[0] || [0, ''])[1] : '';
     if (key === 'from') return S.fSel.indexOf('mine') > -1 ? 'Show mine' : '';
     var n = S.fSel.filter(function (x) { return x !== 'mine' && (x.indexOf('m:') === 0) === (key === 'match'); }).length;
     return n ? n + ' on' : '';
@@ -1114,7 +1131,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function load() {
     S.list = null; S.err = ''; loadPeople();
     if (S.mine === null) saved('mine', function () { return ask('getMyOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) { S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j); }, function () {});
-    saved('posts', function () { return ask('getOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) { S.list = j.posts || []; }, function () { S.list = null; S.err = 'We could not load possibilities. Please try again later.'; });
+    saved('posts', function () { return ask('getOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) { S.list = j.posts || []; S.home = j.home || S.home; }, function () { S.list = null; S.err = 'We could not load possibilities. Please try again later.'; });
     draw();
   }
   function openPost(id) {
@@ -1211,12 +1228,13 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'seemore') { S.exp = S.exp || {}; S.exp[v] = 1; }
     else if (a === 'nextpage') S.pageN = (S.pageN || 12) + 12;
     else if (a === 'fall') S.fs[k] = [];
+    else if (a === 'flocal') S.local = S.local === v ? '' : v;
     else if (a === 'lped') { S.locEdit = k; S.locQ = ''; draw(); var lq = document.getElementById('lpq'); if (lq) lq.focus(); return; }
     else if (a === 'lpcancel') { S.locEdit = ''; S.locQ = ''; }
     else if (a === 'lpx') { if (k === 'region') { S.fs.region = []; S.fs.country = []; S.fs.state = []; } else if (k === 'state') S.fs.state = []; else if (k === 'country') { S.fs.country = []; S.fs.state = []; } S.locEdit = ''; try { localStorage.setItem('ao-state-cleared', '1'); } catch (e) {} }
     else if (a === 'lppick') { if (k === 'region') { S.fs.region = [v]; S.fs.country = []; S.fs.state = []; } else if (k === 'country') { S.fs.country = [v]; S.fs.state = []; } else { S.fs.state = [v]; try { localStorage.removeItem('ao-state-cleared'); } catch (e) {} } S.locEdit = ''; S.locQ = ''; }
     else if (a === 'fc') { var ar = S.fs[k], i = ar.indexOf(v); if (i > -1) { ar.splice(i, 1); if (k === 'ex') S.fs[({ Gift: 'exg', Paid: 'exp', Exchange: 'exx' })[v]] = []; } else ar.push(v); }
-    else if (a === 'reset') { for (var f in S.fs) S.fs[f] = []; S.myOnly = false; S.dir = 'All'; }
+    else if (a === 'reset') { S.local = ''; for (var f in S.fs) S.fs[f] = []; S.myOnly = false; S.dir = 'All'; }
     else if (a === 'openpost') { openPost(t.getAttribute('data-id')); return; }
     else if (a === 'ask') S.asking = !S.asking;
     else if (a === 'interest') { S.busy = true; send('sendInterest', { postId: S.post.postId }).then(function (j) { S.busy = false; if (j && j.ok) { S.post.interested = true; S.post.both = !!j.both; if (j.both) openPost(S.post.postId); } else S.note = 'That did not send. Please try again.'; draw(); }).catch(function () { S.busy = false; S.note = 'That did not send. Please try again.'; draw(); }); return; }
