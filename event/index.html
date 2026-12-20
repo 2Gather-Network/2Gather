@@ -336,6 +336,15 @@ var ROOM_EMOJI = {};
 var _isHost = false;
 var _signupList = [];
 var _potluckClaims = [];
+var _EV_CAT_MOOD = { "play":"playful", "arts & expression":"expressed", "food & drink":"nourished", "movement":"energized", "rest & recovery":"rested", "community & culture":"connected" };
+function _evExpOf(r) {
+  var own = String(r.experience || "").trim();
+  if (own) return own;
+  var cats = Array.isArray(r.categories) ? r.categories : String(r.categories || r.category || "").split(",");
+  var out = [];
+  cats.forEach(function (c) { var m = _EV_CAT_MOOD[String(c || "").toLowerCase().replace(/\s+and\s+/g, " & ").trim()]; if (m && out.indexOf(m) === -1) out.push(m); });
+  return out.join(",");
+}
 var _potluckTypes = ['Skill','Experience','Thing'];
 var _hostSkillsPool = [];
 var _pl = {step:'',item:'',potluckType:'',category:'',timed:'',timeNum:'',timeUnit:'',maxClaims:''};
@@ -430,7 +439,7 @@ function recurToEv(r) {
     meetinglink: ROOMS[r.room] || "", showLinks: r.showLinks||"",
     roomGated: r.roomGated==="true"||r.roomGated===true||false,
     otherExchange: r.otherExchange||"", exchangeType: r.exchangeType||"",
-    recurFreq: r.recurFreq||"weekly", experience: r.experience||"",
+    recurFreq: r.recurFreq||"weekly", experience: _evExpOf(r),
     dayOfWeek: r.dayOfWeek, recurAnchor: r.date||"",
     imageUrl: r.imageUrl||"", detailImageUrl: r.detailImageUrl||"", lifeStage: r.servesWho||r.lifeStage||"", keywords: r.keywords||"", venue: r.venue||"", org: r.org||"", county: r.county||"", hostType: r.hostType||"",
     interestedEnabled: r.interestedEnabled||"off", interested: r.interested||"",
@@ -1167,7 +1176,7 @@ function toEv(r) {
     showLinks: r.showLinks||"", otherExchange: r.otherExchange||"",
     exchangeType: r.exchangeType||"", recurFreq: r.recurFreq||"",
     dayOfWeek: r.dayOfWeek,
-    experience: r.experience||"", imageUrl: r.imageUrl||"", detailImageUrl: r.detailImageUrl||"", lifeStage: r.servesWho||r.lifeStage||"", keywords: r.keywords||"", venue: r.venue||"",
+    experience: _evExpOf(r), imageUrl: r.imageUrl||"", detailImageUrl: r.detailImageUrl||"", lifeStage: r.servesWho||r.lifeStage||"", keywords: r.keywords||"", venue: r.venue||"",
     interestedEnabled: r.interestedEnabled||"off", interested: r.interested||"",
     sharedNotesEnabled: r.sharedNotesEnabled==="true"||r.sharedNotesEnabled===true||false, sharedNotes: r.sharedNotes||"",
     hasBB: [r.hasBB, r.hasHub].some(function (v) { return v === true || String(v).toLowerCase() === "true"; }),
