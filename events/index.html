@@ -66,6 +66,9 @@
   html.cw-choice-open #choice-modal.open .modal { max-width:none; max-height:none; overflow:visible; box-shadow:none; border-radius:16px; padding:28px 36px 36px; transform:none; margin:0 !important; text-align:left; }
   html.cw-choice-open #choice-modal.open .modal::before { display:none; }
   html.cw-choice-open #choice-step-1, html.cw-choice-open #choice-step-2 { min-height:300px; }
+  @media (min-width:700px) { #choice-step-1 .choice-options { flex-direction:row; flex-wrap:wrap; width:auto; } #choice-step-1 .choice-btn { flex:0 1 360px; } }
+  .cw-calpill-on { border:1.5px solid #1F699E !important; background:#F2F8FC !important; color:#1A2E42 !important; }
+  .cw-calpill-on .cw-tick { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#1F699E; color:#fff; margin-right:9px; vertical-align:-3px; }
   .cw-pageback { display:none; margin:18px 0 0; }
   .cw-pageback a { position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:#1F699E; font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
   .cw-pageback a::after { content:""; position:absolute; inset:-1px; }
@@ -8238,6 +8241,8 @@ async function submitEvent() {
         var _url = "https://2appear.network/event/?id=" + encodeURIComponent(newId);
         var _goSheet = function () { window.location.href = "https://2appear.network/myevents/signup/?id=" + encodeURIComponent(newId); };
         var _goNeeds = function () { window.location.href = "https://2appear.network/opportunities/?add=need&fromEvent=" + encodeURIComponent(newId) + "&t=" + encodeURIComponent(String((newEv && newEv.title) || "").slice(0, 120)); };
+        var _calOpen = function (btn, after) { var w = null; try { w = window.open(_url + "&cal=1", "_blank"); } catch (e) {} if (!w) { window.location.href = _url + "&cal=1"; return; } try { btn.classList.add("cw-calpill-on"); btn.insertAdjacentHTML("afterbegin", '<span class="cw-tick"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span>'); btn.setAttribute("aria-pressed", "true"); } catch (e) {} if (after) setTimeout(after, 700); };
+        
         var _wantSheet = false, _wantNeeds = false;
         try { _wantSheet = !!(window._efbSignupOn && window._efbSignupOn()); _wantNeeds = !!(window._efbNeedsOn && window._efbNeedsOn()); } catch (e) {}
         if (_wantSheet && _wantNeeds) {
@@ -8258,7 +8263,7 @@ async function submitEvent() {
             document.getElementById("cw-ph-sheet").onclick = _goSheet;
             document.getElementById("cw-ph-needs").onclick = _goNeeds;
             document.getElementById("cw-ph-view").onclick = function () { window.location.href = _url; };
-            var _phc = document.getElementById("cw-ph-cal"); if (_phc) _phc.onclick = function () { window.location.href = _url + "&cal=1"; };
+            var _phc = document.getElementById("cw-ph-cal"); if (_phc) _phc.onclick = function () { if (!_phc.classList.contains("cw-calpill-on")) _calOpen(_phc, null); };
             return;
           }
         }
@@ -8277,7 +8282,7 @@ async function submitEvent() {
         _row.parentNode.insertBefore(_q, _row.nextSibling);
         try { _q.scrollIntoView({ block: "center" }); } catch (e) {}
         document.getElementById("cw-pc-no").onclick = _after;
-        document.getElementById("cw-pc-yes").onclick = function () { window.location.href = _url + "&cal=1"; };
+        document.getElementById("cw-pc-yes").onclick = function () { var y = document.getElementById("cw-pc-yes"); if (y.classList.contains("cw-calpill-on")) return; _calOpen(y, (_wantSheet || _wantNeeds) ? _after : null); };
       };
       var _goToNew = function () {
         formDirty = false;
