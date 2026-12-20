@@ -3193,8 +3193,10 @@ function jsonp(params) {
 
 async function loadEvents() {
   var categoriesReady = null;
-  var _again = _evCalHad, _saved = _again ? null : _evSavedGet("ev-cal", _evCalOk);
+  var _again = _evCalHad, _saved = _again ? null : _evSavedGet("ev-cal", _evCalOk), _failed = false;
   try {
+    var _lb0 = document.getElementById("loading-bar");
+    if (_lb0) { if (window._lbOrig === undefined) { window._lbOrig = [_lb0.getAttribute("style") || "", _lb0.innerHTML]; } else { _lb0.setAttribute("style", window._lbOrig[0]); _lb0.innerHTML = window._lbOrig[1]; } }
     showLoading(!_saved && !_again);
     if (!_again) { events = []; renderEvents(); }
     if (!_evCatsP) {
@@ -3237,6 +3239,8 @@ async function loadEvents() {
     syncCancelledOccurrences(events);
   } catch(e) {
     console.warn("Events load failed", e);
+    _failed = !(_again || _saved);
+    if (_failed && (window._evRetry || 0) < 3) { window._evRetry = (window._evRetry || 0) + 1; setTimeout(function () { loadEvents(); }, 4000); }
     const bar = (_again || _saved) ? null : document.getElementById("loading-bar");
     if (bar) {
       bar.style.cssText = "display:block;background:#FFF8E7;border:1.5px solid #F0B429;border-radius:10px;padding:12px 16px;font-size:13px;color:#7B5800;text-align:center;margin-bottom:14px;";
@@ -3245,7 +3249,7 @@ async function loadEvents() {
   } finally {
     if (!_saved) { try { await categoriesReady; } catch (e) {} }
     isLoadingData = false;
-    showLoading(false);
+    if (!_failed) { showLoading(false); }
     if (_saved) { _evUpd("cal", true, true); } else if (_again) { _evUpd("cal", false); }
     buildFilterLists();
     try { renderPills(); } catch (e) {}
