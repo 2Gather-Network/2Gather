@@ -174,7 +174,7 @@
     var host = document.getElementById('gp-tagrows-introSkills'); if (!host) { return; }
     if (!document.getElementById('gp-sf-compact')) {
       var st = document.createElement('style'); st.id = 'gp-sf-compact';
-      st.textContent = '#gp-tagrows-introSkills{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}@media(max-width:520px){#gp-tagrows-introSkills{grid-template-columns:repeat(2,minmax(0,1fr)) !important;}}'
+      st.textContent = '#gp-tagrows-introSkills{grid-template-columns:repeat(3,minmax(0,1fr)) !important;}@media(max-width:520px){#gp-tagrows-introSkills{grid-template-columns:minmax(0,1fr) !important;}#gp-tagrows-introSkills > [data-sf-card] [data-sf-hd] > :first-child{overflow-wrap:break-word !important;word-break:normal !important;}}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) > :not([data-sf-hd]):not([data-sf-line]){display:none !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open]{grid-column:1 / -1;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] > [data-sf-line]{display:none !important;}'
