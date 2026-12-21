@@ -346,8 +346,8 @@
       }).catch(function () {});
     }
     function whoHtml() {
+      if (P.people === null) return '<p class="cw-savestat cwa-wait" style="margin:0">Loading information...</p>';
       var h = '<p class="cw-pq">Who are they?</p><p class="cw-fhelp">Pick someone from My people. They aren\u2019t told anything.</p><div class="cw-search" style="max-width:none;margin:0"><input id="cwa-whoq" placeholder="Search My people" autocomplete="off" value="' + esc(P.whoQ) + '"></div>';
-      if (P.people === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>';
       var q = P.whoQ.toLowerCase().trim();
       if (P.peopleFail) return h + '<p class="cw-statement" style="margin:12px 0 0">Couldn\u2019t load My people. Try again.</p>';
       if (!q) return h;
