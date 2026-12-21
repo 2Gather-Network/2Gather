@@ -385,7 +385,7 @@
     }
     function postHtml() {
       if (P.screen === 'who') return whoHtml();
-      var ST = steps(), N = ST.length, s = P.step, A = P.ans, h = '';
+      var ST = steps(), N = ST.length, s = P.step, A = P.ans, h = ''; P.last = P.screen === 'post' && s >= N;
       if (P.screen === 'done') {
         if (P.savedDraft) return '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My possibilities. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-cwa="mine">See my possibilities</a>';
         if (P.mailOff === undefined) { P.mailOff = null; try { o.send('getMyOpportunities', {}).then(function (j) { P.mailOff = !!(j && j.ok && j.mailOff); draw(); }).catch(function () { P.mailOff = false; draw(); }); } catch (e) { P.mailOff = false; } }
@@ -412,13 +412,27 @@
         root.innerHTML = '<div class="cwadd-flow aof"></div>'; flowBox = root.firstChild; P.flow.mount(flowBox);
       } else root.innerHTML = postHtml();
       if (o.onChange) { try { o.onChange(P.screen); } catch (e) {} }
+      autoDraft();
     }
-    function save(draft) {
+    function saveBody(draft) {
       var A = P.ans;
-      P.busy = draft ? 'draft' : true; draw();
       var body = { dir: A.dir, kind: A.kind, sub: A.kind === 'Experience' ? A.sub : '', time: timeAsked() ? arr(A.time).join('|') : '', category: A.cats[0] || '', categories: A.cats.join('|'), answers: A.kind === 'Skill or service' ? svcAnswers() : answersJson(), ex: A.exAsked ? A.ways.join(', ') : exPicked().join(', '), words: (A.words || []).join('|'), needs: String(A.needs + (A.detailOn === 'Yes' && String(A.detail || '').trim() ? ' ' + String(A.detail).trim() : '')).slice(0, 600), who: 'Anyone', localDepth: depthValue(), stayAnonymous: A.stay.indexOf('anonymous') > -1 ? 'TRUE' : 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       if (someone && P.who) { body.via = 'someone'; body.viaFor = P.who.code; body.stayAnonymous = 'FALSE'; }
-      if (E) body.editId = String(E.postId || '');
+      if (E) body.editId = String(E.postId || ''); else if (P.draftId) body.editId = P.draftId;
+      return body;
+    }
+    /* appear.27jb 21 Dec, her "Keep it as a draft": on the last page the post is saved as a draft by itself, so a refresh loses nothing; it shows under My shares as Not published until she publishes. */
+    function autoDraft() {
+      if (E || P.autoOff || P.screen !== 'post' || !P.last || P.autoBusy || P.busy) return;
+      var body = saveBody(true), sig = JSON.stringify(body);
+      if (sig === P.autoSig) return;
+      P.autoBusy = true;
+      Promise.resolve(o.send('saveOpportunity', body)).then(function (j) { P.autoBusy = false; if (j && j.ok) { P.autoSig = sig; if (j.postId) P.draftId = String(j.postId); else if (!P.draftId) P.autoOff = true; } }).catch(function () { P.autoBusy = false; });
+    }
+    function save(draft) {
+      if (P.autoBusy) { setTimeout(function () { save(draft); }, 300); return; }
+      P.busy = draft ? 'draft' : true; draw();
+      var body = saveBody(draft);
       Promise.resolve(o.send('saveOpportunity', body)).then(function (j) { P.busy = false; if (j && j.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; } if (j && j.ok) { P.savedDraft = draft; P.screen = 'done'; P.note = ''; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } top(); } else P.note = j && j.error === 'word' ? 'That word can\'t be used on a post about someone else. Pick a word from the list.' : 'That did not save. Please try again.'; draw(); }).catch(function () { P.busy = false; P.note = 'That did not save. Please try again.'; draw(); });
     }
     root.addEventListener('click', function (e) {
