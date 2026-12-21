@@ -11601,6 +11601,9 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     try { grpOn = !!_vmGrpOn; } catch (e) {}
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
     disp($("efb-grp-slot"), grpOn);
+    var _noWho = document.documentElement.classList.contains("cw-soc") && noGroups && !grpOn;
+    disp($("s-hosts"), !_noWho);
+    document.querySelectorAll('.efb-steps a[href="#s-hosts"], .efb-mbody a[href="#s-hosts"]').forEach(function (a) { disp(a, !_noWho); });
     var vn = visNow(), vAns = pubAnswered();
     root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && (p.getAttribute("data-vis") === vn || (vn === "grp" && p.getAttribute("data-vis") === "priv"))); });
     var _ct = $("efb-closed-tg");
