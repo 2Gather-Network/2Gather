@@ -7456,6 +7456,7 @@ function _flyerAsk(file) {
     try { document.documentElement.classList.add("cw-pic"); } catch (e) {}
     var u = document.getElementById(kind === "main" ? "f-image-url" : "f-detail-image-url"); if (u) u.value = "";
     _pickCover({ files: [file] }, kind === "main" ? "" : "detail");
+    if (kind !== "main") { try { var _dd = document.getElementById("efb-detail"); if (_dd && _dd.parentNode) { host.parentNode.insertBefore(_dd, host); } t.dispatchEvent(new Event("input", { bubbles: true })); } catch (e) {} }
   } });
 }
 
