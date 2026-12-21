@@ -69,7 +69,7 @@
   @media (min-width:700px) { #choice-step-1 .choice-options { flex-direction:row; flex-wrap:wrap; width:auto; } #choice-step-1 .choice-btn { flex:0 1 360px; } }
   .cw-calpill-on { border:1.5px solid #16A94F !important; background:#F1FAF4 !important; color:#1A2E42 !important; }
   .cw-calpill-on .cw-tick { display:inline-flex; align-items:center; justify-content:center; width:16px; height:16px; border-radius:50%; background:#16A94F; color:#fff; margin-right:9px; vertical-align:-3px; }
-  html.cw-soc #post-modal #evtpl-start, html.cw-soc #post-modal .field:has(#f-image-url), html.cw-soc #post-modal .field:has(#f-keywords), html.cw-soc #post-modal #efb-pubpriv, html.cw-soc #post-modal #hc-radios, html.cw-soc #post-modal #host-field-label, html.cw-soc #post-modal #host-field-share-hint, html.cw-soc #post-modal #f-host, html.cw-soc #post-modal #host-find-open, html.cw-soc #post-modal #host-find-box, html.cw-soc #post-modal #hi-box, html.cw-soc #post-modal #cohost-row, html.cw-soc #post-modal #cohost-field, html.cw-soc #post-modal #host-box .field:has(#f-org), html.cw-soc #post-modal #host-profile-opt, html.cw-soc #post-modal .efb-sub:has(#serving-form-chips), html.cw-soc #post-modal #s-extras, html.cw-soc #post-modal .efb-steps a[href="#s-extras"] { display:none !important; }
+  html.cw-soc #post-modal #evtpl-start, html.cw-soc #post-modal .field:has(#f-image-url), html.cw-soc #post-modal .field:has(#f-keywords), html.cw-soc #post-modal #efb-pubpriv, html.cw-soc #post-modal #hc-radios, html.cw-soc #post-modal #host-field-label, html.cw-soc #post-modal #host-field-share-hint, html.cw-soc #post-modal #f-host, html.cw-soc #post-modal #host-find-open, html.cw-soc #post-modal #host-find-box, html.cw-soc #post-modal #hi-box, html.cw-soc #post-modal #cohost-row, html.cw-soc #post-modal #cohost-field, html.cw-soc #post-modal #host-box .field:has(#f-org), html.cw-soc #post-modal #host-profile-opt, html.cw-soc #post-modal .efb-sub:has(#serving-form-chips), html.cw-soc #post-modal #s-extras, html.cw-soc #post-modal .efb-steps a[href="#s-extras"], html.cw-soc #post-modal .efb-mbody a[href="#s-extras"] { display:none !important; }
   .cw-pageback { display:none; margin:18px 0 0; }
   .cw-pageback a { position:relative; display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:#1F699E; font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
   .cw-pageback a::after { content:""; position:absolute; inset:-1px; }
@@ -744,6 +744,16 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 #post-modal #submit-btn, #post-modal #post-top-btn { background:#16A94F; }
 #post-modal #submit-btn:hover, #post-modal #post-top-btn:hover { background:#12913F; }
 #post-modal .efb-dot.done::after { content:""; width:8px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
+#post-modal .efb-msteps { display:none; margin-top:18px; background:#fff; border:1.5px solid #C9DFF3; border-radius:14px; padding:12px 14px; }
+@media (max-width:860px) { #post-modal .efb-msteps { display:block; } }
+#post-modal .efb-mt { display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; padding:2px 0; margin:0; cursor:pointer; color:#1A2E42; font:inherit; text-align:left; }
+#post-modal .efb-mn { width:24px; height:24px; flex:none; box-sizing:border-box; border-radius:50%; border:1.5px solid #1F699E; color:#1F699E; font:800 13px/1 "Nunito Sans",sans-serif; display:inline-flex; align-items:center; justify-content:center; }
+#post-modal .efb-mtt { flex:1; font:800 16px "Nunito Sans",sans-serif; }
+#post-modal .efb-mc { flex:none; padding:5px; box-sizing:border-box; border:1.5px solid #1F699E; border-radius:50%; }
+#post-modal .efb-mt[aria-expanded="true"] .efb-mc { transform:rotate(180deg); }
+#post-modal .efb-mbody { display:none; flex-direction:column; gap:8px; margin-top:12px; }
+#post-modal .efb-msteps.open .efb-mbody { display:flex; }
+#post-modal .efb-mbody a { display:flex; align-items:center; gap:10px; min-height:39px; box-sizing:border-box; border:1.5px solid #DDE4EE; background:#fff; border-radius:22px; padding:6px 14px; color:#1A2E42; text-decoration:none; font:600 14px "Nunito Sans",sans-serif; }
 #post-modal .efb-o { color:#6B7A8D; font-weight:400; font-size:13px; margin-left:auto; }
 #post-modal .efb-card { border:1.5px solid #DDE4EE; border-radius:14px; overflow:hidden; }
 #post-modal .efb-pic { height:120px; background:#DDE4EE; display:flex; align-items:center; justify-content:center; }
@@ -1149,6 +1159,18 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <span id="registrations-count" style="font-size:12px;color:var(--dark);font-weight:600;"></span>
       </div>
       <div id="registrations-list" style="display:flex;flex-direction:column;gap:6px;"></div>
+    </div>
+    <div class="efb-msteps" id="efb-msteps">
+      <button type="button" class="efb-mt" id="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="efb-mbody" id="efb-mbody">
+        <a href="#s-basics"><span class="efb-dot" data-done="basics"></span>What are the basics?</a>
+        <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
+        <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
+        <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
+        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
+        <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
+        <a href="#s-publish"><span class="efb-dot"></span><span class="efb-step-pub2">Post it</span></a>
+      </div>
     </div>
     <section class="efb-box" id="s-basics">
       <div class="efb-bh"><h2 id="s-basics-h">What are the basics?</h2></div>
@@ -2334,8 +2356,7 @@ function applySharingMode(sharing) {
   if (f) f.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
   var sreg = document.getElementById("s-reg");
   if (sreg) sreg.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
-  var nreg = document.querySelector('.efb-steps a[href="#s-reg"]');
-  if (nreg) nreg.style.display = (sharing && !_hcOnBehalf) ? "none" : "";
+  document.querySelectorAll('.efb-steps a[href="#s-reg"], .efb-mbody a[href="#s-reg"]').forEach(function (nreg) { nreg.style.display = (sharing && !_hcOnBehalf) ? "none" : ""; });
   var lab = document.getElementById("host-field-label");
   if (lab) lab.textContent = "Event host name";
   var labHint = document.getElementById("host-field-share-hint");
@@ -11690,6 +11711,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var ph = $("s-publish-h"), sp = $("efb-step-pub"), word = editing ? "Save it" : "Post it";
     if (ph && ph.textContent !== word) ph.textContent = word;
     if (sp && sp.textContent !== word) sp.textContent = word;
+    root.querySelectorAll(".efb-step-pub2").forEach(function (x) { if (x.textContent !== word) x.textContent = word; });
 
     var title = String(($("f-title") || {}).value || "").trim();
     var d = ($("f-date") || {}).value || "", t = ($("f-time") || {}).value || "";
@@ -11819,6 +11841,21 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   function sync() { top.textContent = real.textContent; top.disabled = !!real.disabled; top.style.display = real.style.display === "none" ? "none" : ""; }
   try { new MutationObserver(sync).observe(real, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) {}
   sync();
+})();
+</script>
+<script>
+(function () {
+  var box = document.getElementById("efb-msteps"); if (!box) return;
+  var t = document.getElementById("efb-mt");
+  t.addEventListener("click", function () { var o = box.classList.toggle("open"); t.setAttribute("aria-expanded", o ? "true" : "false"); });
+  box.querySelectorAll(".efb-mbody a").forEach(function (a) {
+    a.addEventListener("click", function (e) {
+      e.preventDefault();
+      var tg = document.querySelector(a.getAttribute("href"));
+      box.classList.remove("open"); t.setAttribute("aria-expanded", "false");
+      if (tg) { try { tg.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (x) { tg.scrollIntoView(); } }
+    });
+  });
 })();
 </script>
 </body>
