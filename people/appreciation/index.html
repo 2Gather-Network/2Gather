@@ -14,7 +14,7 @@
   :root{--bg:#1F699E;--ink:#1A2E42;--line:#DDE4EE;--brand:#1F699E;--bad:#B42318;}
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;background:var(--bg);font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
-  .wrap{max-width:760px;margin:0 auto;padding:24px 20px 60px;}
+  .wrap{max-width:820px;margin:0 auto;padding:24px 20px 60px;}
   .crumbrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px;}
   .crumbrow .breadcrumb{margin-bottom:0;min-width:0;}
   .crumb-add{flex:none;text-decoration:none;margin-left:auto;}
@@ -22,16 +22,17 @@
   .breadcrumb a{color:#fff;text-decoration:none;}
   .breadcrumb a:hover{text-decoration:underline;}
   .breadcrumb .now{font-weight:800;}
-  .gr-card{background:#fff;border-radius:18px;padding:18px;color:#1A2E42}
+  .gr-card{background:#fff;border-radius:18px;padding:24px;color:#1A2E42}
   .gr-card h3{margin:0 0 6px;font-size:20px}
   .ap-hrow{display:flex;align-items:center;gap:2px}
   .ap-hrow h3{margin:0}
   .ap-i{position:relative;width:44px;height:44px;border:0;background:transparent;padding:0;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;font:inherit}
   .ap-i span{width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font-size:14px;font-weight:800;line-height:19px;text-align:center;display:block}
   .ap-i[aria-expanded="true"] span,.ap-i:active span{background:#1F699E;color:#fff}
-  .ap-kinds{margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#1A2E42;background:#fff;border:1.5px solid #1F699E;border-radius:10px;padding:6px 10px;width:fit-content;max-width:100%;box-sizing:border-box}
+  .ap-kinds{margin:6px 0 18px;font-size:14px;line-height:1.5;color:#1A2E42;background:#fff;border:1.5px solid #1F699E;border-radius:14px;padding:16px 18px;width:fit-content;max-width:100%;box-sizing:border-box}
   .ap-kinds[hidden]{display:none}
-  .ap-kinds p{margin:0 0 6px}
+  .ap-kinds p{margin:0 0 14px;display:flex;align-items:center}
+  .ap-kclose{margin:6px 0 0;display:flex;justify-content:flex-end}
   .ap-kinds p:last-child{margin:0}
   .gr-hint{font-size:13.5px;color:#4B5A6D;margin:0 0 10px}
   .gr-q{font-weight:800;font-size:15px;margin:14px 0 6px}
@@ -57,12 +58,46 @@
   .ap-upd{margin:0 0 10px;text-align:right}
   @keyframes ap-breathe{0%,100%{opacity:1}50%{opacity:.62}}
   .ap-tabs[hidden]{display:none}
-  .ap-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px}
+  .ap-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 18px}
   .ap-tab{border:1.5px solid #1F699E !important}
-  .ap-ftog{display:block;margin:0 0 10px}
-  .ap-fpanel{margin:0 0 10px}
-  .ap-fpanel h4{margin:8px 0 4px;font-size:13px}
-  .ap-fpanel .gr-pill{margin:0 6px 6px 0}
+  .ap-tools{display:flex;gap:12px;align-items:center;margin:0 0 18px}
+  .ap-tools[hidden]{display:none}
+  .ap-tools .ap-find{flex:1;min-width:0;margin:0}
+  .btn{background:#1F699E;color:#fff;border:0;padding:7px 14px;border-radius:24px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-block}
+  .btn.ghost{background:#fff;color:#1F699E;border:1.5px solid #1F699E}
+  .ficon{position:relative;box-sizing:border-box;height:38px;padding:0 16px 0 12px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:0 0 auto}
+  .ficon svg{width:20px;height:20px;fill:none;stroke:#1F699E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ficon .fw{font-size:14px;font-weight:600;color:#1F699E}
+  .ficon[data-n]:not([data-n="0"])::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:#1F699E;color:#fff;font-size:11px;font-weight:700;line-height:18px;text-align:center}
+  .osw{position:relative;display:inline-block;flex:0 0 auto}
+  .osel{box-sizing:border-box;width:38px;min-width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid #1F699E;font-size:0;color:transparent;overflow:hidden;cursor:pointer;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' fill='none' stroke='%231F699E' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4'/%3E%3C/svg%3E") center/20px 20px no-repeat}
+  .olist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px}
+  .olist[hidden]{display:none}
+  .oopt{display:flex;align-items:center;justify-content:space-between;gap:12px;height:44px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:600;color:#1A2E42;cursor:pointer;white-space:nowrap;border:0;background:none;width:100%;font-family:inherit}
+  .oopt[aria-selected="true"]{background:#EEF2F7;color:#1F699E}
+  .oopt svg{width:18px;height:18px;flex:none;fill:none;stroke:#1F699E;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  .fdrop{background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:16px;margin:0 0 18px;box-shadow:0 6px 18px rgba(26,46,66,.12)}
+  .fdrop[hidden]{display:none}
+  .fhead{display:flex;align-items:center;gap:8px;margin:0 0 14px}
+  .fhead b{flex:1;font-size:16px;font-weight:800}
+  .fhead .btn{padding:4px 12px;height:32px;font-size:13px}
+  details.fsec{background:#F7F9FC;border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:15px;font-weight:700}
+  details.fsec summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}
+  details.fsec summary::-webkit-details-marker{display:none}
+  details.fsec .chev{width:12px;height:8px;flex-shrink:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231F699E' stroke-width='2'/%3E%3C/svg%3E") no-repeat center}
+  details.fsec[open] .chev{transform:rotate(180deg)}
+  .check{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:400;margin-top:12px}
+  .check input{margin:0;flex:0 0 auto}
+  .bmsw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px;font-weight:700;background:#F7F9FC;border-radius:12px;padding:12px 14px;margin:0 0 10px}
+  .sw{position:relative;width:38px;height:22px;border-radius:20px;background:#C9D3DE;border:0;cursor:pointer;flex-shrink:0;padding:0}
+  .sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .sw[aria-checked="true"]{background:#1F699E}
+  .sw[aria-checked="true"]::after{left:19px}
+  .ap-kl{display:flex;flex-wrap:wrap;gap:6px 16px}
+  .ap-kl span{display:inline-flex;align-items:center;gap:6px}
+  .ap-pillwait{display:flex !important;justify-content:center;margin:34vh 0 0}
+  .ap-pillwait .cw-loading{background:#fff;color:#1F699E;font-size:14px;padding:10px 22px;border-radius:24px;animation:ap-breathe 1.6s ease-in-out infinite}
+  .cw-back .pl{vertical-align:-3px;margin-right:6px}
   .ap-line b{font-weight:800}
   .ap-tab{font:inherit;font-size:13px;font-weight:700;padding:8.5px 16px;border:0;border-radius:24px;background:#fff;color:#1F699E;cursor:pointer}
   .ap-tab[aria-selected=true]{background:#1F699E;color:#fff}
@@ -71,8 +106,8 @@
   .cw-back{position:relative;display:inline-flex;align-items:center;height:34px;box-sizing:border-box;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans','DM Sans',sans-serif;cursor:pointer}
   .cw-back::after{content:"";position:absolute;inset:-5px}
   .cw-back:hover,.cw-back:focus{background:#EEF2F7}
-  #rows{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .ap-row{display:flex;flex-direction:column;padding:14px;border:1.5px solid #DDE4EE;border-radius:14px;background:#fff;min-width:0}
+  #rows{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .ap-row{display:flex;flex-direction:column;padding:18px;border:1.5px solid #DDE4EE;border-radius:14px;background:#fff;min-width:0}
   #rows>.ap-note{grid-column:1/-1;margin:0}
   .ap-hint{font-size:13.5px;color:#4B5A6D;margin:4px 0 12px}
   .ap-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 0;font-size:14px;color:#4B5A6D}
@@ -85,7 +120,7 @@
   .ap-row>.ap-line:last-of-type{margin-bottom:8px}
   .ap-name{font-size:15px;font-weight:700;margin:0}
   .ap-date{font-size:13px;color:#4B5A6D;margin:2px 0 6px}
-  .ap-line{font-size:14px;line-height:1.45;margin:2px 0 0;white-space:pre-line}
+  .ap-line{font-size:14px;line-height:1.5;margin:8px 0 0;white-space:pre-line}
   .ap-on{font-size:13px;font-weight:700;color:#1F699E;margin:8px 0 0}
   .ap-note{font-size:14px;margin:12px 0 0}
   .ap-note a{color:#1F699E;font-weight:700}
@@ -95,8 +130,45 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E49B0F"/><stop offset="1" stop-color="#FFD84D"/></linearGradient><linearGradient id="gp" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A4584"/><stop offset="1" stop-color="#D5A8D0"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="apcs" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#EAF6FF"/><stop offset=".4" stop-color="#8CC8EE"/><stop offset="1" stop-color="#2F7DB5"/></radialGradient>
+<linearGradient id="apcl" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="18"><stop offset="0" stop-color="#A9D6F4"/><stop offset="1" stop-color="#4A98CF"/></linearGradient>
+<linearGradient id="apgb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0D6"/><stop offset=".45" stop-color="#FFC266"/><stop offset="1" stop-color="#F08C1C"/></linearGradient>
+<linearGradient id="apgc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6FAEA"/><stop offset=".2" stop-color="#7EE095"/><stop offset=".6" stop-color="#3FBF5E"/><stop offset="1" stop-color="#1C8F3C"/></linearGradient>
+<linearGradient id="aphn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFA"/><stop offset=".3" stop-color="#FFF1A8"/><stop offset=".7" stop-color="#FFD23F"/><stop offset="1" stop-color="#E49B0F"/></linearGradient>
+<linearGradient id="appv" gradientUnits="userSpaceOnUse" x1="0" y1="1" x2="0" y2="22"><stop offset="0" stop-color="#A97A45"/><stop offset="1" stop-color="#7A4C22"/></linearGradient>
+<path id="apfo" d="M12 22.6C7.2 22.6 3.6 19.4 3.6 15.2 3.6 12.8 4.6 11.2 6.4 9.6 6.3 11 6.8 12 7.6 12.6 7.6 9.4 9 6.6 10.8 5 10.6 6.4 10.8 7.4 11.4 8.2 11.4 5.2 13 2.8 15 1.4 14.6 3.6 15.4 5.4 16.8 7.4 17.8 8.8 18.4 10 18.4 11.2 19.2 10.4 19.6 9.4 19.6 8.2 21 10.4 21 13 20.6 15 20 19.4 16.6 22.6 12 22.6Z"/>
+<path id="apfs" d="M4.6 2.4C5.5 3.9 6.1 5.1 5.7 6.4 5.4 7.4 4.2 7.7 3.5 7 2.9 6.3 3.2 5.2 3.8 4.4 4.2 3.8 4.5 3.2 4.6 2.4Z"/>
+<linearGradient id="apf1" gradientUnits="userSpaceOnUse" x1="0" y1="22.6" x2="0" y2="1.4"><stop offset="0" stop-color="#F0562E"/><stop offset="1" stop-color="#D5302A"/></linearGradient>
+<linearGradient id="apf2" gradientUnits="userSpaceOnUse" x1="0" y1="22.6" x2="0" y2="4"><stop offset="0" stop-color="#F8843A"/><stop offset="1" stop-color="#EC5A2E"/></linearGradient>
+<linearGradient id="apf3" gradientUnits="userSpaceOnUse" x1="0" y1="22.6" x2="0" y2="8"><stop offset="0" stop-color="#FDB24C"/><stop offset="1" stop-color="#F8893A"/></linearGradient>
+<linearGradient id="apf4" gradientUnits="userSpaceOnUse" x1="0" y1="22.6" x2="0" y2="12"><stop offset="0" stop-color="#FFE68A"/><stop offset="1" stop-color="#FDC352"/></linearGradient>
+<radialGradient id="apf5" gradientUnits="userSpaceOnUse" cx="12" cy="20.6" r="3.6"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#FFF8D8"/><stop offset="1" stop-color="#FFF1B0" stop-opacity="0"/></radialGradient>
+<filter id="apsb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation=".18"/></filter>
+<linearGradient id="apm1" gradientUnits="userSpaceOnUse" x1="2.5" y1="21.5" x2="9.6" y2="8.9"><stop offset="0" stop-color="#E9DAFF"/><stop offset="1" stop-color="#B992F6"/></linearGradient>
+<linearGradient id="apm2" gradientUnits="userSpaceOnUse" x1="2.5" y1="21.5" x2="12.3" y2="11.6"><stop offset="0" stop-color="#C3A0FA"/><stop offset="1" stop-color="#9563E8"/></linearGradient>
+<linearGradient id="apm3" gradientUnits="userSpaceOnUse" x1="2.5" y1="21.5" x2="15" y2="14.4"><stop offset="0" stop-color="#9C6CE8"/><stop offset="1" stop-color="#6A3CBF"/></linearGradient>
+<linearGradient id="apmr" gradientUnits="userSpaceOnUse" x1="8.3" y1="7.6" x2="16.4" y2="15.7"><stop offset="0" stop-color="#9A6AEA"/><stop offset="1" stop-color="#5A2FAA"/></linearGradient>
+<linearGradient id="apmi" gradientUnits="userSpaceOnUse" x1="9.5" y1="9" x2="15.3" y2="14.2"><stop offset="0" stop-color="#4A2590"/><stop offset="1" stop-color="#241046"/></linearGradient>
+<linearGradient id="aps1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7CC4F2"/><stop offset="1" stop-color="#1F7FC4"/></linearGradient>
+<linearGradient id="aps2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F48BB6"/><stop offset="1" stop-color="#C9356F"/></linearGradient>
+<linearGradient id="aps3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B48BF0"/><stop offset="1" stop-color="#6A3CBF"/></linearGradient>
+<linearGradient id="appL" gradientUnits="userSpaceOnUse" x1="3" y1="10" x2="10" y2="22"><stop offset="0" stop-color="#D4A468"/><stop offset="1" stop-color="#A3703A"/></linearGradient>
+<linearGradient id="appR" gradientUnits="userSpaceOnUse" x1="12" y1="12" x2="21" y2="20"><stop offset="0" stop-color="#8E5C2A"/><stop offset="1" stop-color="#5E3815"/></linearGradient>
+<linearGradient id="appI" gradientUnits="userSpaceOnUse" x1="0" y1="5" x2="0" y2="15"><stop offset="0" stop-color="#2E1A0A"/><stop offset="1" stop-color="#5C3819"/></linearGradient>
+<linearGradient id="appF1" gradientUnits="userSpaceOnUse" x1="11" y1="5" x2="1" y2="6"><stop offset="0" stop-color="#B07B40"/><stop offset="1" stop-color="#DDB27A"/></linearGradient>
+<linearGradient id="appF2" gradientUnits="userSpaceOnUse" x1="13" y1="5" x2="23" y2="6"><stop offset="0" stop-color="#9A6A36"/><stop offset="1" stop-color="#C18D52"/></linearGradient>
+<symbol id="apConnector" viewBox="0 0 24 24"><g stroke-linecap="round"><path d="M11 7.3L6 15.8M13 7.3l5 8.5M7.5 18h9" stroke="url(#apcl)" stroke-width="1.8" fill="none"/><circle cx="12" cy="5" r="3" fill="url(#apcs)" stroke="#2F7DB5" stroke-width=".5"/><circle cx="5" cy="18" r="3" fill="url(#apcs)" stroke="#2F7DB5" stroke-width=".5"/><circle cx="19" cy="18" r="3" fill="url(#apcs)" stroke="#2F7DB5" stroke-width=".5"/><ellipse cx="11" cy="3.9" rx=".9" ry=".5" fill="#fff" fill-opacity=".85"/><ellipse cx="4" cy="16.9" rx=".9" ry=".5" fill="#fff" fill-opacity=".85"/><ellipse cx="18" cy="16.9" rx=".9" ry=".5" fill="#fff" fill-opacity=".85"/></g></symbol>
+<symbol id="apMotivator" viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 21.5L8.3 7.6 11 10.3z" fill="url(#apm1)"/><path d="M2.5 21.5L11 10.3 13.7 13z" fill="url(#apm2)"/><path d="M2.5 21.5L13.7 13 16.4 15.7z" fill="url(#apm3)"/><path d="M2.5 21.5L8.3 7.6M2.5 21.5L16.4 15.7" fill="none" stroke="#4A2590" stroke-width=".7"/><ellipse cx="12.35" cy="11.65" rx="5.9" ry="1.95" transform="rotate(45 12.35 11.65)" fill="url(#apmr)" stroke="#4A2590" stroke-width=".6"/><ellipse cx="12.35" cy="11.65" rx="4.5" ry="1.15" transform="rotate(45 12.35 11.65)" fill="url(#apmi)"/><path d="M9.4 8.9A4.5 1.15 45 0 1 15.3 14.4" fill="none" stroke="#C9A6FF" stroke-width=".45" stroke-opacity=".8"/><path d="M11.5 6.8C12 4.5 14.5 5.2 14 2.6" fill="none" stroke="url(#aps1)" stroke-width="1.5"/><path d="M14.8 9.2c2.4-.2 3-2.3 5.2-1.6" fill="none" stroke="url(#aps2)" stroke-width="1.5"/><path d="M16.6 12.6c1.6-1 3.2-.2 4.4 1" fill="none" stroke="url(#aps3)" stroke-width="1.5"/><circle cx="16.2" cy="4.2" r="1" fill="#E64B8B"/><circle cx="15.9" cy="3.9" r=".35" fill="#fff" fill-opacity=".7"/><circle cx="20" cy="10.8" r="1" fill="#1D9E75"/><circle cx="19.7" cy="10.5" r=".35" fill="#fff" fill-opacity=".7"/><circle cx="9.6" cy="3.6" r=".9" fill="#F26A10"/><circle cx="9.35" cy="3.35" r=".3" fill="#fff" fill-opacity=".7"/><circle cx="18.6" cy="6" r=".8" fill="#2E9BE0"/><rect x="19.3" y="3" width="2.1" height="2.1" rx=".4" fill="#F5B820" transform="rotate(25 20.3 4)"/><rect x="12.6" y="2" width="1.8" height="1.8" rx=".4" fill="#8A4FD8" transform="rotate(-20 13.5 3)"/><rect x="21" y="16" width="1.8" height="1.8" rx=".4" fill="#E64B8B" transform="rotate(30 22 17)"/></g></symbol>
+<symbol id="apGuide" viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4.4 12.4c.7.6 1.1 1.3 1.1 2.1v.5h6.6v-.5c0-.8.4-1.5 1.1-2.1A7 7 0 0 0 12 2z" fill="url(#apgb)" stroke="#E8861A" stroke-width=".35"/><rect x="8.9" y="18" width="6.2" height="2" rx="1" fill="url(#apgb)" stroke="#E8861A" stroke-width=".35"/><rect x="9.9" y="20.4" width="4.2" height="1.8" rx=".9" fill="url(#apgb)" stroke="#E8861A" stroke-width=".35"/></symbol>
+<symbol id="apBeliever" viewBox="0 0 24 24"><use href="#apfo" fill="url(#apf1)"/><g filter="url(#apsb)"><use href="#apfo" fill="url(#apf2)" transform="translate(12 22.6) scale(.82) translate(-12 -22.6)"/><use href="#apfo" fill="url(#apf3)" transform="translate(12 22.6) scale(.63) translate(-12 -22.6)"/><use href="#apfo" fill="url(#apf4)" transform="translate(12 22.6) scale(.44) translate(-12 -22.6)"/></g><ellipse cx="12" cy="20.8" rx="3" ry="1.9" fill="url(#apf5)"/><use href="#apfs" fill="url(#apf1)" transform="translate(.6 0) translate(4.4 5) scale(.88) translate(-4.4 -5)"/></symbol>
+<symbol id="apCollaborator" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.3" fill="url(#apgc2)" stroke="#1C8F3C" stroke-width=".7"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="apChallenger" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#1A1A1A" stroke="#1A1A1A" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="apSupporter" viewBox="0 0 24 24"><g transform="translate(12 12) scale(1.35 1.2) translate(-12 -12)"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" fill="url(#aphn)" stroke="#DCAA00" stroke-width=".22"/><ellipse cx="8.6" cy="8.6" rx="1.7" ry="1" transform="rotate(-35 8.6 8.6)" fill="#fff" fill-opacity=".7"/></g></symbol>
+<symbol id="apProvider" viewBox="0 0 24 24"><g stroke-linecap="round" stroke-linejoin="round"><path d="M3 10L1 6l9-5 2 4z" fill="url(#appF1)" stroke="url(#appF1)" stroke-width="2"/><path d="M21 10l2-4-9-5-2 4z" fill="url(#appF2)" stroke="url(#appF2)" stroke-width="2"/><path d="M3 10l9-5 9 5-9 5z" fill="url(#appI)" stroke="#5C3819" stroke-width="2"/><path d="M3 10v7l9 5v-7z" fill="url(#appL)" stroke="url(#appL)" stroke-width="2"/><path d="M21 10v7l-9 5v-7z" fill="url(#appR)" stroke="url(#appR)" stroke-width="2"/><path d="M4.2 11.2l6.6 3.7" stroke="#F3D7A8" stroke-width=".6" stroke-opacity=".7" fill="none"/><path d="M3 10L1 6l9-5 2 4M21 10l2-4-9-5-2 4M3 10l9 5 9-5M12 15v7M3 10l9-5 9 5M3 10v7l9 5 9-5v-7" fill="none" stroke="#fff" stroke-width="1"/></g></symbol>
+</defs></svg>
 <div class="wrap">
-  <div class="crumbrow"><div class="breadcrumb" id="crumb"></div><a class="cw-back crumb-add" id="addappr" href="/people/appreciation/new/" hidden>Add appreciation</a></div>
+  <div class="crumbrow"><div class="breadcrumb" id="crumb"></div><a class="cw-back crumb-add" id="addappr" href="/people/appreciation/new/" hidden><svg class="pl" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Add appreciation</a></div>
   <p class="wait" id="wait"><span class="cw-loading">Loading information...</span></p>
   <div class="gr-card" id="form" hidden>
     <h3>Send appreciation</h3>
@@ -121,10 +193,10 @@
   <div id="list" hidden>
    <div class="gr-card">
     <div class="ap-hrow"><h3>Appreciations</h3><button type="button" class="ap-i" id="apinfo" aria-label="About appreciation" aria-expanded="false"><span aria-hidden="true">i</span></button></div>
-    <div class="ap-kinds" id="apkinds" hidden><p>Connector 🌐 (bringing the right people together)</p><p>Motivator 🎉 (lifting energy and spirits)</p><p>Guide ⭐️ (helping others find their path)</p><p>Believer 🔥 (championing people when it counts)</p><p>Collaborator ✅ (working alongside toward shared goals)</p><p>Challenger 🌱 (asking the question others won't)</p><p>Supporter 💛 (showing up steady through hard times)</p><p>Provider 🚀 (opening doors to resources and opportunity)</p></div>
+    <div class="ap-kinds" id="apkinds" hidden><p>Connector 🌐 (bringing the right people together)</p><p>Motivator 🎉 (lifting energy and spirits)</p><p>Guide ⭐️ (helping others find their path)</p><p>Believer 🔥 (championing people when it counts)</p><p>Collaborator ✅ (working alongside toward shared goals)</p><p>Challenger 🌱 (asking the question others won't)</p><p>Supporter 💛 (showing up steady through hard times)</p><p>Provider 🚀 (opening doors to resources and opportunity)</p><div class="ap-kclose"><button type="button" class="btn ghost" id="apkclose">Close</button></div></div>
     <div class="ap-tabs" role="tablist"><button class="ap-tab" type="button" role="tab" id="tab-all">All</button><button class="ap-tab" type="button" role="tab" id="tab-received">Received</button><button class="ap-tab" type="button" role="tab" id="tab-sent">Sent</button></div>
-    <input type="search" class="ap-find" id="apfind" autocomplete="off" placeholder="🔍 Search" aria-label="Search appreciations" hidden>
-    <button type="button" class="gr-lk ap-ftog" id="apftog" aria-expanded="false" hidden>Filter</button><div class="ap-fpanel" id="apfpanel" hidden></div>
+    <div class="ap-tools" id="aptools" hidden><input type="search" class="ap-find" id="apfind" autocomplete="off" placeholder="🔍 Search" aria-label="Search appreciations"><div class="osw"><button type="button" class="osel" id="apsortb" aria-haspopup="listbox" aria-expanded="false" aria-label="Sort"></button><div class="olist" id="apsortl" role="listbox" hidden></div></div><button class="btn ghost ficon" type="button" id="apftog" aria-label="Filter" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="fw">Filter</span></button></div>
+    <div class="fdrop" id="apfpanel" hidden><div class="fhead"><b>Filter</b><button class="btn ghost" type="button" id="apfclr">Clear all</button><button class="btn ghost" type="button" id="apfhide" aria-label="Hide filter">Hide</button></div><div id="apf-sets"></div></div>
     <p class="ap-upd" id="upd" role="status" hidden>Updating...</p>
     <p class="ap-note" id="lmsg" role="status" hidden></p>
     <div id="rows"></div>
@@ -136,14 +208,14 @@
 <script>
 (function () {
   var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
-  (function () { var b = document.getElementById('apinfo'), n = document.getElementById('apkinds'); if (b && n) { b.onclick = function () { var open = n.hidden; n.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }; } })();
+  (function () { var b = document.getElementById('apinfo'), n = document.getElementById('apkinds'); if (b && n) { var cl = document.getElementById('apkclose'); if (cl) { cl.onclick = function () { n.hidden = true; b.setAttribute('aria-expanded', 'false'); b.focus(); }; } b.onclick = function () { var open = n.hidden; n.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false'); }; } })();
   var OPT = {
     showedUpAs: ['Connector 🌐', 'Motivator 🎉', 'Guide ⭐️', 'Believer 🔥', 'Collaborator ✅', 'Challenger 🌱', 'Supporter 💛', 'Provider 🚀'],
     resultsCreated: ['Clarity gained', 'Felt more settled', 'Inspired', 'Time saved', 'Skill built', 'Met someone new', 'Problem solved'],
     roleThisTime: ['Mentor', 'Advisor', 'Feedback giver', 'Volunteer', 'Partner', 'Coach']
   };
-  var IC = {"Connector": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#6BB3E6;stroke:#6BB3E6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"12\" cy=\"5\" r=\"2.5\"/><circle cx=\"5\" cy=\"18\" r=\"2.5\"/><circle cx=\"19\" cy=\"18\" r=\"2.5\"/><path d=\"M11 7.3L6 15.8M13 7.3l5 8.5M7.5 18h9\"/></svg>", "Motivator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"stroke-linecap:round;stroke-linejoin:round\"><path d=\"M3 21L8.5 7.5 16.5 15.5z\" fill=\"#F5B820\" stroke=\"#C98A0B\" stroke-width=\"1.2\"/><path d=\"M6 14.5l4 4M7.3 11l5.8 5.8\" fill=\"none\" stroke=\"#E5482B\" stroke-width=\"1.3\"/><path d=\"M12 6c1-2 3-1.5 3-3.5M15 9c2-1 4 0 4.5-2M17 12.5c1.5-.5 3 .2 4 1.5\" fill=\"none\" stroke=\"#2E7CB8\" stroke-width=\"1.5\"/><circle cx=\"14\" cy=\"4.5\" r=\"1.1\" fill=\"#D4537E\"/><circle cx=\"19\" cy=\"9.5\" r=\"1.1\" fill=\"#1D9E75\"/><circle cx=\"10\" cy=\"3.5\" r=\"1\" fill=\"#E5482B\"/><rect x=\"19.5\" y=\"3.5\" width=\"2\" height=\"2\" rx=\".4\" fill=\"#F5B820\" transform=\"rotate(20 20.5 4.5)\"/></svg>", "Guide": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><defs><linearGradient id=\"gb\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFFBE6\"/><stop offset=\".45\" stop-color=\"#FFE27A\"/><stop offset=\"1\" stop-color=\"#E8A317\"/></linearGradient></defs><path d=\"M12 2a7 7 0 0 0-4.4 12.4c.7.6 1.1 1.3 1.1 2.1v.5h6.6v-.5c0-.8.4-1.5 1.1-2.1A7 7 0 0 0 12 2z\" fill=\"url(#gb)\" stroke=\"#E8A317\" stroke-width=\".8\" stroke-linejoin=\"round\"/><rect x=\"8.9\" y=\"18\" width=\"6.2\" height=\"2\" rx=\"1\" fill=\"#E8A317\"/><rect x=\"9.9\" y=\"20.4\" width=\"4.2\" height=\"1.8\" rx=\".9\" fill=\"#E8A317\"/></svg>", "Believer": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#F26A10;stroke:#F26A10;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round\"><circle cx=\"12\" cy=\"12\" r=\"2.5\"/><path d=\"M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8\"/></svg>", "Collaborator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"stroke-linecap:round;stroke-linejoin:round\"><defs><linearGradient id=\"gc\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#C9F5D2\"/><stop offset=\".35\" stop-color=\"#5CD677\"/><stop offset=\"1\" stop-color=\"#1C8F3C\"/></linearGradient></defs><circle cx=\"12\" cy=\"12\" r=\"10.3\" fill=\"url(#gc)\" stroke=\"#1C8F3C\" stroke-width=\".7\"/><path d=\"M7 12.5l3.2 3.2L17 9\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.4\"/></svg>", "Challenger": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#1A1A1A;stroke:#1A1A1A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M13 2L4 14h7l-1 8 9-12h-7z\"/></svg>", "Supporter": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"stroke-linecap:round;stroke-linejoin:round\"><defs><linearGradient id=\"gh\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFF6D0\"/><stop offset=\".35\" stop-color=\"#FFD84D\"/><stop offset=\"1\" stop-color=\"#E49B0F\"/></linearGradient></defs><g transform=\"translate(12 12) scale(1.35 1.2) translate(-12 -12)\"><path d=\"M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z\" fill=\"url(#gh)\" stroke=\"#E49B0F\" stroke-width=\".6\"/></g></svg>", "Provider": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" style=\"fill:#8B5A2B;stroke:#8B5A2B;stroke-width:2;stroke-linecap:round;stroke-linejoin:round\"><path d=\"M3 10v7l9 5 9-5v-7l-9 5z\"/><path d=\"M3 10l9-5 9 5-9 5z\"/><path d=\"M3 10L1 6l9-5 2 4z\"/><path d=\"M21 10l2-4-9-5-2 4z\"/><path d=\"M3 10l9 5 9-5M12 15v7\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.5\"/></svg>"};
-  (function () { var n = document.getElementById('apkinds'); if (!n) { return; } Array.prototype.forEach.call(n.querySelectorAll('p'), function (p) { var m = /^(\S+)\s+\S+\s+(\(.*)$/.exec(p.textContent); if (!m || !IC[m[1]]) { return; } p.innerHTML = '<span style="display:inline-block;vertical-align:-3px;margin-right:6px">' + IC[m[1]].replace('width="20" height="20"', 'width="16" height="16"') + '</span>'; var t = document.createTextNode(m[1] + ' ' + m[2]); p.appendChild(t); }); })();
+  var IC = {"Connector": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apConnector\"/></svg>", "Motivator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apMotivator\"/></svg>", "Guide": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apGuide\"/></svg>", "Believer": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apBeliever\"/></svg>", "Collaborator": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apCollaborator\"/></svg>", "Challenger": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apChallenger\"/></svg>", "Supporter": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apSupporter\"/></svg>", "Provider": "<svg aria-hidden=\"true\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\"><use href=\"#apProvider\"/></svg>"};
+  (function () { var n = document.getElementById('apkinds'); if (!n) { return; } Array.prototype.forEach.call(n.querySelectorAll('p'), function (p) { var m = /^(\S+)\s+\S+\s+(\(.*)$/.exec(p.textContent); if (!m || !IC[m[1]]) { return; } p.innerHTML = '<span style="display:inline-block;vertical-align:-3px;margin-right:6px">' + IC[m[1]].replace('width="20" height="20"', 'width="24" height="24"') + '</span>'; var t = document.createTextNode(m[1] + ' ' + m[2]); p.appendChild(t); }); })();
   function $(id) { return document.getElementById(id); }
   function token() { try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
   var ME = '', CODE = '', BUSY = false;
@@ -224,33 +296,61 @@
     for (i = 0; i < same.length; i++) { if (WANT && all[same[i]].name === WANT) { return same[i]; } }
     return same.length === 1 ? same[0] : -1;
   }
+  var SORT = 'new', FS = { showedUpAs: [], resultsCreated: [], roleThisTime: [], year: [], note: false };
+  function kname(v) { return String(v || '').replace(/[^\p{L}\s-]/gu, '').trim(); }
   function pool() {
     var g = (DATA.given || []).map(function (x) { return Object.assign({}, x, { _dir: 'sent' }); }), r = (DATA.received || []).map(function (x) { return Object.assign({}, x, { _dir: 'received' }); });
     var a = TAB === 'sent' ? g : TAB === 'received' ? r : r.concat(g);
-    if (TAB === 'all') { a.sort(function (x, y) { return String(y.at || '') < String(x.at || '') ? -1 : String(y.at || '') > String(x.at || '') ? 1 : 0; }); }
+    a.sort(function (x, y) { if (SORT === 'name') { return String(x.name || '').localeCompare(String(y.name || '')); } var c = String(y.at || '') < String(x.at || '') ? -1 : String(y.at || '') > String(x.at || '') ? 1 : 0; return SORT === 'old' ? -c : c; });
     return a;
   }
   function hay(it) { return [it.name, day(it.at), it.at, it._dir, (it.showedUpAs || []).join(' '), (it.resultsCreated || []).join(' '), (it.roleThisTime || []).join(' '), it.note].join(' ').toLowerCase(); }
-  var FGR = [['showedUpAs', 'Type'], ['resultsCreated', 'Outcome'], ['roleThisTime', 'Role']];
-  function fsel() { return FGR.map(function (g) { return { k: g[0], v: Array.prototype.map.call(document.querySelectorAll('#apfpanel [data-k="' + g[0] + '"][aria-pressed=true]'), function (b) { return b.getAttribute('data-v'); }) }; }).filter(function (g) { return g.v.length; }); }
+  function fpass(it) {
+    var ok = ['showedUpAs', 'resultsCreated', 'roleThisTime'].every(function (k) { return !FS[k].length || (it[k] || []).some(function (v) { return FS[k].indexOf(k === 'showedUpAs' ? kname(v) : v) !== -1; }); });
+    if (ok && FS.year.length) { ok = FS.year.indexOf(String(it.at || '').slice(0, 4)) !== -1; }
+    if (ok && FS.note) { ok = !!String(it.note || '').trim(); }
+    return ok;
+  }
+  function fcount() { return FS.showedUpAs.length + FS.resultsCreated.length + FS.roleThisTime.length + FS.year.length + (FS.note ? 1 : 0); }
   function buildFilter() {
-    var P = $('apfpanel'), keep = {}; Array.prototype.forEach.call(P.querySelectorAll('[aria-pressed=true]'), function (b) { keep[b.getAttribute('data-k') + '|' + b.getAttribute('data-v')] = 1; });
-    P.textContent = ''; if (!DATA) { return; }
+    var P = $('apf-sets'); P.textContent = ''; $('apftog').setAttribute('data-n', String(fcount())); if (!DATA) { return; }
     var rows = (DATA.given || []).concat(DATA.received || []);
-    FGR.forEach(function (g) {
-      var seen = []; rows.forEach(function (it) { (it[g[0]] || []).forEach(function (v) { if (seen.indexOf(v) === -1) { seen.push(v); } }); });
-      if (!seen.length) { return; }
-      P.appendChild(el('h4', '', g[1]));
-      seen.forEach(function (v) { var b = el('button', 'gr-pill', v); b.type = 'button'; b.setAttribute('data-k', g[0]); b.setAttribute('data-v', v); b.setAttribute('aria-pressed', keep[g[0] + '|' + v] ? 'true' : 'false'); b.onclick = function () { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true'); SHOWN = 10; drawList(); }; P.appendChild(b); });
+    [['showedUpAs', 'Type'], ['resultsCreated', 'Outcome'], ['roleThisTime', 'Role you played'], ['year', 'Year']].forEach(function (g) {
+      var cnt = {}, order = [];
+      rows.forEach(function (it) { var vs = g[0] === 'year' ? [String(it.at || '').slice(0, 4)] : (it[g[0]] || []).map(function (v) { return g[0] === 'showedUpAs' ? kname(v) : v; }); vs.forEach(function (v) { if (!v) { return; } if (!cnt[v]) { cnt[v] = 0; order.push(v); } cnt[v]++; }); });
+      if (!order.length) { return; }
+      if (g[0] === 'year') { order.sort().reverse(); }
+      var d = document.createElement('details'); d.className = 'fsec'; if (FS[g[0]].length) { d.open = true; }
+      var sm = document.createElement('summary'); sm.innerHTML = '<span></span><span class="chev"></span>'; sm.firstChild.textContent = g[1]; d.appendChild(sm);
+      order.forEach(function (v) {
+        var lb = document.createElement('label'); lb.className = 'check'; var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = FS[g[0]].indexOf(v) !== -1;
+        cb.onchange = function () { var i = FS[g[0]].indexOf(v); if (cb.checked && i === -1) { FS[g[0]].push(v); } else if (!cb.checked && i !== -1) { FS[g[0]].splice(i, 1); } SHOWN = 10; $('apftog').setAttribute('data-n', String(fcount())); drawList(); };
+        lb.appendChild(cb); lb.appendChild(document.createTextNode(v + ' (' + cnt[v] + ')')); d.appendChild(lb);
+      });
+      P.appendChild(d);
+    });
+    var nr = document.createElement('div'); nr.className = 'bmsw'; var nl = document.createElement('span'); nl.id = 'apn-l'; nl.textContent = 'Has a shared note';
+    var ns = document.createElement('button'); ns.type = 'button'; ns.className = 'sw'; ns.setAttribute('role', 'switch'); ns.setAttribute('aria-labelledby', 'apn-l'); ns.setAttribute('aria-checked', FS.note ? 'true' : 'false');
+    ns.onclick = function () { FS.note = !FS.note; ns.setAttribute('aria-checked', FS.note ? 'true' : 'false'); SHOWN = 10; $('apftog').setAttribute('data-n', String(fcount())); drawList(); };
+    nr.appendChild(nl); nr.appendChild(ns); P.insertBefore(nr, P.firstChild);
+  }
+  function buildSort() {
+    var L = $('apsortl'), B = $('apsortb'); L.textContent = '';
+    [['new', 'Newest to oldest'], ['old', 'Oldest to newest'], ['name', 'Name A to Z']].forEach(function (o) {
+      var it = document.createElement('button'); it.type = 'button'; it.className = 'oopt'; it.setAttribute('role', 'option'); it.setAttribute('aria-selected', SORT === o[0] ? 'true' : 'false');
+      var t = document.createElement('span'); t.textContent = o[1]; it.appendChild(t);
+      if (SORT === o[0]) { it.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'); }
+      it.onclick = function () { SORT = o[0]; L.hidden = true; B.setAttribute('aria-expanded', 'false'); buildSort(); SHOWN = 10; drawList(); };
+      L.appendChild(it);
     });
   }
   function drawList() {
     ['all', 'received', 'sent'].forEach(function (t) { $('tab-' + t).setAttribute('aria-selected', t === TAB ? 'true' : 'false'); });
     var box = $('rows'); box.textContent = ''; $('foot').hidden = true;
     if (!DATA) { return; }
-    var all = pool(), hit = wanted(all), mark = null, fq = String($('apfind').value || '').trim().toLowerCase(), fs = fsel(), fany = fq || fs.length;
+    var all = pool(), hit = wanted(all), mark = null, fq = String($('apfind').value || '').trim().toLowerCase(), fany = fq || fcount();
     if (fq) { all = all.filter(function (it) { return hay(it).indexOf(fq) !== -1; }); }
-    if (fs.length) { all = all.filter(function (it) { return fs.every(function (g) { return g.v.length === 0 || g.v.some(function (x) { return (it[g.k] || []).indexOf(x) !== -1; }); }); }); }
+    if (fcount()) { all = all.filter(fpass); }
     if (fany) { hit = -1; }
     if (hit >= SHOWN) { SHOWN = hit + 1; }
     var items = all.slice(0, SHOWN);
@@ -261,7 +361,7 @@
       head.appendChild(avatar(it)); head.appendChild(body); row.appendChild(head);
       body.appendChild(el('p', 'ap-name', (sentIt ? 'To ' : '') + (it.name || 'Someone')));
       body.appendChild(el('p', 'ap-date', day(it.at)));
-      if (it.showedUpAs && it.showedUpAs.length) { row.appendChild(el('p', 'ap-line', it.showedUpAs.join(' '))); }
+      if (it.showedUpAs && it.showedUpAs.length) { var kp = el('p', 'ap-line ap-kl'); it.showedUpAs.forEach(function (v) { var n = kname(v), sp = document.createElement('span'); if (IC[n]) { sp.innerHTML = IC[n]; } sp.appendChild(document.createTextNode(n)); kp.appendChild(sp); }); row.appendChild(kp); }
       [['Outcome(s)', it.resultsCreated, ', '], ['Role you played', it.roleThisTime, ', ']].forEach(function (a) { if (a[1] && a[1].length) { var q = el('p', 'ap-line'); q.appendChild(el('b', '', a[0] + ':')); q.appendChild(document.createTextNode(' ' + a[1].join(a[2]))); row.appendChild(q); } });
       if (it.note) { var sq = el('p', 'ap-line'); sq.appendChild(el('b', '', 'Share:')); sq.appendChild(document.createTextNode(' ')); sq.appendChild(el('i', '', it.note)); row.appendChild(sq); }
       var pc = String(it.code || '');
@@ -271,6 +371,7 @@
     });
     if (mark && !JUMPED) { JUMPED = true; mark.scrollIntoView({ block: 'center' }); }
   }
+  function settle() { $('wait').classList.remove('ap-pillwait'); $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; document.querySelector('.ap-tabs').hidden = !DATA; $('aptools').hidden = !DATA; buildFilter(); buildSort(); drawList(); }
   function openList(tab) {
     TAB = tab; FRESH = false; document.title = 'Appreciations · 2Appear';
     var c = $('crumb'); c.innerHTML = (FROM_DASH ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="' + backHref() + '">My people</a> / <span class="now">Appreciation</span>';
@@ -278,17 +379,21 @@
     if (!ME) { $('wait').hidden = true; $('list').hidden = false; document.querySelector('.ap-tabs').hidden = true; listSay('Sign in to see your appreciations.', true); return; }
     if (viewing()) { $('wait').textContent = 'Appreciation can only be seen as yourself.'; return; }
     DATA = saved();
-    $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = false; $('addappr').hidden = false; document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; $('apftog').hidden = !DATA; buildFilter(); drawList();
+    $('addappr').hidden = false; $('list').hidden = true; $('wait').hidden = false; $('wait').classList.add('ap-pillwait');
     fetch(GS_URL + '?action=getMyAppreciations&all=1&allShow=1&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); }).then(function (d) {
-        $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true;
+        $('wait').classList.remove('ap-pillwait');
         if (d && d.status === 'ok' && Array.isArray(d.received) && Array.isArray(d.given)) { DATA = { received: d.received, given: d.given }; FRESH = true; keep(DATA); }
         else if (d && d.code === 'busy') { if (!DATA) { listSay('That did not load. Try again.'); } }
         else { DATA = null; keep(null); listSay('Sign in again to see your appreciations.', true); }
-        document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; $('apftog').hidden = !DATA; buildFilter(); drawList();
-      }).catch(function () { $('wait').hidden = true; $('list').hidden = false; $('upd').hidden = true; if (!DATA) { listSay('That did not load. Try again.'); } document.querySelector('.ap-tabs').hidden = !DATA; $('apfind').hidden = !DATA; $('apftog').hidden = !DATA; buildFilter(); drawList(); });
+        settle();
+      }).catch(function () { if (!DATA) { listSay('That did not load. Try again.'); } settle(); });
   }
   $('apftog').onclick = function () { var o = $('apfpanel').hidden; $('apfpanel').hidden = !o; $('apftog').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  $('apfhide').onclick = function () { $('apfpanel').hidden = true; $('apftog').setAttribute('aria-expanded', 'false'); };
+  $('apfclr').onclick = function () { FS = { showedUpAs: [], resultsCreated: [], roleThisTime: [], year: [], note: false }; SHOWN = 10; buildFilter(); drawList(); };
+  $('apsortb').onclick = function () { var o = $('apsortl').hidden; $('apsortl').hidden = !o; $('apsortb').setAttribute('aria-expanded', o ? 'true' : 'false'); };
+  document.addEventListener('click', function (e) { if (!$('apsortl').hidden && !$('apsortl').parentNode.contains(e.target)) { $('apsortl').hidden = true; $('apsortb').setAttribute('aria-expanded', 'false'); } });
   $('tab-all').onclick = function () { ON = ''; TAB = 'all'; SHOWN = 10; drawList(); };
   $('tab-received').onclick = function () { ON = ''; TAB = 'received'; SHOWN = 10; drawList(); };
   $('tab-sent').onclick = function () { ON = ''; TAB = 'sent'; SHOWN = 10; drawList(); };
