@@ -2396,6 +2396,7 @@ function choiceAddMethod(m) {
 }
 function openPasteModal(mode) {
   _pasteMode = mode || "link";
+  _pasteFile = null;
   _aiAsk = false; _aiPending = null;
   document.getElementById("paste-text").value = "";
   document.getElementById("parse-error").style.display = "none";
@@ -2422,7 +2423,7 @@ function closePasteModal() {
   clearPasteImage();
 }
 
-var _pasteImage = null;
+var _pasteImage = null, _pasteFile = null;
 const PASTE_IMAGE_MAX_EDGE = 1568;
 
 function clearPasteImage() {
@@ -2495,6 +2496,7 @@ function clearPasteImage() {
 function handlePasteImage(input) {
   var file = input.files && input.files[0];
   if (!file) return;
+  _pasteFile = file;
   var errEl = document.getElementById("parse-error");
   var btn = document.getElementById("paste-image-btn");
   errEl.style.display = "none";
@@ -2909,6 +2911,7 @@ async function parseEventText() {
   statusEl.style.display = "block";
   btn.disabled = true;
   btn.textContent = "Parsing...";
+  var _flyer = _pasteImage ? _pasteFile : null;
 
   const _now = new Date();
   const _todayStr = _now.getFullYear() + "-" + String(_now.getMonth()+1).padStart(2,"0") + "-" + String(_now.getDate()).padStart(2,"0");
@@ -3026,6 +3029,7 @@ Return ONLY the JSON object, no explanation.`;
     if (_cover) { var _ci = document.getElementById("f-image-url"); if (_ci) _ci.value = _cover; }
     if (_detail && _imgKey(_detail) !== _imgKey(_cover)) { var _di = document.getElementById("f-detail-image-url"); if (_di) _di.value = _detail; }
     window._fetchedImages = [];
+    if (_flyer) { _flyerAsk(_flyer); }
 
     if (parsed.format) {
       setFormat(parsed.format);
@@ -7441,6 +7445,29 @@ function _coverPreview(url, tid) {
   if (!t) return;
   var u = String(url || "").trim();
   t.innerHTML = u ? '<img src="' + u.replace(/"/g, "&quot;") + '" style="width:100%;height:100%;object-fit:cover;display:block;" onerror="this.parentNode.innerHTML=_picIcon">' : _picIcon;
+}
+
+function _flyerAsk(file) {
+  var old = document.getElementById("flyer-ask"); if (old) old.remove();
+  var t = document.getElementById("f-title"), host = t && t.closest(".field");
+  if (!host) return;
+  var box = document.createElement("div");
+  box.id = "flyer-ask"; box.className = "field";
+  box.innerHTML = '<div style="padding:14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;"><p style="font-size:14px;color:#2F3D4F;line-height:1.5;margin:0 0 12px;">Use your flyer as a picture for this event?</p><div style="display:flex;flex-wrap:wrap;gap:8px;"></div></div>';
+  var row = box.querySelector("div div");
+  [["Main picture", "main"], ["Second picture", "detail"], ["No thanks", ""]].forEach(function (o) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn btn-outline"; b.textContent = o[0];
+    b.onclick = function () {
+      if (o[1]) {
+        var u = document.getElementById(o[1] === "main" ? "f-image-url" : "f-detail-image-url"); if (u) u.value = "";
+        _pickCover({ files: [file] }, o[1] === "main" ? "" : "detail");
+      }
+      box.remove();
+    };
+    row.appendChild(b);
+  });
+  host.parentNode.insertBefore(box, host);
 }
 
 function _pickCover(input, kind) {
