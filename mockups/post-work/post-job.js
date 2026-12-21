@@ -227,7 +227,7 @@
       h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '</div></div>';
       h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
-      var pf = document.createElement('script'); pf.src = '/nav/post-format.js?v=1'; document.head.appendChild(pf);
+      if (window.CWPostFormat) window.CWPostFormat.bind();
       var slot = box.querySelector('#pj-place');
       if (slot) {
         if (!placeNode) {
