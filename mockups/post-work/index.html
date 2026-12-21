@@ -9,6 +9,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
 <title>Post a work opportunity · 2Appear</title>
+<link rel="stylesheet" href="/nav/post-format.css?v=1">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
 <style>
   :root { --blue:#1F699E; --ink:#1A2E42; --muted:#5A6878; --line:#C9DFF3; --green:#2F8F5B; }
@@ -50,33 +51,13 @@
   .back { margin:18px 0 0; }
   .back a { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:var(--blue); font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
   .back a:hover { background:#EEF2F7; }
-  .pjp-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start; }
-  .pjp-ms { display:none; background:#fff; border:1.5px solid #C9DFF3; border-radius:14px; padding:12px 14px; }
-  @media (max-width:860px) { .pjp-grid { grid-template-columns:1fr; } .pjp-rail { display:none; } .pjp-ms { display:block; order:-1; } }
-  .pjp-mt { display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; padding:2px 0; margin:0; cursor:pointer; color:var(--ink); font:inherit; text-align:left; }
-  .pjp-mn { width:24px; height:24px; flex:none; border-radius:50%; border:1.5px solid var(--blue); color:var(--blue); font:800 13px/1 'Nunito Sans',sans-serif; display:inline-flex; align-items:center; justify-content:center; }
-  .pjp-mtt { flex:1; font:800 16px 'Nunito Sans',sans-serif; }
-  .pjp-mc { flex:none; padding:5px; border:1.5px solid var(--blue); border-radius:50%; }
-  .pjp-mt[aria-expanded="true"] .pjp-mc { transform:rotate(180deg); }
-  .pjp-mb { display:none; flex-direction:column; gap:8px; margin-top:12px; }
-  .pjp-ms.open .pjp-mb { display:flex; }
-  .pjp-mi { display:flex; align-items:center; gap:10px; min-height:39px; border:1.5px solid #DDE4EE; background:#fff; border-radius:22px; padding:6px 14px; color:var(--ink); text-decoration:none; font:600 14px 'Nunito Sans',sans-serif; }
-  .pjp-mi .pjp-dot { width:20px; height:20px; }
-  .pjp-mi .pjp-opt { font-size:13px; }
-  .pjp-panel { background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:8px 22px 22px; margin:0 0 18px; scroll-margin-top:16px; }
-  .pjp-t { font-size:22px; font-weight:800; margin:14px 0 4px; }
-  .pjp-rail { position:sticky; top:16px; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:10px 8px; }
-  .pjp-ri { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--ink); text-decoration:none; font-size:16px; font-weight:600; }
-  .pjp-ri:hover { background:#F4F7FA; }
-  .pjp-dot { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--line); flex:none; display:inline-flex; align-items:center; justify-content:center; }
-  .pjp-ri.on .pjp-dot, .pjp-mi.on .pjp-dot { background:#16A94F; border-color:#16A94F; }
-  .pjp-ri.on .pjp-dot::after, .pjp-mi.on .pjp-dot::after { content:""; width:8px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
-  .pjp-opt { margin-left:auto; font-size:14px; font-weight:400; color:var(--muted); }
   .cwadd .aof.pj { max-width:none; margin:0; }
   .kinds { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; }
   .kl { display:flex; align-items:center; gap:14px; font-size:14px; color:var(--muted); }
   .kp { flex:none; min-width:100px; min-height:36px; padding:0 18px; border-radius:18px; border:1.5px solid #DDE4EE; background:#fff; color:var(--ink); font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
   .kp:hover { background:#EEF1F5; }
+  #jobhost, #jobhost > div, #jobhost .aof.pj { display:contents; }
+  .modal-header { margin:0 0 4px; }
   .hide { display:none !important; }
 </style>
 </head>
@@ -128,7 +109,7 @@
     } else if (ST.screen === 'method') {
       card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles"><button type="button" class="tile" data-m="type"><span class="ic">' + ICON.ty + '</span><span class="l">Type it in</span></button></div>';
     } else if (ST.screen === 'form') {
-      card.innerHTML = '<div class="head"><h1>Post a ' + word() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">Post ' + word() + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div><div class="cwadd"><div id="jobhost"></div></div>';
+      card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>Post a ' + word() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">Post ' + word() + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div></div><div id="jobhost"></div></div></div></div>';
       window.CWAdd.css();
       job = window.CWPostJob.start({
         page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
@@ -148,16 +129,6 @@
     else if (t.getAttribute('data-m') === 'type') go('form');
     else if (t.id === 'posttop') { if (job) job.post(); }
     else if (t.id === 'cancelform') location.href = '/possibilities/';
-  });
-  card.addEventListener('click', function (e) {
-    var t = e.target.closest('.pjp-mt'), a = e.target.closest('.pjp-mi');
-    var ms = e.target.closest('.pjp-ms'); if (!ms) return;
-    if (t) { var o = ms.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); }
-    else if (a) {
-      e.preventDefault(); var tg = document.querySelector(a.getAttribute('href'));
-      ms.classList.remove('open'); ms.querySelector('.pjp-mt').setAttribute('aria-expanded', 'false');
-      if (tg) { try { tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { tg.scrollIntoView(); } }
-    }
   });
   document.getElementById('backlink').addEventListener('click', function () {
     var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method' }[ST.screen];

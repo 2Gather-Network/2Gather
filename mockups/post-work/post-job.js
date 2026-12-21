@@ -215,16 +215,19 @@
     }
     function refreshRail() {
       if (!box) return;
-      panelIds().forEach(function (id) { var d = panelDone(id); box.querySelectorAll('[data-rail="' + id + '"]').forEach(function (n) { n.classList.toggle('on', d); }); });
+      panelIds().forEach(function (id) { var d = panelDone(id); box.querySelectorAll('[data-rail="' + id + '"] .efb-dot').forEach(function (n) { n.classList.toggle('done', d); }); });
     }
     function drawPage(h) {
       var ids = panelIds();
-      h += '<div class="pjp-grid"><div class="pjp-ms" id="pjp-ms"><button type="button" class="pjp-mt" aria-expanded="false"><span class="pjp-mn" aria-hidden="true">1</span><span class="pjp-mtt">Steps</span><svg class="pjp-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pjp-mb">' + ids.map(function (id) { return '<a class="pjp-mi' + (panelDone(id) ? ' on' : '') + '" data-rail="' + id + '" href="#pjp-' + id + '"><span class="pjp-dot"></span>' + esc(panelTitle(id)) + (id === 'expert' ? '<span class="pjp-opt">optional</span>' : '') + '</a>'; }).join('') + '</div></div><div class="pjp-main">';
-      if (S.note) h += '<div class="cw-status info" style="margin:0 0 14px">' + esc(S.note) + '</div>';
-      ids.forEach(function (id) { h += '<section class="pjp-panel" id="pjp-' + id + '"><p class="pjp-t">' + esc(panelTitle(id)) + '</p>' + section(id) + '</section>'; });
-      h += '<div class="cw-foot" style="margin-top:8px;justify-content:flex-end">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '</div></div>';
-      h += '<aside class="pjp-rail" aria-label="Your progress">' + ids.map(function (id) { return '<a class="pjp-ri' + (panelDone(id) ? ' on' : '') + '" data-rail="' + id + '" href="#pjp-' + id + '"><span class="pjp-dot"></span><span class="pjp-rl">' + esc(panelTitle(id)) + '</span>' + (id === 'expert' ? '<span class="pjp-opt">optional</span>' : '') + '</a>'; }).join('') + '</aside></div></div>';
+      function link(id, cls) { return '<a' + (cls ? ' class="' + cls + '"' : '') + ' data-rail="' + id + '" href="#pjp-' + id + '"><span class="efb-dot' + (panelDone(id) ? ' done' : '') + '"></span>' + esc(panelTitle(id)) + (id === 'expert' ? '<span class="efb-o">optional</span>' : '') + '</a>'; }
+      h += '<div class="modal-scroll-body">';
+      h += '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody" id="efb-mbody">' + ids.map(function (id) { return link(id); }).join('') + '</div></div>';
+      if (S.note) h += '<div class="cw-status info" style="margin:14px 0 0">' + esc(S.note) + '</div>';
+      ids.forEach(function (id) { h += '<section class="efb-box" id="pjp-' + id + '"><div class="efb-bh"><h2>' + esc(panelTitle(id)) + '</h2></div>' + section(id) + '</section>'; });
+      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '</div></div>';
+      h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
+      var pf = document.createElement('script'); pf.src = '/nav/post-format.js?v=1'; document.head.appendChild(pf);
       var slot = box.querySelector('#pj-place');
       if (slot) {
         if (!placeNode) {
