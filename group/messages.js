@@ -831,6 +831,11 @@
       };
       headBtns.appendChild(popBtn);
     }
+    var penBtn = roundBtn('Edit welcome message');
+    penBtn.innerHTML = pencilSvg(18);
+    penBtn.style.display = 'none';
+    penBtn.onclick = function () { editWelcome(); };
+    headBtns.appendChild(penBtn);
     headBtns.appendChild(muteBtn);
     var welcomeBox = el('div', 'display:none;background:#E6F1FB;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#1A2E42;margin-bottom:10px;');
     box.appendChild(welcomeBox);
@@ -864,12 +869,48 @@
     var note = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
     box.appendChild(note);
     var isHostNow = function () { return chat.role === 'host' || chat.role === 'cohost'; };
+    var welcomeCur = null;
+    function pencilSvg(sz) { return '<svg viewBox="0 0 24 24" width="' + sz + '" height="' + sz + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>'; }
+    function editWelcome() {
+      var cur = welcomeCur || { note: '', by: '' };
+      welcomeBox.innerHTML = ''; welcomeBox.style.display = '';
+      welcomeBox.appendChild(el('div', 'font-size:12px;font-weight:800;color:#1F699E;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;', 'Welcome from ' + (cur.by || 'the host')));
+      var wta = el('textarea', 'width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#1A2E42;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 12px;min-height:84px;resize:vertical;background:#fff;');
+      wta.maxLength = 800; wta.value = cur.note || '';
+      welcomeBox.appendChild(wta);
+      var wrow = el('div', 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;');
+      var wsave = btn('Save'), wcancel = btn('Cancel', 'quiet');
+      var wnote = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
+      wrow.appendChild(wsave); wrow.appendChild(wcancel);
+      welcomeBox.appendChild(wrow); welcomeBox.appendChild(wnote);
+      wcancel.onclick = function () { paintWelcome(welcomeCur); };
+      wsave.onclick = function () {
+        var v = wta.value.trim();
+        wsave.disabled = true; wcancel.disabled = true;
+        window.cwGroupWelcome.save(chat.ctx.meId, token(), chatGroupId(), v).then(function (d) {
+          if (d && d.status === 'ok') { paintWelcome({ note: d.note || v, by: cur.by }); }
+          else { wsave.disabled = false; wcancel.disabled = false; say(wnote, 'That did not save. Try again.', true); }
+        }).catch(function () { wsave.disabled = false; wcancel.disabled = false; say(wnote, 'That did not reach the server. Try again in a moment.', true); });
+      };
+      wta.focus();
+    }
     function paintWelcome(w) {
+      welcomeCur = w && w.note ? w : null;
       welcomeBox.innerHTML = '';
-      if (!w || !w.note) { welcomeBox.style.display = 'none'; return; }
+      if (!welcomeCur) { welcomeBox.style.display = 'none'; return; }
+      var host = isHostNow();
       welcomeBox.style.display = '';
-      welcomeBox.appendChild(el('div', 'font-size:12px;font-weight:800;color:#1F699E;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;', 'Welcome from ' + (w.by || 'the host')));
+      welcomeBox.style.position = 'relative';
+      welcomeBox.appendChild(el('div', 'font-size:12px;font-weight:800;color:#1F699E;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;' + (host ? 'padding-right:40px;' : ''), 'Welcome from ' + (w.by || 'the host')));
       welcomeBox.appendChild(el('div', 'white-space:pre-wrap;overflow-wrap:anywhere;', w.note));
+      if (host) {
+        var pen = roundBtn('Edit welcome message');
+        pen.innerHTML = pencilSvg(16);
+        pen.style.position = 'absolute'; pen.style.top = '8px'; pen.style.right = '10px';
+        pen.onclick = editWelcome;
+        welcomeBox.appendChild(pen);
+        return;
+      }
       var got = btn('Got it');
       got.style.marginTop = '10px';
       got.onclick = function () {
@@ -966,7 +1007,11 @@
       if (!d.allowed) { empty.textContent = d.reason === 'chat-off' ? 'The host has turned the group chat off.' : ''; bar.style.display = 'none'; muteBtn.style.display = 'none'; return false; }
       bar.style.display = 'flex'; muteBtn.style.display = '';
       chat.role = d.role || '';
+      penBtn.style.display = isHostNow() ? '' : 'none';
       moon.paint(d.muted); paintPin(d.pin); paintWelcome(d.welcome);
+      if (isHostNow() && window.cwGroupWelcome && !(d.welcome && d.welcome.note)) {
+        window.cwGroupWelcome.get(chat.ctx.meId, token(), chatGroupId()).then(function (g) { if (g && g.status === 'ok' && g.note) paintWelcome({ note: g.note, by: g.by || '' }); }).catch(function () {});
+      }
       Array.prototype.slice.call(feed.querySelectorAll('[data-mid]')).forEach(function (r) { r.remove(); });
       chat.first = 0; chat.last = 0;
       if (!d.messages.length) { if (!empty.parentNode) feed.appendChild(empty); empty.textContent = 'No messages yet. Say hello.'; }
