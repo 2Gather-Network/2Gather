@@ -292,7 +292,7 @@
   .modal-actions { display:flex; gap:10px; margin-top:8px; }
   html.cw-soc.cw-pic #post-modal .field:has(#f-image-url) { display:block !important; }
   #detail-file-name:empty::before { content:"Paste an image link, or upload"; }
-  #pm-actions .btn { box-sizing:border-box; height:32px; min-height:32px; font-size:13px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+  #pm-actions .btn { box-sizing:border-box; height:36px; min-height:36px; font-size:13px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 
   @media(max-width:768px) {
@@ -378,7 +378,7 @@
   .rc-pill { background:#fff; color:#1F699E; border:1.5px solid #1F699E; border-radius:24px; font-family:inherit; font-size:13px; font-weight:700; padding:7px 14px; cursor:pointer; }
   .rc-pill.on { background:#1F699E; color:#fff; }
   
-  .paste-textarea { width:100%; min-height:140px; border:1.5px solid var(--border); border-radius:8px; padding:14px 16px; font-size:14px; font-family:inherit; color:var(--dark); background:var(--white); outline:none; resize:vertical; line-height:1.5; }
+  .paste-textarea { width:100%; min-height:70px; overflow:hidden; border:1.5px solid var(--border); border-radius:8px; padding:14px 16px; font-size:14px; font-family:inherit; color:var(--dark); background:var(--white); outline:none; resize:vertical; line-height:1.5; }
   .paste-textarea:focus { border-color:var(--primary); }
   .paste-file-chip { display:none; align-items:center; gap:8px; margin-top:8px; font-size:13px; color:var(--dark); background:#F1F6FA; border:1px solid var(--border); border-radius:8px; padding:7px 12px; }
   .paste-file-x { cursor:pointer; font-weight:700; color:var(--muted); background:none; border:none; font-size:15px; line-height:1; padding:0 2px; font-family:inherit; }
@@ -992,9 +992,9 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div id="pm-link-part">
     <div style="display:flex;gap:8px;margin:0 0 14px;padding:14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;">
-      <input type="url" id="paste-url" aria-label="Link to the event page" autocomplete="off"
+      <input type="url" id="paste-url" aria-label="Link to the event page" placeholder="Paste an event link" autocomplete="off"
         style="flex:1;min-width:0;border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;font-size:14px;font-family:inherit;color:var(--dark);background:#fff;outline:none;box-sizing:border-box;">
-      <button class="btn btn-outline" style="flex-shrink:0;white-space:nowrap;" id="fetch-url-btn" onclick="fetchEventFromUrl()">Fetch from link</button>
+      <button class="btn btn-outline" style="flex-shrink:0;white-space:nowrap;" id="fetch-url-btn" onclick="fetchEventFromUrl()">Fetch event</button>
     </div>
     <div id="bulk-cal" style="display:none;margin:4px 0 14px;padding:14px;border:1px solid #C9DFF3;border-radius:10px;background:#F7FBFF;">
       <div style="font-size:14px;font-weight:800;color:#1A2E42;margin-bottom:4px;">Post a whole calendar</div>
@@ -1019,8 +1019,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     <div style="text-align:center;font-size:12px;color:var(--muted);margin:8px 0;">or paste the text yourself</div>
-    <textarea class="paste-textarea" id="paste-text" placeholder="A weekly conversation about money, values, and what abundance looks like. Bring a question or just listen in."></textarea>
-    <div class="paste-hint">Include: event name, date, time, host name, description, and whether it's virtual or in-person.</div>
+    <textarea class="paste-textarea" id="paste-text" placeholder="Or paste event text here" rows="1" style="height:70px;" oninput="pasteGrow(this)"></textarea>
+    <div class="paste-hint">Include info like: event name, date, time, host name, description, and registration link.</div>
     </div>
     <div id="pm-upload-part" style="margin:0 0 14px;">
       <label class="field-label" for="paste-image-btn" style="text-transform:none;">Flyer or poster</label>
@@ -1036,7 +1036,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <p class="parse-error" id="parse-error"></p>
     <p class="parsing-status" id="parsing-status">✨ Reading your event details...</p>
     <div class="modal-actions" id="pm-actions">
-      <button class="btn btn-green" style="flex:1;" id="parse-btn" onclick="parseEventText()">Parse and fill form</button>
+      <button class="btn btn-green" style="flex:1;" id="parse-btn" onclick="parseEventText()">Fill form now</button>
       <button class="btn btn-outline" onclick="closePasteModal()">Cancel</button>
     </div>
   </div>
@@ -2401,11 +2401,11 @@ function openPasteModal(mode) {
   _pasteFile = null;
   try { document.documentElement.classList.remove("cw-pic"); } catch (e) {}
   _aiAsk = false; _aiPending = null;
-  document.getElementById("paste-text").value = "";
+  document.getElementById("paste-text").value = ""; pasteGrow(document.getElementById("paste-text"));
   document.getElementById("parse-error").style.display = "none";
   document.getElementById("parsing-status").style.display = "none";
   document.getElementById("parse-btn").disabled = false;
-  document.getElementById("parse-btn").textContent = "Parse and fill form";
+  document.getElementById("parse-btn").textContent = "Fill form now";
   clearPasteImage();
   var _bc = document.getElementById("bulk-cal");
   if (_bc) _bc.style.display = (typeof _signedInSuper === "function" && _signedInSuper()) ? "block" : "none";
@@ -2421,6 +2421,7 @@ function openPasteModal(mode) {
   });
 })();
 
+function pasteGrow(t){t.style.height="auto";t.style.height=Math.max(70,t.scrollHeight+2)+"px";}
 function closePasteModal() {
   document.getElementById("paste-modal").classList.remove("open");
   clearPasteImage();
@@ -2584,7 +2585,7 @@ async function fetchEventFromUrl() {
       return;
     }
     window._fetchedImages = (data && Array.isArray(data.images)) ? data.images : [];   
-    document.getElementById("paste-text").value = text;   
+    document.getElementById("paste-text").value = text; pasteGrow(document.getElementById("paste-text"));   
     btn.disabled = false; btn.textContent = _label;
     parseEventText();                                     
     return;
@@ -3065,7 +3066,7 @@ Return ONLY the JSON object, no explanation.`;
     errEl.style.display = "block";
     statusEl.style.display = "none";
     btn.disabled = false;
-    btn.textContent = "Parse and fill form";
+    btn.textContent = "Fill form now";
   }
 }
 
