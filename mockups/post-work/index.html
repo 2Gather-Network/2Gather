@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+  hello@creating.works
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Post a work opportunity · 2Appear</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#1F699E; --ink:#1A2E42; --muted:#5A6878; --line:#C9DFF3; --green:#2F8F5B; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--blue); font-family:'Nunito Sans',system-ui,sans-serif; color:var(--ink); min-height:100vh; }
+  .top { height:64px; border-bottom:2px solid rgba(0,0,0,.18); }
+  .wrap { max-width:1240px; margin:0 auto; padding:24px 20px 60px; }
+  .crumb { color:#fff; font-size:15px; font-weight:500; opacity:.92; margin:0 0 24px; }
+  .crumb a { color:#fff; text-decoration:none; cursor:pointer; }
+  .crumb .now { font-weight:800; }
+  .testnote { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:14px; color:var(--muted); }
+  .card { background:#fff; border-radius:16px; padding:28px 32px 32px; min-height:340px; }
+  .card h1 { font-size:30px; font-weight:800; margin:0 0 16px; line-height:1.2; }
+  .q { font-size:16px; font-weight:700; margin:0 0 14px; }
+  .sub { font-size:15px; color:var(--muted); margin:0 0 18px; }
+  .cards { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; }
+  @media (min-width:700px) { .cards { flex-direction:row; flex-wrap:wrap; } .cards .rc { flex:0 1 360px; } }
+  .rc { display:flex; align-items:center; gap:14px; padding:16px 20px; background:var(--blue); border:2px solid var(--blue); border-radius:12px; cursor:pointer; text-align:left; font-family:inherit; color:#fff; }
+  .rc:hover { background:#18577F; }
+  .rc svg { flex:none; }
+  .rc .t { font-size:17px; font-weight:800; }
+  .rc .d { font-size:14px; color:#DCEAF4; margin-top:2px; }
+  .radios { display:flex; flex-direction:column; gap:12px; margin:0 0 20px; }
+  .radios label { display:flex; align-items:flex-start; gap:12px; font-size:16px; cursor:pointer; }
+  .radios input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--blue); flex:none; }
+  .radios b { font-weight:800; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:0 0 18px; }
+  .tile { background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; font-family:inherit; text-align:center; }
+  .tile:hover { background:#F4F7FA; }
+  .tile .ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1.5px solid var(--blue); display:flex; align-items:center; justify-content:center; }
+  .tile .l { font-size:14px; font-weight:700; line-height:1.3; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 18px; border-radius:24px; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; text-decoration:none; border:1.5px solid var(--blue); background:#fff; color:var(--blue); }
+  .btn.solid { background:var(--blue); color:#fff; }
+  .btn.post { background:var(--green); border-color:var(--green); color:#fff; }
+  .btn.cancel { border-color:var(--line); color:var(--ink); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px; }
+  .head h1 { margin:0; }
+  .back { margin:18px 0 0; }
+  .back a { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:var(--blue); font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
+  .back a:hover { background:#EEF2F7; }
+  .pjp-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start; }
+  @media (max-width:860px) { .pjp-grid { grid-template-columns:1fr; } .pjp-rail { order:-1; position:static; } }
+  .pjp-panel { background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:8px 22px 22px; margin:0 0 18px; scroll-margin-top:16px; }
+  .pjp-t { font-size:22px; font-weight:800; margin:14px 0 4px; }
+  .pjp-rail { position:sticky; top:16px; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:10px 8px; }
+  .pjp-ri { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--ink); text-decoration:none; font-size:16px; font-weight:600; }
+  .pjp-ri:hover { background:#F4F7FA; }
+  .pjp-dot { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--line); flex:none; display:inline-flex; align-items:center; justify-content:center; }
+  .pjp-ri.on .pjp-dot { background:var(--blue); border-color:var(--blue); }
+  .pjp-ri.on .pjp-dot::after { content:""; width:6px; height:11px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-1px,-1px); }
+  .pjp-opt { margin-left:auto; font-size:14px; font-weight:400; color:var(--muted); }
+  .cwadd .aof.pj { max-width:none; margin:0; }
+  .hide { display:none !important; }
+</style>
+</head>
+<body>
+<div class="top"></div>
+<div class="wrap">
+  <nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav>
+  <div class="testnote">Test page. Nothing you enter here is saved or posted.</div>
+  <div class="card" id="card"></div>
+  <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
+</div>
+<script src="/nav/post-job-place.js"></script>
+<script src="/nav/bioregion.js"></script>
+<script src="./add-flow.js"></script>
+<script src="./post-job.js"></script>
+<script>
+(function () {
+  var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
+  var ST = { screen: 'role', role: '', kind: '' };
+  var ICON = {
+    hm: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
+    rc: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>',
+    so: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h3.2L14 18.5v-13L6.2 9.5z"/><path d="M6.2 14.5l1.2 4.2a1.2 1.2 0 0 0 1.2.9h.4a1.2 1.2 0 0 0 1.1-1.6L9.4 16.2"/><path d="M17 9.3a3.8 3.8 0 0 1 0 5.4"/><path d="M19.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>',
+    ty: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>'
+  };
+  var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
+  var job = null;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function word() { return ST.kind === 'Project' ? 'project' : 'job'; }
+  function setCrumb(last) {
+    crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
+  }
+  function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
+  function draw() {
+    backEl.style.display = ST.screen === 'role' ? 'none' : '';
+    setCrumb('Post a work opportunity');
+    if (ST.screen === 'role') {
+      card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">How are you involved in this opportunity?</p><div class="cards">' +
+        '<button type="button" class="rc" data-role="Hiring manager">' + ICON.hm + '<span><div class="t">Hiring manager</div><div class="d">I\'m hiring someone for this role.</div></span></button>' +
+        '<button type="button" class="rc" data-role="Recruiter">' + ICON.rc + '<span><div class="t">Recruiter</div><div class="d">I\'m hiring on behalf of someone else.</div></span></button>' +
+        '<button type="button" class="rc" data-role="Socializer">' + ICON.so + '<span><div class="t">Socializer</div><div class="d">Somebody else is hiring and I\'m socializing this.</div></span></button></div>' +
+        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+    } else if (ST.screen === 'soc') {
+      card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">Sharing a link to someone else\'s opportunity comes in the next build. This test page covers the hiring manager path first.</p>';
+    } else if (ST.screen === 'kind') {
+      card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job or a project?</p><div class="radios">' +
+        '<label><input type="radio" name="kind" value="Job"' + (ST.kind === 'Job' ? ' checked' : '') + '><span><b>Job:</b> This is ongoing work in a role with no set end date.</span></label>' +
+        '<label><input type="radio" name="kind" value="Project"' + (ST.kind === 'Project' ? ' checked' : '') + '><span><b>Project:</b> This is work with a clear goal and an end date.</span></label></div>' +
+        '<div class="row"><a class="btn solid' + (ST.kind ? '' : ' hide') + '" id="kcont" role="button" tabindex="0">Continue</a></div>';
+    } else if (ST.screen === 'method') {
+      card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles"><button type="button" class="tile" data-m="type"><span class="ic">' + ICON.ty + '</span><span class="l">Type it in</span></button></div>';
+    } else if (ST.screen === 'form') {
+      card.innerHTML = '<div class="head"><h1>Post a ' + word() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">Post ' + word() + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div><div class="cwadd"><div id="jobhost"></div></div>';
+      window.CWAdd.css();
+      job = window.CWPostJob.start({
+        page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
+        gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: '',
+        send: function () { return new Promise(function (r) { setTimeout(function () { r({ ok: true, contacts: [] }); }, 500); }); },
+        read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
+        onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
+      });
+      job.mount(document.getElementById('jobhost'));
+    }
+  }
+  card.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-role],[data-m],#kcont,#posttop,#cancelform');
+    if (!t) return;
+    if (t.getAttribute('data-role')) { ST.role = t.getAttribute('data-role'); go(ST.role === 'Socializer' ? 'soc' : 'kind'); }
+    else if (t.id === 'kcont') go('method');
+    else if (t.getAttribute('data-m') === 'type') go('form');
+    else if (t.id === 'posttop') { if (job) job.post(); }
+    else if (t.id === 'cancelform') location.href = '/possibilities/';
+  });
+  card.addEventListener('change', function (e) {
+    if (e.target.name === 'kind') { ST.kind = e.target.value; var c = document.getElementById('kcont'); if (c) c.classList.remove('hide'); }
+  });
+  document.getElementById('backlink').addEventListener('click', function () {
+    var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method' }[ST.screen];
+    if (ST.screen === 'form' && job && job.back && job.back()) return;
+    if (prev) go(prev);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
