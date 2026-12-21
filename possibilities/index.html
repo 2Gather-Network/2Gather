@@ -845,7 +845,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     h += '<div class="mainhead"><h2>Possibilities</h2>' + shareBtn() + '</div>';
     h += '<p class="cw-fhelp" style="margin:0 0 12px">Where you can find the people, work opportunities, and resources you want.</p>';
     if (S.list === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div></div>' + rail() + '</div>';
-    var body = people(); h += tabs() + body;
+    var body = people();
+    var nothingAtAll = tabsReady() && !tabWait('all') && S.tabN && !S.tabN.all && !S.fSel.length && !S.gPick.length && !S.pq && !(S.mm && S.mm.needTopics);
+    h += nothingAtAll ? '' : tabs() + body;
     return h + '</div>' + '</div>' + rail() + '</div>';
   }
   function post() {
