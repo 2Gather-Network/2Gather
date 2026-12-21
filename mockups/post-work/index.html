@@ -73,7 +73,10 @@
   .pjp-ri.on .pjp-dot::after, .pjp-mi.on .pjp-dot::after { content:""; width:8px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
   .pjp-opt { margin-left:auto; font-size:14px; font-weight:400; color:var(--muted); }
   .cwadd .aof.pj { max-width:none; margin:0; }
-  .row.foot { justify-content:flex-end; margin-top:44px; }
+  .kinds { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; }
+  .kl { display:flex; align-items:center; gap:14px; font-size:14px; color:var(--muted); }
+  .kp { flex:none; min-width:100px; min-height:36px; padding:0 18px; border-radius:18px; border:1.5px solid #DDE4EE; background:#fff; color:var(--ink); font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
+  .kp:hover { background:#EEF1F5; }
   .hide { display:none !important; }
 </style>
 </head>
@@ -119,10 +122,9 @@
     } else if (ST.screen === 'soc') {
       card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">Sharing a link to someone else\'s opportunity comes in the next build. This test page covers the hiring manager path first.</p>';
     } else if (ST.screen === 'kind') {
-      card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job or a project?</p><div class="radios">' +
-        '<label><input type="radio" name="kind" value="Job"' + (ST.kind === 'Job' ? ' checked' : '') + '><span><b>Job:</b> This is ongoing work in a role with no set end date.</span></label>' +
-        '<label><input type="radio" name="kind" value="Project"' + (ST.kind === 'Project' ? ' checked' : '') + '><span><b>Project:</b> This is work with a clear goal and an end date.</span></label></div>' +
-        '<div class="row foot"><a class="btn solid' + (ST.kind ? '' : ' hide') + '" id="kcont" role="button" tabindex="0">Continue</a></div>';
+      card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job or a project?</p><div class="kinds">' +
+        '<div class="kl"><button type="button" class="kp" data-kind="Job">Job</button><span>This is ongoing work in a role with no set end date.</span></div>' +
+        '<div class="kl"><button type="button" class="kp" data-kind="Project">Project</button><span>This is work with a clear goal and an end date.</span></div></div>';
     } else if (ST.screen === 'method') {
       card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles"><button type="button" class="tile" data-m="type"><span class="ic">' + ICON.ty + '</span><span class="l">Type it in</span></button></div>';
     } else if (ST.screen === 'form') {
@@ -139,10 +141,10 @@
     }
   }
   card.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-role],[data-m],#kcont,#posttop,#cancelform');
+    var t = e.target.closest('[data-role],[data-kind],[data-m],#posttop,#cancelform');
     if (!t) return;
     if (t.getAttribute('data-role')) { ST.role = t.getAttribute('data-role'); go(ST.role === 'Socializer' ? 'soc' : 'kind'); }
-    else if (t.id === 'kcont') go('method');
+    else if (t.getAttribute('data-kind')) { ST.kind = t.getAttribute('data-kind'); go('method'); }
     else if (t.getAttribute('data-m') === 'type') go('form');
     else if (t.id === 'posttop') { if (job) job.post(); }
     else if (t.id === 'cancelform') location.href = '/possibilities/';
@@ -156,9 +158,6 @@
       ms.classList.remove('open'); ms.querySelector('.pjp-mt').setAttribute('aria-expanded', 'false');
       if (tg) { try { tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { tg.scrollIntoView(); } }
     }
-  });
-  card.addEventListener('change', function (e) {
-    if (e.target.name === 'kind') { ST.kind = e.target.value; var c = document.getElementById('kcont'); if (c) c.classList.remove('hide'); }
   });
   document.getElementById('backlink').addEventListener('click', function () {
     var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method' }[ST.screen];
