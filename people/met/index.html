@@ -358,7 +358,12 @@
   .csrow{display:flex;gap:12px;align-items:flex-start;}
   .csph{position:relative;width:138px;height:138px;border-radius:16px;border:1.5px solid #C9DFF3;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;}
   .csph img{width:100%;height:100%;object-fit:cover;border-radius:14.5px;display:block;}
-  .cs-eng{margin:10px 0 0;align-self:flex-start;height:38px;min-width:0;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#1F699E;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .cs-eng{margin:10px 0 0;align-self:flex-start;height:36px;min-width:0;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#1F699E;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+  .cs-eng-o{background:#fff;color:#1F699E;}
+  .cv-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;}
+  .cv-cinfo{margin:10px 0 0;padding:12px 14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;}
+  .cv-cinfo[hidden]{display:none;}
+  .cv-cinfo a.cv-rq{color:#1F699E;font-weight:700;text-decoration:none;cursor:pointer;}
   #csum .rmenu{margin:10px 0 0;}
   .csph.ini{font-size:26px;font-weight:700;color:#1F699E;}
   .csmk{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;box-sizing:border-box;border:1.5px solid #CFE3B8;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
@@ -2269,7 +2274,7 @@
     var vdots = el('button', 'cs-eng', 'Engage'); vdots.type = 'button'; vdots.setAttribute('aria-expanded', 'false');
     var vmenu = el('div', 'rmenu cv-list'); var vpm = el('div', 'pm'); vmenu.appendChild(vpm); vpm.appendChild(el('div', 'pmn', c.name || 'Someone'));
     var vrow = el('div', 'cv-menurow');
-    var vmm = menuFor({ pm: vpm, menu: vmenu, dots: vdots, row: vrow, name: c.name, code: c.person || '', cc: c, who: who }); vmenu.hidden = true; who.appendChild(vdots);
+    var vmm = menuFor({ pm: vpm, menu: vmenu, dots: vdots, row: vrow, name: c.name, code: c.person || '', cc: c, who: who }); vmenu.hidden = true; var vbr = el('div', 'cv-btns'); vbr.appendChild(vdots); who.appendChild(vbr); box._openConnect = function () { if (vrow._openConnect) { vrow._openConnect(); } };
     if (!Array.prototype.some.call(vpm.querySelectorAll('.pmi'), function (x) { return x.textContent.trim() === 'Edit contact info'; })) { head.appendChild(ed); } box.appendChild(head); box.appendChild(vmenu); if (vmm && vmm.box2) { box.appendChild(vmm.box2); } box.appendChild(vrow);
     var F = function (l, v) { var f = el('div', 'cv-f'); f.appendChild(el('div', 'cv-l', l)); var vv = el('div', 'cv-v'); if (typeof v === 'string') { vv.textContent = v; } else { vv.appendChild(v); } f.appendChild(vv); return f; };
     var has = function (v) { return String(v == null ? '' : v).trim() !== ''; };
@@ -2277,6 +2282,43 @@
     var link = function (href, txt) { var a = document.createElement('a'); a.href = href; a.rel = 'noopener noreferrer'; a.textContent = txt; return a; };
     var one = function (l, v) { return has(v) ? F(l, String(v)) : null; };
     var cvEm = has(c.email) ? F('Email', link('mailto:' + c.email, c.email)) : null, cvPh = has(c.phone) ? F('Phone', link('tel:' + c.phone, c.phone)) : null;
+    var cib = el('button', 'cs-eng cs-eng-o', 'Contact info'); cib.type = 'button'; cib.setAttribute('aria-expanded', 'false'); vbr.appendChild(cib);
+    var cbx = el('div', 'cv-cinfo'); cbx.hidden = true; box.insertBefore(cbx, vmenu);
+    var cbDone = false;
+    cib.onclick = function () {
+      var opening = cbx.hidden; cbx.hidden = !opening; cib.setAttribute('aria-expanded', opening ? 'true' : 'false');
+      if (!opening || cbDone) { return; }
+      cbDone = true; cbx.innerHTML = '';
+      var isConn = !!(c.person && CONNECTED[String(c.person)] && !bmViewing());
+      if (c.person && !isConn) {
+        var t0 = el('p', 'line', 'Contact info shared with connections only. '); t0.style.margin = '0';
+        if (vrow._openConnect) { var rq = el('a', 'cv-rq', 'Request to connect >'); rq.href = '#'; rq.onclick = function (ev) { ev.preventDefault(); vrow._openConnect(); }; t0.appendChild(rq); }
+        cbx.appendChild(t0); return;
+      }
+      var cg = el('div', 'cv-grid'); cbx.appendChild(cg);
+      var vals = { Email: has(c.email) ? ['mailto:' + c.email, c.email] : null, Phone: has(c.phone) ? ['tel:' + c.phone, c.phone] : null,
+        URL: has(c.url) && /^https?:\/\//i.test(c.url) ? [c.url, c.url.replace(/^https?:\/\//i, '')] : null }, extra = [];
+      var cbDraw = function () {
+        cbx.querySelectorAll('.bm-wait').forEach(function (n) { n.remove(); });
+        cg.innerHTML = '';
+        ['Email', 'Phone', 'URL'].forEach(function (k) { if (vals[k]) { cg.appendChild(F(k, link(vals[k][0], vals[k][1]))); } });
+        extra.forEach(function (x) { cg.appendChild(F(x[0], link(x[1], x[2]))); });
+        if (!cg.children.length) { var nn0 = el('p', 'line', 'No contact info yet.'); nn0.style.margin = '0'; cbx.appendChild(nn0); }
+      };
+      if (!isConn) { cbDraw(); return; }
+      var wt = el('p', 'bm-wait', 'Updating...'); wt.style.textAlign = 'left'; cbx.appendChild(wt);
+      var LK2 = { booking: 'Booking link', blog: 'Blog or newsletter', portfolio: 'Portfolio or website', video: 'Video intro', tipjar: 'Tip jar' };
+      send('getContactLinks', { to: String(c.person) }).then(function (d) {
+        ((d && d.status === 'ok' && !d.own && Array.isArray(d.links)) ? d.links : []).forEach(function (x) {
+          var k = String(x.kind || ''), v = String(x.value || '').trim();
+          if (!v) { return; }
+          if (k === 'workemail' && /^[^\s<>"']+@[^\s<>"']+$/.test(v)) { vals.Email = ['mailto:' + v, v]; }
+          else if (k === 'phone') { vals.Phone = ['tel:' + v.replace(/[^\d+]/g, ''), v]; }
+          else if (LK2[k] && /^https:\/\//i.test(v)) { extra.push([LK2[k], v, v.replace(/^https?:\/\//i, '')]); }
+        });
+        cbDraw();
+      }, cbDraw);
+    };
     var shareOn = !!(c.person && CONNECTED[String(c.person)] && !bmViewing());
     var abG = sec('About', [one('Role', c.roleOrg), one('Organization', c.organization), cvEm, cvPh,
       has(c.url) && /^https?:\/\//i.test(c.url) ? F('URL', link(c.url, c.url.replace(/^https?:\/\//i, ''))) : null], true, shareOn);
@@ -3128,7 +3170,7 @@
   }
   document.addEventListener('click', function (ev) {
     var sl = ev.target.closest && ev.target.closest('.stat-link'); if (!sl) { return; }
-    var rw = sl.closest('.row'); if (rw && rw._openConnect) { ev.preventDefault(); ev.stopPropagation(); rw._openConnect(); }
+    var rw = sl.closest('.row') || sl.closest('#cview'); if (rw && rw._openConnect) { ev.preventDefault(); ev.stopPropagation(); rw._openConnect(); }
   }, true);
   document.addEventListener('keydown', function (ev) { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.classList && ev.target.classList.contains('stat-link')) { ev.preventDefault(); ev.target.click(); } });
   var TREE_N = 0;
