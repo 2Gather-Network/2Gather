@@ -1027,7 +1027,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
       <div class="ev-imgup">
         <input type="file" id="paste-image-input" accept="image/*" style="display:none;" onchange="handlePasteImage(this)">
-        <button class="btn btn-outline" id="paste-image-btn" onclick="document.getElementById('paste-image-input').click()">Upload</button>
+        <button class="btn btn-outline" id="paste-image-btn" onclick="aiGate(function(){document.getElementById('paste-image-input').click();})">Upload</button>
       </div>
     </div>
     <p class="parse-error" id="parse-error"></p>
@@ -2350,7 +2350,7 @@ async function submitSocializer() {
 }
 
 var _pasteMode = "";
-var _aiYes = false, _aiChecked = false;
+var _aiYes = false, _aiChecked = false, _aiAsk = false, _aiPending = null;
 function _aiConsentGiven() { return _aiYes; }
 function _aiTok() { try { return localStorage.getItem("cw-token") || ""; } catch (e) { return ""; } }
 function _aiLoad() {
@@ -2368,19 +2368,24 @@ function aiConsentAgree() {
   fetch(GS_URL + "?action=saveContact&meToken=&t=" + Date.now(), { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "saveContact", appearId: me, meToken: _aiTok(), aiConsent: "1" }) })
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d && d.status === "ok" && d.aiConsent) { _aiYes = true; _pasteLayout(); }
+      if (d && d.status === "ok" && d.aiConsent) { _aiYes = true; _aiAsk = false; _pasteLayout(); var _f = _aiPending; _aiPending = null; if (_f) { _f(); } }
       else { pe.textContent = "That did not save. Try again."; pe.style.display = "block"; }
     })
     .catch(function () { pe.textContent = "That did not save. Try again."; pe.style.display = "block"; });
 }
+function aiGate(fn) {
+  if (_aiYes) { fn(); return; }
+  _aiAsk = true; _aiPending = fn; _pasteLayout();
+  if (!_aiChecked) { _aiLoad().then(function () { if (_aiYes) { _aiAsk = false; _aiPending = null; _pasteLayout(); fn(); } else { _pasteLayout(); } }); }
+}
 function _pasteLayout() {
-  var m = _pasteMode, asks = (m === "link" || m === "upload"), wait = asks && !_aiChecked, need = asks && _aiChecked && !_aiConsentGiven();
+  var m = _pasteMode, wait = _aiAsk && !_aiChecked, need = _aiAsk && _aiChecked && !_aiConsentGiven();
   var q = function (id) { return document.getElementById(id); };
   q("ai-consent").style.display = need ? "block" : "none";
   if (q("pm-upd")) q("pm-upd").style.display = wait ? "block" : "none";
-  q("pm-link-part").style.display = (!wait && !need && m !== "upload") ? "block" : "none";
-  q("pm-upload-part").style.display = (!wait && !need && m !== "link") ? "block" : "none";
-  q("pm-actions").style.display = (wait || need) ? "none" : "flex";
+  q("pm-link-part").style.display = (m !== "upload") ? "block" : "none";
+  q("pm-upload-part").style.display = (m !== "link") ? "block" : "none";
+  q("pm-actions").style.display = "flex";
   var pe = q("parse-error"); if (pe) pe.style.display = "none";
 }
 function choiceAddMethod(m) {
@@ -2390,6 +2395,7 @@ function choiceAddMethod(m) {
 }
 function openPasteModal(mode) {
   _pasteMode = mode || "link";
+  _aiAsk = false; _aiPending = null;
   document.getElementById("paste-text").value = "";
   document.getElementById("parse-error").style.display = "none";
   document.getElementById("parsing-status").style.display = "none";
@@ -2400,8 +2406,15 @@ function openPasteModal(mode) {
   if (_bc) _bc.style.display = (typeof _signedInSuper === "function" && _signedInSuper()) ? "block" : "none";
   document.getElementById("paste-modal").classList.add("open");
   _pasteLayout();
-  _aiLoad().then(function () { _pasteLayout(); if (_pasteMode === "link" && _aiConsentGiven()) { var u = document.getElementById("paste-url"); if (u) u.focus(); } });
+  _aiLoad().then(function () { _pasteLayout(); });
 }
+
+(function () {
+  ["fetchEventFromUrl", "parseEventText", "bulkRead"].forEach(function (n) {
+    var f = window[n];
+    window[n] = function () { var a = arguments, t = this; aiGate(function () { return f.apply(t, a); }); };
+  });
+})();
 
 function closePasteModal() {
   document.getElementById("paste-modal").classList.remove("open");
