@@ -2872,7 +2872,7 @@
     box.innerHTML = '';
     if (bmViewing()) { return; }
     (TABS.fpAsked || []).forEach(function (a) {
-      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.setAttribute('data-fpcard', String(a.card || ''));
+      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.setAttribute('data-fpcard', String(a.card || '')); if (FP_ASK && String(a.card || '') === FP_ASK) { row.style.boxShadow = '0 0 0 2px var(--brand)'; row.style.borderRadius = '10px'; }
       row.querySelector('.av').textContent = '?';
       var who = row.querySelector('.who'); fpLines(who, a.reasons);
       var bx = document.createElement('div'); bx.className = 'notice'; bx.style.margin = '10px 0 0'; var bs = document.createElement('span'); bs.textContent = FP_BOX; bx.appendChild(bs); who.appendChild(bx);
