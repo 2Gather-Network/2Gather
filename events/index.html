@@ -7448,27 +7448,12 @@ function _coverPreview(url, tid) {
 }
 
 function _flyerAsk(file) {
-  var old = document.getElementById("flyer-ask"); if (old) old.remove();
   var t = document.getElementById("f-title"), host = t && t.closest(".field");
-  if (!host) return;
-  var box = document.createElement("div");
-  box.id = "flyer-ask"; box.className = "field";
-  var _fu = ""; try { _fu = URL.createObjectURL(file); } catch (e) {}
-  box.innerHTML = '<div style="padding:14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;"><div style="display:flex;gap:12px;align-items:flex-start;margin:0 0 12px;">' + (_fu ? '<a href="' + _fu + '" target="_blank" rel="noopener" aria-label="View your flyer" style="flex:0 0 auto;display:block;width:72px;height:72px;border-radius:10px;overflow:hidden;border:1.5px solid #C9DFF3;background:#fff;"><img src="' + _fu + '" alt="" style="width:100%;height:100%;object-fit:cover;display:block;"></a>' : '') + '<p style="font-size:14px;color:#2F3D4F;line-height:1.5;margin:0;flex:1;">Use your flyer as a picture for this event?</p></div><div style="display:flex;flex-wrap:wrap;gap:12px;"></div></div>';
-  var row = box.firstChild.lastChild;
-  [["Main picture", "main"], ["Second picture", "detail"], ["No thanks", ""]].forEach(function (o) {
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "btn"; b.textContent = o[0]; b.style.cssText = "background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:18px;font-weight:700;padding:0 16px;cursor:pointer;";
-    b.onclick = function () {
-      if (o[1]) {
-        var u = document.getElementById(o[1] === "main" ? "f-image-url" : "f-detail-image-url"); if (u) u.value = "";
-        _pickCover({ files: [file] }, o[1] === "main" ? "" : "detail");
-      }
-      box.remove();
-    };
-    row.appendChild(b);
-  });
-  host.parentNode.insertBefore(box, host);
+  if (!host || !window.CWPostFormat || !CWPostFormat.askPicture) return;
+  CWPostFormat.askPicture(file, { before: host, onPick: function (kind) {
+    var u = document.getElementById(kind === "main" ? "f-image-url" : "f-detail-image-url"); if (u) u.value = "";
+    _pickCover({ files: [file] }, kind === "main" ? "" : "detail");
+  } });
 }
 
 function _pickCover(input, kind) {
@@ -11800,6 +11785,6 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   sync();
 })();
 </script>
-<script src="/nav/post-format.js?v=2"></script>
+<script src="/nav/post-format.js?v=3"></script>
 </body>
 </html>
