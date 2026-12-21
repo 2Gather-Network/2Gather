@@ -290,6 +290,7 @@
   .modal input, .modal textarea, .modal select, .modal button { touch-action:manipulation; }
   .modal-title { font-size:22px; font-weight:800; margin-bottom:24px; }
   .modal-actions { display:flex; gap:10px; margin-top:8px; }
+  html.cw-soc.cw-pic #post-modal .field:has(#f-image-url) { display:block !important; }
   #pm-actions .btn { box-sizing:border-box; height:32px; min-height:32px; font-size:13px; padding:0 16px; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
   .two-col { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 
@@ -2397,6 +2398,7 @@ function choiceAddMethod(m) {
 function openPasteModal(mode) {
   _pasteMode = mode || "link";
   _pasteFile = null;
+  try { document.documentElement.classList.remove("cw-pic"); } catch (e) {}
   _aiAsk = false; _aiPending = null;
   document.getElementById("paste-text").value = "";
   document.getElementById("parse-error").style.display = "none";
@@ -7451,6 +7453,7 @@ function _flyerAsk(file) {
   var t = document.getElementById("f-title"), host = t && t.closest(".field");
   if (!host || !window.CWPostFormat || !CWPostFormat.askPicture) return;
   CWPostFormat.askPicture(file, { before: host, onPick: function (kind) {
+    try { document.documentElement.classList.add("cw-pic"); } catch (e) {}
     var u = document.getElementById(kind === "main" ? "f-image-url" : "f-detail-image-url"); if (u) u.value = "";
     _pickCover({ files: [file] }, kind === "main" ? "" : "detail");
   } });
