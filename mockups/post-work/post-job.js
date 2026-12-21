@@ -251,7 +251,7 @@
     function check() {
       var xc = extDef(FORCED || STEPS[S.step]);
       if (xc && xc.check) { var xm = xc.check(J); if (xm) return xm; }
-      if (at('who') && !String(J.title || '').trim()) return 'Add a title to continue.';
+      if (at('who') && !String(J.title || '').trim()) return 'Add a title to post this.';
       if (at('who') && CATS && CATS.length && !picked.length) return 'Pick a category.';
       if (at('lead') && J.other && (!String(J.mgr.name || '').trim() || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(String(J.mgr.email || '').trim()))) return 'Add the manager’s name and email.';
       if (at('where')) { if (!J.where) return 'Pick where the work is.'; if (J.where !== 'Remote full-time' && !J.loc) return 'Confirm the location with Yes.'; }
