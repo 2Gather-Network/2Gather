@@ -144,6 +144,9 @@
   #cview .cv-back{background:none;border:0;padding:6px 0;margin:0 0 4px;font-family:inherit;font-size:14px;font-weight:700;color:var(--brand);cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
   #cview .cv-back svg{width:18px;height:18px;}
   .cv-top{background:none;border:0;padding:6px 0;margin:0 0 6px;font-family:inherit;font-size:14px;font-weight:700;color:#1F699E;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  #close.cv-top{width:32px;height:32px;padding:0;border:1.5px solid #1F699E;border-radius:50%;background:#fff;justify-content:center;gap:0;margin:0 0 10px;}
+  #close.cv-top svg{width:18px;height:18px;fill:none;stroke:#1F699E;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;}
+  @media(min-width:768px){.wrap:has(#veil:not([hidden])),.wrap:has(#addveil:not([hidden])),.wrap:has(#cview:not([hidden])){max-width:860px;}}
   #cv-bottom{margin:16px 0 0;}
   #cv-bottom[hidden]{display:none;}
   #cview .cv-back{display:none;}
@@ -337,7 +340,7 @@
   .stepbox{border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;padding:14px 16px;margin:0 0 12px;}
   .stepbox[hidden]{display:none;}
   .stq{display:block;font-size:16px;font-weight:700;margin:0 0 10px;}
-  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
   @media(max-width:767px){.tiles{grid-template-columns:1fr;}}
   .tile{display:flex;flex-direction:column;align-items:center;gap:10px;background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:16px 12px 14px;cursor:pointer;font-family:inherit;text-align:center;}
   @media(max-width:767px){.tile{flex-direction:row;text-align:left;}}
@@ -596,7 +599,7 @@
 
 <div class="veil" id="veil" hidden>
   <div class="sheet" aria-labelledby="edit-h">
-    <button type="button" class="cv-top" id="close">Back</button>
+    <button type="button" class="cv-top" id="close" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
     <div class="sh"><h2 id="edit-h">Add person</h2></div>
     <p class="line" id="edit-added" hidden></p>
     <p class="fill-msg" id="form-say" hidden></p>
