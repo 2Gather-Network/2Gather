@@ -2282,8 +2282,8 @@
       var isConn = !!(c.person && CONNECTED[String(c.person)] && !bmViewing());
       if (c.person && !isConn) {
         var t0 = el('p', 'line', 'Contact info shared with connections only. '); t0.style.margin = '0';
-        if (vrow._openConnect) { var rq = el('a', 'cv-rq', 'Request to connect >'); rq.href = '#'; rq.onclick = function (ev) { ev.preventDefault(); vrow._openConnect(); }; t0.appendChild(rq); }
-        cbx.appendChild(t0); return;
+        if (vrow._openConnect) { cbx.appendChild(t0); var rq = el('button', 'cs-eng cs-eng-o', 'Request to connect >'); rq.type = 'button'; rq.onclick = function () { vrow._openConnect(); }; cbx.appendChild(rq); }
+        else { cbx.appendChild(t0); } return;
       }
       var cg = el('div', 'cv-grid'); cbx.appendChild(cg);
       var vals = { Email: has(c.email) ? ['mailto:' + c.email, c.email] : null, Phone: has(c.phone) ? ['tel:' + c.phone, c.phone] : null,
@@ -2293,7 +2293,7 @@
         cg.innerHTML = '';
         ['Email', 'Phone', 'URL'].forEach(function (k) { if (vals[k]) { cg.appendChild(F(k, link(vals[k][0], vals[k][1]))); } });
         extra.forEach(function (x) { cg.appendChild(F(x[0], link(x[1], x[2]))); });
-        if (!cg.children.length) { var nn0 = el('p', 'line', 'No contact info yet.'); nn0.style.margin = '0'; cbx.appendChild(nn0); }
+        if (!cg.children.length) { cbx.hidden = true; cib.setAttribute('aria-expanded', 'false'); cbDone = false; }
       };
       if (!isConn) { cbDraw(); return; }
       var wt = el('p', 'bm-wait', 'Updating...'); wt.style.textAlign = 'left'; cbx.appendChild(wt);
