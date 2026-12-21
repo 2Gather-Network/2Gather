@@ -758,7 +758,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var total = rows.length, list = rows.filter(function (r) { return !q || r.hay.indexOf(q) > -1; });
     var none = !total && !hidN && !S.fSel.length && !S.gPick.length, waiting = d.needTopics || ((TB === 'groups' || TB === 'all') && !S.grpHide && S.mmg === null) || ((TB === 'new' || TB === 'all') && d.findMe === 'on' && S.mma === null);
     if (total) out += '<div class="mp-key" aria-label="Key"><span><span class="dot comp"></span>You both match on a need/offer</span><span><span class="dot coseek"></span>You both seek this</span><span><span class="dot share"></span>You both have in common</span></div>';
-    out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
+    if (!none) out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
     if (none) return out + (waiting ? '' : '<p class="cw-statement">No matches or people in common yet.</p>');
     var shownN = Math.min(S.pageN || 12, list.length);
     var fpI = boxShown && (TB === 'new' || TB === 'all');
