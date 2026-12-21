@@ -2409,9 +2409,10 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   function _pubToggle(note){
     var on=_pubSwitchNow();
     if(!note||on===null) return;
-    var pill='position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:32px;padding:0 12px;margin:4px 0;border:0;border-radius:18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;background:'+(on?'#1F699E':'#C9D3DE')+';color:'+(on?'#fff':'#1A2E42')+';';
-    var pen='<span aria-hidden="true" style="position:relative;flex:none;box-sizing:border-box;width:42px;height:23px;border-radius:20px;border:2px solid #fff;background:#fff;"><span style="position:absolute;top:2px;left:'+(on?'21px':'2px')+';width:15px;height:15px;border-radius:50%;background:'+(on?'#1F699E':'#7A8796')+';"></span></span>';
-    var h='<button type="button" aria-expanded="'+_pubOpen+'" aria-label="'+(on?'Public':'Visible signed in')+', change who sees this profile page" style="'+pill+'"><span>'+(on?'Public':'Visible signed in')+'</span>'+pen+'</button>';
+    var pill='display:inline-flex;align-items:center;gap:12px;box-sizing:border-box;height:46px;margin:4px 0;border:0;border-radius:26px;background:#34699A;color:#fff;font-family:inherit;font-size:20px;font-weight:700;cursor:pointer;padding:'+(on?'0 9px 0 20px':'0 20px 0 9px')+';';
+    var dot='<span aria-hidden="true" style="flex:none;width:34px;height:34px;border-radius:50%;background:'+(on?'#fff':'#BDB5AA')+';"></span>';
+    var word=on?'Public':'Private';
+    var h='<button type="button" aria-expanded="'+_pubOpen+'" aria-label="'+word+', change who sees this profile page" style="'+pill+'">'+(on?'<span>'+word+'</span>'+dot:dot+'<span>'+word+'</span>')+'</button>';
     if(_pubOpen){
       h+='<div style="position:relative;box-sizing:border-box;background:#fff;border:1px solid #DDE3EA;border-radius:12px;padding:12px 44px 12px 12px;font-size:13px;line-height:1.5;color:#1A2E42;text-align:left;"><button type="button" data-pubx="1" aria-label="Close" style="position:absolute;top:8px;right:8px;width:28px;height:28px;padding:0;border:1px solid #DDE3EA;border-radius:50%;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#1A2E42" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>'
         +(on?'This profile page shows to signed out visitors.':'This profile page only shows to those signed in who are in <a href="https://2appear.network/people/met/" style="color:#1F699E;font-weight:700;">My people</a>.')
