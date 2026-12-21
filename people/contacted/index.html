@@ -1174,11 +1174,12 @@
   function filterOpen(full) {
     $('fveil').classList.remove('bmhide');
     var box = $('f-sets'); box.innerHTML = '';
-    if (CUR_TAB === 'requests') {
+    if (CUR_TAB === 'requests' || (CUR_TAB === 'invited' && (TABS.fpNotNow || []).length)) {
+      var isRq = CUR_TAB === 'requests';
       var arr = document.createElement('div'); arr.className = 'bmsw'; arr.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px';
       var arl = document.createElement('span'); arl.id = 'ar-lbl'; arl.textContent = 'Show archived';
-      var ars = document.createElement('button'); ars.type = 'button'; ars.className = 'sw'; ars.setAttribute('role', 'switch'); ars.setAttribute('aria-labelledby', 'ar-lbl'); ars.setAttribute('aria-checked', RQ_ARCH ? 'true' : 'false');
-      ars.onclick = function () { RQ_ARCH = !RQ_ARCH; ars.setAttribute('aria-checked', RQ_ARCH ? 'true' : 'false'); drawTabs(); };
+      var ars = document.createElement('button'); ars.type = 'button'; ars.className = 'sw'; ars.setAttribute('role', 'switch'); ars.setAttribute('aria-labelledby', 'ar-lbl'); ars.setAttribute('aria-checked', (isRq ? RQ_ARCH : FP_ARCH) ? 'true' : 'false');
+      ars.onclick = function () { if (isRq) { RQ_ARCH = !RQ_ARCH; } else { FP_ARCH = !FP_ARCH; } ars.setAttribute('aria-checked', (isRq ? RQ_ARCH : FP_ARCH) ? 'true' : 'false'); drawTabs(); };
       arr.appendChild(arl); arr.appendChild(ars); box.appendChild(arr);
       $('fveil').hidden = false;
       return;
@@ -2833,6 +2834,38 @@
     else { var bx = $('fp-list'); if (bx) { var n = document.createElement('div'); n.className = 'line'; n.textContent = 'This has ended.'; bx.insertBefore(n, bx.firstChild); } }
     try { var q = new URLSearchParams(location.search); q.delete('ask'); var qs = q.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash); } catch (e) {}
   }
+  var FPQ = {}, FPQ_EDIT = null, FP_ARCH = false;
+  function fpAskWhy(who, a, st) {
+    var again = function () { drawTabs(); };
+    who.appendChild(rqAsk('Would you like to tell them why?'));
+    who.appendChild(rqPills(['Yes', 'Not now'], function (w) { return st.tell === (w === 'Yes'); }, false, function (w) { st.tell = w === 'Yes'; again(); }));
+    who.appendChild(rqNote('If you pick Yes and share reasons: they see \u201CNot now\u201D and your reasons on their Contacted tab, without your name.'));
+    who.appendChild(rqNote('If you pick Not now (no reason): they are shown nothing.'));
+    if (st.tell) {
+      who.appendChild(rqAsk('Pick any that fit'));
+      who.appendChild(rqPills(RQ_REASONS.concat(['+ Other']), function (w) { return w === '+ Other' ? st.otherOn : st.picks.indexOf(w) > -1; }, true, function (w) {
+        if (w === '+ Other') { st.otherOn = !st.otherOn; } else { var i = st.picks.indexOf(w); if (i > -1) { st.picks.splice(i, 1); } else { st.picks.push(w); } }
+        again();
+      }));
+      if (st.otherOn) { var tx = document.createElement('input'); tx.type = 'text'; tx.className = 'rq-txt'; tx.maxLength = 300; tx.placeholder = 'Type your reason'; tx.setAttribute('aria-label', 'Type your reason'); tx.value = st.other; tx.oninput = function () { st.other = tx.value; }; who.appendChild(tx); }
+    }
+    var a3 = document.createElement('div'); a3.className = 'rq-act';
+    var dn = document.createElement('button'); dn.type = 'button'; dn.className = 'btn'; dn.textContent = 'Done'; dn.disabled = st.tell === null;
+    dn.onclick = function () {
+      var txt = st.tell && st.otherOn ? String(st.other || '').trim() : '', picks = st.tell ? st.picks.slice() : [];
+      dn.disabled = true;
+      send('fpNotNow57b', { card: a.card, tell: st.tell ? '1' : '', reasons: picks.join('|'), reasonText: txt }).then(function () {
+        delete FPQ[a.card];
+        var rec = { card: a.card, reasons: a.reasons || [], at: new Date().toISOString(), tell: !!st.tell, picks: picks, text: txt };
+        TABS.fpAsked = (TABS.fpAsked || []).filter(function (x) { return x !== a; });
+        TABS.fpNotNow = (TABS.fpNotNow || []).filter(function (x) { return x.card !== a.card; }).concat([rec]);
+        drawTabs(); try { ctSave(); } catch (e) {}
+      }).catch(function () { dn.disabled = false; });
+    };
+    var cn = document.createElement('button'); cn.type = 'button'; cn.className = 'btn ghost'; cn.textContent = 'Cancel';
+    cn.onclick = function () { delete FPQ[a.card]; again(); };
+    a3.appendChild(cn); a3.appendChild(dn); who.appendChild(a3);
+  }
   function drawFp() {
     var cpi = $('cp-invited'); if (!cpi) { return; }
     var box = $('fp-list'); if (!box) { box = document.createElement('div'); box.id = 'fp-list'; var rq = $('in-tools'); cpi.insertBefore(box, rq && rq.parentNode === cpi ? rq.nextSibling : cpi.firstChild); }
@@ -2848,8 +2881,34 @@
       var no = document.createElement('button'); no.type = 'button'; no.className = 'btn ghost'; no.textContent = 'Not now';
       var out = document.createElement('div'); out.className = 'line'; out.hidden = true;
       yes.onclick = function () { yes.disabled = no.disabled = true; send('fpYes57b', { card: a.card }).then(function (d) { if (d && d.matched) { acts.hidden = true; out.hidden = false; out.className = 'bm-wait'; out.style.textAlign = 'left'; out.textContent = 'Updating...'; TABS.fpAsked = (TABS.fpAsked || []).filter(function (x) { return x !== a; }); ask('getContacts', {}).then(function (g) { if (g && g.status === 'ok' && g.tabs) { TABS.fpMatched = g.tabs.fpMatched || []; TABS.fpAsked = g.tabs.fpAsked || []; } else { TABS.fpMatched = TABS.fpMatched || []; } drawTabs(); try { ctSave(); } catch (e) {} }).catch(function () { out.textContent = 'This did not finish loading. Reload the page.'; }); return; } acts.hidden = true; out.hidden = false; out.textContent = 'This has ended.'; }).catch(function () { yes.disabled = no.disabled = false; }); };
-      no.onclick = function () { yes.disabled = no.disabled = true; send('fpNotNow57b', { card: a.card }).then(function () { row.remove(); TABS.fpAsked = (TABS.fpAsked || []).filter(function (x) { return x !== a; }); }).catch(function () { yes.disabled = no.disabled = false; }); };
-      acts.appendChild(yes); acts.appendChild(no); who.appendChild(acts); who.appendChild(out);
+      no.onclick = function () { FPQ[a.card] = { tell: null, picks: [], otherOn: false, other: '' }; drawTabs(); };
+      acts.appendChild(yes); acts.appendChild(no);
+      if (FPQ[a.card]) { fpAskWhy(who, a, FPQ[a.card]); } else { who.appendChild(acts); }
+      who.appendChild(out);
+      box.appendChild(row);
+    });
+    var nnList = TABS.fpNotNow || [];
+    if (nnList.length && FP_ARCH) {
+      var gl = document.createElement('p'); gl.className = 'rq-grp'; gl.textContent = 'Not now'; box.appendChild(gl);
+      nnList.forEach(function (a) {
+        var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.querySelector('.av').textContent = '?';
+        var who = row.querySelector('.who'); fpLines(who, a.reasons);
+        var said = a.picks.length || a.text ? 'On ' + longDate(a.at) + ', you said Not now and shared: ' + a.picks.concat(a.text ? ['\u201C' + a.text + '\u201D'] : []).join(', ') : 'On ' + longDate(a.at) + ', you said Not now.';
+        who.appendChild(rqNote(said));
+        var acts = document.createElement('div'); acts.className = 'rq-act';
+        var ed = document.createElement('button'); ed.type = 'button'; ed.className = 'btn ghost'; ed.textContent = 'Edit';
+        ed.onclick = function () { FPQ[a.card] = { tell: a.picks.length || a.text ? true : null, picks: a.picks.slice(), otherOn: !!a.text, other: a.text, edit: true }; FPQ_EDIT = a; drawTabs(); };
+        var ac = document.createElement('button'); ac.type = 'button'; ac.className = 'btn'; ac.textContent = 'Yes, let\u2019s meet';
+        ac.onclick = function () { ac.disabled = ed.disabled = true; send('fpYes57b', { card: a.card }).then(function (d) { if (d && d.matched) { ask('getContacts', {}).then(function (g) { if (g && g.status === 'ok' && g.tabs) { TABS.fpMatched = g.tabs.fpMatched || []; TABS.fpAsked = g.tabs.fpAsked || []; TABS.fpNotNow = g.tabs.fpNotNow || []; } drawTabs(); try { ctSave(); } catch (e) {} }); } else { TABS.fpNotNow = (TABS.fpNotNow || []).filter(function (x) { return x !== a; }); drawTabs(); } }).catch(function () { ac.disabled = ed.disabled = false; }); };
+        acts.appendChild(ed); acts.appendChild(ac); who.appendChild(acts);
+        if (FPQ[a.card]) { Array.prototype.slice.call(who.querySelectorAll('.rq-act')).forEach(function (x) { x.remove(); }); fpAskWhy(who, a, FPQ[a.card]); }
+        box.appendChild(row);
+      });
+    }
+    (TABS.fpTold || []).forEach(function (t) {
+      var row = personRow('Someone on 2Appear said Not now', [], ''); row.className = 'row ct fp'; row.querySelector('.av').textContent = '?';
+      var who = row.querySelector('.who');
+      if (t.picks.length || t.text) { who.appendChild(rqNote('They shared: ' + t.picks.concat(t.text ? ['\u201C' + t.text + '\u201D'] : []).join(', '))); }
       box.appendChild(row);
     });
     (TABS.fpMatched || []).forEach(function (m) {
