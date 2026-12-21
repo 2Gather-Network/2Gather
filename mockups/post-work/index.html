@@ -22,16 +22,15 @@
   .crumb .now { font-weight:800; }
   .testnote { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:14px; color:var(--muted); }
   .card { background:#fff; border-radius:16px; padding:28px 32px 32px; min-height:340px; }
-  .card h1 { font-size:30px; font-weight:800; margin:0 0 16px; line-height:1.2; }
+  .card h1 { font-size:22px; font-weight:800; margin:0 0 12px; line-height:1.2; }
   .q { font-size:16px; font-weight:700; margin:0 0 14px; }
-  .sub { font-size:15px; color:var(--muted); margin:0 0 18px; }
-  .cards { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; }
-  @media (min-width:700px) { .cards { flex-direction:row; flex-wrap:wrap; } .cards .rc { flex:0 1 360px; } }
-  .rc { display:flex; align-items:center; gap:14px; padding:16px 20px; background:var(--blue); border:2px solid var(--blue); border-radius:12px; cursor:pointer; text-align:left; font-family:inherit; color:#fff; }
-  .rc:hover { background:#18577F; }
+  .sub { font-size:16px; color:var(--muted); margin:0 0 20px; }
+  .cards { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; width:fit-content; max-width:100%; }
+  @media (min-width:700px) { .cards { flex-direction:row; flex-wrap:wrap; width:auto; } .cards .rc { flex:0 1 360px; } }
+  .rc { display:flex; align-items:center; gap:14px; padding:9px 14px; gap:10px; max-width:360px; background:var(--blue); border:2px solid var(--blue); border-radius:10px; cursor:pointer; text-align:left; font-family:inherit; color:#fff; }
   .rc svg { flex:none; }
-  .rc .t { font-size:17px; font-weight:800; }
-  .rc .d { font-size:14px; color:#DCEAF4; margin-top:2px; }
+  .rc .t { font-size:14px; font-weight:800; }
+  .rc .d { font-size:12px; color:#DCEAF4; margin-top:2px; }
   .radios { display:flex; flex-direction:column; gap:12px; margin:0 0 20px; }
   .radios label { display:flex; align-items:flex-start; gap:12px; font-size:16px; cursor:pointer; }
   .radios input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--blue); flex:none; }
@@ -52,17 +51,29 @@
   .back a { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:var(--blue); font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
   .back a:hover { background:#EEF2F7; }
   .pjp-grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:24px; align-items:start; }
-  @media (max-width:860px) { .pjp-grid { grid-template-columns:1fr; } .pjp-rail { order:-1; position:static; } }
+  .pjp-ms { display:none; background:#fff; border:1.5px solid #C9DFF3; border-radius:14px; padding:12px 14px; }
+  @media (max-width:860px) { .pjp-grid { grid-template-columns:1fr; } .pjp-rail { display:none; } .pjp-ms { display:block; order:-1; } }
+  .pjp-mt { display:flex; align-items:center; gap:10px; width:100%; background:none; border:0; padding:2px 0; margin:0; cursor:pointer; color:var(--ink); font:inherit; text-align:left; }
+  .pjp-mn { width:24px; height:24px; flex:none; border-radius:50%; border:1.5px solid var(--blue); color:var(--blue); font:800 13px/1 'Nunito Sans',sans-serif; display:inline-flex; align-items:center; justify-content:center; }
+  .pjp-mtt { flex:1; font:800 16px 'Nunito Sans',sans-serif; }
+  .pjp-mc { flex:none; padding:5px; border:1.5px solid var(--blue); border-radius:50%; }
+  .pjp-mt[aria-expanded="true"] .pjp-mc { transform:rotate(180deg); }
+  .pjp-mb { display:none; flex-direction:column; gap:8px; margin-top:12px; }
+  .pjp-ms.open .pjp-mb { display:flex; }
+  .pjp-mi { display:flex; align-items:center; gap:10px; min-height:39px; border:1.5px solid #DDE4EE; background:#fff; border-radius:22px; padding:6px 14px; color:var(--ink); text-decoration:none; font:600 14px 'Nunito Sans',sans-serif; }
+  .pjp-mi .pjp-dot { width:20px; height:20px; }
+  .pjp-mi .pjp-opt { font-size:13px; }
   .pjp-panel { background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:8px 22px 22px; margin:0 0 18px; scroll-margin-top:16px; }
   .pjp-t { font-size:22px; font-weight:800; margin:14px 0 4px; }
   .pjp-rail { position:sticky; top:16px; background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:10px 8px; }
   .pjp-ri { display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; color:var(--ink); text-decoration:none; font-size:16px; font-weight:600; }
   .pjp-ri:hover { background:#F4F7FA; }
   .pjp-dot { width:24px; height:24px; border-radius:50%; border:1.5px solid var(--line); flex:none; display:inline-flex; align-items:center; justify-content:center; }
-  .pjp-ri.on .pjp-dot { background:var(--blue); border-color:var(--blue); }
-  .pjp-ri.on .pjp-dot::after { content:""; width:6px; height:11px; border:solid #fff; border-width:0 2.5px 2.5px 0; transform:rotate(45deg) translate(-1px,-1px); }
+  .pjp-ri.on .pjp-dot, .pjp-mi.on .pjp-dot { background:#16A94F; border-color:#16A94F; }
+  .pjp-ri.on .pjp-dot::after, .pjp-mi.on .pjp-dot::after { content:""; width:8px; height:4px; border:2px solid #fff; border-top:0; border-right:0; transform:rotate(-45deg) translate(1px,-1px); }
   .pjp-opt { margin-left:auto; font-size:14px; font-weight:400; color:var(--muted); }
   .cwadd .aof.pj { max-width:none; margin:0; }
+  .row.foot { justify-content:flex-end; margin-top:44px; }
   .hide { display:none !important; }
 </style>
 </head>
@@ -83,9 +94,9 @@
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
   var ST = { screen: 'role', role: '', kind: '' };
   var ICON = {
-    hm: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
-    rc: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>',
-    so: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h3.2L14 18.5v-13L6.2 9.5z"/><path d="M6.2 14.5l1.2 4.2a1.2 1.2 0 0 0 1.2.9h.4a1.2 1.2 0 0 0 1.1-1.6L9.4 16.2"/><path d="M17 9.3a3.8 3.8 0 0 1 0 5.4"/><path d="M19.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>',
+    hm: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
+    rc: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>',
+    so: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h3.2L14 18.5v-13L6.2 9.5z"/><path d="M6.2 14.5l1.2 4.2a1.2 1.2 0 0 0 1.2.9h.4a1.2 1.2 0 0 0 1.1-1.6L9.4 16.2"/><path d="M17 9.3a3.8 3.8 0 0 1 0 5.4"/><path d="M19.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>',
     ty: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>'
   };
   var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
@@ -111,7 +122,7 @@
       card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job or a project?</p><div class="radios">' +
         '<label><input type="radio" name="kind" value="Job"' + (ST.kind === 'Job' ? ' checked' : '') + '><span><b>Job:</b> This is ongoing work in a role with no set end date.</span></label>' +
         '<label><input type="radio" name="kind" value="Project"' + (ST.kind === 'Project' ? ' checked' : '') + '><span><b>Project:</b> This is work with a clear goal and an end date.</span></label></div>' +
-        '<div class="row"><a class="btn solid' + (ST.kind ? '' : ' hide') + '" id="kcont" role="button" tabindex="0">Continue</a></div>';
+        '<div class="row foot"><a class="btn solid' + (ST.kind ? '' : ' hide') + '" id="kcont" role="button" tabindex="0">Continue</a></div>';
     } else if (ST.screen === 'method') {
       card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles"><button type="button" class="tile" data-m="type"><span class="ic">' + ICON.ty + '</span><span class="l">Type it in</span></button></div>';
     } else if (ST.screen === 'form') {
@@ -135,6 +146,16 @@
     else if (t.getAttribute('data-m') === 'type') go('form');
     else if (t.id === 'posttop') { if (job) job.post(); }
     else if (t.id === 'cancelform') location.href = '/possibilities/';
+  });
+  card.addEventListener('click', function (e) {
+    var t = e.target.closest('.pjp-mt'), a = e.target.closest('.pjp-mi');
+    var ms = e.target.closest('.pjp-ms'); if (!ms) return;
+    if (t) { var o = ms.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); }
+    else if (a) {
+      e.preventDefault(); var tg = document.querySelector(a.getAttribute('href'));
+      ms.classList.remove('open'); ms.querySelector('.pjp-mt').setAttribute('aria-expanded', 'false');
+      if (tg) { try { tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { tg.scrollIntoView(); } }
+    }
   });
   card.addEventListener('change', function (e) {
     if (e.target.name === 'kind') { ST.kind = e.target.value; var c = document.getElementById('kcont'); if (c) c.classList.remove('hide'); }

@@ -215,11 +215,11 @@
     }
     function refreshRail() {
       if (!box) return;
-      panelIds().forEach(function (id) { var n = box.querySelector('[data-rail="' + id + '"]'); if (n) n.className = 'pjp-ri' + (panelDone(id) ? ' on' : ''); });
+      panelIds().forEach(function (id) { var d = panelDone(id); box.querySelectorAll('[data-rail="' + id + '"]').forEach(function (n) { n.classList.toggle('on', d); }); });
     }
     function drawPage(h) {
       var ids = panelIds();
-      h += '<div class="pjp-grid"><div class="pjp-main">';
+      h += '<div class="pjp-grid"><div class="pjp-ms" id="pjp-ms"><button type="button" class="pjp-mt" aria-expanded="false"><span class="pjp-mn" aria-hidden="true">1</span><span class="pjp-mtt">Steps</span><svg class="pjp-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="pjp-mb">' + ids.map(function (id) { return '<a class="pjp-mi' + (panelDone(id) ? ' on' : '') + '" data-rail="' + id + '" href="#pjp-' + id + '"><span class="pjp-dot"></span>' + esc(panelTitle(id)) + (id === 'expert' ? '<span class="pjp-opt">optional</span>' : '') + '</a>'; }).join('') + '</div></div><div class="pjp-main">';
       if (S.note) h += '<div class="cw-status info" style="margin:0 0 14px">' + esc(S.note) + '</div>';
       ids.forEach(function (id) { h += '<section class="pjp-panel" id="pjp-' + id + '"><p class="pjp-t">' + esc(panelTitle(id)) + '</p>' + section(id) + '</section>'; });
       h += '<div class="cw-foot" style="margin-top:8px;justify-content:flex-end">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '</div></div>';
