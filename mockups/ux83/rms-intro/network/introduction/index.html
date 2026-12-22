@@ -25,6 +25,13 @@
   .small{display:flex;flex-wrap:wrap;gap:18px;border-top:1px solid var(--line);padding-top:14px;margin-top:6px;}
   .lk{background:none;border:0;padding:0;font:600 14px 'Nunito Sans',sans-serif;color:var(--brand);text-decoration:underline;cursor:pointer;}
   .say{font-weight:700;}
+  .opt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 10px;font-size:15px;background:#fff;cursor:pointer;word-break:break-all;}
+  .opt.on{border-color:var(--brand);}
+  .opt .dot{width:16px;height:16px;border-radius:50%;border:1.5px solid #8A99AB;flex:none;}
+  .opt.on .dot{border:5px solid var(--brand);}
+  .fld{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:400 16px 'Nunito Sans',sans-serif;margin:0 0 6px;color:var(--ink);background:#fff;}
+  .help{font-size:14px;color:var(--soft);margin:0 0 14px;}
+  .err{font-size:14px;color:#B3261E;margin:0 0 12px;}
   [hidden]{display:none !important;}
 </style>
 </head>
@@ -37,53 +44,151 @@
     <p class="note" id="note" hidden></p>
     <p>If both of you say yes, you both receive an email introduction.</p>
     <p>Would you like this introduction?</p>
-    <label class="check" id="ph-wrap" hidden><input type="checkbox" id="ph"> Also share my phone number</label>
     <button class="btn" type="button" id="yes" style="margin-bottom:28px">Yes please</button>
     <p style="border-top:1px solid var(--line);padding-top:14px">If you'd rather not receive this intro, choose “No thanks” and nothing is shared.</p>
     <button class="btn ghost" type="button" id="no">No thanks</button>
     <div class="small"><button class="lk" type="button" id="stop">Don't send me introductions</button><button class="lk" type="button" id="report">Report this</button></div>
+  </div>
+  <div id="pick" hidden>
+    <p class="say" id="pick-h"></p>
+    <p class="help" id="pick-sub"></p>
+    <div id="opts"></div>
+    <div id="newbox" hidden>
+      <p class="help" style="margin:0 0 4px">New email</p>
+      <input class="fld" type="email" id="newmail" placeholder="name@company.com" autocomplete="email">
+      <p class="help">We'll send a code to confirm it. It joins your account and works for signing in.</p>
+      <button class="btn ghost" type="button" id="sendcode">Send code</button>
+      <div id="codebox" hidden>
+        <p class="help" id="codehelp" style="margin:6px 0 4px"></p>
+        <input class="fld" type="text" id="code" inputmode="numeric" maxlength="6" placeholder="6-digit code" autocomplete="one-time-code">
+        <button class="btn ghost" type="button" id="addcode">Add this email</button>
+      </div>
+    </div>
+    <p class="err" id="pick-err" hidden></p>
+    <button class="btn" type="button" id="share">Share this email</button>
+    <button class="btn ghost" type="button" id="pickback" style="margin-left:8px">Back</button>
   </div>
   <p class="say" id="done" hidden></p>
 </div></div>
 <script>
 (function () {
   var GATE = 'https://cw-api-gate.jessieupp.workers.dev';
+  var PATH = '/mockups/ux83/rms-intro/network/introduction/';
   var $ = function (id) { return document.getElementById(id); };
+  var KEYSTORE = 'cw-intro-key';
   var key = '';
-  try { var m = String(location.hash || '').match(/[#&]k=([0-9a-f]{64})/i); key = m ? m[1].toLowerCase() : ''; history.replaceState(null, '', location.pathname); } catch (e) {}
+  try {
+    var m = String(location.hash || '').match(/[#&]k=([0-9a-f]{64})/i);
+    if (m) { key = m[1].toLowerCase(); sessionStorage.setItem(KEYSTORE, key); }
+    else { key = String(sessionStorage.getItem(KEYSTORE) || ''); }
+    history.replaceState(null, '', location.pathname);
+  } catch (e) {}
+  function ls(k) { try { return String(localStorage.getItem(k) || ''); } catch (e) { return ''; } }
+  var me = (ls('cw-id') || ls('appear-id')).trim(), tok = ls('cw-token');
   var WORDS = {
     yes: 'Thank you. If they say yes too, you will both get an email introduction.',
     no: 'Thank you. Nothing is shared.',
     stop: 'Thank you. You will not be sent introductions. Nothing is shared.',
     report: 'Thank you for telling us. Nothing is shared.',
     gone: 'This introduction is closed.',
+    other: 'This introduction was sent to a different account. Sign in with the account it was sent to.',
     fail: 'That did not save. Try again in a moment.'
   };
   function post(action, body) {
+    body = body || {}; body.appearId = me; body.meToken = tok;
     return fetch(GATE + '?action=' + action, { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then(function (r) { return r.json(); });
   }
-  function end(words) { $('wait').hidden = true; $('ask').hidden = true; $('done').textContent = words; $('done').hidden = false; }
+  function end(words) { ['wait', 'ask', 'pick'].forEach(function (i) { $(i).hidden = true; }); $('done').textContent = words; $('done').hidden = false; try { sessionStorage.removeItem(KEYSTORE); } catch (e) {} }
+  function toSignIn() { location.replace('/signin/?next=' + encodeURIComponent(PATH)); }
   if (!key) { end(WORDS.gone); return; }
+  if (!me || !tok) { toSignIn(); return; }
+
+  var view = null, chosen = '', adding = false, pendingNew = '';
+  function failed(d) {
+    if (d && d.code === 'signin') { toSignIn(); return true; }
+    if (d && d.code === 'otheraccount') { end(WORDS.other); return true; }
+    if (d && d.code === 'gone') { end(WORDS.gone); return true; }
+    return false;
+  }
   post('introView', { key: key }).then(function (d) {
+    if (failed(d)) { return; }
     if (!d || d.status !== 'ok') { end(WORDS.gone); return; }
     if (d.answered) { end(d.answered === 'yes' ? WORDS.yes : WORDS.no); return; }
+    view = d;
     $('who').textContent = String(d.introducer || 'Someone') + ' would like to introduce you to ' + String(d.other || 'someone') + '. They think there is potential for connection.';
     if (d.note) { $('note').textContent = '“' + String(d.note) + '”'; $('note').hidden = false; }
-    $('ph-wrap').hidden = !d.hasPhone;
     $('wait').hidden = true; $('ask').hidden = false;
   }).catch(function () { end(WORDS.fail); });
+
   var busy = false;
-  function answer(a) {
-    if (busy) { return; } busy = true;
-    ['yes', 'no', 'stop', 'report'].forEach(function (b) { $(b).disabled = true; });
-    post('introAnswer', { key: key, answer: a, phone: a === 'yes' && $('ph').checked ? '1' : '' }).then(function (d) {
+  function lock(on) { busy = on; ['yes', 'no', 'stop', 'report', 'share', 'sendcode', 'addcode'].forEach(function (b) { $(b).disabled = on; }); }
+  function answer(a, email) {
+    if (busy) { return; } lock(true);
+    post('introAnswer', { key: key, answer: a, email: email || '' }).then(function (d) {
       if (d && d.status === 'ok') { end(WORDS[a]); return; }
-      if (d && d.code === 'gone') { end(WORDS.gone); return; }
-      busy = false; ['yes', 'no', 'stop', 'report'].forEach(function (b) { $(b).disabled = false; }); $('done').textContent = WORDS.fail; $('done').hidden = false;
-    }).catch(function () { busy = false; ['yes', 'no', 'stop', 'report'].forEach(function (b) { $(b).disabled = false; }); $('done').textContent = WORDS.fail; $('done').hidden = false; });
+      if (failed(d)) { return; }
+      lock(false);
+      if (a === 'yes') { showErr((d && d.message) || WORDS.fail); } else { $('done').textContent = WORDS.fail; $('done').hidden = false; }
+    }).catch(function () { lock(false); if (a === 'yes') { showErr(WORDS.fail); } else { $('done').textContent = WORDS.fail; $('done').hidden = false; } });
   }
-  ['yes', 'no', 'stop', 'report'].forEach(function (b) { $(b).onclick = function () { answer(b); }; });
+  function showErr(t) { $('pick-err').textContent = t; $('pick-err').hidden = false; }
+  function clearErr() { $('pick-err').hidden = true; }
+
+  function drawOpts() {
+    var box = $('opts'); box.textContent = '';
+    (view.emails || []).forEach(function (addr) {
+      var d = document.createElement('div'); d.className = 'opt' + (!adding && addr === chosen ? ' on' : '');
+      var dot = document.createElement('span'); dot.className = 'dot'; d.appendChild(dot);
+      var t = document.createElement('span'); t.textContent = addr; d.appendChild(t);
+      d.onclick = function () { chosen = addr; adding = false; $('newbox').hidden = true; clearErr(); drawOpts(); };
+      box.appendChild(d);
+    });
+    var n = document.createElement('div'); n.className = 'opt' + (adding ? ' on' : '');
+    var nd = document.createElement('span'); nd.className = 'dot'; n.appendChild(nd);
+    var nt = document.createElement('span'); nt.textContent = 'Add a new email'; n.appendChild(nt);
+    n.onclick = function () { adding = true; $('newbox').hidden = false; clearErr(); drawOpts(); };
+    box.appendChild(n);
+  }
+  $('yes').onclick = function () {
+    var who = String(view.other || 'them');
+    $('pick-h').textContent = 'Which email should we share with ' + who + '?';
+    $('pick-sub').textContent = who + ' gets this email address and nothing else. Pick one from your account or add a new one.';
+    chosen = (view.emails || []).indexOf(view.primary) > -1 ? view.primary : String((view.emails || [])[0] || '');
+    adding = !chosen; $('newbox').hidden = !adding; $('codebox').hidden = true; clearErr();
+    drawOpts(); $('ask').hidden = true; $('pick').hidden = false;
+  };
+  $('pickback').onclick = function () { $('pick').hidden = true; $('ask').hidden = false; };
+  $('share').onclick = function () {
+    if (adding || !chosen) { showErr('Pick an email, or add a new one first.'); return; }
+    clearErr(); answer('yes', chosen);
+  };
+  $('sendcode').onclick = function () {
+    if (busy) { return; }
+    var v = String($('newmail').value || '').trim().toLowerCase();
+    if (v.indexOf('@') < 1 || v.indexOf('.') < 0) { showErr('That does not look like an email address.'); return; }
+    clearErr(); lock(true);
+    post('introAnswer', { key: key, answer: 'addstart', email: v }).then(function (d) {
+      lock(false);
+      if (failed(d)) { return; }
+      if (!d || d.status !== 'ok') { showErr((d && d.message) || WORDS.fail); return; }
+      pendingNew = v; $('codehelp').textContent = 'We sent a code to ' + v + '.'; $('codebox').hidden = false; $('code').focus();
+    }).catch(function () { lock(false); showErr(WORDS.fail); });
+  };
+  $('addcode').onclick = function () {
+    if (busy) { return; }
+    var c = String($('code').value || '').trim();
+    if (!/^[0-9]{6}$/.test(c)) { showErr('The code is six digits.'); return; }
+    clearErr(); lock(true);
+    post('introAnswer', { key: key, answer: 'addconfirm', email: pendingNew, code: c }).then(function (d) {
+      lock(false);
+      if (failed(d)) { return; }
+      if (!d || d.status !== 'ok') { showErr((d && d.message) || WORDS.fail); return; }
+      view.emails = (view.emails || []).filter(function (x) { return x !== pendingNew; }).concat([pendingNew]);
+      chosen = pendingNew; adding = false; $('newbox').hidden = true; $('codebox').hidden = true; $('newmail').value = ''; $('code').value = ''; drawOpts();
+    }).catch(function () { lock(false); showErr(WORDS.fail); });
+  };
+  ['no', 'stop', 'report'].forEach(function (b) { $(b).onclick = function () { answer(b); }; });
 })();
 </script>
 </body>
