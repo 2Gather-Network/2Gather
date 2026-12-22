@@ -69,7 +69,9 @@
     if (!wantTab && _ov && _ov === name && _nz(_of) && _nz(_of) === _nz(_oi) && localStorage.getItem('cw-token') && !localStorage.getItem('cw-view-as') && sessionStorage.getItem('cw-view-out') !== '1') { openHere('?mine=1'); return; }
   } catch (e) {}
 
-  fetch(GS + '?action=vanity&slug=' + encodeURIComponent(name))
+  var _who = '';
+  try { if (localStorage.getItem('cw-token') && sessionStorage.getItem('cw-view-out') !== '1' && !localStorage.getItem('cw-view-as')) { _who = '&me=' + encodeURIComponent(localStorage.getItem('cw-id') || localStorage.getItem('appear-id') || '') + '&meToken=' + encodeURIComponent(localStorage.getItem('cw-token')); } } catch (e) {}
+  fetch(GS + '?action=vanity&slug=' + encodeURIComponent(name) + _who)
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (d && d.found && d.code) {
@@ -81,6 +83,7 @@
           + ((from && signedIn) ? '&from=' + encodeURIComponent(from) : ''));
         return;
       }
+      if (d && d.private) { say('<strong>This profile is private.</strong>'); return; }
       say('We could not find <strong>' + name.replace(/[&<>]/g, '') + '</strong>.<br><br>'
         + 'Check the spelling, or ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||'')) ? '<a href="/">go to 2Appear</a>.' : '<a href="/events/">go to 2Gather</a>.'));
     })
