@@ -1063,14 +1063,54 @@ function _closedCard(){
   var say=function(h){ w.innerHTML=bx(h); document.documentElement.classList.add('board-loading'); var p=document.getElementById('board-wait-pill'); if(p) p.style.display='none'; try{ window.scrollTo(0,0); }catch(e){} };
   var carry=function(v){ return fetch(GS_URL+'?action=saveEventShare&carryOnly=1&carryOver='+v+'&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(tok)+'&eventId='+encodeURIComponent(_eventId),{keepalive:true}).then(function(r){ return r.json(); }).catch(function(){ return null; }); };
   var thanks=function(){ say('<h2 style="margin:0 0 6px;font-size:20px;">Thank you for joining '+t+'</h2>'); };
+  var _clGroups=function(){
+    var slot=document.getElementById('cl-gj'); if(!slot||!_myId) return;
+    var BTN='display:inline-flex;align-items:center;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;';
+    var paint=function(gs){
+      if(!gs.length||!document.getElementById('cl-gj')) return;
+      var rows=gs.map(function(g,i){
+        var right=g.member?'<a href="'+escHTML(g.url)+'" target="_blank" rel="noopener" style="font-size:13px;color:#1F699E;font-weight:700;">You’re a member</a>'
+          :'<button type="button" data-gj="'+i+'" style="'+BTN+(g.mode==='passcode'?'background:#1F699E;color:#fff;':'background:#fff;color:#1F699E;')+'border:1.5px solid #1F699E;">'+(g.mode==='passcode'?'Join this group':'Ask to join')+'</button>';
+        return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;flex-wrap:wrap;"><span style="font-size:15px;">'+escHTML(g.name)+'</span>'+right+'</div><p id="cl-gj-st-'+i+'" style="display:none;font-size:13.5px;margin:0 0 6px;line-height:1.5;"></p>';
+      }).join('');
+      slot.innerHTML='<div style="border-top:1px solid #e3e7ec;margin-top:12px;padding-top:12px;"><p style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5a6877;margin:0 0 4px;">'+(gs.length===1?'Group from this event':'Groups from this event')+'</p>'+rows+'</div>';
+      slot.querySelectorAll('[data-gj]').forEach(function(b){
+        b.onclick=function(){
+          var g=gs[+b.getAttribute('data-gj')], st=document.getElementById('cl-gj-st-'+b.getAttribute('data-gj')), lab=b.textContent;
+          var tell=function(h,ok){ if(st){ st.style.display=''; st.style.color=ok?'#1A5A2C':'#1A2E42'; st.innerHTML=h; } };
+          b.disabled=true; b.textContent=g.mode==='passcode'?'Joining…':'Asking…';
+          fetch(GS_URL+'?action=saveJoinRequest&groupId='+encodeURIComponent(g.groupId)+'&fromEvent='+encodeURIComponent(_eventId)+'&appearId='+encodeURIComponent(_myId)+(g.mode==='passcode'&&g.passcode?'&passcode='+encodeURIComponent(g.passcode):'')+(window.CW&&CW.passParam?CW.passParam():'')+'&t='+Date.now())
+            .then(function(r){ return r.json(); })
+            .then(function(a){
+              if(a&&(a.ok||a.status==='ok')){ b.textContent=a.joined?'Joined':'Asked'; tell(a.joined?'You’re in.':'Asked. The group’s host will let you know.',true); return; }
+              b.disabled=false; b.textContent=lab;
+              if(a&&a.code==='profile-incomplete'){ tell('Before joining a group, add '+escHTML((a.missing||[]).join(', '))+' to your <a href="https://2gather.network/ikigai/" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">profile</a>.',false); return; }
+              tell('Ask from the <a href="'+escHTML(g.url)+'" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">group’s page</a>.',false);
+            })
+            .catch(function(){ b.disabled=false; b.textContent=lab; tell('That did not go through. Try again.',false); });
+        };
+      });
+    };
+    if(window._clGj){ paint(window._clGj); return; }
+    var go=function(d){
+      if(d&&d.host===true) return;
+      fetch(GS_URL+'?action=getEventSeen&eventGroups=1&eventId='+encodeURIComponent(_eventId)+'&appearId='+encodeURIComponent(_myId)+(window.CW&&CW.passParam?CW.passParam():'')+'&t='+Date.now())
+        .then(function(r){ return r.json(); })
+        .then(function(d2){ window._clGj=(d2&&d2.status==='ok'&&d2.groups)||[]; paint(window._clGj); })
+        .catch(function(){});
+    };
+    try{ _muInfo().then(go,function(){ go(null); }); }catch(e){ go(null); }
+  };
   var ask=function(msg){
     try{ if(_myId) _muInfo(); }catch(e){}
     say('<h2 style="margin:0 0 6px;font-size:20px;">Thank you for joining '+t+'</h2>'
       +'<p style="margin:0 0 10px;">The event lobby is now closed. Do you want to take what you saved here to 2Appear?</p>'
       +'<label style="'+RAD+'"><input type="radio" name="cl-co" value="yes" style="margin-top:5px;"><span>Yes, please carry over my info - along with my bookmarks, messages, and notes.</span></label>'
       +'<label style="'+RAD+'"><input type="radio" name="cl-co" value="no" style="margin-top:5px;"><span>I’ll pass, thank you.</span></label>'
+      +'<div id="cl-gj"></div>'
       +(msg?'<p role="alert" style="color:#B3261E;margin:10px 0 0;">'+escHTML(msg)+'</p>':'')
       +'<div style="'+DONE+'"><button type="button" class="btn-matches" id="cl-done">Continue</button></div>');
+    _clGroups();
     document.getElementById('cl-done').onclick=function(){
       var r=document.querySelector('input[name="cl-co"]:checked'); if(!r){ ask('Choose one.'); return; }
       this.disabled=true;
