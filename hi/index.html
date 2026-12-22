@@ -90,9 +90,10 @@
           + ((from && signedIn) ? '&from=' + encodeURIComponent(from) : ''));
         return;
       }
-      if (d && d.private) { say('<strong>This profile is private.</strong>'); return; }
-      say('We could not find <strong>' + name.replace(/[&<>]/g, '') + '</strong>.<br><br>'
-        + 'Check the spelling, or ' + (/(^|\.)2appear\.network$/.test(String(location.hostname||'')) ? '<a href="/">go to 2Appear</a>.' : '<a href="/events/">go to 2Gather</a>.'));
+      var _inNow = false;
+      try { _inNow = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out') !== '1'; } catch (e) {}
+      say('<strong>This profile is either private or doesn\'t exist.</strong>'
+        + (_inNow ? '' : '<br><br>Sign in to engage with people in your network.<br><br><a href="/signin/?next=' + encodeURIComponent('/hi/' + name) + '">Sign in</a>'));
     })
     .catch(function () {
       say('We could not reach the server just now.<br><br><a href="/hi/' + encodeURIComponent(name) + '">Try again</a>');
