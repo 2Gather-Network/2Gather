@@ -567,6 +567,11 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   .ic-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
   .ic-btn{display:inline-flex;align-items:center;height:32px;box-sizing:border-box;padding:0 16px;border-radius:22px;border:1.5px solid #DDE6EF;background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;gap:6px;}
   @media(max-width:600px){.ic-side{min-width:0;width:100%;align-self:stretch;}.ic-btns{justify-content:flex-start;gap:6px;}.ic-btn{padding:0 12px;}}
+  .ic-gbox{flex:1 1 100%;background:#fff;border:1px solid var(--panel-line);border-radius:12px;padding:14px 16px;box-sizing:border-box;}
+  .ic-gbox[hidden]{display:none;}
+  .ic-gh{margin:0 0 8px;font-size:15px;font-weight:800;color:var(--ink);}
+  .ic-gp{margin:0 0 8px;font-size:13px;line-height:1.5;color:var(--ink);}
+  .ic-gbox .ic-btn{margin-top:6px;}
   .ic-btn.ic-go{background:var(--brand);border-color:var(--brand);color:#fff;}
   .ic-h{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 14px;}
   .ic-list{display:flex;flex-direction:column;gap:8px;}
@@ -2591,7 +2596,22 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     out.querySelectorAll('.ic-tab').forEach(function(b){ var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     out.querySelectorAll('.ic-item').forEach(function(i){ i.hidden = !!k && i.getAttribute('data-k') !== k; });
   }
-  function icCard(inner, key){ return '<div class="ic-card"><div class="ic-main">' + inner + '</div><div class="ic-side">' + (key || '') + '<div class="ic-btns"><a class="ic-btn ic-go" href="https://2gather.network/commons/" target="_blank" rel="noopener"><span aria-hidden="true" style="font-size:16px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather in commons</span></a><button type="button" class="ic-btn ic-close">Close</button></div></div></div>'; }
+  function icCard(inner, key){ return '<div class="ic-card"><div class="ic-main">' + inner + '</div><div class="ic-side">' + (key || '') + '<div class="ic-btns"><a class="ic-btn ic-go" href="https://2gather.network/commons/" target="_blank" rel="noopener"><span aria-hidden="true" style="font-size:16px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather in commons</span></a><button type="button" class="ic-btn ic-close">Close</button></div></div><div class="ic-gbox" id="ic-gbox" hidden><h3 class="ic-gh">Gather</h3><p class="ic-gp">Gathering in real time shows on 2Gather.</p><p class="ic-gp">2Gather is our site supporting synchronous events. Connect virtually with others there. Same login, so once you\'re logged in here, you don\'t have to log in again.</p><a class="ic-btn ic-go ic-gcont" href="https://2gather.network/commons/" target="_blank" rel="noopener">Continue</a></div></div>'; }
+
+  (function(){
+    var KEY = 'cw-xsite-seen-gather';
+    document.addEventListener('click', function(e){
+      var g = e.target.closest && e.target.closest('.ic-btns .ic-go');
+      if (g) {
+        var seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch (x) {}
+        if (seen) return;
+        e.preventDefault();
+        var bx = document.getElementById('ic-gbox'); if (bx) { bx.hidden = !bx.hidden; if (!bx.hidden) bx.scrollIntoView({ block: 'nearest' }); }
+        return;
+      }
+      if (e.target.closest && e.target.closest('.ic-gcont')) { try { localStorage.setItem(KEY, '1'); } catch (x) {} var b2 = document.getElementById('ic-gbox'); if (b2) setTimeout(function(){ b2.hidden = true; }, 0); }
+    });
+  })();
   function icShut(btn){ _icOpen = false; icSay(''); if (btn) { btn.textContent = 'Show our commonality'; btn.style.display = ''; } }
   function icOpen(btn){ _icOpen = true; icSay(_icHtml); if (btn) btn.style.display = 'none'; }
   function wireInCommon(){
