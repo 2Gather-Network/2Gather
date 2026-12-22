@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+  hello@creating.works
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Share · test page · 2Appear</title>
+<link rel="stylesheet" href="/nav/post-format.css?v=1">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root { --blue:#1F699E; --ink:#1A2E42; --muted:#5A6878; --line:#C9DFF3; --green:#16A94F; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; }
+  body { background:var(--blue); font-family:'Nunito Sans',system-ui,sans-serif; color:var(--ink); min-height:100vh; }
+  .top { height:64px; border-bottom:2px solid rgba(0,0,0,.18); }
+  .wrap { max-width:1240px; margin:0 auto; padding:24px 20px 60px; }
+  .crumb { color:#fff; font-size:15px; font-weight:500; opacity:.92; margin:0 0 24px; }
+  .crumb a { color:#fff; text-decoration:none; cursor:pointer; }
+  .crumb .now { font-weight:800; }
+  .testnote { background:#fff; border:1.5px solid var(--line); border-radius:12px; padding:10px 14px; margin:0 0 16px; font-size:14px; color:var(--muted); }
+  .card { background:#fff; border-radius:16px; padding:28px 32px 32px; min-height:340px; }
+  .card h1 { font-size:22px; font-weight:800; margin:0 0 12px; line-height:1.2; }
+  .q { font-size:16px; font-weight:700; margin:0 0 14px; }
+  .sub { font-size:16px; color:var(--muted); margin:0 0 20px; }
+  .cards { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; width:fit-content; max-width:100%; }
+  @media (min-width:700px) { .cards { flex-direction:row; flex-wrap:wrap; width:auto; } .cards .rc { flex:0 1 360px; } }
+  .rc { display:flex; align-items:center; padding:9px 14px; gap:10px; max-width:360px; background:#fff; border:1.5px solid var(--blue); border-radius:12px; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
+  .rc:hover { background:#F4F7FA; }
+  .rc .t { font-size:14px; font-weight:800; color:var(--blue); }
+  .rc .d { font-size:12px; color:var(--muted); margin-top:2px; }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:0 0 18px; }
+  .tile { background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; font-family:inherit; text-align:center; }
+  .tile:hover { background:#F4F7FA; }
+  .tile .ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1.5px solid var(--blue); display:flex; align-items:center; justify-content:center; }
+  .tile .l { font-size:14px; font-weight:700; line-height:1.3; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 18px; border-radius:24px; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; text-decoration:none; border:1.5px solid var(--blue); background:#fff; color:var(--blue); }
+  .btn.solid { background:var(--blue); color:#fff; }
+  .btn.post { background:var(--green); border-color:var(--green); color:#fff; }
+  .btn.cancel { border-color:var(--line); color:var(--ink); }
+  .row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .head { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin:0 0 18px; }
+  .head h1 { margin:0; }
+  .back { margin:18px 0 0; }
+  .back a { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 14px; border-radius:24px; background:#fff; color:var(--blue); font:700 13px 'Nunito Sans',sans-serif; border:1.5px solid #fff; text-decoration:none; cursor:pointer; }
+  .modal-header { margin:0 0 4px; }
+  .hide { display:none !important; }
+  .field { margin-top:14px; }
+  .input, .textarea { width:100%; padding:9px 12px; font:inherit; color:var(--ink); background:#fff; }
+  .field-help { margin:6px 0 0; }
+  .efb-side .efb-steps a { cursor:pointer; }
+  .efb-o { margin-left:auto; font-size:12px; color:#6B7A8D; font-weight:600; }
+  .efb-mbody { display:none; padding-top:8px; }
+  .efb-msteps.open .efb-mbody { display:block; }
+  .efb-mbody a { display:flex; align-items:center; gap:10px; padding:6px 4px; color:var(--ink); text-decoration:none; font-size:14px; font-weight:600; }
+  .efb-mc { margin-left:auto; }
+  .sum { border:1.5px solid #DDE4EE; border-radius:12px; padding:12px 14px; font-size:15px; line-height:1.6; background:#fff; }
+  .sum b { font-weight:800; }
+  .sugg { margin-top:8px; }
+  .sugg .lbl { font-size:13px; color:#4B5A6D; margin:0 0 6px; }
+</style>
+</head>
+<body>
+<div class="top"></div>
+<div class="wrap">
+  <nav class="crumb" id="crumb" aria-label="Breadcrumb"></nav>
+  <div class="testnote">Test page. Nothing you enter here is saved or posted. The box titles and step names are proposed words, not approved.</div>
+  <div class="card" id="card"></div>
+  <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
+</div>
+<script src="/nav/post-format.js?v=3"></script>
+<script>
+(function () {
+  var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
+  var ST = { screen: 'role', role: '', dir: 'Offering', kind: 'Thing', title: '', details: '', local: '', open: [] };
+  var ICON_TYPE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
+  var ICON_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
+  var ICON_UP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/></svg>';
+  var STEPS = [['s-what', 'What are you sharing?', 'what'], ['s-where', 'How local is it?', 'where'], ['s-open', 'Open to', 'open'], ['s-post', 'Post it', '']];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
+  function done(k) { return k === 'what' ? !!ST.title.trim() : k === 'where' ? !!ST.local : k === 'open' ? ST.open.length > 0 : false; }
+  function stepLinks(m) {
+    return STEPS.map(function (x) { return '<a href="#' + x[0] + '"><span class="efb-dot' + (x[2] && done(x[2]) ? ' done' : '') + '"></span>' + x[1] + (x[0] === 's-open' ? '<span class="efb-o">optional</span>' : '') + '</a>'; }).join('');
+  }
+  function pill(group, val, cur) { return '<button type="button" class="pill' + (cur ? ' on' : '') + '" data-g="' + group + '" data-v="' + esc(val) + '">' + esc(val) + '</button>'; }
+  function openPill(v) { return '<button type="button" class="pill' + (ST.open.indexOf(v) > -1 ? ' on' : '') + '" data-g="open" data-v="' + v + '">' + v + '</button>'; }
+  function summary() {
+    var w = ST.dir === 'Offering' ? 'offering' : 'seeking';
+    return '<div class="sum"><b>' + ST.dir + ':</b> ' + esc(ST.title || 'your word') + '<br><b>Details:</b> ' + esc(ST.details || 'none') + '<br><b>Category:</b> ' + ST.kind + '<br><b>Open to:</b> ' + esc(ST.open.join(', ') || 'not set') + '<br><b>Type:</b> ' + ST.kind + '<br><b>Location:</b> ' + esc(ST.local || 'not set') + '</div>';
+  }
+  function draw() {
+    backEl.style.display = ST.screen === 'role' ? 'none' : '';
+    crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">Share</span>';
+    if (ST.screen === 'role') {
+      card.innerHTML = '<h1>Share</h1><p class="sub">Who is sharing?</p><div class="cards">' +
+        '<button type="button" class="rc" data-role="Sharing as myself"><span><div class="t">Sharing as myself</div><div class="d">This is my offer</div></span></button>' +
+        '<button type="button" class="rc" data-role="Representing someone"><span><div class="t">Representing someone</div><div class="d">I\'m sharing for someone else and want to stay in the loop</div></span></button>' +
+        '<button type="button" class="rc" data-role="Socializer"><span><div class="t">Socializer</div><div class="d">Somebody else is offering this</div></span></button></div>' +
+        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+    } else if (ST.screen === 'method') {
+      card.innerHTML = '<h1>Share</h1><p class="q">How would you like to add it?</p><div class="tiles">' +
+        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_TYPE + '</span><span class="l">Type it in</span></button>' +
+        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_LINK + '</span><span class="l">Give a link</span></button>' +
+        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_UP + '</span><span class="l">Upload a flyer or photo</span></button></div>';
+    } else if (ST.screen === 'form') {
+      var rep = ST.role === 'Representing someone';
+      card.innerHTML = '<div class="cwpf"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>Share</h1><div class="row"><a class="btn post" role="button" tabindex="0" data-pub="1">Publish</a><a class="btn cancel" role="button" tabindex="0" data-cancel="1">Cancel</a></div></div></div>' +
+        '<div class="modal-scroll-body">' +
+        '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody">' + stepLinks() + '</div></div>' +
+        '<section class="efb-box" id="s-what"><div class="efb-bh"><h2>What are you sharing?</h2></div>' +
+        '<div class="field"><div class="pills">' + pill('dir', 'Offering', ST.dir === 'Offering') + pill('dir', 'Seeking', ST.dir === 'Seeking') + '</div></div>' +
+        '<div class="field"><div class="pills">' + pill('kind', 'Thing', ST.kind === 'Thing') + pill('kind', 'Place', ST.kind === 'Place') + '</div></div>' +
+        '<div class="field"><label class="efb-sr" for="t-title">Add a word or a sentence</label><input class="input" id="t-title" placeholder="Add a word or a sentence" value="' + esc(ST.title) + '"></div>' +
+        '<div class="field"><label class="field-label cw-q efb-q" for="t-det">Add details</label><textarea class="textarea input" id="t-det" rows="2" placeholder="Details (optional)">' + esc(ST.details) + '</textarea>' +
+        (rep ? '<div class="sugg"><p class="lbl">Suggested words</p><div class="pills">' + ['Gallery', 'Catalog', 'Estate'].map(function (w) { return '<button type="button" class="pill" data-sug="' + w + '">' + w + '</button>'; }).join('') + '</div></div>' : '') + '</div></section>' +
+        '<section class="efb-box" id="s-where"><div class="efb-bh"><h2>How local is it?</h2></div><div class="field"><div class="pills">' + ['Near me', 'My region', 'Anywhere'].map(function (v) { return pill('local', v, ST.local === v); }).join('') + '</div></div></section>' +
+        '<section class="efb-box" id="s-open"><div class="efb-bh"><h2>Open to</h2><span class="efb-tag">optional</span></div><div class="field"><div class="pills">' + ['Gift', 'Exchange', 'Paid'].map(openPill).join('') + '</div></div></section>' +
+        '<section class="efb-box" id="s-post"><div class="efb-bh"><h2>Post it</h2></div><div class="field" id="sumbox">' + summary() + '</div></section>' +
+        '</div>' +
+        '<aside class="efb-side" aria-label="Share steps"><nav class="efb-steps" id="sidesteps">' + stepLinks() + '</nav></aside>' +
+        '<div class="modal-footer"><div class="modal-actions row"><a class="btn" role="button" tabindex="0" data-draft="1">Save for now</a><a class="btn post" role="button" tabindex="0" data-pub="1">Publish</a></div><div id="note" style="display:none;margin-top:10px;font-size:13.5px;color:#1F699E;font-weight:600"></div></div>' +
+        '</div></div></div>';
+      window.CWPostFormat.bind();
+    }
+  }
+  function refresh() {
+    document.getElementById('sumbox').innerHTML = summary();
+    var h = stepLinks();
+    document.getElementById('sidesteps').innerHTML = h;
+    var mb = document.querySelector('.efb-mbody'); if (mb) mb.innerHTML = h;
+    window.CWPostFormat.bind();
+  }
+  card.addEventListener('input', function (e) {
+    if (e.target.id === 't-title') ST.title = e.target.value;
+    if (e.target.id === 't-det') ST.details = e.target.value;
+    refresh();
+  });
+  card.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-role],[data-m],[data-g],[data-sug],[data-pub],[data-draft],[data-cancel],.efb-steps a');
+    if (!t) return;
+    if (t.getAttribute('data-role')) { ST.role = t.getAttribute('data-role'); go(ST.role === 'Socializer' ? 'method' : 'method'); return; }
+    if (t.getAttribute('data-m')) { go('form'); return; }
+    if (t.hasAttribute('data-cancel')) { location.href = '/possibilities/'; return; }
+    if (t.hasAttribute('data-pub') || t.hasAttribute('data-draft')) { var n = document.getElementById('note'); n.style.display = 'block'; n.textContent = 'Test page: nothing was ' + (t.hasAttribute('data-pub') ? 'published' : 'saved') + '.'; return; }
+    if (t.hasAttribute('data-sug')) { var w = t.getAttribute('data-sug'); ST.details = ST.details ? ST.details + ', ' + w.toLowerCase() : w; document.getElementById('t-det').value = ST.details; refresh(); return; }
+    if (t.matches('.efb-steps a')) { e.preventDefault(); var tg = document.querySelector(t.getAttribute('href')); if (tg) tg.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+    var g = t.getAttribute('data-g'), v = t.getAttribute('data-v');
+    if (g === 'dir') ST.dir = v; else if (g === 'kind') ST.kind = v; else if (g === 'local') ST.local = ST.local === v ? '' : v;
+    else if (g === 'open') { var i = ST.open.indexOf(v); if (i > -1) ST.open.splice(i, 1); else ST.open.push(v); }
+    var sc = window.pageYOffset; draw(); window.scrollTo(0, sc);
+  });
+  document.getElementById('backlink').addEventListener('click', function () {
+    var prev = { method: 'role', form: 'method' }[ST.screen]; if (prev) go(prev);
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
