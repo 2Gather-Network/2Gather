@@ -99,6 +99,7 @@
   .ap-pillwait .cw-loading{background:#fff;color:#1F699E;font-size:14px;padding:10px 22px;border-radius:24px;animation:ap-breathe 1.6s ease-in-out infinite}
   .cw-back .pl{vertical-align:-3px;margin-right:6px}
   .ap-line b{font-weight:800}
+  .ap-share{color:#7A8594;font-style:normal}
   .ap-tab{font:inherit;font-size:13px;font-weight:700;padding:8.5px 16px;border:0;border-radius:24px;background:#fff;color:#1F699E;cursor:pointer}
   .ap-tab[aria-selected=true]{background:#1F699E;color:#fff}
   .ap-find{display:block;width:100%;margin:6px 0 10px;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:10px;font-family:inherit;font-size:14px;background:#F7F9FC;color:#1A2E42}
@@ -363,7 +364,7 @@
       body.appendChild(el('p', 'ap-date', day(it.at)));
       if (it.showedUpAs && it.showedUpAs.length) { var kp = el('p', 'ap-line ap-kl'); it.showedUpAs.forEach(function (v) { var n = kname(v), sp = document.createElement('span'); if (IC[n]) { sp.innerHTML = IC[n]; } sp.appendChild(document.createTextNode(n)); kp.appendChild(sp); }); row.appendChild(kp); }
       [['Outcome(s)', it.resultsCreated, ', '], ['Role you played', it.roleThisTime, ', ']].forEach(function (a) { if (a[1] && a[1].length) { var q = el('p', 'ap-line'); q.appendChild(el('b', '', a[0] + ':')); q.appendChild(document.createTextNode(' ' + a[1].join(a[2]))); row.appendChild(q); } });
-      if (it.note) { var sq = el('p', 'ap-line'); sq.appendChild(el('b', '', 'Share:')); sq.appendChild(document.createTextNode(' ')); sq.appendChild(el('i', '', it.note)); row.appendChild(sq); }
+      if (it.note) { var sq = el('p', 'ap-line'); sq.appendChild(el('b', '', 'Share:')); sq.appendChild(document.createTextNode(' ')); sq.appendChild(el('span', 'ap-share', it.note)); row.appendChild(sq); }
       var pc = String(it.code || '');
       if (sentIt && it.published && /^[0-9a-z]{6}$/i.test(pc)) { var vp = el('a', 'gr-btn ap-visit', 'Visit profile'); vp.href = '/hi/?v=' + encodeURIComponent(pc.toLowerCase()); row.appendChild(vp); }
       if (n === hit) { row.style.borderColor = 'var(--brand)'; row.style.boxShadow = '0 0 0 2px var(--brand)'; mark = row; }
