@@ -169,12 +169,12 @@
       var kinds = arr(J.kinds), h = chips('kinds', OPENTO);
       if (kinds.indexOf('Paid') > -1 || kinds.indexOf('Exchange') > -1) { if (REF === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>'; }
       if (kinds.indexOf('Paid') > -1) {
-        h += head('How it pays') + chips('paidHow', REF.paidHow);
+        h += head('How will you pay?') + chips('paidHow', REF.paidHow);
         h += '<div class="pj-row">' + input('pmin', 'Minimum', true, 'type="text" inputmode="decimal" maxlength="12"') + input('pmax', 'Maximum', true, 'type="text" inputmode="decimal" maxlength="12"') + '</div>';
-        if (REF.payPeriod.length) h += head('How it is calculated') + chips('pper', REF.payPeriod, true);
+        if (REF.payPeriod.length) h += head('Is the pay hourly, weekly or annual?') + chips('pper', REF.payPeriod, true);
       }
       if (kinds.indexOf('Exchange') > -1) {
-        h += head('Ways to exchange') + '<div class="cw-fchips">' + REF.exchangeWay.map(function (v) { var on = J.exWay.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="exWay" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + J.exOther.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropexo" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.exo ? ' on' : '') + '" data-pj="exo" aria-expanded="' + (S.exo ? 'true' : 'false') + '">+Other</button></div>';
+        h += head('What would you take in exchange?') + '<div class="cw-fchips">' + REF.exchangeWay.map(function (v) { var on = J.exWay.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="exWay" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + J.exOther.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropexo" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.exo ? ' on' : '') + '" data-pj="exo" aria-expanded="' + (S.exo ? 'true' : 'false') + '">+Other</button></div>';
         if (S.exo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-exo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addexo">Add</button></div>';
       }
       return h;
@@ -198,21 +198,21 @@
       if (s === 'where') {
         var l = chips('where', WHERE, true, undefined, WICON), away = J.where && J.where !== 'Remote full-time';
         if (away) l += '<div id="pj-place" style="margin-top:16px"></div>';
-        if (away) l += head('Travel') + chips('travel', TRAVEL) + input('travelNote', 'Travel details', true, 'type="text" maxlength="500"');
-        l += head('Geographic preferences') + '<div class="cw-fchips">' + ['Yes', 'No'].map(function (x) { return '<button type="button" class="cw-fchip' + (J.geoOn === x ? ' on' : '') + '" data-pj="geoon" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        if (away) l += head('How much travel does this work involve?') + chips('travel', TRAVEL) + input('travelNote', 'Travel details', true, 'type="text" maxlength="500"');
+        l += head('Do you prefer people from a certain place?') + '<div class="cw-fchips">' + ['Yes', 'No'].map(function (x) { return '<button type="button" class="cw-fchip' + (J.geoOn === x ? ' on' : '') + '" data-pj="geoon" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>';
         if (J.geoOn === 'Yes') l += '<div id="pj-geo" style="margin-top:12px"></div>';
         return l;
       }
-      if (s === 'details') return head('Type of work') + chips('type', TYPE) + head('Work shift') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
+      if (s === 'details') return head('Is this full-time, part-time or temp?') + chips('type', TYPE) + head('Which shifts does this work cover?') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
       if (s === 'budget') return payBlock();
       if (s === 'desc') loadSkills();
-      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Skills required or desired') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
+      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Which skills should people bring?') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
       var lq = String(S.q.langs || '').toLowerCase().trim(), lpool = LANGS.concat(J.langs.filter(function (v) { return LANGS.indexOf(v) < 0; }));
-      var x = head('Languages') + '<div class="pj-add"><input class="field" id="pj-lang" data-q="langs" placeholder="Search languages" autocomplete="off" maxlength="40" value="' + esc(S.q.langs || '') + '"><button type="button" class="pj-show" data-pj="langshow" aria-expanded="' + (S.langAll ? 'true' : 'false') + '">' + (S.langAll ? 'Hide' : 'Show') + '</button><button type="button" class="pj-addbtn" data-pj="addlang">Add</button></div><div class="cw-fchips" style="margin-top:12px">' + lpool.map(function (v) {
+      var x = head('Which languages should people speak?') + '<div class="pj-add"><input class="field" id="pj-lang" data-q="langs" placeholder="Search languages" autocomplete="off" maxlength="40" value="' + esc(S.q.langs || '') + '"><button type="button" class="pj-show" data-pj="langshow" aria-expanded="' + (S.langAll ? 'true' : 'false') + '">' + (S.langAll ? 'Hide' : 'Show') + '</button><button type="button" class="pj-addbtn" data-pj="addlang">Add</button></div><div class="cw-fchips" style="margin-top:12px">' + lpool.map(function (v) {
         var on = J.langs.indexOf(v) > -1, t = (v + ' ' + (NAT[v] || '')).toLowerCase();
         return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="langs" data-v="' + esc(v) + '" data-t="' + esc(t) + '" data-find="langs"' + (on || S.langAll || (lq && t.indexOf(lq) > -1) ? '' : ' style="display:none"') + '>' + esc(NAT[v] || v) + '</button>';
       }).join('') + '</div>';
-      return x + head('Sectors') + chips('sectors', SECTORS);
+      return x + head('Which sectors does this work touch?') + chips('sectors', SECTORS);
     }
     function card(full) {
       var ls = ['<b>' + esc(J.title || 'Your opportunity') + '</b>'].concat(full ? html(J) : [], full && catLine() ? [catLine()] : []);
