@@ -99,6 +99,12 @@
   .ap-pillwait .cw-loading{background:#fff;color:#1F699E;font-size:14px;padding:10px 22px;border-radius:24px;animation:ap-breathe 1.6s ease-in-out infinite}
   .cw-back .pl{vertical-align:-3px;margin-right:6px}
   .ap-line b{font-weight:800}
+  .ap-react{margin-top:12px;align-self:flex-start}
+  .ap-react .btn{height:34px;display:inline-flex;align-items:center;gap:6px;padding:0 14px}
+  .ap-rxs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .ap-rxo{width:40px;height:40px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}
+  .ap-rxo[aria-pressed=true]{border-color:#1F699E;background:#EEF2F7}
+  .ap-rx{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1.5px solid #1F699E;background:#fff;font-size:18px;line-height:1;margin-top:12px;align-self:flex-start}
   .ap-share{color:#7A8594;font-style:normal}
   .ap-tab{font:inherit;font-size:13px;font-weight:700;padding:8.5px 16px;border:0;border-radius:24px;background:#fff;color:#1F699E;cursor:pointer}
   .ap-tab[aria-selected=true]{background:#1F699E;color:#fff}
@@ -345,6 +351,28 @@
       L.appendChild(it);
     });
   }
+  var RX = ['\uD83D\uDE4F', '\uD83D\uDE4C', '\u2764', '\uD83D\uDC4F', '\uD83E\uDD1D', '\uD83D\uDE0A', '\uD83E\uDD17', '\u2728', '\uD83D\uDC4D'], RXBUSY = false;
+  function rxShow(v) { return v === '\u2764' ? '\u2764\uFE0F' : v; }
+  function reactBox(it) {
+    var w = el('div', 'ap-react'), b = el('button', 'btn ghost'), pal = el('div', 'ap-rxs'); b.type = 'button'; pal.hidden = true;
+    if (it.reaction) { b.textContent = rxShow(it.reaction); b.setAttribute('aria-label', 'Change your reaction'); } else { b.textContent = 'React'; }
+    b.setAttribute('aria-expanded', 'false');
+    b.onclick = function () { pal.hidden = !pal.hidden; b.setAttribute('aria-expanded', pal.hidden ? 'false' : 'true'); };
+    RX.forEach(function (v) {
+      var o = el('button', 'ap-rxo', rxShow(v)); o.type = 'button'; o.setAttribute('aria-pressed', it.reaction === v ? 'true' : 'false'); o.setAttribute('aria-label', 'React ' + rxShow(v));
+      o.onclick = function () {
+        if (RXBUSY) { return; } RXBUSY = true;
+        var want = it.reaction === v ? '' : v, store = (DATA.received || []).filter(function (x) { return x.key === it.key; })[0];
+        fetch(GS_URL + '?action=reactGratitude&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&key=' + encodeURIComponent(it.key) + '&reaction=' + encodeURIComponent(want) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
+          .then(function (r) { return r.json(); }).then(function (d) {
+            if (d && d.status === 'ok') { if (store) { store.reaction = want; keep(DATA); } it.reaction = want; drawList(); }
+            else { listSay('That did not save. Try again.'); }
+          }).catch(function () { listSay('That did not save. Try again.'); }).then(function () { RXBUSY = false; });
+      };
+      pal.appendChild(o);
+    });
+    w.appendChild(b); w.appendChild(pal); return w;
+  }
   function drawList() {
     ['all', 'received', 'sent'].forEach(function (t) { $('tab-' + t).setAttribute('aria-selected', t === TAB ? 'true' : 'false'); });
     var box = $('rows'); box.textContent = ''; $('foot').hidden = true;
@@ -367,6 +395,8 @@
       if (it.note) { var sq = el('p', 'ap-line'); sq.appendChild(el('b', '', 'Share:')); sq.appendChild(document.createTextNode(' ')); sq.appendChild(el('span', 'ap-share', it.note)); row.appendChild(sq); }
       var pc = String(it.code || '');
       if (sentIt && it.published && /^[0-9a-z]{6}$/i.test(pc)) { var vp = el('a', 'gr-btn ap-visit', 'Visit profile'); vp.href = '/hi/?v=' + encodeURIComponent(pc.toLowerCase()); row.appendChild(vp); }
+      if (!sentIt && it.key) { row.appendChild(reactBox(it)); }
+      if (sentIt && it.reaction) { var rc = el('span', 'ap-rx', rxShow(it.reaction)); rc.setAttribute('role', 'img'); rc.setAttribute('aria-label', 'Their reaction'); row.appendChild(rc); }
       if (n === hit) { row.style.borderColor = 'var(--brand)'; row.style.boxShadow = '0 0 0 2px var(--brand)'; mark = row; }
       box.appendChild(row);
     });
