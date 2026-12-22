@@ -5,7 +5,7 @@
   var TRAVEL = ['Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
   var TYPE = ['Full-time', 'Part-time', 'Temp'];
   var SHIFT = ['Mornings', 'Afternoons', 'Evenings', 'Fluctuating'];
-  var PAY = ['Budget', 'Volunteer', 'Pro bono'];
+  var OPENTO = ['Paid', 'Unpaid', 'Exchange'];
   var LANGS = ['English', 'Mandarin', 'Cantonese', 'Hindi', 'Spanish', 'Arabic', 'Bengali', 'Portuguese', 'French', 'Urdu', 'Russian', 'Indonesian', 'German', 'Japanese', 'Swahili', 'Marathi', 'Telugu', 'Turkish', 'Tamil', 'Vietnamese', 'Korean', 'Italian', 'Thai', 'Persian (Farsi)', 'Polish', 'Pashto', 'Punjabi', 'Ukrainian', 'Malayalam', 'Kannada', 'Romanian', 'Dutch', 'Greek', 'Czech', 'Hungarian', 'Gujarati', 'Somali', 'Swedish', 'Norwegian', 'Hebrew', 'Danish', 'Finnish', 'Albanian', 'Croatian', 'Lithuanian', 'Nepali', 'Khmer (Cambodian)', 'Hmong', 'Estonian', 'Laotian', 'Sign Language'];
   var NAT = {"English": "English", "Mandarin": "普通话", "Cantonese": "廣東話", "Hindi": "हिन्दी", "Spanish": "Español", "Arabic": "العربية", "Bengali": "বাংলা", "Portuguese": "Português", "French": "Français", "Urdu": "اردو", "Russian": "Русский", "Indonesian": "Bahasa Indonesia", "German": "Deutsch", "Japanese": "日本語", "Swahili": "Kiswahili", "Marathi": "मराठी", "Telugu": "తెలుగు", "Turkish": "Türkçe", "Tamil": "தமிழ்", "Vietnamese": "Tiếng Việt", "Korean": "한국어", "Italian": "Italiano", "Thai": "ไทย", "Persian (Farsi)": "فارسی", "Polish": "Polski", "Pashto": "پښتو", "Punjabi": "ਪੰਜਾਬੀ", "Ukrainian": "Українська", "Malayalam": "മലയാളം", "Kannada": "ಕನ್ನಡ", "Romanian": "Română", "Dutch": "Nederlands", "Greek": "Ελληνικά", "Czech": "Čeština", "Hungarian": "Magyar", "Gujarati": "ગુજરાતી", "Somali": "Soomaali", "Swedish": "Svenska", "Norwegian": "Norsk", "Hebrew": "עברית", "Danish": "Dansk", "Finnish": "Suomi", "Albanian": "Shqip", "Croatian": "Hrvatski", "Lithuanian": "Lietuvių", "Nepali": "नेपाली", "Khmer (Cambodian)": "ខ្មែរ", "Hmong": "Hmoob", "Estonian": "Eesti", "Laotian": "ລາວ", "Sign Language": "Sign Language"};
   var SVGO = '<svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -33,12 +33,14 @@
       return;
     }
     body.workPosterRole = role || '';
+    body.workKinds = pipe(J.kinds); body.jobPayType = pipe(J.paidHow); body.jobSalaryMin = J.pmin || ''; body.jobSalaryMax = J.pmax || ''; body.jobBudgetPeriod = J.pper || '';
+    body.exchangeWay = pipe(J.exWay); body.exchangeOther = pipe(J.exOther);
+    var m = { Paid: 'Paid', Unpaid: 'Volunteer', Exchange: 'Trade' }, ex = [];
+    arr(J.kinds).forEach(function (x) { if (m[x] && ex.indexOf(m[x]) < 0) ex.push(m[x]); });
+    body.ex = ex.join(',');
     if (sub === 'Project') {
       body.projectKind = J.pkind || ''; body.helpTypes = pipe(J.phelp); body.helpWho = J.phelpWho || ''; body.roles = pipe(J.proles);
-      body.openTo = pipe(J.popen); body.exchangeNote = J.pexchange || ''; body.onlyMatch = arr(J.plimit).indexOf('Only people who match') > -1 ? 'TRUE' : ''; body.interestCap = J.pcap || '';
-      var m = { Paid: 'Paid', Exchange: 'Trade', 'Pro bono': 'Volunteer' }, ex = [];
-      arr(J.popen).forEach(function (x) { if (m[x] && ex.indexOf(m[x]) < 0) ex.push(m[x]); });
-      body.ex = ex.join(',');
+      body.onlyMatch = arr(J.plimit).indexOf('Only people who match') > -1 ? 'TRUE' : ''; body.interestCap = J.pcap || '';
     }
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -54,9 +56,8 @@
     return l.region || '';
   }
   function money(j) {
-    if (j.pay !== 'Budget') return j.pay || '';
-    var r = j.min && j.max ? j.min + ' - ' + j.max : (j.min ? 'From ' + j.min : (j.max ? 'Up to ' + j.max : 'Budget'));
-    return r + (j.basis ? ' (' + j.basis + ')' : '');
+    var r = j.pmin && j.pmax ? (j.pmin === j.pmax ? j.pmin : j.pmin + ' - ' + j.pmax) : (j.pmin ? 'From ' + j.pmin : (j.pmax ? 'Up to ' + j.pmax : ''));
+    return r ? r + (j.pper ? ' (' + String(j.pper).toLowerCase() + ')' : '') : '';
   }
   function lines(j) {
     var out = [];
@@ -73,7 +74,9 @@
     add('Type of work', arr(j.type).join(', '));
     add('Work shift', arr(j.shift).join(', '));
     add('Contract-to-hire', j.c2h ? 'Yes' : '');
-    add('Budget', money(j));
+    add('Open to', arr(j.kinds).join(', '));
+    if (arr(j.kinds).indexOf('Paid') > -1) { add('How it pays', arr(j.paidHow).join(', ')); add('Pay', money(j)); }
+    if (arr(j.kinds).indexOf('Exchange') > -1) add('Ways to exchange', arr(j.exWay).concat(arr(j.exOther)).join(', '));
     add('Description', j.desc);
     add('Skills', arr(j.skills).join(', '));
     add('Languages', arr(j.langs).join(', '));
@@ -87,13 +90,13 @@
     if (!document.getElementById('pj-css')) { var st = document.createElement('style'); st.id = 'pj-css'; st.textContent = CSS; document.head.appendChild(st); }
     var E = o.edit || null, J = {};
     if (E) { try { var ea = typeof E.answers === 'string' ? JSON.parse(E.answers || '{}') : (E.answers || {}); J = JSON.parse(JSON.stringify(ea.job || {})); } catch (e) {} }
-    ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors'].forEach(function (k) { J[k] = arr(J[k]); });
+    ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther'].forEach(function (k) { J[k] = arr(J[k]); });
     J.mgr = J.mgr || {};
     var bio = String((J.loc && J.loc.bioregion) || ''), bioWrap = null;
     function fine(level) { return level === 'state' || level === 'county' || level === 'city' || level === 'neighborhood'; }
     J.within = J.reports === 'Not right now' && !J.other && !!J.mgr.name;
     var S = { step: 0, note: '', busy: false, done: false, draft: false, q: {} };
-    var box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
+    var REF = null, box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
     var picked = (E ? ((E.categories && E.categories.length ? E.categories : [E.category]) || []) : []).map(String).filter(Boolean);
     var catName = o.cat.name;
     var sub = String(o.sub || (E && E.sub) || 'Job');
@@ -153,16 +156,33 @@
       if (skAsked || !o.gs) return;
       skAsked = true;
       fetch(o.gs + '?action=getReferenceData', { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (d) {
+        REF = { paidHow: arr(d && d.paidHow), exchangeWay: arr(d && d.exchangeWay), payPeriod: arr(d && d.payPeriod) };
         var seen = {};
         SK = ((d && d.skills) || []).map(function (x) { var item = String((x && x.item) || '').trim(); return { item: item, find: (item + ' ' + String((x && x.associations) || '')).toLowerCase() }; }).filter(function (x) { if (!x.item || seen[x.item.toLowerCase()]) return false; seen[x.item.toLowerCase()] = 1; return true; });
         showSkills();
         CATS = ((d && d.topicCategories) || []).map(function (c) { return { label: catName(c && c.label), emoji: String((c && c.emoji) || '') }; }).filter(function (c) { return c.label; });
         if (at('who') && !S.done) draw();
-      }).catch(function () { SK = []; CATS = []; skAsked = !!o.page; showSkills(); if (at('who') && !S.done) draw(); });
+      }).catch(function () { SK = []; CATS = []; REF = { paidHow: [], exchangeWay: [], payPeriod: [] }; skAsked = !!o.page; showSkills(); if (at('who') && !S.done) draw(); });
     }
+    function payBlock() {
+      loadSkills();
+      var kinds = arr(J.kinds), h = chips('kinds', OPENTO);
+      if (kinds.indexOf('Paid') > -1 || kinds.indexOf('Exchange') > -1) { if (REF === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>'; }
+      if (kinds.indexOf('Paid') > -1) {
+        h += head('How it pays') + chips('paidHow', REF.paidHow);
+        h += '<div class="pj-row">' + input('pmin', 'Minimum', true, 'type="text" inputmode="decimal" maxlength="12"') + input('pmax', 'Maximum', true, 'type="text" inputmode="decimal" maxlength="12"') + '</div>';
+        if (REF.payPeriod.length) h += head('How it is calculated') + chips('pper', REF.payPeriod, true);
+      }
+      if (kinds.indexOf('Exchange') > -1) {
+        h += head('Ways to exchange') + '<div class="cw-fchips">' + REF.exchangeWay.map(function (v) { var on = J.exWay.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="exWay" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + J.exOther.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropexo" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.exo ? ' on' : '') + '" data-pj="exo" aria-expanded="' + (S.exo ? 'true' : 'false') + '">+Other</button></div>';
+        if (S.exo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-exo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addexo">Add</button></div>';
+      }
+      return h;
+    }
+    function addExo() { var i = box && box.querySelector('#pj-exo'), v = i ? i.value.trim().slice(0, 40) : ''; if (v && J.exOther.length < 10 && J.exOther.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()) < 0) J.exOther.push(v); if (i) i.value = ''; }
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
-      if (xd) return xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc });
+      if (xd) return xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock });
       if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
         var h = head('Will this person report to you?') + '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
@@ -184,11 +204,7 @@
         return l;
       }
       if (s === 'details') return head('Type of work') + chips('type', TYPE) + head('Work shift') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
-      if (s === 'budget') {
-        var b = chips('pay', PAY, true);
-        if (J.pay === 'Budget') b += '<div class="pj-row">' + input('min', 'Minimum', false, 'type="text" inputmode="decimal" maxlength="20"') + input('max', 'Maximum', false, 'type="text" inputmode="decimal" maxlength="20"') + '</div>' + input('basis', 'How it is calculated', true, 'type="text" maxlength="40" placeholder="Ex: Hourly"');
-        return b;
-      }
+      if (s === 'budget') return payBlock();
       if (s === 'desc') loadSkills();
       if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Skills required or desired') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
       var lq = String(S.q.langs || '').toLowerCase().trim(), lpool = LANGS.concat(J.langs.filter(function (v) { return LANGS.indexOf(v) < 0; }));
@@ -237,7 +253,7 @@
       if (id === 'lead') return !!J.reports;
       if (id === 'where') return !!J.where && (J.where === 'Remote full-time' || !!J.loc || !!(picker && picker.get().confirmed));
       if (id === 'details') return arr(J.type).length > 0;
-      if (id === 'budget') return !!J.pay;
+      if (id === 'budget') return arr(J.kinds).length > 0;
       if (id === 'desc') return !!String(J.desc || '').trim() || arr(J.skills).length > 0;
       return arr(J.langs).length > 0 || arr(J.sectors).length > 0 || arr(J.areas).length > 0;
     }
@@ -270,7 +286,7 @@
     }
     function postAll() {
       if (S.busy) return;
-      readPlace(); addSkill();
+      readPlace(); addSkill(); addExo();
       var ids = panelIds(), m = '', bad = '';
       for (var i = 0; i < ids.length && !m; i++) { FORCED = ids[i]; m = check(); FORCED = null; if (m) bad = ids[i]; }
       if (m) { S.note = m; draw(); var pn = box.querySelector('#pjp-' + bad); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: 'start' }); return; }
@@ -295,6 +311,7 @@
       if (xc && xc.check) { var xm = xc.check(J); if (xm) return xm; }
       if (at('who') && !String(J.title || '').trim()) return 'Add a title to post this.';
       if (at('who') && CATS && CATS.length && !picked.length) return 'Pick a category.';
+      if (at('budget') && !arr(J.kinds).length) return 'Pick what you are open to.';
       if (at('lead') && J.other && (!String(J.mgr.name || '').trim() || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(String(J.mgr.email || '').trim()))) return 'Add the manager’s name and email.';
       if (at('where')) { if (!J.where) return 'Pick where the work is.'; if (J.where !== 'Remote full-time' && !J.loc) return 'Confirm the location with Yes.'; }
       if (at('desc')) addSkill();
@@ -302,14 +319,17 @@
     }
     function addSkill() { var i = box.querySelector('#pj-skill'), v = i ? i.value.trim() : ''; if (v && J.skills.length < 20 && J.skills.indexOf(v) < 0) J.skills.push(v); if (i) i.value = ''; }
     function save(draft) {
+      addExo();
       if (o.page) readPlace();
       S.busy = draft ? 'draft' : true; S.note = ''; draw();
       var j = JSON.parse(JSON.stringify(J));
       if (!j.other) { if (j.reports === 'Not right now' && String((j.mgr || {}).name || '').trim()) j.mgr = { name: j.mgr.name }; else delete j.mgr; }
-      if (j.pay !== 'Budget') { delete j.min; delete j.max; delete j.basis; }
+      if (j.kinds.indexOf('Paid') < 0) { j.paidHow = []; j.pmin = ''; j.pmax = ''; j.pper = ''; }
+      if (j.kinds.indexOf('Exchange') < 0) { j.exWay = []; j.exOther = []; }
+      J.paidHow = j.paidHow; J.pmin = j.pmin; J.pmax = j.pmax; J.pper = j.pper; J.exWay = j.exWay; J.exOther = j.exOther;
       if (j.where === 'Remote full-time') delete j.loc;
       var time = j.type.filter(function (t) { return t !== 'Temp'; });
-      var body = { dir: 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), ex: j.pay === 'Budget' ? 'Paid' : (j.pay ? 'Volunteer' : ''), words: '', needs: 'I’m offering: '.replace('’', "'") + j.title, who: 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
+      var body = { dir: 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: 'I’m offering: '.replace('’', "'") + j.title, who: 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       workFields(body, J, sub, o.role);
       if (o.draftOnly) body.draft = 'TRUE';
       if (E) body.editId = String(E.postId || '');
@@ -333,7 +353,8 @@
         if (q) { S.q[q] = t.value; var v = t.value.toLowerCase().trim(); Array.prototype.forEach.call(box.querySelectorAll('[data-find="' + q + '"]'), function (c) { var hit = (c.getAttribute('data-t') || c.getAttribute('data-v').toLowerCase()).indexOf(v) > -1, show = q === 'cats' ? hit : (q === 'langs' ? c.classList.contains('on') || S.langAll || (v && hit) : c.classList.contains('on') || hit); c.style.display = show ? '' : 'none'; }); }
       });
       box.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-c2h')) { J.c2h = !!t.checked; t.setAttribute('aria-checked', t.checked ? 'true' : 'false'); return; } var w = t.getAttribute && t.getAttribute('data-boss'); if (w) { J.within = w === 'within'; J.other = w === 'other'; J.mgr = {}; S.note = ''; draw(); } });
-      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pj-skill') { e.preventDefault(); addSkill(); draw(); var i = box.querySelector('#pj-skill'); if (i) i.focus(); } });
+      box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pj-skill') { e.preventDefault(); addSkill(); draw(); var i = box.querySelector('#pj-skill'); if (i) i.focus(); }
+        if (e.key === 'Enter' && e.target.id === 'pj-exo') { e.preventDefault(); addExo(); draw(); var ie = box.querySelector('#pj-exo'); if (ie) ie.focus(); } });
       box.addEventListener('click', function (e) {
         var t = e.target.closest('[data-pj]'); if (!t || S.busy) return;
         e.preventDefault();
@@ -353,6 +374,9 @@
         else if (a === 'addlang') { var li = box.querySelector('#pj-lang'), lv = li ? li.value.trim().slice(0, 40) : ''; if (lv) { var lk = lv.toLowerCase(), lf = LANGS.filter(function (n) { return n.toLowerCase() === lk || String(NAT[n] || '').toLowerCase() === lk; })[0] || lv.charAt(0).toUpperCase() + lv.slice(1); if (J.langs.length < 20 && J.langs.indexOf(lf) < 0) J.langs.push(lf); S.q.langs = ''; } }
         else if (a === 'postall') { postAll(); return; }
         else if (a === 'dropskill') J.skills.splice(Number(v), 1);
+        else if (a === 'exo') { S.exo = !S.exo; draw(); var ef = box.querySelector('#pj-exo'); if (ef) ef.focus(); return; }
+        else if (a === 'addexo') { addExo(); draw(); var eg = box.querySelector('#pj-exo'); if (eg) eg.focus(); return; }
+        else if (a === 'dropexo') J.exOther.splice(Number(v), 1);
         else if (a === 'draft') { readPlace(); save(true); return; }
         else if (a === 'next') {
           if (at('where')) readPlace();
