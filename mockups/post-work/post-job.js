@@ -1,12 +1,15 @@
 (function () {
   if (window.CWPostJob) return;
-  var CSS = ".cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}";
+  var CSS = ".cwadd .pj .cw-fchip .cw-fi{stroke:#1F699E;flex:none;margin:0 6px 0 0;vertical-align:-4px}.cwadd .pj .cw-fchip.on .cw-fi{stroke:#fff}.cwadd .pj-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cwadd .pj-add input.field{flex:1 1 160px;width:auto;height:38px;min-height:38px;padding:0 12px;border-radius:12px;font-size:14px}.cwadd .pj-add .pj-addbtn{height:38px;min-height:38px;padding:0 18px;border-radius:12px;border:0;background:#1F699E;color:#fff;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-show{height:38px;padding:0 18px;border-radius:12px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}";
   var WHERE = ['Onsite full-time', 'Hybrid', 'Remote full-time'];
-  var TRAVEL = ['No travel preferred', 'Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
+  var TRAVEL = ['Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
   var TYPE = ['Full-time', 'Part-time', 'Temp'];
   var SHIFT = ['Mornings', 'Afternoons', 'Evenings', 'Fluctuating'];
   var PAY = ['Budget', 'Volunteer', 'Pro bono'];
   var LANGS = ['English', 'Mandarin', 'Cantonese', 'Hindi', 'Spanish', 'Arabic', 'Bengali', 'Portuguese', 'French', 'Urdu', 'Russian', 'Indonesian', 'German', 'Japanese', 'Swahili', 'Marathi', 'Telugu', 'Turkish', 'Tamil', 'Vietnamese', 'Korean', 'Italian', 'Thai', 'Persian (Farsi)', 'Polish', 'Pashto', 'Punjabi', 'Ukrainian', 'Malayalam', 'Kannada', 'Romanian', 'Dutch', 'Greek', 'Czech', 'Hungarian', 'Gujarati', 'Somali', 'Swedish', 'Norwegian', 'Hebrew', 'Danish', 'Finnish', 'Albanian', 'Croatian', 'Lithuanian', 'Nepali', 'Khmer (Cambodian)', 'Hmong', 'Estonian', 'Laotian', 'Sign Language'];
+  var NAT = {"English": "English", "Mandarin": "普通话", "Cantonese": "廣東話", "Hindi": "हिन्दी", "Spanish": "Español", "Arabic": "العربية", "Bengali": "বাংলা", "Portuguese": "Português", "French": "Français", "Urdu": "اردو", "Russian": "Русский", "Indonesian": "Bahasa Indonesia", "German": "Deutsch", "Japanese": "日本語", "Swahili": "Kiswahili", "Marathi": "मराठी", "Telugu": "తెలుగు", "Turkish": "Türkçe", "Tamil": "தமிழ்", "Vietnamese": "Tiếng Việt", "Korean": "한국어", "Italian": "Italiano", "Thai": "ไทย", "Persian (Farsi)": "فارسی", "Polish": "Polski", "Pashto": "پښتو", "Punjabi": "ਪੰਜਾਬੀ", "Ukrainian": "Українська", "Malayalam": "മലയാളം", "Kannada": "ಕನ್ನಡ", "Romanian": "Română", "Dutch": "Nederlands", "Greek": "Ελληνικά", "Czech": "Čeština", "Hungarian": "Magyar", "Gujarati": "ગુજરાતી", "Somali": "Soomaali", "Swedish": "Svenska", "Norwegian": "Norsk", "Hebrew": "עברית", "Danish": "Dansk", "Finnish": "Suomi", "Albanian": "Shqip", "Croatian": "Hrvatski", "Lithuanian": "Lietuvių", "Nepali": "नेपाली", "Khmer (Cambodian)": "ខ្មែរ", "Hmong": "Hmoob", "Estonian": "Eesti", "Laotian": "ລາວ", "Sign Language": "Sign Language"};
+  var SVGO = '<svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var WICON = { 'Onsite full-time': SVGO + '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>', 'Hybrid': SVGO + '<path d="M13 14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M6 18h5"/><path d="M8 14v4"/><path d="M18 22s-4-3.4-4-6.2a4 4 0 0 1 8 0c0 2.8-4 6.2-4 6.2z"/><circle cx="18" cy="15.8" r="1.3"/></svg>', 'Remote full-time': SVGO + '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>' };
   var SECTORS = ['Aerospace', 'Agriculture and Food', 'Arts and Entertainment', 'Building and Construction', 'Ecology and Nature', 'Education and Learning', 'Energy and Utilities', 'Financial', 'Government and Policy', 'Hospitality', 'Manufacturing', 'Media', 'Medical', 'Real Estate', 'Retail', 'Security and Defense', 'Technology', 'Telecommunications', 'Transportation', 'Wellness and Fitness'];
   var JOBIDS = ['who', 'lead', 'where', 'details', 'budget', 'desc', 'expert'];
   var JOBONLY = ['lead', 'where', 'details', 'budget'];
@@ -90,7 +93,7 @@
     function fine(level) { return level === 'state' || level === 'county' || level === 'city' || level === 'neighborhood'; }
     J.within = J.reports === 'Not right now' && !J.other && !!J.mgr.name;
     var S = { step: 0, note: '', busy: false, done: false, draft: false, q: {} };
-    var box = null, placeNode = null, picker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
+    var box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
     var picked = (E ? ((E.categories && E.categories.length ? E.categories : [E.category]) || []) : []).map(String).filter(Boolean);
     var catName = o.cat.name;
     var sub = String(o.sub || (E && E.sub) || 'Job');
@@ -99,10 +102,10 @@
     extSteps().forEach(function (d) { arr(d.arrays).forEach(function (k) { J[k] = arr(J[k]); }); });
     var FORCED = null;
     function at(id) { return (FORCED || STEPS[S.step]) === id; }
-    function chips(key, opts, one, q) {
+    function chips(key, opts, one, q, icons) {
       return '<div class="cw-fchips">' + opts.map(function (v) {
         var on = one ? J[key] === v : J[key].indexOf(v) > -1;
-        return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="' + (one ? 'one' : 'many') + '" data-k="' + key + '" data-v="' + esc(v) + '"' + (q && !on && v.toLowerCase().indexOf(q) < 0 ? ' style="display:none"' : '') + (q === undefined ? '' : ' data-find="' + key + '"') + '>' + esc(v) + '</button>';
+        return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="' + (one ? 'one' : 'many') + '" data-k="' + key + '" data-v="' + esc(v) + '"' + (q && !on && v.toLowerCase().indexOf(q) < 0 ? ' style="display:none"' : '') + (q === undefined ? '' : ' data-find="' + key + '"') + '>' + (icons && icons[v] ? icons[v] : '') + esc(v) + '</button>';
       }).join('') + '</div>';
     }
     function input(key, label, opt, extra, val) {
@@ -173,9 +176,12 @@
         return h;
       }
       if (s === 'where') {
-        var l = chips('where', WHERE, true);
-        if (J.where && J.where !== 'Remote full-time') l += '<div id="pj-place" style="margin-top:16px"></div>';
-        return l + head('Travel') + chips('travel', TRAVEL) + input('travelNote', 'Travel details', true, 'type="text" maxlength="500"') + input('geo', 'Geographic preferences', true, 'type="text" maxlength="500"');
+        var l = chips('where', WHERE, true, undefined, WICON), away = J.where && J.where !== 'Remote full-time';
+        if (away) l += '<div id="pj-place" style="margin-top:16px"></div>';
+        if (away) l += head('Travel') + chips('travel', TRAVEL) + input('travelNote', 'Travel details', true, 'type="text" maxlength="500"');
+        l += head('Geographic preferences') + '<div class="cw-fchips">' + ['Yes', 'No'].map(function (x) { return '<button type="button" class="cw-fchip' + (J.geoOn === x ? ' on' : '') + '" data-pj="geoon" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>';
+        if (J.geoOn === 'Yes') l += '<div id="pj-geo" style="margin-top:12px"></div>';
+        return l;
       }
       if (s === 'details') return head('Type of work') + chips('type', TYPE) + head('Work shift') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
       if (s === 'budget') {
@@ -184,8 +190,12 @@
         return b;
       }
       if (s === 'desc') loadSkills();
-      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Skills required or desired') + '<div class="pj-row"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill" style="flex:1 1 160px;width:auto"><button type="button" class="cw-btn ghost sm" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
-      var x = head('Languages') + '<input class="field" data-q="langs" placeholder="Search languages" value="' + esc(S.q.langs || '') + '" style="margin-bottom:10px">' + chips('langs', LANGS, false, String(S.q.langs || '').toLowerCase());
+      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Skills required or desired') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
+      var lq = String(S.q.langs || '').toLowerCase().trim(), lpool = LANGS.concat(J.langs.filter(function (v) { return LANGS.indexOf(v) < 0; }));
+      var x = head('Languages') + '<div class="pj-add"><input class="field" id="pj-lang" data-q="langs" placeholder="Search languages" autocomplete="off" maxlength="40" value="' + esc(S.q.langs || '') + '"><button type="button" class="pj-show" data-pj="langshow" aria-expanded="' + (S.langAll ? 'true' : 'false') + '">' + (S.langAll ? 'Hide' : 'Show') + '</button><button type="button" class="pj-addbtn" data-pj="addlang">Add</button></div><div class="cw-fchips" style="margin-top:12px">' + lpool.map(function (v) {
+        var on = J.langs.indexOf(v) > -1, t = (v + ' ' + (NAT[v] || '')).toLowerCase();
+        return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="langs" data-v="' + esc(v) + '" data-t="' + esc(t) + '" data-find="langs"' + (on || S.langAll || (lq && t.indexOf(lq) > -1) ? '' : ' style="display:none"') + '>' + esc(NAT[v] || v) + '</button>';
+      }).join('') + '</div>';
       return x + head('Sectors') + chips('sectors', SECTORS);
     }
     function card(full) {
@@ -206,6 +216,7 @@
       if (S.note) h += '<div class="cw-status info" style="margin-top:14px">' + esc(S.note) + '</div>';
       h += '<div class="cw-foot" style="margin-top:32px;justify-content:flex-end">' + (!(E && E.status !== 'draft') && J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="next">' + (at('post') ? (S.busy === true ? 'Saving...' : 'Publish for matching') : 'Continue') + '</a></div></div>';
       box.innerHTML = h;
+      mountGeo();
       var slot = box.querySelector('#pj-place');
       if (slot) {
         if (!placeNode) {
@@ -241,9 +252,10 @@
       h += '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody" id="efb-mbody">' + ids.map(function (id) { return link(id); }).join('') + '</div></div>';
       if (S.note) h += '<div class="cw-status info" style="margin:14px 0 0">' + esc(S.note) + '</div>';
       ids.forEach(function (id) { h += '<section class="efb-box" id="pjp-' + id + '"><div class="efb-bh"><h2>' + esc(panelTitle(id)) + '</h2></div>' + section(id) + '</section>'; });
-      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '</div></div>';
+      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : 'Post ' + (sub === 'Project' ? 'project' : sub === 'Service' ? 'service' : 'job')) + '</a></div></div>';
       h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
+      mountGeo();
       if (window.CWPostFormat) window.CWPostFormat.bind();
       var slot = box.querySelector('#pj-place');
       if (slot) {
@@ -264,7 +276,17 @@
       if (m) { S.note = m; draw(); var pn = box.querySelector('#pjp-' + bad); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: 'start' }); return; }
       save(false);
     }
+    function readGeo() {
+      if (J.geoOn !== 'Yes' || !geoPicker) { if (J.geoOn !== 'Yes') J.geo = ''; return; }
+      J.geo = placeText(geoPicker.get());
+    }
+    function mountGeo() {
+      var slot = box && box.querySelector('#pj-geo'); if (!slot || !window.cwPrefPlacePicker) return;
+      if (!geoNode) { geoNode = document.createElement('div'); geoNode.id = 'pj-geo-root'; slot.appendChild(geoNode); geoPicker = window.cwPrefPlacePicker({ root: 'pj-geo-root', meId: o.meId, chipClass: 'cw-fchip' }); }
+      else slot.appendChild(geoNode);
+    }
     function readPlace() {
+      readGeo();
       if (!picker || !J.where || J.where === 'Remote full-time') { if (J.where === 'Remote full-time') delete J.loc; return; }
       var g = picker.get(); if (g.confirmed) { delete g.confirmed; if (bio && fine(g.level)) g.bioregion = bio; J.loc = g; } else delete J.loc;
     }
@@ -308,7 +330,7 @@
         if (t.id === 'pj-skill') showSkills();
         if (t.getAttribute('data-f') === 'mgr.name') showPeople();
         var q = t.getAttribute('data-q');
-        if (q) { S.q[q] = t.value; var v = t.value.toLowerCase().trim(); Array.prototype.forEach.call(box.querySelectorAll('[data-find="' + q + '"]'), function (c) { var hit = c.getAttribute('data-v').toLowerCase().indexOf(v) > -1, show = q === 'cats' ? hit : c.classList.contains('on') || hit; c.style.display = show ? '' : 'none'; }); }
+        if (q) { S.q[q] = t.value; var v = t.value.toLowerCase().trim(); Array.prototype.forEach.call(box.querySelectorAll('[data-find="' + q + '"]'), function (c) { var hit = (c.getAttribute('data-t') || c.getAttribute('data-v').toLowerCase()).indexOf(v) > -1, show = q === 'cats' ? hit : (q === 'langs' ? c.classList.contains('on') || S.langAll || (v && hit) : c.classList.contains('on') || hit); c.style.display = show ? '' : 'none'; }); }
       });
       box.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-c2h')) { J.c2h = !!t.checked; t.setAttribute('aria-checked', t.checked ? 'true' : 'false'); return; } var w = t.getAttribute && t.getAttribute('data-boss'); if (w) { J.within = w === 'within'; J.other = w === 'other'; J.mgr = {}; S.note = ''; draw(); } });
       box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pj-skill') { e.preventDefault(); addSkill(); draw(); var i = box.querySelector('#pj-skill'); if (i) i.focus(); } });
@@ -319,15 +341,19 @@
         if (a === 'mine') { if (o.onMine) o.onMine(); return; }
         if (a === 'list') { if (o.onList) o.onList(); return; }
         S.note = '';
-        if (a === 'one') J[k] = J[k] === v ? '' : v;
+        if (a === 'one') { J[k] = J[k] === v ? '' : v; if (k === 'where' && J.where === 'Remote full-time') { J.travel = []; J.travelNote = ''; } }
         else if (a === 'many') { var i = J[k].indexOf(v); if (i > -1) J[k].splice(i, 1); else J[k].push(v); }
         else if (a === 'person') J.mgr.name = v;
         else if (a === 'cat') { var ci = picked.indexOf(v); if (ci > -1) picked.splice(ci, 1); else if (picked.length < 6) picked.push(v); }
         else if (a === 'skill') { if (J.skills.length < 20 && J.skills.indexOf(v) < 0) J.skills.push(v); var si = box.querySelector('#pj-skill'); if (si) si.value = ''; draw(); var sf = box.querySelector('#pj-skill'); if (sf) sf.focus(); return; }
         else if (a === 'reports') { J.reports = v; if (v === 'Yes') { J.within = false; J.other = false; J.mgr = {}; } }
         else if (a === 'addskill') addSkill();
+        else if (a === 'geoon') { J.geoOn = J.geoOn === v ? '' : v; if (J.geoOn !== 'Yes') J.geo = ''; }
+        else if (a === 'langshow') S.langAll = !S.langAll;
+        else if (a === 'addlang') { var li = box.querySelector('#pj-lang'), lv = li ? li.value.trim().slice(0, 40) : ''; if (lv) { var lk = lv.toLowerCase(), lf = LANGS.filter(function (n) { return n.toLowerCase() === lk || String(NAT[n] || '').toLowerCase() === lk; })[0] || lv.charAt(0).toUpperCase() + lv.slice(1); if (J.langs.length < 20 && J.langs.indexOf(lf) < 0) J.langs.push(lf); S.q.langs = ''; } }
+        else if (a === 'postall') { postAll(); return; }
         else if (a === 'dropskill') J.skills.splice(Number(v), 1);
-        else if (a === 'draft') { if (at('where')) readPlace(); save(true); return; }
+        else if (a === 'draft') { readPlace(); save(true); return; }
         else if (a === 'next') {
           if (at('where')) readPlace();
           if (at('post')) { if (CATS && CATS.length && !picked.length) { S.step = 0; S.note = 'Pick a category.'; draw(); window.scrollTo(0, 0); return; } save(false); return; }
