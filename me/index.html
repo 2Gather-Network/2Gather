@@ -563,8 +563,9 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   .ic-tab.on{border-color:var(--brand);color:var(--brand);background:#EEF4FB;}
   .ic-card{margin:16px 0 8px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;}
   .ic-main{flex:1 1 220px;min-width:0;}
-  .ic-side{background:#fff;border:1px solid var(--panel-line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:14px;}
-  .ic-close{height:32px;box-sizing:border-box;padding:0 16px;border-radius:22px;border:1.5px solid #8a8f98;background:#fff;color:#444;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;}
+  .ic-side{background:#fff;border:1px solid var(--panel-line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:14px;min-width:300px;box-sizing:border-box;}
+  .ic-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+  .ic-btn{display:inline-flex;align-items:center;height:32px;box-sizing:border-box;padding:0 16px;border-radius:22px;border:1.5px solid #DDE6EF;background:#fff;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;text-decoration:none;}
   .ic-h{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 8px;}
   .ic-list{display:flex;flex-direction:column;gap:8px;}
   .ic-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
@@ -2588,7 +2589,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     out.querySelectorAll('.ic-tab').forEach(function(b){ var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     out.querySelectorAll('.ic-item').forEach(function(i){ i.hidden = !!k && i.getAttribute('data-k') !== k; });
   }
-  function icCard(inner, key){ return '<div class="ic-card"><div class="ic-main">' + inner + '</div><div class="ic-side">' + (key || '') + '<button type="button" class="ic-close">Close</button></div></div>'; }
+  function icCard(inner, key){ return '<div class="ic-card"><div class="ic-main">' + inner + '</div><div class="ic-side">' + (key || '') + '<div class="ic-btns"><a class="ic-btn" href="/commons/">Meet in commons</a><button type="button" class="ic-btn ic-close">Close</button></div></div></div>'; }
   function icShut(btn){ _icOpen = false; icSay(''); if (btn) { btn.textContent = 'Show our commonality'; btn.style.display = ''; } }
   function icOpen(btn){ _icOpen = true; icSay(_icHtml); if (btn) btn.style.display = 'none'; }
   function wireInCommon(){
