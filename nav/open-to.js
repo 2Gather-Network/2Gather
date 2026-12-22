@@ -53,6 +53,7 @@
       if(Object.keys(paid).length||list(raw.openToPaidWork).length) kinds.Paid=true;
       if(Object.keys(unp).length) kinds.Unpaid=true;
       if(Object.keys(exc).length||oth.length) kinds.Exchange=true;
+      var det={}; String(raw.paidHow||'').split('|').concat(String(raw.unpaidHow||'').split('|')).forEach(function(e){ e=String(e||'').trim(); if(e.indexOf(':')>0) det[lc(e.split(':')[0].trim())]=e; });
       var otherOn=oth.length>0, dirty=false, busy=false;
       var q1=el('div','cwot-q','What kind of work are you open to?'); var h1=el('div','cwot-h','Pick as many as fit.');
       var kp=el('div','cwot-p'), sub=el('div'), foot=el('div','cwot-f');
@@ -90,7 +91,7 @@
           var d=el('button','cwot-b solid','Done'); d.type='button'; d.addEventListener('click',done); foot.appendChild(d);
         }
       }
-      function on(m){ return Object.keys(m).filter(function(k){ return m[k]; }); }
+      function on(m){ return Object.keys(m).filter(function(k){ return m[k]; }).map(function(w){ return det[lc(w)]||w; }); }
       function values(){
         var k=KINDS.filter(function(x){ return kinds[x]; });
         return {
@@ -112,5 +113,14 @@
       return { values: values };
     });
   }
-  window.CWOpenTo={open:open};
+  /* Saves only the fields that changed, each as the person's complete list, through the same saveIntro the profile already uses. Resolves true when the server says ok. */
+  function save(o,v){
+    var raw=o.raw||{}, f=['workKinds','paidHow','unpaidHow','exchangeOther'], qs=[];
+    f.forEach(function(k){ var now=(v[k]||[]).join('|'), was=String(raw[k]||'').split('|').map(function(x){ return x.trim(); }).filter(Boolean).join('|'); if(now!==was) qs.push(k+'='+encodeURIComponent(now)); });
+    if(!qs.length) return Promise.resolve(true);
+    var pp=(window.CW&&CW.passParam)?CW.passParam():'';
+    return fetch(o.gs+'?action=saveIntro&appearId='+encodeURIComponent(o.id)+pp+'&'+qs.join('&')).then(function(r){ return r.json(); }).then(function(j){
+      var ok=!!(j&&j.status==='ok'); if(ok){ f.forEach(function(k){ raw[k]=(v[k]||[]).join('|'); }); } return ok; }).catch(function(){ return false; });
+  }
+  window.CWOpenTo={open:open,save:save};
 })();
