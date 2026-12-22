@@ -421,7 +421,6 @@
       if (E) body.editId = String(E.postId || ''); else if (P.draftId) body.editId = P.draftId;
       return body;
     }
-    /* appear.27jb 21 Dec, her "Keep it as a draft": on the last page the post is saved as a draft by itself, so a refresh loses nothing; it shows under My shares as Not published until she publishes. */
     function autoDraft() {
       if (E || P.autoOff || P.screen !== 'post' || !P.last || P.autoBusy || P.busy) return;
       var body = saveBody(true), sig = JSON.stringify(body);
