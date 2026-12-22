@@ -26,17 +26,19 @@
   .card h1 { font-size:22px; font-weight:800; margin:0 0 12px; line-height:1.2; }
   .q { font-size:16px; font-weight:700; margin:0 0 14px; }
   .sub { font-size:16px; color:var(--muted); margin:0 0 20px; }
-  .cards { display:flex; flex-direction:column; gap:12px; margin:0 0 18px; width:fit-content; max-width:100%; }
-  @media (min-width:700px) { .cards { flex-direction:row; flex-wrap:wrap; width:auto; } .cards .rc { flex:0 1 360px; } }
-  .rc { display:flex; align-items:center; padding:9px 14px; gap:10px; max-width:360px; background:#fff; border:1.5px solid var(--blue); border-radius:12px; cursor:pointer; text-align:left; font-family:inherit; color:var(--ink); }
-  .rc:hover { background:#F4F7FA; }
-  .rc .t { font-size:14px; font-weight:800; color:var(--blue); }
-  .rc .d { font-size:12px; color:var(--muted); margin-top:2px; }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; margin:0 0 18px; }
-  .tile { background:#fff; border:1.5px solid var(--line); border-radius:14px; padding:16px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; font-family:inherit; text-align:center; }
-  .tile:hover { background:#F4F7FA; }
-  .tile .ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1.5px solid var(--blue); display:flex; align-items:center; justify-content:center; }
-  .tile .l { font-size:14px; font-weight:700; line-height:1.3; }
+  .choice-options { display:flex; flex-direction:column; gap:12px; margin-top:20px; align-items:stretch; width:fit-content; max-width:100%; }
+  @media (min-width:700px) { .choice-options { display:inline-grid; grid-auto-flow:column; grid-auto-columns:1fr; width:auto; } }
+  .choice-btn { display:flex; align-items:center; gap:10px; padding:9px 14px; border:2px solid var(--blue); border-radius:10px; cursor:pointer; text-align:left; background:var(--blue); font-family:'Nunito Sans',sans-serif; width:auto; max-width:360px; }
+  .choice-btn-icon { font-size:19px; display:flex; }
+  .choice-btn-text { flex:1; }
+  .choice-btn-title { font-size:14px; font-weight:700; color:#fff; margin-bottom:2px; }
+  .choice-btn-desc { font-size:12px; color:#DCEAF4; }
+  .ev-tiles { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; max-width:560px; }
+  @media (max-width:767px) { .ev-tiles { grid-template-columns:1fr; } }
+  .ev-tile { background:#fff; border:1.5px solid #C9DFF3; border-radius:14px; padding:16px 12px 14px; display:flex; flex-direction:column; align-items:center; gap:10px; cursor:pointer; font-family:inherit; text-align:center; }
+  .ev-tile:hover { background:#F4F7FA; }
+  .ev-tile-ic { width:44px; height:44px; border-radius:50%; background:#fff; border:1.5px solid #1F699E; display:flex; align-items:center; justify-content:center; }
+  .ev-tile-l { font-size:14px; font-weight:700; color:#1A2E42; line-height:1.3; }
   .btn { display:inline-flex; align-items:center; justify-content:center; min-height:34px; padding:0 18px; border-radius:24px; font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; text-decoration:none; border:1.5px solid var(--blue); background:#fff; color:var(--blue); }
   .btn.solid { background:var(--blue); color:#fff; }
   .btn.post { background:var(--green); border-color:var(--green); color:#fff; }
@@ -76,6 +78,7 @@
 (function () {
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
   var ST = { screen: 'role', role: '', dir: 'Offering', kind: 'Thing', title: '', details: '', local: '', open: [] };
+  var IC = {'me': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg>', 'rep': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 5.6"/><path d="M18 14.3c1.9.8 3 2.6 3 5.7"/></svg>', 'soc': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5v5h3.2L14 18.5v-13L6.2 9.5z"/><path d="M6.2 14.5l1.2 4.2a1.2 1.2 0 0 0 1.2.9h.4a1.2 1.2 0 0 0 1.1-1.6L9.4 16.2"/><path d="M17 9.3a3.8 3.8 0 0 1 0 5.4"/><path d="M19.6 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>'};
   var ICON_TYPE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>';
   var ICON_LINK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>';
   var ICON_UP = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v4h16v-4"/><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/></svg>';
@@ -96,16 +99,16 @@
     backEl.style.display = ST.screen === 'role' ? 'none' : '';
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">Share</span>';
     if (ST.screen === 'role') {
-      card.innerHTML = '<h1>Share</h1><p class="sub">Who is sharing?</p><div class="cards">' +
-        '<button type="button" class="rc" data-role="Sharing as myself"><span><div class="t">Sharing as myself</div><div class="d">This is my offer</div></span></button>' +
-        '<button type="button" class="rc" data-role="Representing someone"><span><div class="t">Representing someone</div><div class="d">I\'m sharing for someone else and want to stay in the loop</div></span></button>' +
-        '<button type="button" class="rc" data-role="Socializer"><span><div class="t">Socializer</div><div class="d">Somebody else is offering this</div></span></button></div>' +
-        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+      card.innerHTML = '<h1>Share</h1><p class="sub">Who is sharing?</p><div class="choice-options">' +
+        '<button type="button" class="choice-btn" data-role="Sharing as myself"><div class="choice-btn-icon">'+IC.me+'</div><div class="choice-btn-text"><div class="choice-btn-title">Sharing as myself</div><div class="choice-btn-desc">This is my offer</div></div></button>' +
+        '<button type="button" class="choice-btn" data-role="Representing someone"><div class="choice-btn-icon">'+IC.rep+'</div><div class="choice-btn-text"><div class="choice-btn-title">Representing someone</div><div class="choice-btn-desc">I\'m sharing for someone else and want to stay in the loop</div></div></button>' +
+        '<button type="button" class="choice-btn" data-role="Socializer"><div class="choice-btn-icon">'+IC.soc+'</div><div class="choice-btn-text"><div class="choice-btn-title">Socializer</div><div class="choice-btn-desc">Somebody else is offering this</div></div></button>' + '</div><div style="margin-top:16px">' +
+        '<a class="btn cancel" href="/possibilities/">Cancel</a></div>';
     } else if (ST.screen === 'method') {
-      card.innerHTML = '<h1>Share</h1><p class="q">How would you like to add it?</p><div class="tiles">' +
-        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_TYPE + '</span><span class="l">Type it in</span></button>' +
-        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_LINK + '</span><span class="l">Give a link</span></button>' +
-        '<button type="button" class="tile" data-m="1"><span class="ic">' + ICON_UP + '</span><span class="l">Upload a flyer or photo</span></button></div>';
+      card.innerHTML = '<h1>Share</h1><p class="q">How would you like to add it?</p><div class="ev-tiles">' +
+        '<button type="button" class="ev-tile" data-m="1"><span class="ev-tile-ic">' + ICON_TYPE + '</span><span class="ev-tile-l">Type it in</span></button>' +
+        '<button type="button" class="ev-tile" data-m="1"><span class="ev-tile-ic">' + ICON_LINK + '</span><span class="ev-tile-l">Give a link</span></button>' +
+        '<button type="button" class="ev-tile" data-m="1"><span class="ev-tile-ic">' + ICON_UP + '</span><span class="ev-tile-l">Upload a flyer or photo</span></button></div>';
     } else if (ST.screen === 'form') {
       var rep = ST.role === 'Representing someone';
       card.innerHTML = '<div class="cwpf"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>Share</h1><div class="row"><a class="btn post" role="button" tabindex="0" data-pub="1">Publish</a><a class="btn cancel" role="button" tabindex="0" data-cancel="1">Cancel</a></div></div></div>' +
