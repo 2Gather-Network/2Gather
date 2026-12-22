@@ -2409,7 +2409,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   function _pubToggle(note){
     var on=_pubSwitchNow();
     if(!note||on===null) return;
-    var pill='display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin:4px 0;border:0;border-radius:18px;background:#34699A;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:'+(on?'0 5px 0 14px':'0 14px 0 5px')+';';
+    var pill='display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin:4px 0;border:0;border-radius:18px;background:#1F699E;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:'+(on?'0 5px 0 14px':'0 14px 0 5px')+';';
     var dot='<span aria-hidden="true" style="flex:none;width:22px;height:22px;border-radius:50%;background:'+(on?'#fff':'#BDB5AA')+';"></span>';
     var word=on?'Public':'Private';
     var h='<button type="button" aria-expanded="'+_pubOpen+'" aria-label="'+word+', change who sees this profile page" style="'+pill+'">'+(on?'<span>'+word+'</span>'+dot:dot+'<span>'+word+'</span>')+'</button>';
