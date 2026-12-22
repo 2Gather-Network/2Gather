@@ -722,6 +722,10 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div class="modal-title">Share</div>
       <p class="pm-intro" id="pm-intro-link">Paste the link to what you are sharing. We'll read the details and fill the form for you to review.</p>
       <p class="pm-intro" id="pm-intro-upload">Upload a picture of a flyer or photo. We'll read the details and fill the form for you to review.</p>
+      <div id="ai-consent" style="display:none;margin:0 0 14px;padding:14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;">
+        <p style="font-size:14px;color:#2F3D4F;line-height:1.5;margin:0 0 12px;">To read a link or a flyer, we use AI. It has one job: to read the link or picture you give it and fill in this form for you to review. That is all it does.</p>
+        <div style="display:flex;justify-content:flex-end;"><button type="button" class="btn" id="ai-agree">I agree</button></div>
+      </div>
       <div id="pm-link-part">
         <div style="display:flex;gap:8px;margin:0 0 14px;padding:14px;border:1.5px solid #C9DFF3;border-radius:14px;background:#fff;">
           <input type="url" id="paste-url" aria-label="Link" placeholder="Paste a link" autocomplete="off"
@@ -852,6 +856,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement, choice = $('choice-modal'), form = $('post-modal');
   var ST = { role: '', dir: 'Offering', kind: 'Thing', local: '', open: [], file: null, mode: '' };
+  var AI = { yes: false, pending: null };
+  function gate(fn) { if (AI.yes) { fn(); return; } AI.pending = fn; $('ai-consent').style.display = 'block'; }
   function leave() { location.href = '/possibilities/'; }
   function showStep(n) {
     root.classList.add('cw-choice-open'); choice.classList.add('open'); form.classList.remove('open');
@@ -873,7 +879,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     try { $('cover-thumb').innerHTML = '<img alt="" src="' + URL.createObjectURL(f) + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; $('cover-file-name').textContent = f.name; } catch (e) {}
   }
   function setMode(m) {
-    ST.mode = m;
+    ST.mode = m; $('ai-consent').style.display = 'none'; AI.pending = null;
     $('pm-link-part').style.display = m === 'link' ? 'block' : 'none';
     $('pm-upload-part').style.display = m === 'upload' ? 'block' : 'none';
     $('pm-intro-link').style.display = m === 'link' ? 'block' : 'none';
@@ -889,13 +895,14 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
   }
   function note(t) { var n = $('save-note'); n.style.display = 'block'; n.textContent = 'Test page: nothing was ' + t + '.'; }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-role],[data-add],[data-leave],[data-g],[data-sug],[data-pub],#draft-btn,#parse-btn,#fetch-url-btn,#paste-image-btn,#paste-file-x,.efb-steps a');
+    var t = e.target.closest('[data-role],[data-add],[data-leave],[data-g],[data-sug],[data-pub],#draft-btn,#parse-btn,#ai-agree,#fetch-url-btn,#paste-image-btn,#paste-file-x,.efb-steps a');
     if (!t) return;
     if (t.hasAttribute('data-leave')) { e.preventDefault(); leave(); return; }
     if (t.hasAttribute('data-role')) { ST.role = t.getAttribute('data-role'); showStep(2); return; }
     if (t.hasAttribute('data-add')) { var m = t.getAttribute('data-add'); if (m === 'type') { showForm(); } else { setMode(m); showStep(3); } return; }
-    if (t.id === 'fetch-url-btn' || t.id === 'parse-btn') { showForm(); return; }
-    if (t.id === 'paste-image-btn') { $('paste-image-input').click(); return; }
+    if (t.id === 'ai-agree') { AI.yes = true; $('ai-consent').style.display = 'none'; var f = AI.pending; AI.pending = null; if (f) f(); return; }
+    if (t.id === 'fetch-url-btn' || t.id === 'parse-btn') { gate(showForm); return; }
+    if (t.id === 'paste-image-btn') { gate(function () { $('paste-image-input').click(); }); return; }
     if (t.id === 'paste-file-x') { ST.file = null; $('paste-image-input').value = ''; $('paste-file-chip').removeAttribute('data-on'); $('paste-file-chip').style.display = ''; return; }
     if (t.id === 'draft-btn') { note('saved'); return; }
     if (t.hasAttribute('data-pub')) { note('published'); return; }
