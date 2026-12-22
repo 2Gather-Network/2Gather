@@ -54,7 +54,7 @@
     var rows = opts.rows || [];
     var sws = opts.switches || [];
     var foot = opts.foot || [];
-    var st = { open: opts.startOpen !== false, row: opts.startRow || null };
+    var st = { open: opts.startOpen !== false, row: opts.startRow || null, fhelp: !!opts.startFhelp };
     var root = el('div', 'cwf');
     host.innerHTML = '';
     host.appendChild(root);
@@ -154,7 +154,7 @@
             fi.type = 'button';
             fi.setAttribute('aria-label', 'What this means');
             fi.setAttribute('aria-expanded', st.fhelp ? 'true' : 'false');
-            fi.addEventListener('click', function () { st.fhelp = !st.fhelp; draw(); });
+            fi.addEventListener('click', function () { st.fhelp = !st.fhelp; if (opts.onFhelp) { opts.onFhelp(st.fhelp); } draw(); });
             fsw.appendChild(fi);
             if (st.fhelp) { fhelp = f.help; }
           }

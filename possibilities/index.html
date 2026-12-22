@@ -345,7 +345,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/post-job.js?v=8"></script>
 <script src="/nav/online-status.js?v=2"></script>
 <script src="/nav/add-flow.js?v=42"></script>
-<script src="https://2gather.network/nav/filter-panel.js?v=6"></script>
+<script src="https://2gather.network/nav/filter-panel.js?v=7"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
 (function () {
@@ -552,7 +552,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (!host || !window.cwFilters) return;
     var narrow = window.matchMedia && window.matchMedia('(max-width:768px)').matches;
     S.cwApi = cwFilters(host, {
-      startOpen: S.cwOpen != null ? S.cwOpen : !narrow,
+      startOpen: S.cwOpen != null ? S.cwOpen : !narrow, startFhelp: !!S.cwFh, onFhelp: function (v) { S.cwFh = v; },
       rows: MAINROWS.filter(function (f) { return f.k !== 'local' || homeLevels().length; }).map(function (f) { return { key: f.k, label: f.l, value: function () { return mainVal(f.k); }, open: function (box) { box.innerHTML = mainBox(f.k); } }; }).concat(FILT.map(function (f) { return { key: f.k, label: f.l, value: function () { return fval(f); }, open: function (box) { box.innerHTML = panelHtml(f); } }; }).concat([{ key: 'grp', label: 'Groups', value: function () { return S.gPick.length ? String(S.gPick.length) : ''; }, open: function (box) { box.innerHTML = groupBox(); } }])),
       foot: footSw(),
       onReset: function () { S.local = ''; for (var k in S.fs) S.fs[k] = []; S.grpHide = false; S.gPick = []; S.gq = ''; S.showArch = false; S.myOnly = false; S.dir = 'All'; S.cwRow = ''; S.fSel = []; S.pageN = 12; vSave('main'); setTimeout(draw, 0); }
