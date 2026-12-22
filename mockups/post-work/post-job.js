@@ -13,11 +13,11 @@
   var TITLE = { who: 'Who and what', lead: 'Team lead', where: 'Location', details: 'Details', budget: 'Budget', desc: 'Role description', expert: 'Role expertise' };
   function extSteps() { var x = window.CWPostProjectSteps; return x && Array.isArray(x.steps) ? x.steps : []; }
   function stepsFor(sub) {
-    var X = extSteps(), ids = JOBIDS.slice(), job = /(^|\|)Job(\||$)/.test(sub), proj = /(^|\|)Project(\||$)/.test(sub), n = {};
-    if (X.length && proj) {
-      if (!job) ids = ids.filter(function (id) { return JOBONLY.indexOf(id) < 0; });
-      X.forEach(function (d) { var a = d.after || 'who', at = ids.indexOf(a); n[a] = n[a] || 0; ids.splice((at < 0 ? 0 : at) + 1 + n[a]++, 0, d.id); });
-    }
+    var svc = sub === 'Service', job = /(^|\|)Job(\||$)/.test(sub), proj = /(^|\|)Project(\||$)/.test(sub), n = {}, ids = JOBIDS.slice();
+    var X = extSteps().filter(function (d) { return (d.kind || 'Project') === (svc ? 'Service' : 'Project'); });
+    if (svc) ids = ['who'];
+    else if (X.length && proj && !job) ids = ids.filter(function (id) { return JOBONLY.indexOf(id) < 0; });
+    if (svc || (X.length && proj)) X.forEach(function (d) { var a = d.after || 'who', at = ids.indexOf(a); n[a] = n[a] || 0; ids.splice((at < 0 ? 0 : at) + 1 + n[a]++, 0, d.id); });
     return ids.concat('post');
   }
   function extDef(id) { var X = extSteps(); for (var i = 0; i < X.length; i++) if (X[i].id === id) return X[i]; return null; }
