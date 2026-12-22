@@ -72,7 +72,7 @@
 <script src="/nav/post-job-place.js"></script>
 <script src="/nav/bioregion.js"></script>
 <script src="./add-flow.js"></script>
-<script src="/nav/post-format.js?v=2"></script>
+<script src="/nav/post-format.js?v=3"></script>
 <script src="./post-job.js"></script>
 <script>
 (function () {
@@ -87,7 +87,7 @@
   var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
   var job = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-  function word() { return ST.kind === 'Project' ? 'project' : 'job'; }
+  function word() { return ST.kind === 'Project' ? 'project' : ST.kind === 'Service' ? 'service' : 'job'; }
   function setCrumb(last) {
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
   }
@@ -104,11 +104,24 @@
     } else if (ST.screen === 'soc') {
       card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">Sharing a link to someone else\'s opportunity comes in the next build. This test page covers the hiring manager path first.</p>';
     } else if (ST.screen === 'kind') {
-      card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job or a project?</p><div class="kinds">' +
+      card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job, a project or a service?</p><div class="kinds">' +
         '<div class="kl"><button type="button" class="kp" data-kind="Job">Job</button><span>This is ongoing work in a role with no set end date.</span></div>' +
-        '<div class="kl"><button type="button" class="kp" data-kind="Project">Project</button><span>This is work with a clear goal and an end date.</span></div></div>';
+        '<div class="kl"><button type="button" class="kp" data-kind="Project">Project</button><span>This is work with a clear goal and an end date.</span></div>' +
+        '<div class="kl"><button type="button" class="kp" data-kind="Service">Service</button><span>This is something you offer, like tutoring, plumbing or dog walking.</span></div></div>';
     } else if (ST.screen === 'method') {
-      card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles"><button type="button" class="tile" data-m="type"><span class="ic">' + ICON.ty + '</span><span class="l">Type it in</span></button></div>';
+      var TL = '<span class="ic">';
+      var IC = { lk: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>', pa: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>', up: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>' };
+      card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="q">How would you like to add your ' + word() + '?</p><div class="tiles" style="grid-template-columns:repeat(2,minmax(0,1fr))">' +
+        '<button type="button" class="tile" data-m="type">' + TL + ICON.ty + '</span><span class="l">Type it in</span></button>' +
+        '<button type="button" class="tile" data-m="link">' + TL + IC.lk + '</span><span class="l">Give a link</span></button>' +
+        '<button type="button" class="tile" data-m="paste">' + TL + IC.pa + '</span><span class="l">Paste work info</span></button>' +
+        '<button type="button" class="tile" data-m="upload">' + TL + IC.up + '</span><span class="l">Upload a flyer or image</span></button></div>' +
+        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+    } else if (ST.screen === 'link' || ST.screen === 'paste' || ST.screen === 'upload') {
+      var P = { link: ['Paste the link to the page that describes your ' + word() + '. We\'ll read the details and fill the form for you to review.', '<input type="url" aria-label="Link" placeholder="Link to your ' + word() + '" style="width:100%;border:1.5px solid #C9DFF3;border-radius:8px;padding:12px 14px;font:inherit;font-size:14px">'],
+        paste: ['Paste the text that describes your ' + word() + '. We\'ll read the details and fill the form for you to review.', '<textarea aria-label="Work info" rows="3" placeholder="Paste work info here" style="width:100%;border:1.5px solid #C9DFF3;border-radius:8px;padding:12px 14px;font:inherit;font-size:14px"></textarea>'],
+        upload: ['Upload an image like a flyer or poster. We\'ll read the details and fill the form for you to review.', '<div style="display:flex;align-items:center;gap:10px;border:1.5px solid #C9DFF3;border-radius:12px;padding:8px 10px"><span class="ic" style="width:44px;height:44px;border-radius:10px;background:#DDE4EE;border:0">' + IC.up.replace('#1F699E', '#5A6878') + '</span><span style="font-size:14px;color:var(--muted)">Paste an image, an image link, or upload one here.</span></div><div style="text-align:right;margin:10px 0 0"><span class="btn" style="border-color:var(--blue);color:var(--blue)">Upload</span></div>'] }[ST.screen];
+      card.innerHTML = '<h1>Post a ' + word() + '</h1><p class="sub">' + P[0] + '</p><div style="margin:0 0 20px">' + P[1] + '</div><div class="row" style="justify-content:space-between"><button type="button" class="btn cancel" data-m="back">Cancel</button><button type="button" class="btn post" data-m="type">Fill form now</button></div>';
     } else if (ST.screen === 'form') {
       card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>Post a ' + word() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">Post ' + word() + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div></div><div id="jobhost"></div></div></div></div>';
       window.CWAdd.css();
@@ -127,12 +140,14 @@
     if (!t) return;
     if (t.getAttribute('data-role')) { ST.role = t.getAttribute('data-role'); go(ST.role === 'Socializer' ? 'soc' : 'kind'); }
     else if (t.getAttribute('data-kind')) { ST.kind = t.getAttribute('data-kind'); go('method'); }
+    else if (t.getAttribute('data-m') === 'back') go('method');
     else if (t.getAttribute('data-m') === 'type') go('form');
+    else if (t.getAttribute('data-m')) go(t.getAttribute('data-m'));
     else if (t.id === 'posttop') { if (job) job.post(); }
     else if (t.id === 'cancelform') location.href = '/possibilities/';
   });
   document.getElementById('backlink').addEventListener('click', function () {
-    var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method' }[ST.screen];
+    var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method', link: 'method', paste: 'method', upload: 'method' }[ST.screen];
     if (ST.screen === 'form' && job && job.back && job.back()) return;
     if (prev) go(prev);
   });
