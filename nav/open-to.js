@@ -1,4 +1,3 @@
-/* Creating.Works shared piece: Open to work opportunities (Paid, Unpaid, Exchange). Appear-owned. Words come from reference-data lists paidHow, unpaidWorkTypes and exchangeWay. */
 (function(){
   'use strict';
   if(window.CWOpenTo) return;
@@ -34,7 +33,6 @@
   var _rd=null;
   function lists(gs){ if(_rd) return _rd; _rd=fetch(gs+'?action=getReferenceData',{referrerPolicy:'no-referrer'}).then(function(r){ return r.json(); }).then(function(rd){ return rd&&typeof rd==='object'?rd:{}; }).catch(function(){ _rd=null; return {}; }); return _rd; }
 
-  /* opts: host, raw (the person's saved answers), gs, onSave(values)->Promise(bool), onDone(), onCancel() */
   function open(o){
     css();
     var host=o.host, raw=o.raw||{};
@@ -113,7 +111,6 @@
       return { values: values };
     });
   }
-  /* Saves only the fields that changed, each as the person's complete list with replaceFields naming them so removals stick (ArangoDB's work-answer guard, 22 Dec), through the same saveIntro the profile already uses. Resolves true when the server says ok. */
   function save(o,v){
     var raw=o.raw||{}, f=['workKinds','paidHow','unpaidHow','exchangeOther'], qs=[], rf=[];
     f.forEach(function(k){ var now=(v[k]||[]).join('|'), was=String(raw[k]||'').split('|').map(function(x){ return x.trim(); }).filter(Boolean).join('|'); if(now!==was){ qs.push(k+'='+encodeURIComponent(now)); rf.push(k); } });
