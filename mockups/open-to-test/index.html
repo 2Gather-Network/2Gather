@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Open to work opportunities: real save test</title>
+<style>body{margin:0;background:#EEF2F6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1A2E42;}main{max-width:620px;margin:0 auto;padding:20px 14px 60px;}
+.card{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 1px 3px rgba(26,46,66,.12);margin-bottom:14px;}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 10px;}.hd h2{font-size:17px;font-weight:800;margin:0;flex:1;}
+.line{font-size:14px;margin:4px 0;word-break:break-word;}.k{font-weight:700;}
+.note{font-size:13.5px;color:#5B6B7D;margin:0 0 14px;}
+.btn{border:1.5px solid #1F699E;background:#fff;color:#1F699E;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;}</style></head>
+<body><main>
+<p class="note">Test page. This one really saves, to whoever is signed in. Use a test account, not a real member.</p>
+<div class="card" id="who"><p class="line">Updating...</p></div>
+<div class="card" id="c" hidden><div class="hd"><h2>Open to work opportunities</h2><button class="btn" id="pen" type="button">Edit</button></div>
+<div id="show"></div><div id="ed"></div></div>
+<div class="card" id="log" hidden><div class="hd"><h2>What the server returned after the last save</h2></div><div id="srv"></div></div>
+</main>
+<script src="/nav/identity.js?v=89"></script>
+<script src="/nav/open-to.js?v=2"></script>
+<script>
+(function(){
+  var GS='https://cw-api-gate.jessieupp.workers.dev', F=['workKinds','paidHow','unpaidHow','exchangeOther'];
+  var raw={}, id='';
+  function $(i){ return document.getElementById(i); }
+  function ln(a,b){ var p=document.createElement('p'); p.className='line'; var k=document.createElement('span'); k.className='k'; k.textContent=a+': '; p.appendChild(k); p.appendChild(document.createTextNode(b||'(empty)')); return p; }
+  function paint(el,r){ el.innerHTML=''; F.forEach(function(f){ el.appendChild(ln(f,String(r[f]||'').split('|').filter(Boolean).join(', '))); }); }
+  function pp(){ return (window.CW&&CW.passParam)?CW.passParam():''; }
+  function read(){ return fetch(GS+'?action=getIntake&appearId='+encodeURIComponent(id)+pp()+'&nocache=1&t='+Date.now()).then(function(r){ return r.json(); }).then(function(j){ return (j&&j.found&&j.data)||null; }); }
+  function start(){
+    var m=null; try{ m=window.CW&&CW.realMe&&CW.realMe(); }catch(e){}
+    id=String((m&&m.id)||''); 
+    if(!id){ $('who').innerHTML='<p class="line">Not signed in. Sign in with a test account at <a href="/me/">https://2appear.network/me/</a>, then come back to this page.</p>'; return; }
+    read().then(function(d){
+      if(!d){ $('who').innerHTML='<p class="line">That account has no saved answers to read.</p>'; return; }
+      F.forEach(function(f){ raw[f]=d[f]||''; });
+      $('who').innerHTML='<p class="line">Signed in. Edit below and press Done to save for real.</p>';
+      $('c').hidden=false; paint($('show'),raw);
+    }).catch(function(){ $('who').innerHTML='<p class="line">The answers did not load. Refresh to try again.</p>'; });
+  }
+  var pen=$('pen'), ed=$('ed'), sh=$('show');
+  function close(){ ed.innerHTML=''; sh.style.display=''; pen.style.display=''; }
+  pen.addEventListener('click',function(){ sh.style.display='none'; pen.style.display='none';
+    CWOpenTo.open({host:ed,raw:raw,gs:GS,
+      onSave:function(v){ return CWOpenTo.save({gs:GS,id:id,raw:raw},v); },
+      onDone:function(){ close(); read().then(function(d){ $('log').hidden=false; paint($('srv'),d||{}); if(d){ F.forEach(function(f){ raw[f]=d[f]||''; }); paint(sh,raw); } }); },
+      onCancel:close });
+  });
+  var t=0; (function wait(){ if(window.CW&&CW.realMe||t++>40) start(); else setTimeout(wait,150); })();
+})();
+</script></body></html>
