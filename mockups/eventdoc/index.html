@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+  hello@creating.works
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Event shared doc, mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F6F9;font-family:'Nunito Sans',system-ui,sans-serif;color:#1A2E42;}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+.card{background:#fff;border:1px solid #DDE4EE;border-radius:16px;padding:20px;}
+h1{font-size:22px;margin:0 0 4px;} h2{font-size:17px;font-weight:800;margin:0 0 2px;}
+.sub{font-size:13.5px;color:#2F3D4F;margin:0 0 12px;}
+.tag{display:inline-block;font-size:12px;font-weight:800;color:#1F699E;border:1.5px solid #1F699E;border-radius:12px;padding:2px 10px;margin-bottom:10px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tag">Mockup, nothing saves</div>
+  <h1>Spring community gathering</h1>
+  <p class="sub">Sample event page</p>
+  <div class="card">
+    <h2>Shared doc</h2>
+    <p class="sub" id="sub">Everyone registered for this event can read this and add to it.</p>
+    <div id="doc-host"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var store = { doc: '', base: '1' }, real = window.fetch.bind(window);
+  window.fetch = function(u, o){
+    u = String(u);
+    if (u.indexOf('https://stub.invalid/') !== 0) return real(u, o);
+    var res;
+    if (u.indexOf('action=getEventDoc') > -1) res = { status: 'ok', allowed: true, base: store.base, doc: store.doc, by: null, at: '' };
+    else { var b = JSON.parse(o.body); store.doc = b.doc; store.base = String(+store.base + 1); res = { status: 'ok', base: store.base, by: null, at: new Date().toISOString() }; }
+    return Promise.resolve({ json: function(){ return Promise.resolve(res); } });
+  };
+})();
+</script>
+<script src="/nav/shared-doc.js?v=3"></script>
+<script>
+window.cwSharedDoc.mount(document.getElementById('doc-host'), { api: 'https://stub.invalid/exec', id: 'mock', idKey: 'eventId', get: 'getEventDoc', save: 'saveEventDoc', textKey: 'doc', label: 'Shared doc', max: 20000, me: function(){ return 'mock'; } });
+</script>
+</body>
+</html>
