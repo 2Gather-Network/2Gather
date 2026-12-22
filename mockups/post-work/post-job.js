@@ -185,7 +185,7 @@
       if (xd) return xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock });
       if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
-        var h = head('Will this person report to you?') + '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
+        var h = '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
         if (J.reports === 'Not right now') {
           var pick = function (v, label, on) { return '<label style="display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;cursor:pointer"><input type="radio" name="pj-boss" data-boss="' + v + '"' + (on ? ' checked' : '') + ' style="width:18px;height:18px;margin:0;accent-color:#1F699E">' + label + '</label>'; };
           h += pick('within', 'Manager is within our org', J.within);
