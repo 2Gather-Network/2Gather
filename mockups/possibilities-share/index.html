@@ -673,11 +673,51 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
   <div id="post-crumb"><a href="/possibilities/">Possibilities</a><span class="sep"> / </span><span>Share</span></div>
   <div class="modal choice-modal">
 
-    <div id="choice-step-1">
+    <div id="choice-step-0">
+      <div class="modal-title">Share</div>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Test page only: on the real page you would already have picked from the Share menu on Possibilities. Pick one to see what comes next.</p>
+      <div class="choice-options">
+        <button type="button" class="btn btn-outline" style="width:100%;text-align:left;" data-menu="seek">I'm seeking something ...</button>
+        <button type="button" class="btn btn-outline" style="width:100%;text-align:left;" data-menu="offer">I'm offering something ...</button>
+        <button type="button" class="btn btn-outline" style="width:100%;text-align:left;" data-menu="knowseek">I know someone seeking something...</button>
+        <button type="button" class="btn btn-outline" style="width:100%;text-align:left;" data-menu="knowoffer">I know someone offering something...</button>
+      </div>
+      <div style="margin-top:16px;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button></div>
+    </div>
+
+    <div id="choice-step-what" style="display:none;">
+      <div class="modal-title">What are you sharing?</div>
+      <div class="ev-tiles" style="margin-top:14px;">
+        <button type="button" class="ev-tile" data-what="skill"><span class="ev-tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></span><span class="ev-tile-l">Person/skill</span></button>
+        <button type="button" class="ev-tile" data-what="space"><span class="ev-tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></span><span class="ev-tile-l">Space</span></button>
+        <button type="button" class="ev-tile" data-what="thing"><span class="ev-tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg></span><span class="ev-tile-l">Thing</span></button>
+        <button type="button" class="ev-tile" data-what="exp"><span class="ev-tile-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.4 5.6 6.1.5-4.6 4 1.4 6-5.3-3.2-5.3 3.2 1.4-6-4.6-4 6.1-.5z"/></svg></span><span class="ev-tile-l">Experience</span></button>
+      </div>
+      <div style="margin-top:16px;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button></div>
+    </div>
+
+    <div id="choice-step-exp" style="display:none;">
+      <div class="modal-title">What kind of experience?</div>
+      <div class="ev-tiles" style="margin-top:14px;">
+        <button type="button" class="ev-tile" data-exp="Adventure"><span class="ev-tile-l">Adventure</span></button>
+        <button type="button" class="ev-tile" data-exp="Event"><span class="ev-tile-l">Event</span></button>
+        <button type="button" class="ev-tile" data-exp="Class"><span class="ev-tile-l">Class</span></button>
+        <button type="button" class="ev-tile" data-exp="Other"><span class="ev-tile-l">Other</span></button>
+      </div>
+      <div style="margin-top:16px;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button></div>
+    </div>
+
+    <div id="choice-step-next" style="display:none;">
+      <div class="modal-title" id="next-title"></div>
+      <div class="sum" style="margin-top:14px;" id="next-body"></div>
+      <div style="margin-top:16px;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button></div>
+    </div>
+
+    <div id="choice-step-1" style="display:none;">
       <div class="modal-title">Share</div>
       <p style="font-size:14px;color:var(--muted);margin-bottom:16px;">Who is sharing?</p>
       <div class="choice-options">
-        <button type="button" class="choice-btn" data-role="Sharing as myself" style="background:var(--cw-blue);border-color:var(--cw-blue);">
+        <button type="button" class="choice-btn" id="role-myself" data-role="Sharing as myself" style="background:var(--cw-blue);border-color:var(--cw-blue);">
           <div class="choice-btn-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/></svg></div>
           <div class="choice-btn-text">
             <div class="choice-btn-title" style="color:#fff;">Sharing as myself</div>
@@ -697,7 +737,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </button>
       </div>
       <div class="cw-role-says" style="margin-top:16px;font-size:14px;line-height:1.5;color:var(--muted);">
-        <p style="margin:0 0 6px;"><b style="color:#1A2E42;">Sharing as myself:</b> Sharing as your own offer.</p>
+        <p id="say-myself" style="margin:0 0 6px;"><b style="color:#1A2E42;">Sharing as myself:</b> Sharing as your own offer.</p>
         <p style="margin:0 0 6px;"><b style="color:#1A2E42;">Representing someone:</b> Sharing for someone else and staying involved, such as for a gallery, estate, or catalogue.</p>
         <p style="margin:0;"><b style="color:#1A2E42;">Socializer:</b> Sharing for somebody else who is offering this.</p>
       </div>
@@ -787,8 +827,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <div class="pills" id="p-dir"><span class="pill on" data-g="dir" data-v="Offering">Offering</span><span class="pill" data-g="dir" data-v="Seeking">Seeking</span></div>
       </div>
       <div class="field">
-        <label class="field-label efb-sr">Thing or place</label>
-        <div class="pills" id="p-kind"><span class="pill on" data-g="kind" data-v="Thing">Thing</span><span class="pill" data-g="kind" data-v="Place">Place</span></div>
+        <label class="field-label efb-sr">Thing or space</label>
+        <div class="pills" id="p-kind"><span class="pill on" data-g="kind" data-v="Thing">Thing</span><span class="pill" data-g="kind" data-v="Space">Space</span></div>
       </div>
       <div class="field">
         <label class="field-label efb-sr">A word or a sentence</label>
@@ -855,13 +895,13 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement, choice = $('choice-modal'), form = $('post-modal');
-  var ST = { role: '', dir: 'Offering', kind: 'Thing', local: '', open: [], file: null, mode: '' };
+  var ST = { role: 'Sharing as myself', dir: 'Offering', kind: 'Thing', local: '', open: [], file: null, mode: '', know: false, exp: '' };
   var AI = { yes: false, pending: null };
   function gate(fn) { if (AI.yes) { fn(); return; } AI.pending = fn; $('ai-consent').style.display = 'block'; }
   function leave() { location.href = '/possibilities/'; }
   function showStep(n) {
     root.classList.add('cw-choice-open'); choice.classList.add('open'); form.classList.remove('open');
-    [1, 2, 3].forEach(function (i) { $('choice-step-' + i).style.display = i === n ? 'block' : 'none'; });
+    ['0', 'what', 'exp', 'next', '1', '2', '3'].forEach(function (i) { $('choice-step-' + i).style.display = String(i) === String(n) ? 'block' : 'none'; });
     window.scrollTo(0, 0);
   }
   function showForm() {
@@ -893,12 +933,28 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     document.querySelectorAll('[data-done]').forEach(function (d) { d.classList.toggle('done', done(d.getAttribute('data-done'))); });
     $('sumbox').innerHTML = '<div class="sum"><b>' + ST.dir + ':</b> ' + esc($('f-title').value || 'your word') + '<br><b>Details:</b> ' + esc($('f-desc').value || 'none') + '<br><b>Type:</b> ' + ST.kind + '<br><b>Open to:</b> ' + esc(ST.open.join(', ') || 'not set') + '<br><b>Location:</b> ' + esc(ST.local || 'not set') + '</div>';
   }
+  function setPill(g, v) { document.querySelectorAll('[data-g="' + g + '"]').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-v') === v); }); }
+  function pickMenu(m) {
+    ST.dir = (m === 'seek' || m === 'knowseek') ? 'Seeking' : 'Offering'; setPill('dir', ST.dir);
+    ST.know = (m === 'knowseek' || m === 'knowoffer');
+    if (ST.know) { ST.role = ''; $('role-myself').style.display = 'none'; $('say-myself').style.display = 'none'; showStep(1); }
+    else { ST.role = 'Sharing as myself'; showStep('what'); }
+  }
+  function goNext(msg) { $('next-title').textContent = 'Share'; $('next-body').textContent = msg; showStep('next'); }
+  function pickWhat(w) {
+    if (w === 'exp') { showStep('exp'); return; }
+    if (w === 'skill') { goNext('A new work post page for a person or skill, not built on this test page. It would know you picked Person/skill.'); return; }
+    ST.kind = w === 'space' ? 'Space' : 'Thing'; setPill('kind', ST.kind); showStep(2);
+  }
   function note(t) { var n = $('save-note'); n.style.display = 'block'; n.textContent = 'Test page: nothing was ' + t + '.'; }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-role],[data-add],[data-leave],[data-g],[data-sug],[data-pub],#draft-btn,#parse-btn,#ai-agree,#fetch-url-btn,#paste-image-btn,#paste-file-x,.efb-steps a');
+    var t = e.target.closest('[data-role],[data-menu],[data-what],[data-exp],[data-add],[data-leave],[data-g],[data-sug],[data-pub],#draft-btn,#parse-btn,#ai-agree,#fetch-url-btn,#paste-image-btn,#paste-file-x,.efb-steps a');
     if (!t) return;
     if (t.hasAttribute('data-leave')) { e.preventDefault(); leave(); return; }
-    if (t.hasAttribute('data-role')) { ST.role = t.getAttribute('data-role'); showStep(2); return; }
+    if (t.hasAttribute('data-menu')) { pickMenu(t.getAttribute('data-menu')); return; }
+    if (t.hasAttribute('data-role')) { ST.role = t.getAttribute('data-role'); showStep('what'); return; }
+    if (t.hasAttribute('data-what')) { pickWhat(t.getAttribute('data-what')); return; }
+    if (t.hasAttribute('data-exp')) { ST.exp = t.getAttribute('data-exp'); goNext('A new post page for an experience (' + ST.exp.toLowerCase() + '), not built on this test page. It would know you picked ' + ST.exp + '.'); return; }
     if (t.hasAttribute('data-add')) { var m = t.getAttribute('data-add'); if (m === 'type') { showForm(); } else { setMode(m); showStep(3); } return; }
     if (t.id === 'ai-agree') { AI.yes = true; $('ai-consent').style.display = 'none'; var f = AI.pending; AI.pending = null; if (f) f(); return; }
     if (t.id === 'fetch-url-btn' || t.id === 'parse-btn') { gate(showForm); return; }
@@ -922,7 +978,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
   $('f-image-file').addEventListener('change', function () { var f = this.files && this.files[0]; if (f) setThumb(f); });
   window.CWPostFormat.bind();
   setMode('link');
-  showStep(1);
+  var q = (location.search.match(/[?&]m=(seek|offer|knowseek|knowoffer)/) || [])[1];
+  if (q) pickMenu(q); else showStep(0);
 })();
 </script>
 </body>
