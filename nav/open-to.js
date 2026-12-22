@@ -77,7 +77,9 @@
         }
         return box;
       }
-      function paint(){
+      var painting=false;
+      function paint(){ if(painting) return; painting=true; try{ paintNow(); } finally{ painting=false; } }
+      function paintNow(){
         kp.innerHTML=''; sub.innerHTML=''; foot.innerHTML='';
         KINDS.forEach(function(k){ kp.appendChild(pill(k,!!kinds[k],function(){ kinds[k]=!kinds[k]; })); });
         if(kinds.Paid) sub.appendChild(group('How do you prefer being paid?','Pick as many as fit.',paid,PAID,false));
