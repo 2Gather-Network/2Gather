@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Open to work opportunities: mockup</title>
+<style>body{margin:0;background:#EEF2F6;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#1A2E42;}main{max-width:620px;margin:0 auto;padding:20px 14px 60px;}
+.card{background:#fff;border-radius:16px;padding:18px 20px;box-shadow:0 1px 3px rgba(26,46,66,.12);}
+.hd{display:flex;align-items:center;gap:10px;margin:0 0 10px;}.hd h2{font-size:17px;font-weight:800;margin:0;flex:1;}
+.pen{border:0;background:none;color:#1F699E;cursor:pointer;padding:4px;}
+.line{font-size:14px;margin:4px 0;}.k{font-weight:700;}
+.note{font-size:13.5px;color:#5B6B7D;margin:0 0 14px;}</style></head>
+<body><main>
+<p class="note">Mockup only. Nothing you pick here is saved. Pick the pencil to see the editor open in place.</p>
+<div class="card" id="c"><div class="hd"><h2>Open to work opportunities</h2><button class="pen" id="pen" type="button" aria-label="Edit Open to work opportunities" title="Edit Open to work opportunities"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/></svg></button></div>
+<div id="show"></div><div id="ed"></div></div>
+</main>
+<script src="/nav/open-to.js?v=1"></script>
+<script>
+(function(){
+  var raw={workKinds:'Paid|Exchange',paidHow:'Hourly|Per project',unpaidHow:'Gift|Trade',exchangeOther:''};
+  var GS='https://cw-api-gate.jessieupp.workers.dev';
+  function ln(a,b){ var p=document.createElement('p'); p.className='line'; var k=document.createElement('span'); k.className='k'; k.textContent=a+': '; p.appendChild(k); p.appendChild(document.createTextNode(b)); return p; }
+  function show(){ var s=document.getElementById('show'); s.innerHTML=''; var k=String(raw.workKinds||'').split('|').filter(Boolean);
+    s.appendChild(ln('Open to',k.join(', ')||'Not set')); if(raw.paidHow) s.appendChild(ln('Paid',String(raw.paidHow).split('|').join(', ')));
+    var ex=String(raw.unpaidHow||'').split('|').concat(String(raw.exchangeOther||'').split('|')).filter(Boolean); if(ex.length) s.appendChild(ln('Exchange',ex.join(', '))); }
+  show();
+  var pen=document.getElementById('pen'), ed=document.getElementById('ed'), sh=document.getElementById('show');
+  function close(){ ed.innerHTML=''; sh.style.display=''; pen.style.display=''; }
+  pen.addEventListener('click',function(){ sh.style.display='none'; pen.style.display='none';
+    CWOpenTo.open({host:ed,raw:raw,gs:GS,
+      onSave:function(v){ return new Promise(function(r){ setTimeout(function(){ raw.workKinds=v.workKinds.join('|'); raw.paidHow=v.paidHow.join('|'); raw.unpaidHow=v.unpaidHow.join('|'); raw.exchangeOther=v.exchangeOther.join('|'); r(true); },600); }); },
+      onDone:function(){ show(); close(); }, onCancel:close });
+  });
+})();
+</script></body></html>
