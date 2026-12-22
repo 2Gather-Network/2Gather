@@ -21,6 +21,23 @@
     return ids.concat('post');
   }
   function extDef(id) { var X = extSteps(); for (var i = 0; i < X.length; i++) if (X[i].id === id) return X[i]; return null; }
+  function workFields(body, J, sub, role) {
+    var pipe = function (v) { return Array.isArray(v) ? v.join('|') : ''; };
+    if (sub === 'Service') {
+      body.serviceOffer = J.soffer || ''; body.serviceWho = J.swho || ''; body.servicePay = J.spay || ''; body.servicePayNote = J.spayNote || '';
+      body.serviceWhere = J.swhere || ''; body.serviceArea = J.sarea || ''; body.serviceDetail = J.sdetail || '';
+      body.ex = { Paid: 'Paid', 'Not paid': 'Volunteer', Exchange: 'Trade' }[J.spay] || '';
+      return;
+    }
+    body.workPosterRole = role || '';
+    if (sub === 'Project') {
+      body.projectKind = J.pkind || ''; body.helpTypes = pipe(J.phelp); body.helpWho = J.phelpWho || ''; body.roles = pipe(J.proles);
+      body.openTo = pipe(J.popen); body.exchangeNote = J.pexchange || ''; body.onlyMatch = arr(J.plimit).indexOf('Only people who match') > -1 ? 'TRUE' : ''; body.interestCap = J.pcap || '';
+      var m = { Paid: 'Paid', Exchange: 'Trade', 'Pro bono': 'Volunteer' }, ex = [];
+      arr(J.popen).forEach(function (x) { if (m[x] && ex.indexOf(m[x]) < 0) ex.push(m[x]); });
+      body.ex = ex.join(',');
+    }
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function arr(v) { return Array.isArray(v) ? v : []; }
   function placeText(l) {
@@ -271,6 +288,8 @@
       if (j.where === 'Remote full-time') delete j.loc;
       var time = j.type.filter(function (t) { return t !== 'Temp'; });
       var body = { dir: 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), ex: j.pay === 'Budget' ? 'Paid' : (j.pay ? 'Volunteer' : ''), words: '', needs: 'I’m offering: '.replace('’', "'") + j.title, who: 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
+      workFields(body, J, sub, o.role);
+      if (o.draftOnly) body.draft = 'TRUE';
       if (E) body.editId = String(E.postId || '');
       Promise.resolve(o.send('saveOpportunity', body)).then(function (r) {
         S.busy = false;

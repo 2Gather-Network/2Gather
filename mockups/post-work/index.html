@@ -69,6 +69,7 @@
   <div class="card" id="card"></div>
   <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
 </div>
+<script src="/nav/identity.js?v=84"></script>
 <script src="/nav/post-job-place.js"></script>
 <script src="/nav/bioregion.js"></script>
 <script src="./add-flow.js"></script>
@@ -88,6 +89,14 @@
   var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
   var job = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
+  function send(action, params) {
+    var me = ''; try { var m = CW.me(); me = m && m.id ? String(m.id).trim() : ''; } catch (e) {}
+    var tk = ''; try { tk = localStorage.getItem('cw-token') || ''; } catch (e) {}
+    var body = { action: action, appearId: me, meToken: tk };
+    Object.keys(params || {}).forEach(function (k) { body[k] = params[k] == null ? '' : String(params[k]); });
+    return fetch(GS_URL + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
   function word() { return ST.kind === 'Project' ? 'project' : ST.kind === 'Service' ? 'service' : 'job'; }
   function setCrumb(last) {
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
@@ -129,7 +138,7 @@
       job = window.CWPostJob.start({
         page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: '',
-        send: function () { return new Promise(function (r) { setTimeout(function () { r({ ok: true, contacts: [] }); }, 500); }); },
+        send: send, role: ST.role, draftOnly: true,
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
         onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
       });
