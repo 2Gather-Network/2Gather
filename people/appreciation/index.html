@@ -304,6 +304,7 @@
     return same.length === 1 ? same[0] : -1;
   }
   var SORT = 'new', FS = { showedUpAs: [], resultsCreated: [], roleThisTime: [], year: [], note: false };
+  (function () { var t = String(qp.get('type') || '').trim(); if (['Connector', 'Motivator', 'Guide', 'Believer', 'Collaborator', 'Challenger', 'Supporter', 'Provider'].indexOf(t) !== -1) { FS.showedUpAs = [t]; } })();
   function kname(v) { return String(v || '').replace(/[^\p{L}\s-]/gu, '').trim(); }
   function pool() {
     var g = (DATA.given || []).map(function (x) { return Object.assign({}, x, { _dir: 'sent' }); }), r = (DATA.received || []).map(function (x) { return Object.assign({}, x, { _dir: 'received' }); });
