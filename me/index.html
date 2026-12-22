@@ -561,7 +561,10 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   .ic-tab{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--panel-line);color:var(--ink);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
   .ic-item[hidden]{display:none;}
   .ic-tab.on{border-color:var(--brand);color:var(--brand);background:#EEF4FB;}
-  .ic-card{margin:2px 0 8px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px 16px;}
+  .ic-card{margin:16px 0 8px;background:var(--panel);border:1px solid var(--panel-line);border-radius:14px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:stretch;}
+  .ic-main{flex:1 1 220px;min-width:0;}
+  .ic-side{background:#fff;border:1px solid var(--panel-line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:14px;}
+  .ic-close{height:32px;box-sizing:border-box;padding:0 16px;border-radius:22px;border:1.5px solid #8a8f98;background:#fff;color:#444;font:inherit;font-size:13px;font-weight:700;cursor:pointer;}
   .ic-h{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 8px;}
   .ic-list{display:flex;flex-direction:column;gap:8px;}
   .ic-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
@@ -2585,14 +2588,14 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     out.querySelectorAll('.ic-tab').forEach(function(b){ var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
     out.querySelectorAll('.ic-item').forEach(function(i){ i.hidden = !!k && i.getAttribute('data-k') !== k; });
   }
-  function icCard(inner){ return '<div class="ic-card">' + inner + '</div>'; }
-  function icShut(btn){ _icOpen = false; icSay(''); if (btn) btn.textContent = 'Show our commonality'; }
-  function icOpen(btn){ _icOpen = true; icSay(_icHtml); if (btn) btn.textContent = 'Hide our commonality'; }
+  function icCard(inner, key){ return '<div class="ic-card"><div class="ic-main">' + inner + '</div><div class="ic-side">' + (key || '') + '<button type="button" class="ic-close">Close</button></div></div>'; }
+  function icShut(btn){ _icOpen = false; icSay(''); if (btn) { btn.textContent = 'Show our commonality'; btn.style.display = ''; } }
+  function icOpen(btn){ _icOpen = true; icSay(_icHtml); if (btn) btn.style.display = 'none'; }
   function wireInCommon(){
     var b = document.getElementById('pv-common');
     if (!b) return;
     var out = document.getElementById('pv-common-out');
-    if (out) out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('.ic-tab'); if (t) icFilter(t); });
+    if (out) out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('.ic-tab'); if (t) { icFilter(t); return; } if (e.target.closest && e.target.closest('.ic-close')) { icShut(b); } });
     b.onclick = function(){
       if (_icOpen) { icShut(b); return; }
       if (_icHtml) { icOpen(b); return; }
@@ -2636,8 +2639,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
             + '<div class="ic-none">Nothing the two of you have both written down yet. '
             + 'The more either of you fills in, the more there is to find.</div>');
         } else {
-          _icHtml = icKey(rows) + icCard('<div class="ic-h">What we have in common</div>'
-            + '<div class="ic-list">' + rows.map(icItemHtml).join('') + '</div>');
+          _icHtml = icCard('<div class="ic-h">What we have in common</div>'
+            + '<div class="ic-list">' + rows.map(icItemHtml).join('') + '</div>', icKey(rows));
         }
         icOpen(btn);
       })
