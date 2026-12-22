@@ -1576,6 +1576,12 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </div>
         <div id="bulletin-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:8px 0 2px 0;line-height:1.5;">2Gather is where your attendees can find and engage with other registered attendees they want to meet. This private space lives on 2Gather before and during the event. After the event closes, attendees can still engage with each other on 2Appear, based on their own set permissions.</div>
     </div>
+    <div class="field" id="efb-gjoin" style="display:none;">
+      <label class="cw-q field-label efb-q">When the event ends, ask attendees if they'd like to join these groups? <button type="button" class="efb-i" data-help="i-gjoin" aria-label="What does this mean?"><span>i</span></button></label>
+      <div class="pills efb-yn" data-cb="f-group-join"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+      <input type="checkbox" id="f-group-join" style="display:none;" aria-hidden="true" tabindex="-1">
+      <p id="i-gjoin" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:8px 0 2px 0;line-height:1.5;">When the event closes, attendees see each group with Join this group or Ask to join. If you say No, nobody is asked.</p>
+    </div>
     <div class="field" id="field-hostlink" style="display:none;">
       <input type="hidden" id="f-hostlink">
     </div>
@@ -5728,7 +5734,7 @@ function openModal(skipDraft = false) {
   const occNoteFieldReset2 = document.getElementById("occurrence-note-field"); if(occNoteFieldReset2) occNoteFieldReset2.style.display = "none";
   const cancelOccFieldReset = document.getElementById("cancel-occurrence-field"); if(cancelOccFieldReset) cancelOccFieldReset.style.display = "none";
   const cancelOccReset = document.getElementById("f-cancel-occurrence"); if(cancelOccReset) cancelOccReset.checked = false;
-  ["show-hostlink","show-cooplink","show-paymentlink","show-contact","f-room-gated","f-has-bb","f-group-assoc","f-wants-cohosts"].forEach(id => { const el = document.getElementById(id); if(el) el.checked = false; }); const otherReset = document.getElementById("f-exch-other"); if(otherReset) otherReset.value = ""; _syncBoardGate(); _syncCoHostField();
+  ["show-hostlink","show-cooplink","show-paymentlink","show-contact","f-room-gated","f-has-bb","f-group-join","f-group-assoc","f-wants-cohosts"].forEach(id => { const el = document.getElementById(id); if(el) el.checked = false; }); const otherReset = document.getElementById("f-exch-other"); if(otherReset) otherReset.value = ""; _syncBoardGate(); _syncCoHostField();
   try {
     var _gp = new URLSearchParams(window.location.search);
     var _gid = String(_gp.get("groupId") || "").trim();
@@ -6119,6 +6125,7 @@ function loadEditForm(id) {
   setVisibility(ev.isPrivate ? "private" : "public");
   { const _hh = document.getElementById("f-has-bb");    if (_hh) _hh.checked = !!ev.hasHub;   }  
   { const _rg = document.getElementById("f-room-gated"); if (_rg) _rg.checked = !!ev.roomGated; }  
+  { const _gj = document.getElementById("f-group-join"); if (_gj) _gj.checked = String(ev.groupJoinOnRsvp || "").toLowerCase() === "true"; }
   _syncBoardGate();
   try {
     var _egId = String(ev.groupId || "").trim();
@@ -8039,7 +8046,7 @@ async function submitEvent() {
     var _gAssocRow = document.getElementById("share-opt-group");
     if (_gAssocRow && _gAssocRow.style.display !== "none") {
       eventData.groupId = String((document.getElementById("f-group-ids") || {}).value || "").trim();
-      eventData.groupJoinOnRsvp = "false";
+      eventData.groupJoinOnRsvp = (eventData.groupId && (document.getElementById("f-has-bb") || {}).checked && (document.getElementById("f-group-join") || {}).checked) ? "true" : "false";
     }
   }
 
@@ -11481,7 +11488,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     el.addEventListener("change", soon);
   }
   function watchAll() {
-    ["f-recurring", "f-date-tbd", "rule-nth", "rule-date", "f-wants-cohosts", "show-hostlink", "f-has-bb", "f-contributions",
+    ["f-recurring", "f-date-tbd", "rule-nth", "rule-date", "f-wants-cohosts", "show-hostlink", "f-has-bb", "f-group-join", "f-contributions",
      "f-cancelled", "f-cancel-occurrence", "vm-pub", "vm-grp"].forEach(function (id) { watch($(id)); });
     document.querySelectorAll('input[name="hc-choice"],input[name="org-yn"],input[name="regmail-yn"]').forEach(watch);
   }
@@ -11541,6 +11548,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   root.addEventListener("change", function (ev) {
     var t = ev.target; if (!t) return;
     if (t.id === "efb-nh-signup") { ui.signup = !!t.checked; try { formDirty = true; } catch (e) {} }
+    if (t.classList && (t.classList.contains("grp-check") || t.id === "grp-check-all")) soon();
     if (t.id === "efb-nh-needs") { ui.needs = !!t.checked; try { formDirty = true; } catch (e) {} }
   });
   root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-other") { extra.lifeKind = String(ev.target.value || "").trim() || "Other"; try { formDirty = true; } catch (e) {} } });
@@ -11645,6 +11653,10 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     try { grpOn = !!_vmGrpOn; } catch (e) {}
     ["efb-grp-q", "efb-grp-yn"].forEach(function (id) { disp($(id), !noGroups || grpOn); });
     disp($("efb-grp-slot"), grpOn);
+    var _gjN = String(($("f-group-ids") || {}).value || "").split("|").filter(function (x) { return String(x).trim(); }).length;
+    var _gjOn = !!(($("f-has-bb") || {}).checked) && _gjN > 0;
+    disp($("efb-gjoin"), _gjOn);
+
     var _noWho = document.documentElement.classList.contains("cw-soc") && noGroups && !grpOn;
     disp($("s-hosts"), !_noWho);
     document.querySelectorAll('.efb-steps a[href="#s-hosts"], .efb-mbody a[href="#s-hosts"]').forEach(function (a) { disp(a, !_noWho); });
