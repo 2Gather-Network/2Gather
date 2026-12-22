@@ -113,13 +113,13 @@
       return { values: values };
     });
   }
-  /* Saves only the fields that changed, each as the person's complete list, through the same saveIntro the profile already uses. Resolves true when the server says ok. */
+  /* Saves only the fields that changed, each as the person's complete list with replaceFields naming them so removals stick (ArangoDB's work-answer guard, 22 Dec), through the same saveIntro the profile already uses. Resolves true when the server says ok. */
   function save(o,v){
-    var raw=o.raw||{}, f=['workKinds','paidHow','unpaidHow','exchangeOther'], qs=[];
-    f.forEach(function(k){ var now=(v[k]||[]).join('|'), was=String(raw[k]||'').split('|').map(function(x){ return x.trim(); }).filter(Boolean).join('|'); if(now!==was) qs.push(k+'='+encodeURIComponent(now)); });
+    var raw=o.raw||{}, f=['workKinds','paidHow','unpaidHow','exchangeOther'], qs=[], rf=[];
+    f.forEach(function(k){ var now=(v[k]||[]).join('|'), was=String(raw[k]||'').split('|').map(function(x){ return x.trim(); }).filter(Boolean).join('|'); if(now!==was){ qs.push(k+'='+encodeURIComponent(now)); rf.push(k); } });
     if(!qs.length) return Promise.resolve(true);
     var pp=(window.CW&&CW.passParam)?CW.passParam():'';
-    return fetch(o.gs+'?action=saveIntro&appearId='+encodeURIComponent(o.id)+pp+'&'+qs.join('&')).then(function(r){ return r.json(); }).then(function(j){
+    return fetch(o.gs+'?action=saveIntro&appearId='+encodeURIComponent(o.id)+pp+'&'+qs.join('&')+'&replaceFields='+rf.join(',')).then(function(r){ return r.json(); }).then(function(j){
       var ok=!!(j&&j.status==='ok'); if(ok){ f.forEach(function(k){ raw[k]=(v[k]||[]).join('|'); }); } return ok; }).catch(function(){ return false; });
   }
   window.CWOpenTo={open:open,save:save};
