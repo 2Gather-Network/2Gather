@@ -566,7 +566,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   ];
   var GP_WQ_LISTS = { workKinds: ['Job', 'Project', 'Volunteer'], jobTypes: ['Full-time employment', 'Part-time employment', 'Temp work'], jobWhere: ['Onsite full-time', 'Hybrid', 'Remote full-time'], jobHow: ['Freelance/gig work', 'Subcontractor work', 'Through my own entity'], projectKinds: ['Building', 'Speaking', 'Fundraising', 'Volunteering', 'Board seat'], projectHow: ['Solo work', 'Collaborative work', 'Both'], paidHow: ['Hourly', 'Salary', 'On call'], unpaidHow: ['Volunteer', 'Trade', 'Time bank', 'Gift'] };
   function gpWqList(k){ return Object.keys(_gpWq[k]).filter(function(x){ return _gpWq[k][x]; }); }
-  function gpWqQs(){ if (!GP_WQ) { return ''; } return Object.keys(_gpWq).map(function(k){ var l = gpWqList(k); if (GP_WQ2 && k === 'workKinds') { l = l.concat(GP_WQ_PAY.filter(function(x){ return _gpWqPay[x]; })); } return '&' + k + '=' + encodeURIComponent(l.join('|')); }).join(''); }
+  function gpWqQs(){ if (!GP_WQ) { return ''; } return Object.keys(_gpWq).map(function(k){ var l = gpWqList(k); if (GP_WQ2 && k === 'workKinds') { l = l.concat(GP_WQ_PAY.filter(function(x){ return _gpWqPay[x]; })); } return '&' + k + '=' + encodeURIComponent(l.join('|')); }).join('') + '&replaceFields=' + Object.keys(_gpWq).join(','); }
   function gpWq2Split(){
     if (!GP_WQ2) { return; }
     var wk = _gpWq.workKinds, uh = _gpWq.unpaidHow;
