@@ -28,7 +28,7 @@
     var pipe = function (v) { return Array.isArray(v) ? v.join('|') : ''; };
     if (sub === 'Service') {
       body.serviceOffer = J.soffer || ''; body.serviceWho = J.swho || ''; body.servicePay = J.spay || ''; body.servicePayNote = J.spayNote || '';
-      body.serviceWhere = J.swhere || ''; body.serviceArea = J.sarea || ''; body.serviceDetail = J.sdetail || '';
+      body.serviceWhere = J.swhere || ''; body.serviceArea = J.swhere && J.swhere !== 'Virtual' ? placeText(J.loc) : ''; body.serviceDetail = J.sdetail || '';
       body.ex = { Paid: 'Paid', Unpaid: 'Volunteer', 'Not paid': 'Volunteer', Exchange: 'Trade' }[J.spay] || '';
       return;
     }
@@ -303,7 +303,8 @@
     }
     function readPlace() {
       readGeo();
-      if (!picker || !J.where || J.where === 'Remote full-time') { if (J.where === 'Remote full-time') delete J.loc; return; }
+      var wh = sub === 'Service' ? (J.swhere === 'Virtual' ? 'Remote full-time' : J.swhere || '') : J.where;
+      if (!picker || !wh || wh === 'Remote full-time') { if (wh === 'Remote full-time') delete J.loc; return; }
       var g = picker.get(); if (g.confirmed) { delete g.confirmed; if (bio && fine(g.level)) g.bioregion = bio; J.loc = g; } else delete J.loc;
     }
     function check() {
