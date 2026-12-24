@@ -195,6 +195,9 @@
     'Italian','Thai','Persian (Farsi)','Polish','Pashto','Punjabi','Ukrainian','Malayalam','Kannada','Romanian','Dutch',
     'Greek','Czech','Hungarian','Gujarati','Somali','Swedish','Norwegian','Hebrew','Danish','Finnish','Albanian',
     'Croatian','Lithuanian','Nepali','Khmer (Cambodian)','Hmong','Estonian','Laotian','Sign Language'];
+  function gpLangsUse(l){ if (!Array.isArray(l)) return false; l = l.map(function(x){ return String(x).trim(); }).filter(Boolean); if (!l.length) return false; GP_LANGS.length = 0; Array.prototype.push.apply(GP_LANGS, l); return true; }
+  try { gpLangsUse(JSON.parse(localStorage.getItem('cw-ref-langs') || 'null')); } catch (e) {}
+  function gpLangsFrom(rd){ var l = rd && rd.languages; if (gpLangsUse(l)) { try { localStorage.setItem('cw-ref-langs', JSON.stringify(GP_LANGS)); } catch (e) {} } }
   
   
   var GP_NATIVE = { 'English':'English', 'Mandarin':'普通话', 'Cantonese':'廣東話', 'Hindi':'हिन्दी', 'Spanish':'Español', 'Arabic':'العربية', 'Bengali':'বাংলা', 'Portuguese':'Português', 'French':'Français', 'Urdu':'اردو', 'Russian':'Русский', 'Indonesian':'Bahasa Indonesia', 'German':'Deutsch', 'Japanese':'日本語', 'Swahili':'Kiswahili', 'Marathi':'मराठी', 'Telugu':'తెలుగు', 'Turkish':'Türkçe', 'Tamil':'தமிழ்', 'Vietnamese':'Tiếng Việt', 'Korean':'한국어', 'Italian':'Italiano', 'Thai':'ไทย', 'Persian (Farsi)':'فارسی', 'Polish':'Polski', 'Pashto':'پښتو', 'Punjabi':'ਪੰਜਾਬੀ', 'Ukrainian':'Українська', 'Malayalam':'മലയാളം', 'Kannada':'ಕನ್ನಡ', 'Romanian':'Română', 'Dutch':'Nederlands', 'Greek':'Ελληνικά', 'Czech':'Čeština', 'Hungarian':'Magyar', 'Gujarati':'ગુજરાતી', 'Somali':'Soomaali', 'Swedish':'Svenska', 'Norwegian':'Norsk', 'Hebrew':'עברית', 'Danish':'Dansk', 'Finnish':'Suomi', 'Albanian':'Shqip', 'Croatian':'Hrvatski', 'Lithuanian':'Lietuvių', 'Nepali':'नेपाली', 'Khmer (Cambodian)':'ខ្មែរ', 'Hmong':'Hmoob', 'Estonian':'Eesti', 'Laotian':'ລາວ', 'Sign Language':'Sign Language' };
@@ -295,6 +298,7 @@
     return w;
   }
   function gpLanguagesBlock(){
+    gpRefOnce();
     var picker = gpPickRow(GP_LANGS, _gpLangPicked, 0, function(w){ return GP_NATIVE[w] || w; });
     var wrap = document.createElement('div');
     var find = document.createElement('input');
@@ -573,6 +577,7 @@
     if (_gpRefP) return _gpRefP;
     _gpRefP = fetch(GS_URL + '?action=getReferenceData')
       .then(function(r){ return r.json(); })
+      .then(function(rd){ gpLangsFrom(rd); return rd; })
       .catch(function(){ return {}; });
     return _gpRefP;
   }

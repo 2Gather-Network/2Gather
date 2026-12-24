@@ -260,6 +260,9 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     'Italian','Thai','Persian (Farsi)','Polish','Pashto','Punjabi','Ukrainian','Malayalam','Kannada','Romanian','Dutch',
     'Greek','Czech','Hungarian','Gujarati','Somali','Swedish','Norwegian','Hebrew','Danish','Finnish','Albanian',
     'Croatian','Lithuanian','Nepali','Khmer (Cambodian)','Hmong','Estonian','Laotian','Sign Language'];
+  function gpLangsUse(l){ if (!Array.isArray(l)) return false; l = l.map(function(x){ return String(x).trim(); }).filter(Boolean); if (!l.length) return false; GP_LANGS.length = 0; Array.prototype.push.apply(GP_LANGS, l); return true; }
+  try { gpLangsUse(JSON.parse(localStorage.getItem('cw-ref-langs') || 'null')); } catch (e) {}
+  function gpLangsFrom(rd){ var l = rd && rd.languages; if (gpLangsUse(l)) { try { localStorage.setItem('cw-ref-langs', JSON.stringify(GP_LANGS)); } catch (e) {} } }
   var GP_METHODS = ['\u{1F5C2} Organizing and planning','\u{1F527} Repairing and fixing',
     '\u{1F4DA} Demonstrating what I know','\u{1F9ED} Consulting and advising',
     '\u{1F300} Facilitating and coaching','\u{1F3A8} Making and designing','\u{1F33F} Caring and healing'];
@@ -1214,7 +1217,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     if (_gpRefP) return _gpRefP;
     _gpRefP = fetch(GS_URL + '?action=getReferenceData')
       .then(function(r){ return r.json(); })
-      .then(function(rd){ if (rd && Array.isArray(rd.skills)) { window._gpRd = rd; gpRefLists(rd); } else { _gpRefP = null; } return rd; })
+      .then(function(rd){ gpLangsFrom(rd); if (rd && Array.isArray(rd.skills)) { window._gpRd = rd; gpRefLists(rd); } else { _gpRefP = null; } return rd; })
       .catch(function(){ _gpRefP = null; return {}; });
     return _gpRefP;
   }
