@@ -1406,7 +1406,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       var ck=document.createElement('div'); ck.className='method-check'; ck.textContent=on?'✓':'';
       var tx=document.createElement('div'); tx.className='method-text'; tx.textContent=m;
       row.appendChild(ck); row.appendChild(tx); mlist.appendChild(row);
-      row.onclick=function(){ var isOn=row.classList.toggle('on'); ck.textContent=isOn?'✓':''; };
+      row.onclick=function(){ var isOn=row.classList.toggle('on'); ck.textContent=isOn?'✓':''; _loaded.methodsEdited=true; };
     });
   }
 
@@ -3038,9 +3038,10 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var u=GS_URL+'?action=saveIntake&appearId='+encodeURIComponent(_writeId())+'&secure=1&editToken='+encodeURIComponent(_editToken)
 
       +'&needs='+encodeURIComponent(d.needs)+'&interests='+encodeURIComponent(d.interests)+'&skills='+encodeURIComponent(d.skills)
-      +'&cares='+encodeURIComponent(d.values)+'&domains='+encodeURIComponent(d.domains)+'&workValues='+encodeURIComponent(d.workValues)+'&methods='+encodeURIComponent(d.methods)
+      +'&cares='+encodeURIComponent(d.values)+'&domains='+encodeURIComponent(d.domains)+'&workValues='+encodeURIComponent(d.workValues)
       +'&expression='+encodeURIComponent(d.expression)+'&haves='+encodeURIComponent(d.haves)
-      +(_loaded.langEdited?'&languages='+encodeURIComponent(_loaded.languages||''):'')
+      +(_loaded.methodsEdited?'&methods='+encodeURIComponent(d.methods):'')
+      +(_loaded.langEdited?'&languages='+encodeURIComponent(String(_loaded.languages||'').split(/[|,]/).map(function(x){ return x.trim(); }).filter(Boolean).join('|')):'')
       +(_loaded.photoEdited?'&photoURL='+encodeURIComponent(_loaded.photoURL||''):'');
     return u;
   }
