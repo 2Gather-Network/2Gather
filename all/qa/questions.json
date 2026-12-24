@@ -27,7 +27,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Work together > What I can do"
+   "path": "Work together > What I can do",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 2,
@@ -54,7 +57,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Get to know me > What I enjoy"
+   "path": "Get to know me > What I enjoy",
+   "optionsSheets": [
+    "words"
+   ]
   },
   {
    "id": 3,
@@ -108,7 +114,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Work together > What I can do"
+   "path": "Work together > What I can do",
+   "optionsSheets": [
+    "words"
+   ]
   },
   {
    "id": 5,
@@ -135,7 +144,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Work together > My cares"
+   "path": "Work together > My cares",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 6,
@@ -170,7 +182,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Work together > What I can do (the chips, with a pencil)"
+   "path": "Work together > What I can do (the chips, with a pencil)",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 7,
@@ -197,7 +212,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "4",
-   "path": "Grow together > What I'm seeking"
+   "path": "Grow together > What I'm seeking",
+   "optionsSheets": [
+    "words"
+   ]
   },
   {
    "id": 8,
@@ -224,7 +242,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "Proposed",
    "answerCount": "1",
-   "path": "Grow together > What I'm offering"
+   "path": "Grow together > What I'm offering",
+   "optionsSheets": [
+    "words"
+   ]
   },
   {
    "id": 9,
@@ -500,7 +521,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "Approved",
    "answerCount": "not checked",
-   "path": "Work together > Open to work opportunities"
+   "path": "Work together > Open to work opportunities",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 18,
@@ -615,7 +639,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "Proposed",
    "answerCount": "not checked",
-   "path": "Work together > Focused sectors"
+   "path": "Work together > Focused sectors",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 22,
@@ -642,7 +669,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "not checked",
-   "path": "Not shown on the profile"
+   "path": "Not shown on the profile",
+   "optionsSheets": [
+    "reference-data"
+   ]
   },
   {
    "id": 23,
@@ -669,7 +699,10 @@
    "location": "ikigai.CW.Google",
    "nameStatus": "",
    "answerCount": "0",
-   "path": "Not shown on the profile"
+   "path": "Not shown on the profile",
+   "optionsSheets": [
+    "words"
+   ]
   },
   {
    "id": 24,
