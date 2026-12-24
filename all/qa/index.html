@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Not available</title>
+<style>
+:root{--ink:#1A2E42;--brand:#1F699E;--line:#DDE4EE;--soft:#5B6B7D;--bg:#F1F4F8;--ok:#1f7a4d;--bad:#a3322b}
+*{box-sizing:border-box}body{margin:0;background:#1F699E;color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;padding:20px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}body.ok{background:var(--bg)}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--soft);margin:0 0 14px;max-width:70ch}
+.bar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .who{font-weight:700}.bar .st{color:var(--soft);font-size:13.5px}
+.up{font-weight:700;color:var(--brand);animation:b 1.6s ease-in-out infinite}@keyframes b{0%,100%{opacity:.45}50%{opacity:1}}
+h2.sec{font-size:19px;margin:26px 0 2px}h3.sub2{font-size:15px;color:var(--soft);margin:14px 0 6px;font-weight:700}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
+.card .qn{font-size:12px;color:var(--soft);font-weight:700}.card .q{font-size:16px;font-weight:700;margin:2px 0 2px}.hint{font-size:13.5px;color:var(--soft);margin:0 0 8px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
+.pill{font:inherit;font-size:14px;font-weight:600;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:22px;padding:7px 15px;cursor:pointer}
+.pill.on{border-color:var(--brand);color:var(--brand);font-weight:700}
+.pill.oth{color:var(--brand);border-color:var(--brand)}
+.tag{display:inline-flex;gap:8px;align-items:center;border:1.5px solid var(--brand);color:var(--brand);border-radius:22px;padding:6px 8px 6px 14px;font-weight:700;font-size:14px}
+.tag button{font:inherit;border:0;background:transparent;color:var(--brand);cursor:pointer;font-weight:700;padding:0 4px}
+input.in{font:inherit;font-size:14px;font-weight:600;width:100%;max-width:420px;min-height:38px;border:1.5px solid var(--line);border-radius:12px;padding:8px 14px;color:var(--ink);background:#fff}
+input.in:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,105,158,.18)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 18px;border-radius:18px;cursor:pointer;border:1.5px solid var(--brand);background:#fff;color:var(--brand)}
+.btn.solid{background:var(--brand);color:#fff}.btn.quiet{border-color:var(--line);color:var(--soft)}
+.msg{font-size:13.5px;font-weight:700;color:var(--brand)}.msg.bad{color:var(--bad)}.msg.ok{color:var(--ok)}
+.hold{font-size:13.5px;color:var(--soft);background:#F7F8FA;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.marks{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.mk{font-size:12.5px;font-weight:700;border-radius:12px;padding:2px 10px;border:1px solid var(--line);color:var(--soft)}.mk.d{border-color:var(--ok);color:var(--ok)}
+details{margin-top:10px;font-size:13.5px;color:var(--soft)}summary{cursor:pointer;font-weight:700;color:var(--ink)}dl{margin:8px 0 0;display:grid;grid-template-columns:130px 1fr;gap:4px 10px}dt{font-weight:700}dd{margin:0;overflow-wrap:anywhere}
+.add{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:26px}.add label{display:block;font-weight:700;font-size:13.5px;margin:10px 0 4px}
+</style></head><body><div class="wrap">
+<div id="head" style="display:none"><h1></h1>
+<p class="sub" id="sub"></p></div>
+<div class="bar" id="bar" style="display:none"></div>
+<div id="out"></div>
+<div class="add" id="add"></div>
+</div>
+<script src="/nav/identity.js"></script>
+<script src="/nav/topbar.js?v=8.47" defer></script>
+<script>
+var GS='https://cw-api-gate.jessieupp.workers.dev';
+var Q=[],RD={},ANS=null,ACCTS=[],ACCT='',COLS=[],ART='',ME='',TK='',TURN=0,BUSY=false;
+function $(i){return document.getElementById(i)}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function lc(x){return String(x).toLowerCase()}
+function split(v,sep){return String(v==null?'':v).split(sep==='|'?'|':/[|,]/).map(function(x){return x.trim()}).filter(Boolean)}
+function label(t){return String(t).split(':')[0].trim()}
+var MEM={};function T(){try{return JSON.parse(localStorage.getItem('cw-qa-tests')||'{}')}catch(e){return MEM}}
+function mark(id,k){var t=T();t[ACCT||'x']=t[ACCT||'x']||{};t[ACCT||'x'][id]=t[ACCT||'x'][id]||{};t[ACCT||'x'][id][k]=new Date().toLocaleString();try{localStorage.setItem('cw-qa-tests',JSON.stringify(t))}catch(e){MEM=t}}
+function marks(id){var t=(T()[ACCT||'x']||{})[id]||{};return t}
+function who(){try{if(window.CW&&CW.me){var m=CW.me();ME=(m&&m.id)||''}}catch(e){}try{TK=localStorage.getItem('cw-token')||''}catch(e){}}
+function ask(op,more){return fetch(GS+'?action=qaPage&op='+op+'&appearId='+encodeURIComponent(ME)+(more||'')+'&meToken='+encodeURIComponent(TK),{referrerPolicy:'no-referrer',cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return null})}
+function good(d){return !!(d&&d.status==='ok')}
+function getRD(){return fetch(GS+'?action=getReferenceData',{referrerPolicy:'no-referrer'}).then(function(r){return r.json()}).catch(function(){return {}})}
+function opts(q){var l=q.list&&RD[q.list];if(Array.isArray(l)&&l.length)return l.map(String);return q.options||[]}
+function save(q,arr){return ask('save','&account='+encodeURIComponent(ACCT)+'&q='+encodeURIComponent(q.id)+'&value='+encodeURIComponent(arr.join(q.separator==='|'?'|':q.separator)))}
+function cur(q){return ANS?split(ANS[q.field],q.separator==='|'?'|':'|'):[]}
+function build(q,box){
+ var arr=cur(q),orig=arr.slice(),extra='',msg=el('span','msg'),inp=null;
+ var wrap=el('div');box.appendChild(wrap);
+ function paint(){
+  wrap.innerHTML='';
+  var p=el('div','pills');wrap.appendChild(p);
+  if(q.kind==='tags'){
+   arr.forEach(function(w,i){var t=el('span','tag');t.appendChild(document.createTextNode(label(w)));var b=el('button',null,'×');b.type='button';b.setAttribute('aria-label','Remove '+label(w));b.onclick=function(){arr.splice(i,1);paint()};t.appendChild(b);p.appendChild(t)});
+   inp=el('input','in');inp.type='text';inp.maxLength=80;inp.setAttribute('aria-label','Add to this answer');inp.placeholder='Type a word and press Enter';
+   inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=inp.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint();inp.focus()}}};
+   wrap.appendChild(inp);
+  }else{
+   var o=opts(q),all=o.slice();arr.forEach(function(a){if(!all.some(function(x){return lc(x)===lc(label(a))}))all.push(label(a))});
+   all.forEach(function(w){var on=arr.some(function(a){return lc(label(a))===lc(w)});var b=el('button','pill'+(on?' on':''),w);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=function(){if(on)arr=arr.filter(function(a){return lc(label(a))!==lc(w)});else arr.push(w);paint()};p.appendChild(b)});
+   if(q.kind==='choiceOther'){var ob=el('button','pill oth','+ Other');ob.type='button';ob.onclick=function(){var x=wrap.querySelector('.othbox');if(x)return;var r=el('div','row othbox');var i=el('input','in');i.type='text';i.maxLength=80;i.setAttribute('aria-label','Your own words');i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=i.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint()}}};r.appendChild(i);wrap.appendChild(r);i.focus()};p.appendChild(ob)}
+  }
+  var r=el('div','row');var s=el('button','btn solid','Save');s.type='button';var c=el('button','btn quiet','Clear answer');c.type='button';var u=el('button','btn quiet','Undo changes');u.type='button';
+  r.appendChild(s);r.appendChild(c);r.appendChild(u);r.appendChild(msg);wrap.appendChild(r);
+  u.onclick=function(){arr=orig.slice();msg.textContent='';paint()};
+  c.onclick=function(){arr=[];paint();msg.textContent='Cleared here. Press Save to clear it on the test account.'};
+  s.onclick=function(){msg.className='msg';msg.textContent='Saving...';s.disabled=true;var was=orig.length,turn=TURN;
+   save(q,arr).then(function(d){if(turn!==TURN)return;s.disabled=false;
+    if(!good(d)){msg.className='msg bad';msg.textContent=(d&&d.message)||'This did not save. Try again.';return}
+    if(!d.answers){msg.textContent='Saved, but it could not be read back just now.';return}
+    ANS=d.answers;var back=cur(q),same=back.map(label).sort().join('|')===arr.map(label).sort().join('|');
+    if(same){orig=arr.slice();msg.className='msg ok';msg.textContent=arr.length?'Saved and read back from the test account.':'Cleared and read back from the test account.';
+     if(!arr.length)mark(q.id,'delete');else if(was)mark(q.id,'edit');else mark(q.id,'save');drawMarks(q)}
+    else{msg.className='msg bad';msg.textContent='Saved, but the account shows something different: '+(back.map(label).join(', ')||'nothing')}})};
+ }
+ paint();
+}
+function drawMarks(q){var m=marks(q.id),box=$('m'+q.id);if(!box)return;box.innerHTML='';[['view','Viewed'],['save','Saved'],['edit','Edited'],['delete','Deleted']].forEach(function(k){var s=el('span','mk'+(m[k[0]]?' d':''),k[1]+(m[k[0]]?' ✓':''));if(m[k[0]])s.title=m[k[0]];box.appendChild(s)})}
+function details(q){var d=el('details'),s=el('summary',null,'Details');d.appendChild(s);var l=el('dl');
+ (q.details||[]).forEach(function(p){l.appendChild(el('dt',null,p[0]));l.appendChild(el('dd',null,p[1]))});
+ l.appendChild(el('dt',null,'Row #'));var dd=el('dd');if(ART&&!q.added){var a=el('a',null,String(q.id));a.href=ART+'#r'+q.id;a.target='_blank';a.rel='noopener';dd.appendChild(a)}else dd.textContent=q.id;l.appendChild(dd);
+ d.appendChild(l);return d}
+function area(q){var s=el('span');(q.where||[]).forEach(function(w,i){if(i)s.appendChild(document.createTextNode(', '));if(w.link){var a=el('a',null,w.text);a.href=w.link;a.target='_blank';a.rel='noopener';s.appendChild(a)}else s.appendChild(document.createTextNode(w.text))});return s}
+function card(q){var c=el('div','card');var qn=el('div','qn','Saved as: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
+ if(q.live){if(ANS){build(q,c);mark(q.id,'view')}else c.appendChild(el('div',BUSY?'up':'hold',BUSY?'Updating...':(ACCT?'Could not read this account just now.':'Choose a test account at the top to load and edit this answer.')))}
+ else{c.appendChild(el('div','hold',q.holdReason||'View only for now.'));if(q.options&&q.options.length){var p=el('div','pills');q.options.forEach(function(o){p.appendChild(el('span','pill',o))});c.appendChild(p)}}
+ var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(details(q));return c}
+function render(){
+ var out=$('out');out.innerHTML='';var tree={};
+ Q.forEach(function(q){var parts=q.section.split(' > ');var a=parts[0],b=parts.slice(1).join(' > ');(tree[a]=tree[a]||{});(tree[a][b]=tree[a][b]||[]).push(q)});
+ var order=['Get to know me','Work together','Grow together','Contact me','Not placed on the profile yet'];
+ Object.keys(tree).sort(function(x,y){var i=order.indexOf(x),j=order.indexOf(y);return (i<0?9:i)-(j<0?9:j)}).forEach(function(a){
+  out.appendChild(el('h2','sec','Profile > '+a));
+  Object.keys(tree[a]).forEach(function(b){if(b)out.appendChild(el('h3','sub2',b));tree[a][b].forEach(function(q){out.appendChild(card(q));drawMarks(q)})})});
+}
+function bar(){var b=$('bar');b.innerHTML='';var live=Q.filter(function(q){return q.live}).length;
+ var w=el('label','who','Saves go to this test account: ');w.htmlFor='acct';b.appendChild(w);
+ if(!ACCTS.length)b.appendChild(el('span','st','No test accounts found.'));
+ else{var s=el('select','in');s.id='acct';s.appendChild(new Option('Choose a test account',''));ACCTS.forEach(function(a){s.appendChild(new Option(a.name+' ('+a.code+')',a.code))});s.value=ACCT;s.onchange=function(){pick(s.value)};b.appendChild(s)}
+ b.appendChild(el('span','st',Q.length+' questions, '+live+' you can edit. Your own profile is never changed here.'))}
+function pick(code){ACCT=code;ANS=null;TURN++;var turn=TURN;BUSY=!!code;render();if(!code)return;
+ ask('answers','&account='+encodeURIComponent(code)).then(function(d){if(turn!==TURN)return;BUSY=false;ANS=good(d)?d.answers:null;render()})}
+function addForm(){var a=$('add');a.innerHTML='';a.appendChild(el('h2',null,'Add a question'));a.appendChild(el('p','hint','Adds it to this list on this computer and gives you a row to paste at the bottom of the private list.'));
+ var f=[['question','Question words'],['hint','Hint under it (optional)'],['section','Section, for example Work together > What I can do'],['options','Answer choices, separated by semicolons (leave empty for open text)'],['writeColumn','Column it saves to (if known)']],i={};
+ f.forEach(function(x){var l=el('label',null,x[1]);l.htmlFor='f'+x[0];a.appendChild(l);var n=el('input','in');n.id='f'+x[0];n.style.maxWidth='100%';i[x[0]]=n;a.appendChild(n)});
+ var r=el('div','row'),b=el('button','btn solid','Add to list');b.type='button';var m=el('span','msg');r.appendChild(b);r.appendChild(m);a.appendChild(r);var pre=el('textarea');pre.style.cssText='width:100%;height:0;border:0;padding:0';a.appendChild(pre);
+ b.onclick=function(){var v=function(k){return i[k].value.trim()};if(!v('question')||!v('section')){m.className='msg bad';m.textContent='Add the question words and a section.';return}
+  var o=v('options')?v('options').split(';').map(function(x){return x.trim()}).filter(Boolean):[];var w=v('writeColumn');
+  var id=String(Q.reduce(function(n,x){return Math.max(n,Number(x.id)||0)},0)+1);
+  var row={id:id,question:v('question'),hint:v('hint'),section:v('section'),kind:w?(o.length?'choiceOther':'tags'):'view',options:o.join('\n'),writeColumn:w,readColumn:w,separator:'|',page:'Profile',answersNote:o.length?'Fixed choices':'Open text',savedAs:w||'not decided',source:'Added on this page'};
+  var q={id:id,question:row.question,hint:row.hint,section:row.section,kind:'view',options:o,separator:'|',live:false,savedAs:row.savedAs,where:[{text:'not checked'}],details:[],holdReason:'New question. It is only on this computer until its row is on the private list.',added:true};
+  Q.push(q);try{var k=JSON.parse(localStorage.getItem('cw-qa-new')||'[]');k.push(q);localStorage.setItem('cw-qa-new',JSON.stringify(k))}catch(e){}
+  render();bar();m.className='msg ok';m.textContent='Added as question '+id+' on this computer. The row to paste is in the box below.';
+  var cell=function(x){x=String(x||'');return /[\t\n"]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x};
+  var old=$('newrow');if(old)old.remove();var d=el('details');d.id='newrow';d.open=true;d.appendChild(el('summary',null,'Row to paste'));var t=el('textarea');t.value=COLS.map(function(k){return cell(row[k])}).join('\t');t.style.cssText='width:100%;height:120px;font:12px monospace';d.appendChild(t);a.appendChild(d);
+  Object.keys(i).forEach(function(k){i[k].value=''})}}
+function nope(){$('head').style.display='none';$('bar').innerHTML='';$('out').innerHTML='';$('add').innerHTML='';$('add').style.display='none';$('bar').style.display='none';document.body.classList.remove('ok')}
+who();$('add').style.display='none';
+if(!ME||!TK)nope();else Promise.all([ask('load'),getRD()]).then(function(r){var d=r[0];if(!good(d)){nope();return}
+ document.body.classList.add('ok');$('bar').style.display='';$('add').style.display='';$('head').style.display='';document.title='Questions and answers: profile test page';
+ $('head').querySelector('h1').textContent='Profile: every question, live';
+ ART=d.artifact||'';if(ART){var a=el('a',null,ART);a.href=ART;a.target='_blank';a.rel='noopener';$('sub').appendChild(a)}
+ Q=d.questions||[];ACCTS=d.accounts||[];COLS=d.columns||[];RD=r[1]||{};
+ try{localStorage.removeItem('cw-qa-added');JSON.parse(localStorage.getItem('cw-qa-new')||'[]').forEach(function(x){if(!Q.some(function(y){return String(y.id)===String(x.id)}))Q.push(x)})}catch(e){}
+ bar();render();addForm()});
+</script></body></html>
