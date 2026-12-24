@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Not available</title>
 <style>
 :root{--ink:#1A2E42;--brand:#1F699E;--line:#DDE4EE;--soft:#5B6B7D;--bg:#F1F4F8;--ok:#1f7a4d;--bad:#a3322b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;padding:20px 16px 60px}
-.wrap{max-width:860px;margin:0 auto}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--soft);margin:0 0 14px;max-width:70ch}
+*{box-sizing:border-box}body{margin:0;background:#1F699E;color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;font-size:15px;line-height:1.45;padding:20px 16px 60px}
+.wrap{max-width:860px;margin:0 auto}body.ok{background:var(--bg)}h1{font-size:24px;margin:0 0 4px}.sub{color:var(--soft);margin:0 0 14px;max-width:70ch}
 .bar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .bar .who{font-weight:700}.bar .st{color:var(--soft);font-size:13.5px}
 .up{font-weight:700;color:var(--brand);animation:b 1.6s ease-in-out infinite}@keyframes b{0%,100%{opacity:.45}50%{opacity:1}}
@@ -28,11 +28,12 @@ details{margin-top:10px;font-size:13.5px;color:var(--soft)}summary{cursor:pointe
 </style></head><body><div class="wrap">
 <div id="head" style="display:none"><h1>Profile: every question, live</h1>
 <p class="sub" id="sub">One list of questions and answers draws this page. Each question here loads from, saves to and clears from the signed-in test account, then re-reads the account to prove it stuck. Marks under each question fill in as you try it.</p></div>
-<div class="bar" id="bar"><span class="up">Updating...</span></div>
+<div class="bar" id="bar" style="display:none"></div>
 <div id="out"></div>
 <div class="add" id="add"></div>
 </div>
 <script src="/nav/identity.js"></script>
+<script src="/nav/topbar.js?v=8.47" defer></script>
 <script>
 var GS='https://cw-api-gate.jessieupp.workers.dev';
 var INLINE=null;
@@ -87,10 +88,10 @@ function build(q,box){
  paint();
 }
 function drawMarks(q){var m=marks(q.id),box=$('m'+q.id);if(!box)return;box.innerHTML='';[['view','Viewed'],['save','Saved'],['edit','Edited'],['delete','Deleted']].forEach(function(k){var s=el('span','mk'+(m[k[0]]?' d':''),k[1]+(m[k[0]]?' ✓':''));if(m[k[0]])s.title=m[k[0]];box.appendChild(s)})}
-function details(q){var d=el('details'),s=el('summary',null,'Where it is saved and who uses it');d.appendChild(s);var l=el('dl');
- [['Saved as',q.savedAs],['Write column',q.writeColumn||'none confirmed'],['Read column',q.readColumn||'none confirmed'],['Answers',q.answersNote],['Matching',q.matching],['Searching',q.searching],['Older name',q.legacyName],['Question found in',q.source]].forEach(function(p){if(!p[1])return;l.appendChild(el('dt',null,p[0]));l.appendChild(el('dd',null,p[1]))});
+function details(q){var d=el('details'),s=el('summary',null,'Details');d.appendChild(s);var l=el('dl');
+ [['Updated in Arango',q.updatedInArango||'Not decided'],['Saved as',q.savedAs],['Write column',q.writeColumn||'none confirmed'],['Read column',q.readColumn||'none confirmed'],['Answers',q.answersNote],['Matching',q.matching],['Searching',q.searching],['Older name',q.legacyName],['Question found in',q.source]].forEach(function(p){if(!p[1])return;l.appendChild(el('dt',null,p[0]));l.appendChild(el('dd',null,p[1]))});
  d.appendChild(l);return d}
-function card(q){var c=el('div','card');c.appendChild(el('div','qn','Question '+q.id));c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
+function card(q){var c=el('div','card');c.appendChild(el('div','qn','Saved as: '+(q.writeColumn||q.savedAs||'not decided')));c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
  if(q.writeColumn&&q.kind!=='view'){if(ME&&INTAKE){build(q,c);mark(q.id,'view')}else c.appendChild(el('div','hold',ME?'Could not read this account just now.':'Sign in with a test account on 2appear.network to load and edit this answer.'))}
  else{c.appendChild(el('div','hold',q.holdReason||'View only for now.'));if(q.options&&q.options.length){var p=el('div','pills');q.options.forEach(function(o){p.appendChild(el('span','pill',o))});c.appendChild(p)}}
  var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(details(q));return c}
@@ -115,11 +116,11 @@ function addForm(){var a=$('add');a.innerHTML='';a.appendChild(el('h2',null,'Add
   render();m.className='msg ok';m.textContent='Added as question '+q.id+'. Saved on this computer. Copy of the whole list is in the box below.';
   window._qaExport=JSON.stringify({questions:Q},null,1);var d=el('details');d.open=true;d.appendChild(el('summary',null,'Updated list'));var t=el('textarea');t.value=window._qaExport;t.style.cssText='width:100%;height:160px;font:12px monospace';d.appendChild(t);a.appendChild(d);
   Object.keys(i).forEach(function(k){i[k].value=''})}}
-function nope(){$('head').style.display='none';$('bar').innerHTML='';$('out').innerHTML='';$('add').innerHTML='';$('add').style.display='none';$('bar').appendChild(el('span','who','This page is not available.'))}
+function nope(){$('head').style.display='none';$('bar').innerHTML='';$('out').innerHTML='';$('add').innerHTML='';$('add').style.display='none';$('bar').style.display='none';document.body.classList.remove('ok')}
 function isSuper(){if(!ME||!TK)return Promise.resolve(false);return fetch(GS+'?action=amISuper&appearId='+encodeURIComponent(ME)+'&meToken='+encodeURIComponent(TK),{referrerPolicy:'no-referrer',cache:'no-store'}).then(function(r){return r.json()}).then(function(d){return !!(d&&d.status==='ok'&&d.isSuper===true)}).catch(function(){return false})}
 who();$('add').style.display='none';
 isSuper().then(function(ok){if(!ok){nope();return}
-$('add').style.display='';$('head').style.display='';document.title='Questions and answers: profile test page';
+document.body.classList.add('ok');$('bar').style.display='';$('add').style.display='';$('head').style.display='';document.title='Questions and answers: profile test page';
 Promise.all([getQuestions(),getRD(),getIntake()]).then(function(r){var d=r[0]||{questions:[]};Q=d.questions.slice();RD=r[1]||{};INTAKE=r[2];
  try{JSON.parse(localStorage.getItem('cw-qa-added')||'[]').forEach(function(x){if(!Q.some(function(y){return y.id===x.id}))Q.push(x)})}catch(e){}
  render();addForm()})});

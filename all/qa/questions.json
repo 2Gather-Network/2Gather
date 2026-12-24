@@ -20,7 +20,8 @@
    "matching": "In common",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 2,
@@ -40,7 +41,8 @@
    "matching": "In common",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 3,
@@ -60,7 +62,8 @@
    "matching": "In common",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 4,
@@ -80,7 +83,8 @@
    "matching": "Match; In common",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 5,
@@ -100,7 +104,8 @@
    "matching": "In common (my local build only, not live)",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 6,
@@ -128,7 +133,8 @@
    "matching": "Match; In common",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 7,
@@ -148,7 +154,8 @@
    "matching": "Match; Both seeking",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 8,
@@ -168,7 +175,8 @@
    "matching": "Match; In common",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 9,
@@ -188,7 +196,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": "Three marks (Paid, Unpaid, Exchange) with no saved names yet. Held until the one-name list is approved."
+   "holdReason": "Three marks (Paid, Unpaid, Exchange) with no saved names yet. Held until the one-name list is approved.",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 10,
@@ -211,7 +220,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 11,
@@ -234,7 +244,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 12,
@@ -258,7 +269,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "New flow",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 13,
@@ -282,7 +294,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 14,
@@ -308,7 +321,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 15,
@@ -332,7 +346,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 16,
@@ -361,7 +376,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 17,
@@ -381,7 +397,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Both",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not yet decided (tab-level mark)"
   },
   {
    "id": 18,
@@ -401,7 +418,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "New flow",
-   "holdReason": "Shares the unpaidHow answer with row 17. Shown there."
+   "holdReason": "Shares the unpaidHow answer with row 17. Shown there.",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 19,
@@ -428,7 +446,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 20,
@@ -448,7 +467,8 @@
    "matching": "Match (per the hint)",
    "searching": "not checked",
    "source": "New flow",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 21,
@@ -468,7 +488,8 @@
    "matching": "In common (my local build only, not live)",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 22,
@@ -488,7 +509,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 23,
@@ -508,7 +530,8 @@
    "matching": "none yet. My local build shows it owner-only (not live).",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": ""
+   "holdReason": "",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 24,
@@ -528,7 +551,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "Older editor",
-   "holdReason": "The save key for this prose answer is not confirmed."
+   "holdReason": "The save key for this prose answer is not confirmed.",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 25,
@@ -548,7 +572,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "New flow",
-   "holdReason": "No person-side saved name found."
+   "holdReason": "No person-side saved name found.",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 26,
@@ -568,7 +593,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "New flow",
-   "holdReason": "No saved name found."
+   "holdReason": "No saved name found.",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 27,
@@ -588,7 +614,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "No question found",
-   "holdReason": "A profile heading, not a question."
+   "holdReason": "A profile heading, not a question.",
+   "updatedInArango": "Not decided"
   },
   {
    "id": 28,
@@ -608,7 +635,8 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "No question found",
-   "holdReason": "The profile does not read it back."
+   "holdReason": "The profile does not read it back.",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
    "id": 29,
@@ -628,9 +656,11 @@
    "matching": "not checked",
    "searching": "not checked",
    "source": "No question found",
-   "holdReason": "Nothing reads or writes it yet."
+   "holdReason": "Nothing reads or writes it yet.",
+   "updatedInArango": "Loaded 27 Oct (tab-level mark, not checked field by field)"
   },
   {
+   "updatedInArango": "Not decided",
    "options": [
     "Open",
     "Fair",
@@ -658,6 +688,7 @@
    "holdReason": "Not shown on the profile and the save has not been traced."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [
     "Money",
     "Consistency",
@@ -686,6 +717,7 @@
    "holdReason": "The profile reads workValues and workExperience; which one is shown is not checked."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -706,6 +738,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -726,6 +759,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -746,6 +780,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -766,6 +801,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -786,6 +822,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -806,6 +843,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [],
    "list": "",
    "kind": "view",
@@ -826,6 +864,7 @@
    "holdReason": "Saved by the Contact me piece (nav/contact-links.js), not by saveIntro. Live editing here comes next."
   },
   {
+   "updatedInArango": "Not decided",
    "options": [
     "Signed in: only your people see your added contact links when signed in",
     "Signed out with contact links: your profile is shared publicly and anyone can view your added contact links when signed out"
