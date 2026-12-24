@@ -29,7 +29,7 @@
     if (sub === 'Service') {
       body.serviceOffer = J.soffer || ''; body.serviceWho = J.swho || ''; body.servicePay = J.spay || ''; body.servicePayNote = J.spayNote || '';
       body.serviceWhere = J.swhere || ''; body.serviceArea = J.sarea || ''; body.serviceDetail = J.sdetail || '';
-      body.ex = { Paid: 'Paid', 'Not paid': 'Volunteer', Exchange: 'Trade' }[J.spay] || '';
+      body.ex = { Paid: 'Paid', Unpaid: 'Volunteer', 'Not paid': 'Volunteer', Exchange: 'Trade' }[J.spay] || '';
       return;
     }
     body.workPosterRole = role || '';
