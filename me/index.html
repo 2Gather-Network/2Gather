@@ -103,7 +103,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   html.cw-pc-wait #profile-view .v2-qe-tile,html.cw-pc-wait .v2-ok-w,.v2-ok:has(.pc-upd) .v2-ok-w{cursor:default;}
 </style>
 <meta name="robots" content="noindex, nofollow">
-<script src="/nav/quick-save.js?v=3"></script>
+<script src="/nav/quick-save.js?v=4"></script>
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=17"></script>
 <title>My profile</title>
@@ -3846,6 +3846,19 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     function setHeart(t,on){ var h=t.querySelector('.v2-joyheart'); if(on){ t.classList.add('v2-hasheart'); t.style.position='relative'; if(!h){ var s=document.createElement('span'); s.innerHTML=HEARTSVG; t.appendChild(s.firstChild); } } else { t.classList.remove('v2-hasheart'); if(h) h.parentNode.removeChild(h); } }
     function mv(w,k,old,nw,nm){ var tx=ta(w,k); if(!tx) throw new Error('x'); var raw=String(w.gpOrigFor(k,old)), i=raw.indexOf(':'), rest=i>-1?raw.slice(i):''; w.gpDropWord(k,old,tx); w.gpAddWord(k,nw,'',tx); nm(old,nw); if(rest){ if(!w._gpOrig[k]) w._gpOrig[k]={}; w._gpOrig[k][nw.toLowerCase()]=nw+rest; try{ w._gpOrigEdited[k+'|'+nw.toLowerCase()]=nw+rest; }catch(e){} } }
     function chipRow(list,multi,get,set,after){ var g=el('div','v2-qe-lv'); g.setAttribute('role','group'); list.forEach(function(x){ var b=el('button','v2-qe-chip',x); b.type='button'; var paint=function(){ b.setAttribute('aria-pressed',get(x)?'true':'false'); }; paint(); b.onclick=function(){ set(x); [].slice.call(g.children).forEach(function(c){ c._p&&c._p(); }); after(); }; b._p=paint; g.appendChild(b); }); return g; }
+    function addDirect(key,nw,lv,cats,picked){
+      var me=(window.CW&&CW.realMe)?String(CW.realMe().id||''):''; if(!me) return Promise.resolve('fail');
+      var API='https://cw-api-gate.jessieupp.workers.dev', isEn=key==='introEnjoy';
+      var entry=nw+':'+lv.join(',');
+      if(isEn&&picked){ var c=cats.map(function(x){ return String(x||'').replace(/[:|,+~]/g,' ').replace(/\s+/g,' ').trim(); }).filter(Boolean); entry=nw+':'+(c[0]||'')+':'+lv.join(',')+(c.length>1?':alsoIn='+c.slice(1).join('+'):''); }
+      var low=function(x){ return String(x||'').replace(/^[^\p{L}\p{N}]+/u,'').trim().toLowerCase(); };
+      var field=isEn?Promise.resolve('interestsTags'):fetch(API+'?action=getReferenceData',{referrerPolicy:'no-referrer'}).then(function(r){ return r.json(); }).then(function(rd){ if(!rd||!rd.domains) throw new Error('x'); return rd.domains.some(function(v){ return low(v&&v.item!==undefined?v.item:v)===low(nw); })?'domainsTags':'caresTags'; });
+      return field.then(function(f){
+        try{ localStorage.removeItem('cw-intro-answers:'+me); }catch(e){}
+        var pp=(window.CW&&CW.passParam)?CW.passParam():'';
+        return fetch(API+'?action=saveIntro&appearId='+encodeURIComponent(me)+pp+'&'+f+'='+encodeURIComponent(entry),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ return j&&j.status==='ok'?'ok':'fail'; });
+      }).catch(function(){ return 'fail'; });
+    }
     function open(sec,key,t,isAdd,pre){
       if(key==='introSkills') return openSk(sec,key,t,isAdd);
       if(t.classList.contains('v2-qe-open')) return;
@@ -4013,7 +4026,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         sync(key,isAdd?null:old,nw,lv,isSk?heart:undefined); recount(sec);
         if(isSk){ if(heart&&!hOld){ sync('introEnjoy',null,nw,[]); } else if(!heart&&hOld){ sync('introEnjoy',isAdd?nw:old,null,null); } else if(heart&&hOld&&!isAdd&&nw!==old){ sync('introEnjoy',old,nw,null); } }
         tile.querySelectorAll('.v2-qe-note').forEach(function(x){ x.parentNode.removeChild(x); }); var note=el('div','v2-qe-note',''); tile.appendChild(note);
-        cwBg(run(job),function(r){
+        var sent=(isAdd&&isJC)?QS.direct(function(){ return addDirect(key,nw,lv,catsJ.slice(),!!TJ.cat); }):run(job);
+        cwBg(sent,function(r){
           tile.classList.remove('v2-qe-busy');
           if(r==='ok'){ note.parentNode&&note.parentNode.removeChild(note); return; }
           var undoJ=function(){ if(!isSk) return; if(heart&&!hOld){ sync('introEnjoy',nw,null,null); } else if(!heart&&hOld){ sync('introEnjoy',null,isAdd?nw:old,[]); } else if(heart&&hOld&&!isAdd&&nw!==old){ sync('introEnjoy',nw,old,null); } };
