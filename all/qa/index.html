@@ -89,10 +89,17 @@ function details(q){var d=el('details'),s=el('summary',null,'Details');d.appendC
  l.appendChild(el('dt',null,'Row #'));var dd=el('dd');if(ART&&!q.added){var a=el('a',null,String(q.id));a.href=ART+'#r'+q.id;a.target='_blank';a.rel='noopener';dd.appendChild(a)}else dd.textContent=q.id;l.appendChild(dd);
  d.appendChild(l);return d}
 function area(q){var s=el('span');(q.where||[]).forEach(function(w,i){if(i)s.appendChild(document.createTextNode(', '));if(w.link){var a=el('a',null,w.text);a.href=w.link;a.target='_blank';a.rel='noopener';s.appendChild(a)}else s.appendChild(document.createTextNode(w.text))});return s}
-function card(q){var c=el('div','card');var qn=el('div','qn','Write field: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
- if(q.live){if(ANS){build(q,c);mark(q.id,'view')}else c.appendChild(el('div',BUSY?'up':'hold',BUSY?'Updating...':(ACCT?'Could not read this account just now.':'Choose a test account at the top to load and edit this answer.')))}
+function openRows(q){var box=el('div'),l=el('dl');
+ function link(u){var a=el('a',null,u);a.href=u;a.target='_blank';a.rel='noopener';return a}
+ q.open.forEach(function(r){l.appendChild(el('dt',null,r.label));var dd=el('dd',null,r.text||'');
+  (r.links||[]).forEach(function(x){var d=el('div');if(x.url){d.appendChild(link(x.url));d.appendChild(document.createTextNode(' : '))}d.appendChild(document.createTextNode(x.says));dd.appendChild(d)});
+  if(r.many){var m=el('details');m.appendChild(el('summary',null,'All '+r.many.length));r.many.forEach(function(x){m.appendChild(el('div',null,x))});dd.appendChild(m)}
+  l.appendChild(dd)});
+ l.appendChild(el('dt',null,'Row #'));var n=el('dd');if(ART){var a=link(ART+'#r'+q.id);a.textContent=q.id;n.appendChild(a)}else n.textContent=q.id;l.appendChild(n);box.appendChild(l);return box}
+function card(q){var c=el('div','card');var qn=el('div','qn','Write field: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));if(!q.open)c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
+ if(q.live){if(ANS){build(q,c);mark(q.id,'view')}else if(BUSY||ACCT)c.appendChild(el('div',BUSY?'up':'hold',BUSY?'Updating...':'Could not read this account just now.'))}
  else{c.appendChild(el('div','hold',q.holdReason||'View only for now.'));if(q.options&&q.options.length){var p=el('div','pills');q.options.forEach(function(o){p.appendChild(el('span','pill',o))});c.appendChild(p)}}
- var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(details(q));return c}
+ var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(q.open?openRows(q):details(q));return c}
 function render(){
  var out=$('out');out.innerHTML='';var tree={};
  Q.forEach(function(q){var parts=q.section.split(' > ');var a=parts[0],b=parts.slice(1).join(' > ');(tree[a]=tree[a]||{});(tree[a][b]=tree[a][b]||[]).push(q)});
@@ -131,5 +138,5 @@ if(!ME||!TK)nope();else{wait('Updating...','up');Promise.all([ask('load'),getRD(
  ART=d.artifact||'';if(ART){var a=el('a',null,ART);a.href=ART;a.target='_blank';a.rel='noopener';$('sub').appendChild(a)}
  Q=d.questions||[];ACCTS=d.accounts||[];COLS=d.columns||[];RD=r[1]||{};
  try{localStorage.removeItem('cw-qa-added');JSON.parse(localStorage.getItem('cw-qa-new')||'[]').forEach(function(x){if(!Q.some(function(y){return String(y.id)===String(x.id)}))Q.push(x)})}catch(e){}
- bar();render();addForm()})}
+ bar();addForm();var def=ACCTS.filter(function(a){return a.name==='Qa AppearProfileLists'})[0];if(def){$('acct').value=def.code;pick(def.code)}else render()})}
 </script></body></html>
