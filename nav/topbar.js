@@ -161,8 +161,8 @@
     } catch (e) { return url; }
   }
   var EVENTS   = 'https://2gather.network/events';
-  var MYEVENTS = 'https://2gather.network/myevents/';
-  var POST     = 'https://2gather.network/myevents/#new';
+  var MYEVENTS = 'https://2appear.network/events/';
+  var POST     = 'https://2appear.network/events/new/';
   var MYGROUPS = 'https://2gather.network/mygroups';
   var START    = 'https://2gather.network/groups/create';
   var JOIN     = 'https://2gather.network/mygroups?join=1';
@@ -206,7 +206,7 @@
     return { key: 'thisgroup', label: 'This group', items: [
       { label: 'Info',           url: 'https://2gather.network/group/?id=' + e },
       { label: 'Dashboard',      url: 'https://2gather.network/groups/admin/?id=' + e },
-      { label: 'Events',         url: 'https://2gather.network/myevents/?groupId=' + e },
+      { label: 'Events',         url: 'https://2appear.network/myevents/?groupId=' + e },
       { label: 'Bulletin board', url: 'https://2gather.network/attendees/?group=' + e },
       { label: 'Matches',        url: 'https://2gather.network/attendees/?group=' + e + '&view=matches' }
     ]};
@@ -531,7 +531,7 @@
     function enabledElsewhere() {
       var here = siteOf(window.location.hostname);
       var out = here === 'creatingworks' ? [] : [{ key: 'gather', label: '2Gather', items: [
-        { label: 'My events', url: carryLink(EVENTS + '/') }
+        { label: 'My events', url: carryLink('https://2appear.network/events/') }
       ]}];
       if (!jumpIsOn() || (window.CW.me && window.CW.me().viewing)) {
         if (here === 'appear' || here === 'creatingworks') { out.push(appearSection()); }
