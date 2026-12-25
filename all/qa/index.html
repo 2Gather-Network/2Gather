@@ -124,11 +124,12 @@ function addForm(){var a=$('add');a.innerHTML='';a.appendChild(el('h2',null,'Add
   Object.keys(i).forEach(function(k){i[k].value=''})}}
 function nope(){$('head').style.display='none';$('bar').innerHTML='';$('out').innerHTML='';$('add').innerHTML='';$('add').style.display='none';$('bar').style.display='none';document.body.classList.remove('ok')}
 who();$('add').style.display='none';
-if(!ME||!TK)nope();else Promise.all([ask('load'),getRD()]).then(function(r){var d=r[0];if(!good(d)){nope();return}
+function wait(t,c){$('bar').style.display='';$('bar').innerHTML='';$('bar').appendChild(el('span',c,t))}
+if(!ME||!TK)nope();else{wait('Updating...','up');Promise.all([ask('load'),getRD()]).then(function(r){var d=r[0];if(!good(d)){nope();if(!d||/^That could not load/.test(d.message||''))wait('That could not load. Try again in a moment.','msg bad');return}
  document.body.classList.add('ok');$('bar').style.display='';$('add').style.display='';$('head').style.display='';document.title='Questions and answers: profile test page';
  $('head').querySelector('h1').textContent='Profile: every question, live';
  ART=d.artifact||'';if(ART){var a=el('a',null,ART);a.href=ART;a.target='_blank';a.rel='noopener';$('sub').appendChild(a)}
  Q=d.questions||[];ACCTS=d.accounts||[];COLS=d.columns||[];RD=r[1]||{};
  try{localStorage.removeItem('cw-qa-added');JSON.parse(localStorage.getItem('cw-qa-new')||'[]').forEach(function(x){if(!Q.some(function(y){return String(y.id)===String(x.id)}))Q.push(x)})}catch(e){}
- bar();render();addForm()});
+ bar();render();addForm()})}
 </script></body></html>
