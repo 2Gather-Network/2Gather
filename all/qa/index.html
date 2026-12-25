@@ -52,7 +52,7 @@ function ask(op,more){return fetch(GS+'?action=qaPage&op='+op+'&appearId='+encod
 function good(d){return !!(d&&d.status==='ok')}
 function getRD(){return fetch(GS+'?action=getReferenceData',{referrerPolicy:'no-referrer'}).then(function(r){return r.json()}).catch(function(){return {}})}
 var SHARED={'20':['practiceRoles','guideRoles'],'21':['domains']};
-function opts(q){var l=[];(SHARED[q.id]||[q.list]).forEach(function(n){if(n&&Array.isArray(RD[n]))l=l.concat(RD[n])});l=l.map(function(v){return String(v&&v.item!==undefined?v.item:v).trim()}).filter(Boolean);return l.length?l:(q.options||[])}
+function opts(q){if(q.seq&&q.options&&q.options.length)return q.options;var l=[];(SHARED[q.id]||[q.list]).forEach(function(n){if(n&&Array.isArray(RD[n]))l=l.concat(RD[n])});l=l.map(function(v){return String(v&&v.item!==undefined?v.item:v).trim()}).filter(Boolean);return l.length?l:(q.options||[])}
 function save(q,arr){return ask('save','&account='+encodeURIComponent(ACCT)+'&q='+encodeURIComponent(q.id)+'&value='+encodeURIComponent(arr.join(q.separator==='|'?'|':q.separator)))}
 function cur(q){return ANS?split(ANS[q.field],q.separator==='|'?'|':'|'):[]}
 function own(q){return q.kind==='purpose'||q.kind==='link'||q.kind==='linksWho'}
