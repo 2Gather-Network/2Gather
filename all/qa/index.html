@@ -48,7 +48,8 @@ function who(){try{if(window.CW&&CW.me){var m=CW.me();ME=(m&&m.id)||''}}catch(e)
 function ask(op,more){return fetch(GS+'?action=qaPage&op='+op+'&appearId='+encodeURIComponent(ME)+(more||'')+'&meToken='+encodeURIComponent(TK),{referrerPolicy:'no-referrer',cache:'no-store'}).then(function(r){return r.json()}).catch(function(){return null})}
 function good(d){return !!(d&&d.status==='ok')}
 function getRD(){return fetch(GS+'?action=getReferenceData',{referrerPolicy:'no-referrer'}).then(function(r){return r.json()}).catch(function(){return {}})}
-function opts(q){var l=q.list&&RD[q.list];if(Array.isArray(l)&&l.length)return l.map(String);return q.options||[]}
+var SHARED={'20':['practiceRoles','guideRoles'],'21':['domains']};
+function opts(q){var l=[];(SHARED[q.id]||[q.list]).forEach(function(n){if(n&&Array.isArray(RD[n]))l=l.concat(RD[n])});l=l.map(function(v){return String(v&&v.item!==undefined?v.item:v).trim()}).filter(Boolean);return l.length?l:(q.options||[])}
 function save(q,arr){return ask('save','&account='+encodeURIComponent(ACCT)+'&q='+encodeURIComponent(q.id)+'&value='+encodeURIComponent(arr.join(q.separator==='|'?'|':q.separator)))}
 function cur(q){return ANS?split(ANS[q.field],q.separator==='|'?'|':'|'):[]}
 function build(q,box){
@@ -65,7 +66,7 @@ function build(q,box){
   }else{
    var o=opts(q),all=o.slice();arr.forEach(function(a){if(!all.some(function(x){return lc(x)===lc(label(a))}))all.push(label(a))});
    all.forEach(function(w){var on=arr.some(function(a){return lc(label(a))===lc(w)});var b=el('button','pill'+(on?' on':''),w);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=function(){if(on)arr=arr.filter(function(a){return lc(label(a))!==lc(w)});else arr.push(w);paint()};p.appendChild(b)});
-   if(q.kind==='choiceOther'){var ob=el('button','pill oth','+ Other');ob.type='button';ob.onclick=function(){var x=wrap.querySelector('.othbox');if(x)return;var r=el('div','row othbox');var i=el('input','in');i.type='text';i.maxLength=80;i.setAttribute('aria-label','Your own words');i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=i.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint()}}};r.appendChild(i);wrap.appendChild(r);i.focus()};p.appendChild(ob)}
+   if(q.kind==='choiceOther'&&q.id!=='23'){var ob=el('button','pill oth','+ Other');ob.type='button';ob.onclick=function(){var x=wrap.querySelector('.othbox');if(x)return;var r=el('div','row othbox');var i=el('input','in');i.type='text';i.maxLength=80;i.setAttribute('aria-label','Your own words');i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=i.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint()}}};r.appendChild(i);wrap.appendChild(r);i.focus()};p.appendChild(ob)}
   }
   var r=el('div','row');var s=el('button','btn solid','Save');s.type='button';var c=el('button','btn quiet','Clear answer');c.type='button';var u=el('button','btn quiet','Undo changes');u.type='button';
   r.appendChild(s);r.appendChild(c);r.appendChild(u);r.appendChild(msg);wrap.appendChild(r);
