@@ -99,9 +99,13 @@ function card(q){var c=el('div','card');var qn=el('div','qn','Write field: '+q.s
  if(q.live){if(ANS){build(q,c);mark(q.id,'view')}else if(BUSY||ACCT)c.appendChild(el('div',BUSY?'up':'hold',BUSY?'Updating...':'Could not read this account just now.'))}
  else{c.appendChild(el('div','hold',q.holdReason||'View only for now.'));if(q.options&&q.options.length){var p=el('div','pills');q.options.forEach(function(o){p.appendChild(el('span','pill',o))});c.appendChild(p)}}
  var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(q.open?openRows(q):details(q));return c}
+var SHOW={};
+function shown(q){var k=Object.keys(SHOW).filter(function(x){return SHOW[x]});if(!k.length)return true;var m=marks(q.id);return k.some(function(x){return !!m[x]})}
+function filters(){var f=$('filters');if(!f){f=el('div','pills');f.id='filters';f.style.width='100%';$('bar').appendChild(f)}f.innerHTML='';
+ [['view','Viewed'],['save','Saved'],['edit','Edited'],['delete','Deleted']].forEach(function(k){var on=!!SHOW[k[0]];var b=el('button','pill'+(on?' on':''),k[1]+' ✓');b.type='button';b.setAttribute('aria-pressed',on);b.onclick=function(){SHOW[k[0]]=!on;filters();render()};f.appendChild(b)})}
 function render(){
  var out=$('out');out.innerHTML='';var tree={};
- Q.forEach(function(q){var parts=q.section.split(' > ');var a=parts[0],b=parts.slice(1).join(' > ');(tree[a]=tree[a]||{});(tree[a][b]=tree[a][b]||[]).push(q)});
+ Q.filter(shown).forEach(function(q){var parts=q.section.split(' > ');var a=parts[0],b=parts.slice(1).join(' > ');(tree[a]=tree[a]||{});(tree[a][b]=tree[a][b]||[]).push(q)});
  var order=['Get to know me','Work together','Grow together','Contact me','Not placed on the profile yet'];
  Object.keys(tree).sort(function(x,y){var i=order.indexOf(x),j=order.indexOf(y);return (i<0?9:i)-(j<0?9:j)}).forEach(function(a){
   Object.keys(tree[a]).forEach(function(b){tree[a][b].forEach(function(q){out.appendChild(card(q));drawMarks(q)})})});
@@ -110,7 +114,7 @@ function bar(){var b=$('bar');b.innerHTML='';var live=Q.filter(function(q){retur
  var w=el('label','who','Saves go to this test account: ');w.htmlFor='acct';b.appendChild(w);
  if(!ACCTS.length)b.appendChild(el('span','st','No test accounts found.'));
  else{var s=el('select','in');s.id='acct';s.appendChild(new Option('Choose a test account',''));ACCTS.forEach(function(a){s.appendChild(new Option(a.name+' ('+a.code+')',a.code))});s.value=ACCT;s.onchange=function(){pick(s.value)};b.appendChild(s)}
- b.appendChild(el('span','st',Q.length+' questions, '+live+' you can edit. Your own profile is never changed here.'))}
+ b.appendChild(el('span','st',Q.length+' questions, '+live+' you can edit. Your own profile is never changed here.'));filters()}
 function pick(code){ACCT=code;ANS=null;TURN++;var turn=TURN;BUSY=!!code;render();if(!code)return;
  ask('answers','&account='+encodeURIComponent(code)).then(function(d){if(turn!==TURN)return;BUSY=false;ANS=good(d)?d.answers:null;render()})}
 function addForm(){var a=$('add');a.innerHTML='';a.appendChild(el('h2',null,'Add a question'));a.appendChild(el('p','hint','Adds it to this list on this computer and gives you a row to paste at the bottom of the private list.'));
