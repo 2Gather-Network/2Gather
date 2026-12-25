@@ -89,7 +89,7 @@ function details(q){var d=el('details'),s=el('summary',null,'Details');d.appendC
  l.appendChild(el('dt',null,'Row #'));var dd=el('dd');if(ART&&!q.added){var a=el('a',null,String(q.id));a.href=ART+'#r'+q.id;a.target='_blank';a.rel='noopener';dd.appendChild(a)}else dd.textContent=q.id;l.appendChild(dd);
  d.appendChild(l);return d}
 function area(q){var s=el('span');(q.where||[]).forEach(function(w,i){if(i)s.appendChild(document.createTextNode(', '));if(w.link){var a=el('a',null,w.text);a.href=w.link;a.target='_blank';a.rel='noopener';s.appendChild(a)}else s.appendChild(document.createTextNode(w.text))});return s}
-function card(q){var c=el('div','card');var qn=el('div','qn','Saved as: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
+function card(q){var c=el('div','card');var qn=el('div','qn','Write field: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
  if(q.live){if(ANS){build(q,c);mark(q.id,'view')}else c.appendChild(el('div',BUSY?'up':'hold',BUSY?'Updating...':(ACCT?'Could not read this account just now.':'Choose a test account at the top to load and edit this answer.')))}
  else{c.appendChild(el('div','hold',q.holdReason||'View only for now.'));if(q.options&&q.options.length){var p=el('div','pills');q.options.forEach(function(o){p.appendChild(el('span','pill',o))});c.appendChild(p)}}
  var mk=el('div','marks');mk.id='m'+q.id;c.appendChild(mk);c.appendChild(details(q));return c}
