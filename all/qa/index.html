@@ -6,7 +6,6 @@
 .bar{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .bar .who{font-weight:700}.bar .st{color:var(--soft);font-size:13.5px}
 .up{font-weight:700;color:var(--brand);animation:b 1.6s ease-in-out infinite}@keyframes b{0%,100%{opacity:.45}50%{opacity:1}}
-h2.sec{font-size:19px;margin:26px 0 2px}h3.sub2{font-size:15px;color:var(--soft);margin:14px 0 6px;font-weight:700}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:0 0 12px}
 .card .qn{font-size:12px;color:var(--soft);font-weight:700}.card .q{font-size:16px;font-weight:700;margin:2px 0 2px}.hint{font-size:13.5px;color:var(--soft);margin:0 0 8px}
 .pills{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}
@@ -93,7 +92,6 @@ function openRows(q){var box=el('div'),l=el('dl');
  function link(u){var a=el('a',null,u);a.href=u;a.target='_blank';a.rel='noopener';return a}
  q.open.forEach(function(r){l.appendChild(el('dt',null,r.label));var dd=el('dd',null,r.text||'');
   (r.links||[]).forEach(function(x){var d=el('div');if(x.url){d.appendChild(link(x.url));d.appendChild(document.createTextNode(' : '))}d.appendChild(document.createTextNode(x.says));dd.appendChild(d)});
-  if(r.many){var m=el('details');m.appendChild(el('summary',null,'All '+r.many.length));r.many.forEach(function(x){m.appendChild(el('div',null,x))});dd.appendChild(m)}
   l.appendChild(dd)});
  l.appendChild(el('dt',null,'Row #'));var n=el('dd');if(ART){var a=link(ART+'#r'+q.id);a.textContent=q.id;n.appendChild(a)}else n.textContent=q.id;l.appendChild(n);box.appendChild(l);return box}
 function card(q){var c=el('div','card');var qn=el('div','qn','Write field: '+q.savedAs+' [in ');qn.appendChild(area(q));qn.appendChild(document.createTextNode(']'));if(!q.open)c.appendChild(qn);c.appendChild(el('div','q',q.question));if(q.hint)c.appendChild(el('p','hint',q.hint));
@@ -105,8 +103,7 @@ function render(){
  Q.forEach(function(q){var parts=q.section.split(' > ');var a=parts[0],b=parts.slice(1).join(' > ');(tree[a]=tree[a]||{});(tree[a][b]=tree[a][b]||[]).push(q)});
  var order=['Get to know me','Work together','Grow together','Contact me','Not placed on the profile yet'];
  Object.keys(tree).sort(function(x,y){var i=order.indexOf(x),j=order.indexOf(y);return (i<0?9:i)-(j<0?9:j)}).forEach(function(a){
-  out.appendChild(el('h2','sec','Profile > '+a));
-  Object.keys(tree[a]).forEach(function(b){if(b)out.appendChild(el('h3','sub2',b));tree[a][b].forEach(function(q){out.appendChild(card(q));drawMarks(q)})})});
+  Object.keys(tree[a]).forEach(function(b){tree[a][b].forEach(function(q){out.appendChild(card(q));drawMarks(q)})})});
 }
 function bar(){var b=$('bar');b.innerHTML='';var live=Q.filter(function(q){return q.live}).length;
  var w=el('label','who','Saves go to this test account: ');w.htmlFor='acct';b.appendChild(w);
