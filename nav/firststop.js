@@ -129,7 +129,7 @@
         clearTimeout(timer);
         var row = (d && d.data) || {};
         var spoken = SAID.some(function (k) { return !blank(row[k]); });
-        if (String(window.location.hostname || '').toLowerCase().indexOf('2balance.network') > -1) { finish(_balanceDone(row) ? '/start/' : '/first-minute/'); return; }
+        if (String(window.location.hostname || '').toLowerCase().indexOf('2balance.network') > -1) { finish(ours(next) && next !== '/' ? next : '/welcome/'); return; }
         var onAppear = String(window.location.hostname || '').toLowerCase().indexOf('appear.network') > -1;
         if (onAppear && d && d.status !== 'error' && !_asked(next) && String(next || '/') === '/') {
           var ready = _pageReady(row, id);
