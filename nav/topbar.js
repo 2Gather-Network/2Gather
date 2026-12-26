@@ -680,6 +680,10 @@
         mine += intentLine();
         mine += anchor('My ikigai', carryLink('https://2balance.network/ikigai/'), 'cwtb-item');
         mine += anchor('My account', 'https://2balance.network/account/', 'cwtb-item');
+        if (onSite('Appear')) {
+          mine += '<a role="button" tabindex="0" class="cwtb-item" data-sub="appear" aria-expanded="false">2Appear' + CARET + '</a><div class="cwtb-sub" data-subof="appear" hidden>' +
+            anchor('Appear dashboard', carryLink('https://2appear.network/'), 'cwtb-item') + '</div>';
+        }
         mine += '<a role="link" tabindex="0" class="cwtb-item" data-signout="1">Sign out</a>';
         return mine;
       }
