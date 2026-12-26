@@ -633,12 +633,14 @@
     function balanceGroup() {
       if (!onSite('Balance')) { return ''; }
       return '<a role="button" tabindex="0" class="cwtb-item" data-sub="balance" aria-expanded="false">2Balance' + CARET + '</a><div class="cwtb-sub" data-subof="balance" hidden>' +
+        anchor('My experiences', carryLink('https://2balance.network/'), 'cwtb-item') +
         anchor('My intentions', carryLink('https://2balance.network/intentions/'), 'cwtb-item') +
         anchor('My ikigai', carryLink('https://2balance.network/ikigai/?step=joys'), 'cwtb-item') + '</div>';
     }
     function fillMine() {
       var mine = '';
       if (onBalance()) {
+        mine += anchor('My experiences', 'https://2balance.network/', 'cwtb-item');
         mine += anchor('My intentions', 'https://2balance.network/intentions/', 'cwtb-item');
         mine += anchor('My ikigai', carryLink('https://2balance.network/ikigai/?step=joys'), 'cwtb-item');
         if (onSite('Appear')) { mine += anchor('2Appear dashboard', carryLink('https://2appear.network/'), 'cwtb-item'); }
