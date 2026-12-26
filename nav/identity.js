@@ -988,4 +988,26 @@
       w.CW_ID = '';
     }
   };
+  (function dropWhenSignedOutElsewhere() {
+    if (!JUMP_SITE[String(w.location.hostname || '').toLowerCase()] || /^\/(signin|signup|signout|carry|signin-google|g-signin)(\/|$)/.test(String(w.location.pathname || ''))) { return; }
+    var held = function () { return ls(function () { return !!w.localStorage.getItem('cw-token'); }, false); };
+    var was = held(), waiting = false, tries = 0;
+    function later() {
+      w.setTimeout(function () {
+        if (held()) { waiting = false; return; }
+        if (outPending() && ++tries < 30) { later(); return; }
+        w.location.reload();
+      }, 1000);
+    }
+    function check() {
+      if (held()) { was = true; return; }
+      if (!was || waiting) { return; }
+      waiting = true;
+      tries = 0;
+      later();
+    }
+    w.addEventListener('storage', check);
+    w.addEventListener('pageshow', check);
+    w.document.addEventListener('visibilitychange', check);
+  })();
 })(window);
