@@ -92,8 +92,40 @@ function buildOwn(q,box){
  }
  paint();
 }
+function mine(q,w){return q.field!=='workKinds'||(q.options||[]).some(function(o){return lc(o)===lc(label(w))})}
+function toSend(q,arr){var now=cur(q);
+ if(q.field==='workKinds')return arr.filter(function(w){return mine(q,w)}).concat(now.filter(function(w){return !mine(q,w)}));
+ if(q.field==='skills')return arr.map(function(w){return now.filter(function(x){return lc(label(x))===lc(label(w))})[0]||w});
+ return arr}
+var LEVELS=['beginner','experienced','guide'];
+function level(entry){var p=String(entry).split(':'),l=p.length>1?p[p.length-1].trim():'';return LEVELS.indexOf(lc(l))>-1?l:''}
+function withLevel(entry,v){var p=String(entry).split(':');if(level(entry))p.pop();if(v)p.push(v);return p.join(':')}
+function buildLevel(q,box){
+ var msg=el('span','msg'),picks={},wrap=el('div');box.appendChild(wrap);
+ function paint(){
+  wrap.innerHTML='';var list=cur(q);
+  if(!list.length)wrap.appendChild(el('p','hint','No skills saved on this account.'));
+  list.forEach(function(e){var w=label(e),v=picks[lc(w)]!==undefined?picks[lc(w)]:level(e);wrap.appendChild(el('p','hint',w));var p=el('div','pills ans');
+   (q.options||[]).forEach(function(o){var on=lc(o)===lc(v),b=el('button','pill'+(on?' on':''),o);b.type='button';b.setAttribute('aria-pressed',on);b.onclick=function(){picks[lc(w)]=on?'':o;paint()};p.appendChild(b)});wrap.appendChild(p)});
+  var r=el('div','row'),s=el('button','btn solid','Save'),c=el('button','btn quiet','Clear answer'),u=el('button','btn quiet','Undo changes');s.type=c.type=u.type='button';
+  r.appendChild(s);r.appendChild(c);r.appendChild(u);r.appendChild(msg);wrap.appendChild(r);
+  u.onclick=function(){picks={};msg.textContent='';paint()};
+  c.onclick=function(){cur(q).forEach(function(e){picks[lc(label(e))]=''});msg.textContent='Cleared here. Press Save to clear it on the test account.';paint()};
+  s.onclick=function(){msg.className='msg';msg.textContent='Saving...';s.disabled=true;var turn=TURN,had=cur(q).some(level);
+   var sent=cur(q).map(function(e){var k=lc(label(e));return picks[k]!==undefined?withLevel(e,picks[k]):e});
+   save(q,sent).then(function(d){if(turn!==TURN)return;s.disabled=false;
+    if(!good(d)){msg.className='msg bad';msg.textContent=(d&&d.message)||'This did not save. Try again.';return}
+    if(!d.answers){msg.textContent='Saved, but it could not be read back just now.';return}
+    ANS=d.answers;var back=cur(q);
+    if(lc(back.slice().sort().join('|'))===lc(sent.slice().sort().join('|'))){picks={};var has=back.some(level);msg.className='msg ok';msg.textContent=has?'Saved and read back from the test account.':'Cleared and read back from the test account.';
+     if(!has)mark(q.id,'delete');else if(had)mark(q.id,'edit');else mark(q.id,'save');drawMarks(q);paint()}
+    else{msg.className='msg bad';msg.textContent='Saved, but the account shows something different: '+(back.join(', ')||'nothing')}})};
+ }
+ paint();
+}
 function build(q,box){
  if(own(q)){buildOwn(q,box);return}
+ if(q.kind==='level'){buildLevel(q,box);return}
  var arr=cur(q),orig=arr.slice(),extra='',msg=el('span','msg'),inp=null;
  var wrap=el('div');box.appendChild(wrap);var lang=String(q.id)==='1',find='';
  function paint(){
@@ -106,7 +138,7 @@ function build(q,box){
    inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=inp.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint();inp.focus()}}};
    wrap.appendChild(inp);
   }else{
-   var o=opts(q),all=o.slice();arr.forEach(function(a){if(!all.some(function(x){return lc(x)===lc(label(a))}))all.push(label(a))});
+   var o=opts(q),all=o.slice();arr.forEach(function(a){if(mine(q,a)&&!all.some(function(x){return lc(x)===lc(label(a))}))all.push(label(a))});
    all.forEach(function(w){var on=arr.some(function(a){return lc(label(a))===lc(w)});var b=el('button','pill'+(on?' on':''),lang&&NAT[w]||w);b.type='button';b.setAttribute('aria-pressed',on);b.setAttribute('data-find',w+' '+(lang&&NAT[w]||''));b.onclick=function(){if(on)arr=arr.filter(function(a){return lc(label(a))!==lc(w)});else arr.push(w);paint()};p.appendChild(b)});
    if(lang){var f=el('div','find'),fi=el('input','in'),ab=el('button','btn solid','Add');fi.type='text';fi.maxLength=80;fi.value=find;fi.placeholder='Search or add a language';fi.setAttribute('aria-label',fi.placeholder);ab.type='button';fi.oninput=function(){find=fi.value;sift()};ab.onclick=function(){var v=fi.value.trim();if(!v)return;var hit=all.filter(function(x){return lc(x)===lc(v)||lc(NAT[x]||'')===lc(v)})[0]||v;if(!arr.some(function(a){return lc(label(a))===lc(hit)}))arr.push(hit);find='';paint()};fi.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();ab.onclick()}};f.appendChild(fi);f.appendChild(ab);wrap.insertBefore(f,p);sift()}
    else if(addable(q)){var ob=el('button','pill oth','+ Other');ob.type='button';ob.onclick=function(){var x=wrap.querySelector('.othbox');if(x)return;var r=el('div','row othbox');var i=el('input','in');i.type='text';i.maxLength=80;i.setAttribute('aria-label','Your own words');i.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();var v=i.value.trim();if(v&&!arr.some(function(a){return lc(label(a))===lc(v)})){arr.push(v);paint()}}};r.appendChild(i);wrap.appendChild(r);i.focus()};p.appendChild(ob)}
@@ -115,13 +147,14 @@ function build(q,box){
   r.appendChild(s);r.appendChild(c);r.appendChild(u);r.appendChild(msg);wrap.appendChild(r);
   u.onclick=function(){arr=orig.slice();msg.textContent='';paint()};
   c.onclick=function(){arr=[];paint();msg.textContent='Cleared here. Press Save to clear it on the test account.'};
-  s.onclick=function(){msg.className='msg';msg.textContent='Saving...';s.disabled=true;var was=orig.length,turn=TURN;
-   save(q,arr).then(function(d){if(turn!==TURN)return;s.disabled=false;
+  s.onclick=function(){msg.className='msg';msg.textContent='Saving...';s.disabled=true;var was=orig.filter(function(w){return mine(q,w)}).length,turn=TURN,sent=toSend(q,arr);
+   save(q,sent).then(function(d){if(turn!==TURN)return;s.disabled=false;
     if(!good(d)){msg.className='msg bad';msg.textContent=(d&&d.message)||'This did not save. Try again.';return}
     if(!d.answers){msg.textContent='Saved, but it could not be read back just now.';return}
-    ANS=d.answers;var back=cur(q),same=back.map(label).sort().join('|')===arr.map(label).sort().join('|');
-    if(same){orig=arr.slice();msg.className='msg ok';msg.textContent=arr.length?'Saved and read back from the test account.':'Cleared and read back from the test account.';
-     if(!arr.length)mark(q.id,'delete');else if(was)mark(q.id,'edit');else mark(q.id,'save');drawMarks(q)}
+    ANS=d.answers;var back=cur(q),same=back.map(label).sort().join('|')===sent.map(label).sort().join('|');
+    var left=back.filter(function(w){return mine(q,w)}).length;
+    if(same){arr=back.slice();orig=back.slice();msg.className='msg ok';msg.textContent=left?'Saved and read back from the test account.':'Cleared and read back from the test account.';
+     if(!left)mark(q.id,'delete');else if(was)mark(q.id,'edit');else mark(q.id,'save');drawMarks(q)}
     else{msg.className='msg bad';msg.textContent='Saved, but the account shows something different: '+(back.map(label).join(', ')||'nothing')}})};
  }
  paint();
