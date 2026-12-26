@@ -175,9 +175,10 @@ function extra(q,rows){var out=[],open=q.kind==='tags'||q.kind==='purpose'||q.ki
 function drawMarks(q){var id=q.id,m=marks(id),box=$('m'+q.id);if(!box)return;box.innerHTML='';[['view','Viewed'],['save','Saved'],['edit','Edited'],['delete','Deleted']].forEach(function(k){var s=el('span','mk'+(m[k[0]]?' d':''),k[1]+(m[k[0]]?' ✓':''));if(m[k[0]])s.title=m[k[0]];box.appendChild(s)});
  var q=Q.filter(function(x){return String(x.id)===String(id)})[0];if(!q||!addable(q))return;
  var on=!!m.word,b=el('button','mk'+(on?' d':''),'Added word'+(on?' ✓':''));b.type='button';b.setAttribute('aria-pressed',on);if(on)b.title=m.word;b.onclick=function(){if(on)unmark(id,'word');else mark(id,'word');drawMarks(q)};box.appendChild(b)}
+function num(id){var n=Number(id);return n>=1119&&n<=1144?n-1079:n===1147?66:n===1154?67:n===1155?68:n===1156?69:n>=1157&&n<=1245?n-1087:id}
 function details(q){var d=el('details'),s=el('summary',null,'Details');d.appendChild(s);var l=el('dl');
  (q.details||[]).forEach(function(p){l.appendChild(el('dt',null,p[0]));l.appendChild(el('dd',null,p[1]))});
- l.appendChild(el('dt',null,'Row #'));var dd=el('dd');if(ART&&!q.added){var a=el('a',null,String(q.id));a.href=ART+'#r'+q.id;a.target='_blank';a.rel='noopener';dd.appendChild(a)}else dd.textContent=q.id;l.appendChild(dd);
+ l.appendChild(el('dt',null,'Row #'));var dd=el('dd');if(ART&&!q.added){var a=el('a',null,String(num(q.id)));a.href=ART+'#r'+num(q.id);a.target='_blank';a.rel='noopener';dd.appendChild(a)}else dd.textContent=num(q.id);l.appendChild(dd);
  d.appendChild(l);return d}
 function area(q){var s=el('span');(q.where||[]).forEach(function(w,i){if(i)s.appendChild(document.createTextNode(', '));if(w.link){var a=el('a',null,w.text);a.href=w.link;a.target='_blank';a.rel='noopener';s.appendChild(a)}else s.appendChild(document.createTextNode(w.text))});return s}
 function openRows(q){var box=el('div'),l=el('dl');
@@ -185,7 +186,7 @@ function openRows(q){var box=el('div'),l=el('dl');
  extra(q,q.open).forEach(function(r){l.appendChild(el('dt',null,r.label));var dd=el('dd',null,r.text||'');
   (r.links||[]).forEach(function(x){var d=el('div');if(x.url){d.appendChild(link(x.url));d.appendChild(document.createTextNode(' : '))}d.appendChild(document.createTextNode(x.says));dd.appendChild(d)});
   l.appendChild(dd)});
- l.appendChild(el('dt',null,'Row #'));var n=el('dd');if(ART){var a=link(ART+'#r'+q.id);a.textContent=q.id;n.appendChild(a)}else n.textContent=q.id;l.appendChild(n);box.appendChild(l);return box}
+ l.appendChild(el('dt',null,'Row #'));var n=el('dd');if(ART){var a=link(ART+'#r'+num(q.id));a.textContent=num(q.id);n.appendChild(a)}else n.textContent=num(q.id);l.appendChild(n);box.appendChild(l);return box}
 function above(q){var m=/^(\d+)\s*:\s*(.+)$/.exec(q.under||'');if(!m)return null;return {q:Q.filter(function(x){return String(x.id)===m[1]})[0],when:m[2]}}
 function depth(q){var n=0,a=above(q);while(a&&a.q&&n<2){n++;a=above(a.q)}return n}
 function place(q){return Number(q.seq)||1000+Number(q.id)}
