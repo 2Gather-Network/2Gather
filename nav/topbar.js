@@ -630,20 +630,56 @@
       if (!jumpIsOn() || (window.CW.me && window.CW.me().viewing)) { return false; }
       try { return String(localStorage.getItem('cw-enabled') || '').split('|').map(function (x) { return x.trim(); }).indexOf(name) > -1; } catch (e) { return false; }
     }
+    function intentWho() {
+      try {
+        if (window.CW && window.CW.me && window.CW.me().viewing) { return ''; }
+        return localStorage.getItem('cw-token') ? String(me() || '').trim() : '';
+      } catch (e) { return ''; }
+    }
+    function intentRead(who, part) {
+      try { return JSON.parse(localStorage.getItem('cw-intro-answers:intentions:' + who + ':' + part) || 'null'); } catch (e) { return null; }
+    }
+    function intentLine() {
+      var who = intentWho();
+      if (!who || !window.CW || !window.CW.refCode) { return ''; }
+      var has = intentRead(who, 'has'), code = has && has.has ? has.code : '';
+      if (!has) {
+        var list = intentRead(who, 'list');
+        if (list && ((list.cards || []).length || (list.archived || []).length)) { code = list.code || window.CW.refCode(who); }
+      }
+      return code ? anchor('My intentions', carryLink('https://2balance.network/intentions/' + encodeURIComponent(code)), 'cwtb-item') : '';
+    }
+    function intentRefresh() {
+      var who = intentWho();
+      if (!who || !(onBalance() || onSite('Balance'))) { return; }
+      var had = intentRead(who, 'has');
+      if (had && Date.now() - (had.at || 0) < 600000) { return; }
+      var id = who, tok = '';
+      try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
+      fetch('https://cw-api-gate.jessieupp.workers.dev?action=getIntentions', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ appearId: id, meToken: tok }), cache: 'no-store', referrerPolicy: 'no-referrer' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || d.status !== 'ok' || intentWho() !== id) { return; }
+          var any = !!((d.cards || []).length || (d.archived || []).length);
+          try { localStorage.setItem('cw-intro-answers:intentions:' + id + ':has', JSON.stringify({ has: any, code: any ? d.code : '', at: Date.now() })); } catch (e) {}
+        })
+        .catch(function () {});
+    }
+    try { setTimeout(intentRefresh, 1500); } catch (e) {}
     function balanceGroup() {
       if (!onSite('Balance')) { return ''; }
       return '<a role="button" tabindex="0" class="cwtb-item" data-sub="balance" aria-expanded="false">2Balance' + CARET + '</a><div class="cwtb-sub" data-subof="balance" hidden>' +
         anchor('My experiences', carryLink('https://2balance.network/'), 'cwtb-item') +
-        anchor('My intentions', carryLink('https://2balance.network/intentions/'), 'cwtb-item') +
-        anchor('My ikigai', carryLink('https://2balance.network/ikigai/?step=joys'), 'cwtb-item') + '</div>';
+        intentLine() +
+        anchor('My ikigai', carryLink('https://2balance.network/ikigai/'), 'cwtb-item') + '</div>';
     }
     function fillMine() {
       var mine = '';
       if (onBalance()) {
         mine += anchor('My experiences', 'https://2balance.network/', 'cwtb-item');
-        mine += anchor('My intentions', 'https://2balance.network/intentions/', 'cwtb-item');
-        mine += anchor('My ikigai', carryLink('https://2balance.network/ikigai/?step=joys'), 'cwtb-item');
-        if (onSite('Appear')) { mine += anchor('2Appear dashboard', carryLink('https://2appear.network/'), 'cwtb-item'); }
+        mine += intentLine();
+        mine += anchor('My ikigai', carryLink('https://2balance.network/ikigai/'), 'cwtb-item');
+        mine += anchor('My account', 'https://2balance.network/account/', 'cwtb-item');
         mine += '<a role="link" tabindex="0" class="cwtb-item" data-signout="1">Sign out</a>';
         return mine;
       }
