@@ -3016,7 +3016,9 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   var GP_APPR = GP_STEP_TITLES.indexOf('Appreciation');
   var GP_WORK = GP_STEP_TITLES.indexOf('Open to work opportunities');
   if (GP_WORK > -1) { var _skAt = GP_NEW_ORDER.indexOf(2); GP_NEW_ORDER.splice(_skAt > -1 ? _skAt + 1 : GP_NEW_ORDER.length, 0, GP_WORK); GP_NEW_LABELS[GP_WORK] = 'Work'; }
-  if (GP_APPR > -1) { GP_NEW_ORDER.push(GP_APPR); GP_NEW_LABELS[GP_APPR] = 'Appreciation'; }
+  var GP_ON_BAL = location.hostname === '2balance.network';
+  if (GP_APPR > -1 && !GP_ON_BAL) { GP_NEW_ORDER.push(GP_APPR); GP_NEW_LABELS[GP_APPR] = 'Appreciation'; }
+  if (GP_ON_BAL) { var _nt = document.createElement('style'); _nt.textContent = '#gp-thanks-block{display:none!important}'; document.head.appendChild(_nt); }
   var GP_BAL = GP_STEP_TITLES.indexOf('Balance');
   var GP_PURPOSE = GP_STEP_TITLES.indexOf('Purpose');
   function gpSkipped(n){ return gpNewOrder().indexOf(n) < 0;  }
@@ -6900,6 +6902,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     { label: 'One language',             head: 'Which languages do you speak?', step: 0, done: function(){ return gpHasLang(); } },
     { label: 'One thing you care about', head: 'What do you care about?',       step: 3, done: function(){ return gpAnswered('introValues'); } }
   ];
+  if (GP_ON_BAL) { GP_REQ_ITEMS = GP_REQ_ITEMS.filter(function(r){ return r.head !== 'How do you like to be appreciated?'; }); }
   function gpAboutCheck(){
     try {
       if (window._gpAboutHide === true || !window._gpLoaded || window._gpLoadFailed || GP_EDIT) { return; }
