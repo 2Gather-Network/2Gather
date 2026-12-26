@@ -58,7 +58,7 @@ var SHARED={'20':['practiceRoles','guideRoles'],'21':['domains']};
 function opts(q){if(q.seq&&q.options&&q.options.length)return q.options;var l=[];(SHARED[q.id]||[q.list]).forEach(function(n){if(n&&Array.isArray(RD[n]))l=l.concat(RD[n])});l=l.map(function(v){return String(v&&v.item!==undefined?v.item:v).trim()}).filter(Boolean);return l.length?l:(q.options||[])}
 function save(q,arr){return ask('save','&account='+encodeURIComponent(ACCT)+'&q='+encodeURIComponent(q.id)+'&value='+encodeURIComponent(arr.join(q.separator==='|'?'|':q.separator)))}
 function cur(q){return ANS?split(ANS[q.field],q.separator==='|'?'|':'|'):[]}
-function own(q){return q.kind==='purpose'||q.kind==='link'||q.kind==='linksWho'}
+function own(q){return q.kind==='text'||q.kind==='purpose'||q.kind==='link'||q.kind==='linksWho'}
 var WHO=[['in','Signed in:',' only your people see your added contact links when signed in.'],['out','Signed out with contact links:',' your profile is shared publicly and anyone can view your added contact links when signed out.']];
 function lines(v){return String(v).split(/\r?\n/).map(function(x){return x.trim()}).filter(Boolean)}
 function choice(name,on,go,parts){var l=el('label','opt'),i=el('input');i.type='radio';i.name=name;i.checked=on;i.onchange=go;l.appendChild(i);var s=el('span');if(parts.length>1){s.appendChild(el('strong',null,parts[0]));s.appendChild(document.createTextNode(parts[1]))}else s.textContent=parts[0];l.appendChild(s);return l}
@@ -68,7 +68,7 @@ function buildOwn(q,box){
  function paint(){
   wrap.innerHTML='';
   if(q.kind==='linksWho'){WHO.forEach(function(w){wrap.appendChild(choice('who'+q.id,(val||'in')===w[0],function(){val=w[0]},[w[1],w[2]]))})}
-  else{var i=el(q.kind==='purpose'?'textarea':'input','in');i.value=val;i.maxLength=q.kind==='purpose'?4000:300;i.setAttribute('aria-label',q.question);
+  else{var i=el(q.kind==='purpose'?'textarea':'input','in');i.value=val;i.maxLength=q.kind==='purpose'||q.kind==='text'?4000:300;i.setAttribute('aria-label',q.question);
    if(q.kind==='purpose')i.rows=4;else i.placeholder=q.hint||'';
    i.oninput=function(){val=i.value};if(q.kind==='purpose')i.onchange=paint;wrap.appendChild(i)}
   if(q.kind==='purpose'){
@@ -129,7 +129,7 @@ function build(q,box){
 var OWN=['19','20','31'];
 function needsWord(q){return q.kind==='tags'||q.kind==='choiceOther'||OWN.indexOf(String(q.id))>-1}
 function addable(q){return !!q.live&&needsWord(q)}
-function unknown(q){return q.kind==='view'&&!(q.options&&q.options.length)&&Number(q.id)>1000}
+function unknown(q){return (q.kind==='view'||q.kind==='text')&&!(q.options&&q.options.length)&&Number(q.id)>1000}
 function extra(q,rows){var out=[],open=q.kind==='tags'||q.kind==='purpose'||q.kind==='link',none=unknown(q);
  rows.forEach(function(r){
   if(r.label==='Reading answer choices from'){var t=r.text==='Hardcoded (second copy)'?'Hardcoded (in the page code)':r.text;if(t==='not checked'&&open)t='No choices list (open text)';out.push({label:r.label,text:t,links:r.links});return}
