@@ -91,7 +91,7 @@ function cwOut() {
   if (here && here !== 'creatingworks' && window.CW && CW.jumpOn && CW.jumpOn()) { try { localStorage.setItem('cw-out-show', '1'); } catch (e) {} }
 
   var KEPT = 'cw-signout';
-  if (f.done) {
+  function finish() {
     try {
       if (sessionStorage.getItem('cw-out-chain') === '1') {
         localStorage.removeItem('cw-out-pending');
@@ -100,7 +100,15 @@ function cwOut() {
       }
     } catch (e) {}
     location.replace(here === 'creatingworks' ? '/' : '/signin/?out=1');
-    return;
+  }
+  if (f.done) { finish(); return; }
+  if (!f.all && f.then === undefined && f.end === undefined) {
+    try {
+      if (sessionStorage.getItem(KEPT) === null && Date.now() - Number(localStorage.getItem('cw-out-bare') || 0) > 60000) {
+        localStorage.setItem('cw-out-bare', String(Date.now()));
+        f.all = '1';
+      }
+    } catch (e) {}
   }
   if (f.all && here && window.CW && CW.jumpOn && CW.jumpOn()) {
     try {
@@ -146,6 +154,7 @@ function cwOut() {
       '&end=' + encodeURIComponent(end));
     return;
   }
+  if (end === here) { finish(); return; }
   location.replace(SITES[end] + '/signout/#done=1');
 }
 if (document.prerendering) { document.addEventListener('prerenderingchange', cwOut, { once: true }); } else { cwOut(); }
