@@ -25,7 +25,7 @@
     function typeChips() { return chips(TYPES[P.kind].map(function (t) { return [t[0], t[0], t[1]]; }), S.other ? 'Other' : S.type, 'type'); }
     function otherField() { return S.other ? '<input class="stf" id="st-other" maxlength="60" aria-label="Other" placeholder="Other" autocomplete="off" value="' + esc(S.type) + '" style="margin-top:12px">' : ''; }
     function costs() { return chips(COSTS.map(function (c) { return [c, c]; }), S.cost, 'cost'); }
-    function preview() { var d = S.details.trim(), l = LOCAL.filter(function (x) { return x[0] === S.local; })[0]; return '<div class="aof"><div class="scard" style="margin:0"><p><b>' + (P.need ? 'Needs a ' : 'Has a ') + P.kind + ':</b> ' + esc(typeText()) + (d ? '<br>' + esc(d) : '') + (S.cost ? '<br>' + esc(S.cost) : '') + (l ? '<br>' + l[1] : '') + '</p></div></div>'; }
+    function preview() { var d = S.details.trim(); return '<div class="aof"><div class="scard" style="margin:0"><p><b>' + (P.need ? 'Needs a ' : 'Has a ') + P.kind + ':</b> ' + esc(typeText()) + (d ? '<br>' + esc(d) : '') + (S.cost ? '<br>' + esc(S.cost) : '') + '</p></div></div>'; }
     function box(h, body) { return '<div class="cw-fbox"><h3>' + h + '</h3>' + body + '</div>'; }
     function html() {
       var q = 'What type of ' + P.kind + '?';
