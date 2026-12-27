@@ -34,7 +34,8 @@
       return;
     }
     body.workPosterRole = role || '';
-    body.workKinds = pipe(J.kinds); body.paidHow = pipe(J.paidHow); body.salaryMin = J.pmin || ''; body.salaryMax = J.pmax || ''; body.budgetPeriod = J.pper || '';
+    body.workKinds = pipe(J.kinds); body.paidHow = pipe(J.paidHow); var ends = function (end) { var a = (J.paidHow || []).map(function (f) { return String(((J.rates || {})[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }); return a.join('') ? a.join('|') : ''; };
+    body.salaryMin = ends('min'); body.salaryMax = ends('max');
     body.unpaidHow = pipe(J.exWay); body.exchangeOther = pipe(J.exOther);
     var m = { Paid: 'Paid', Unpaid: 'Volunteer', Exchange: 'Trade' }, ex = [];
     arr(J.kinds).forEach(function (x) { if (m[x] && ex.indexOf(m[x]) < 0) ex.push(m[x]); });
@@ -57,8 +58,12 @@
     return l.region || '';
   }
   function money(j) {
-    var r = j.pmin && j.pmax ? (j.pmin === j.pmax ? j.pmin : j.pmin + ' - ' + j.pmax) : (j.pmin ? 'From ' + j.pmin : (j.pmax ? 'Up to ' + j.pmax : ''));
-    return r ? r + (j.pper ? ' (' + String(j.pper).toLowerCase() + ')' : '') : '';
+    var many = arr(j.paidHow).length > 1;
+    return arr(j.paidHow).map(function (f) {
+      var r = (j.rates || {})[f] || {};
+      var t = r.min && r.max ? (r.min === r.max ? r.min : r.min + ' - ' + r.max) : (r.min ? 'From ' + r.min : (r.max ? 'Up to ' + r.max : ''));
+      return t ? (many ? f + ': ' : '') + t + (f === 'Hourly' ? ' per hour' : '') : '';
+    }).filter(Boolean).join('; ');
   }
   function lines(j) {
     var out = [];
@@ -92,6 +97,7 @@
     var E = o.edit || null, J = {};
     if (E) { try { var ea = typeof E.answers === 'string' ? JSON.parse(E.answers || '{}') : (E.answers || {}); J = JSON.parse(JSON.stringify(ea.job || {})); } catch (e) {} }
     ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther', 'specialties'].forEach(function (k) { J[k] = arr(J[k]); });
+    J.rates = J.rates || {};
     J.mgr = J.mgr || {};
     var bio = String((J.loc && J.loc.bioregion) || ''), bioWrap = null;
     function fine(level) { return level === 'state' || level === 'county' || level === 'city' || level === 'neighborhood'; }
@@ -192,9 +198,15 @@
       var kinds = arr(J.kinds), h = chips('kinds', OPENTO);
       if (kinds.indexOf('Paid') > -1 || kinds.indexOf('Exchange') > -1) { if (REF === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>'; }
       if (kinds.indexOf('Paid') > -1) {
-        h += head('How will you pay?') + chips('paidHow', REF.paidHow);
-        h += '<div class="pj-row">' + input('pmin', 'Minimum', true, 'type="text" inputmode="decimal" maxlength="12"') + input('pmax', 'Maximum', true, 'type="text" inputmode="decimal" maxlength="12"') + '</div>';
-        if (REF.payPeriod.length) h += head('Is the pay hourly, weekly or annual?') + chips('pper', REF.payPeriod, true);
+        var forms = REF.paidHow.filter(function (v) { return v !== 'Donations' && !(sub === 'Project' && v === 'Salary'); });
+        var typed = J.paidHow.filter(function (v) { return forms.indexOf(v) < 0; });
+        h += head('What payment forms are you open to providing?') + '<div class="cw-fchips">' + forms.concat(typed).map(function (v) { var on = J.paidHow.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="paidHow" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.payo ? ' on' : '') + '" data-pj="payo" aria-expanded="' + (S.payo ? 'true' : 'false') + '">+Other</button></div>';
+        if (S.payo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-payo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addpayo">Add</button></div>';
+        J.paidHow.forEach(function (f) {
+          var hr = f === 'Hourly', r = J.rates[f] || {};
+          var box1 = function (end, label) { return '<label class="pj-l">' + label + ' <span>(optional)</span><input class="field" data-f="rate" data-form="' + esc(f) + '" data-end="' + end + '" value="' + esc(r[end] || '') + '" type="text" inputmode="decimal" maxlength="12"></label>'; };
+          h += (!hr && J.paidHow.length > 1 ? head(esc(f)) : '') + '<div class="pj-row">' + box1('min', hr ? 'Minimum per hour' : 'Minimum budget') + box1('max', hr ? 'Maximum per hour' : 'Maximum budget') + '</div>';
+        });
       }
       if (kinds.indexOf('Exchange') > -1) {
         h += head('What would you take in exchange?') + '<div class="cw-fchips">' + REF.exchangeWay.map(function (v) { var on = J.exWay.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="exWay" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + J.exOther.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropexo" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.exo ? ' on' : '') + '" data-pj="exo" aria-expanded="' + (S.exo ? 'true' : 'false') + '">+Other</button></div>';
@@ -202,6 +214,7 @@
       }
       return h;
     }
+    function addPayo() { var i = box && box.querySelector('#pj-payo'), v = i ? i.value.replace(/\|/g, ' ').trim().slice(0, 40) : ''; if (v && J.paidHow.length < 10 && J.paidHow.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()) < 0) J.paidHow.push(v); if (i) i.value = ''; }
     function addExo() { var i = box && box.querySelector('#pj-exo'), v = i ? i.value.trim().slice(0, 40) : ''; if (v && J.exOther.length < 10 && J.exOther.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()) < 0) J.exOther.push(v); if (i) i.value = ''; }
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
@@ -310,7 +323,7 @@
     }
     function postAll() {
       if (S.busy) return;
-      readPlace(); addSkill(); addSpec(); addExo();
+      readPlace(); addSkill(); addSpec(); addExo(); addPayo();
       var ids = panelIds(), m = '', bad = '';
       for (var i = 0; i < ids.length && !m; i++) { FORCED = ids[i]; m = check(); FORCED = null; if (m) bad = ids[i]; }
       if (m) { S.note = m; draw(); var pn = box.querySelector('#pjp-' + bad); if (pn && pn.scrollIntoView) pn.scrollIntoView({ block: 'start' }); return; }
@@ -344,14 +357,14 @@
     }
     function addSkill() { var i = box.querySelector('#pj-skill'), v = i ? i.value.trim() : ''; if (v && J.skills.length < 20 && J.skills.indexOf(v) < 0) J.skills.push(v); if (i) i.value = ''; }
     function save(draft) {
-      addSpec(); addExo();
+      addSpec(); addExo(); addPayo();
       if (o.page) readPlace();
       S.busy = draft ? 'draft' : true; S.note = ''; draw();
       var j = JSON.parse(JSON.stringify(J));
       if (!j.other) { if (j.reports === 'Not right now' && String((j.mgr || {}).name || '').trim()) j.mgr = { name: j.mgr.name }; else delete j.mgr; }
-      if (j.kinds.indexOf('Paid') < 0) { j.paidHow = []; j.pmin = ''; j.pmax = ''; j.pper = ''; }
+      if (j.kinds.indexOf('Paid') < 0) { j.paidHow = []; j.rates = {}; }
       if (j.kinds.indexOf('Exchange') < 0) { j.exWay = []; j.exOther = []; }
-      J.paidHow = j.paidHow; J.pmin = j.pmin; J.pmax = j.pmax; J.pper = j.pper; J.exWay = j.exWay; J.exOther = j.exOther;
+      J.paidHow = j.paidHow; J.rates = j.rates; J.exWay = j.exWay; J.exOther = j.exOther;
       if (j.where === 'Remote full-time') delete j.loc;
       var time = j.type.filter(function (t) { return t !== 'Temp'; });
       var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
@@ -366,7 +379,7 @@
         draw();
       }).catch(function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); });
     }
-    function setF(el) { var k = el.getAttribute('data-f'); if (k.indexOf('mgr.') === 0) J.mgr[k.slice(4)] = el.value; else J[k] = el.value; }
+    function setF(el) { var k = el.getAttribute('data-f'); if (k === 'rate') { var fm = el.getAttribute('data-form'); (J.rates[fm] = J.rates[fm] || {})[el.getAttribute('data-end')] = el.value; return; } if (k.indexOf('mgr.') === 0) J.mgr[k.slice(4)] = el.value; else J[k] = el.value; }
     function mount(b) {
       box = document.createElement('div'); b.appendChild(box);
       box.addEventListener('input', function (e) {
@@ -404,6 +417,8 @@
         else if (a === 'addlang') { var li = box.querySelector('#pj-lang'), lv = li ? li.value.trim().slice(0, 40) : ''; if (lv) { var lk = lv.toLowerCase(), lf = LANGS.filter(function (n) { return n.toLowerCase() === lk || String(NAT[n] || '').toLowerCase() === lk; })[0] || lv.charAt(0).toUpperCase() + lv.slice(1); if (J.langs.length < 20 && J.langs.indexOf(lf) < 0) J.langs.push(lf); S.q.langs = ''; } }
         else if (a === 'postall') { postAll(); return; }
         else if (a === 'dropskill') J.skills.splice(Number(v), 1);
+        else if (a === 'payo') { S.payo = !S.payo; draw(); var pf = box.querySelector('#pj-payo'); if (pf) pf.focus(); return; }
+        else if (a === 'addpayo') { addPayo(); draw(); var pg = box.querySelector('#pj-payo'); if (pg) pg.focus(); return; }
         else if (a === 'exo') { S.exo = !S.exo; draw(); var ef = box.querySelector('#pj-exo'); if (ef) ef.focus(); return; }
         else if (a === 'addexo') { addExo(); draw(); var eg = box.querySelector('#pj-exo'); if (eg) eg.focus(); return; }
         else if (a === 'dropexo') J.exOther.splice(Number(v), 1);
