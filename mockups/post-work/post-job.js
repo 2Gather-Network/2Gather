@@ -248,6 +248,7 @@
     function panelTitle(id) { var xd = extDef(id); return (o.titles && o.titles[id]) || (xd ? xd.title : TITLE[id]); }
     function panelDone(id) {
       var xd = extDef(id);
+      if (id === 'swhere') return !!J.swhere && (J.swhere === 'Virtual' || !!J.loc || !!(picker && picker.get().confirmed));
       if (xd) return !(xd.check && xd.check(J));
       if (id === 'who') return !!String(J.title || '').trim() && !(CATS && CATS.length && !picked.length);
       if (id === 'lead') return !!J.reports;
