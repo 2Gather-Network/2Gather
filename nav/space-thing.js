@@ -1,4 +1,4 @@
-/* (c) Creating Works. space-thing v1 */
+/* Copyright Creating.Works. All rights reserved. */
 (function () {
   if (window.CWSpaceThing) return;
   var TYPES = { space: [['Home', '🏠'], ['Room', '🛏'], ['Meeting room', '🗣'], ['Venue', '🎪'], ['Studio', '🎨'], ['Workshop', '🔧'], ['Desk', '💻'], ['Other', '']], thing: [['Physical goods', '📦'], ['Consumables', '🍲'], ['Living things', '🪴'], ['Other', '']] };
