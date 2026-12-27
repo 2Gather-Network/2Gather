@@ -57,6 +57,8 @@
   .kp:hover { background:#EEF1F5; }
   #jobhost, #jobhost > div, #jobhost .aof.pj { display:contents; }
   .modal-header { margin:0 0 4px; }
+  #card .cwpf.cwadd .modal-header, #card .cwpf.cwadd .modal-scroll-body { padding-left:0; padding-right:0; }
+  @media (max-width:699px) { .head .row { margin-left:auto; justify-content:flex-end; } }
   .hide { display:none !important; }
 </style>
 </head>
@@ -105,7 +107,7 @@
   function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
   function draw() {
     backEl.style.display = ST.screen === 'role' ? 'none' : '';
-    setCrumb('Post a work opportunity');
+    setCrumb(ST.kind === 'Service' && ['method', 'link', 'paste', 'upload', 'form'].indexOf(ST.screen) > -1 ? 'Request a service' : 'Post a work opportunity');
     if (ST.screen === 'role') {
       card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">How are you involved in this opportunity?</p><div class="cards">' +
         '<button type="button" class="rc" data-role="Hiring manager">' + ICON.hm + '<span><div class="t">Hiring manager</div><div class="d">I\'m hiring someone for this role.</div></span></button>' +
