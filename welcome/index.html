@@ -90,7 +90,7 @@
 <script>
 (function () {
   try {
-    var who = String(localStorage.getItem('cw-first') || '').trim();
+    var who = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(localStorage.getItem('cw-id')).split(' ')[0];
     if (who) { document.getElementById('hello').textContent = 'You are in, ' + who; }
   } catch (e) {}
 

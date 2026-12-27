@@ -5471,7 +5471,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var _t0 = document.getElementById('gp-intro-title');
     var _l0 = document.getElementById('gp-intro-lede');
     var _who = '';
-    try { _who = String(localStorage.getItem('cw-first') || '').trim(); } catch (err) {}
+    try { _who = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(meId).split(' ')[0]; } catch (err) {}
     window._gpWelcome = GP_EDIT
       ? (_who ? ('Your profile, ' + _who) : 'Your profile')
       : (_who ? ('Welcome, ' + _who + ' \u{1F389}') : 'Welcome \u{1F389}');
@@ -5483,7 +5483,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         .then(function(d){
           var nm = String((d && d.name) || '').trim().split(' ')[0];
           if (!nm) return;
-          try { localStorage.setItem('cw-first', nm); } catch (err) {}
           window._gpWelcome = 'Welcome, ' + nm + ' \u{1F389}';
           var el = document.getElementById('gp-intro-title');
           if (el && _gpStep === 0) el.textContent = window._gpWelcome;
@@ -5703,7 +5702,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var el = document.getElementById('gp-preview');
     if (!el) return;
     var who = '';
-    try { who = String(localStorage.getItem('cw-first') || '').trim(); } catch (e) {}
+    try { who = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(meId).split(' ')[0]; } catch (e) {}
     var photo = '';
     var img = document.querySelector('#gp-photo-face img');
     if (img) photo = img.getAttribute('src') || '';
@@ -7087,7 +7086,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var P = gpPermFor(_gpPermAud), esc = _gpEsc;
     var pill = function(on){ return 'font:inherit;font-size:13px;padding:7px 13px;border-radius:20px;cursor:pointer;' + (on ? 'background:#1F699E;border:1px solid #1F699E;color:#fff;font-weight:700;' : 'background:#fff;border:1px solid #C9DFF3;color:#1F699E;font-weight:600;'); };
     var sw = function(on){ return '<span style="position:relative;display:inline-block;width:44px;height:26px;border-radius:13px;background:' + (on ? '#1F699E' : '#C9D3DE') + ';flex:0 0 auto;"><span style="position:absolute;top:3px;left:' + (on ? '21px' : '3px') + ';width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);"></span></span>'; };
-    var fullName = ''; try { fullName = String(localStorage.getItem('cw-name') || localStorage.getItem('cw-first') || '').trim(); } catch (e) {}
+    var fullName = ''; try { fullName = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(meId); } catch (e) {}
     var parts = fullName.split(/\s+/).filter(Boolean);
     var names = { full: fullName || 'Your name', short: parts.length > 1 ? parts[0] + ' ' + parts[parts.length - 1].charAt(0) + '.' : (parts[0] || 'You'), initials: parts.map(function(x){ return x.charAt(0).toUpperCase(); }).join('') || 'Y' };
     var loc = gpLocString(_gpLoc), country = String(loc).split(',').pop().trim();

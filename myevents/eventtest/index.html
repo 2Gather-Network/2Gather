@@ -193,7 +193,7 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')
     var link = eventHref;
     $('invite-link').value = link;
     var who = '';
-    try { who = String(localStorage.getItem('cw-first') || '').trim(); } catch (e) {}
+    try { who = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(CW.me().id).split(' ')[0]; } catch (e) {}
     var out = ['Hi,', '', 'I would like to invite you to my event, ' + title + (when ? ', on ' + when : '') + '.', '', 'To come:', '', '1. Open ' + link, '2. Press RSVP'];
     if (who && !viewing) { out.push(''); out.push(who); }
     $('invite-text').value = out.join('\n');

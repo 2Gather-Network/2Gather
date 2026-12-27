@@ -25,7 +25,7 @@
   }
   function nameParts() {
     var full = '';
-    try { full = String(localStorage.getItem('cw-name') || localStorage.getItem('cw-first') || '').trim(); } catch (e) {}
+    try { full = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(window.CW ? CW.me().id : localStorage.getItem('cw-id')); } catch (e) {}
     var p = full.split(/\s+/).filter(Boolean);
     return {
       full: full || 'Your full name',

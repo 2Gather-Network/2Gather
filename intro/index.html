@@ -1306,7 +1306,7 @@
     var _t0 = document.getElementById('gp-intro-title');
     var _l0 = document.getElementById('gp-intro-lede');
     var _who = '';
-    try { _who = String(localStorage.getItem('cw-first') || '').trim(); } catch (err) {}
+    try { _who = (function (id) { var k = function (v) { return String(v || '').split('.').join('').trim().toLowerCase(); }; var f = k(localStorage.getItem('cw-name-for')); return f && f === k(id) ? String(localStorage.getItem('cw-name') || '').trim() : ''; })(meId).split(' ')[0]; } catch (err) {}
     if (_t0) _t0.textContent = _who ? ('Welcome, ' + _who + ' \u{1F389}') : 'Welcome \u{1F389}';
     
     
@@ -1316,7 +1316,6 @@
         .then(function(d){
           var nm = String((d && d.name) || '').trim().split(' ')[0];
           if (!nm) return;
-          try { localStorage.setItem('cw-first', nm); } catch (err) {}
           var el = document.getElementById('gp-intro-title');
           if (el) el.textContent = 'Welcome, ' + nm + ' \u{1F389}';
         })
