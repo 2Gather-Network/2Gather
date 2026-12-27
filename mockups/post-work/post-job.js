@@ -34,8 +34,8 @@
       return;
     }
     body.workPosterRole = role || '';
-    body.workKinds = pipe(J.kinds); body.jobPayType = pipe(J.paidHow); body.jobSalaryMin = J.pmin || ''; body.jobSalaryMax = J.pmax || ''; body.jobBudgetPeriod = J.pper || '';
-    body.exchangeWay = pipe(J.exWay); body.exchangeOther = pipe(J.exOther);
+    body.workKinds = pipe(J.kinds); body.paidHow = pipe(J.paidHow); body.salaryMin = J.pmin || ''; body.salaryMax = J.pmax || ''; body.budgetPeriod = J.pper || '';
+    body.unpaidHow = pipe(J.exWay); body.exchangeOther = pipe(J.exOther);
     var m = { Paid: 'Paid', Unpaid: 'Volunteer', Exchange: 'Trade' }, ex = [];
     arr(J.kinds).forEach(function (x) { if (m[x] && ex.indexOf(m[x]) < 0) ex.push(m[x]); });
     body.ex = ex.join(',');
