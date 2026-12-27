@@ -51,7 +51,7 @@
     if (!root) return { get: function () { return {}; }, set: function () {} };
     var state = { level: 'county', v: { region: '', country: '', state: '', county: '', city: '', zip: '' }, host: {}, edit: false };
     var pills = el('div', 'display:flex;gap:6px;flex-wrap:wrap;');
-    var box = el('div', 'margin-top:12px;border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:12px;padding:12px 14px;');
+    var box = el('div', 'margin-top:12px;border:1.5px solid #C9DFF3;background:#fff;border-radius:12px;padding:12px 14px;');
     var shown = el('div', 'font-size:14px;color:#1A2E42;line-height:1.5;');
     var val = el('div', 'font-size:16px;font-weight:700;color:#1A2E42;margin:2px 0 6px;');
     var ask = el('div', 'font-size:14px;color:#1A2E42;margin-bottom:8px;', 'Is that right?');
