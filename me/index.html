@@ -49,7 +49,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     } catch (e) {}
   })();
 </script>
-<script src="https://2gather.network/nav/identity.js?v=89"></script>
+<script src="https://2gather.network/nav/identity.js?v=90"></script>
+<script>try{if(window.CW&&CW.seenFrame&&CW.seenFrame()){document.documentElement.classList.add('cw-seen');var _sb=document.createElement('base');_sb.target='_blank';document.head.appendChild(_sb);}}catch(e){}</script>
 <script src="/nav/care-mark.js?v=1"></script>
 <script src="https://2gather.network/nav/waiting-words.js?v=22"></script>
 <script src="https://2gather.network/nav/saved-copy.js?v=2"></script>
@@ -2239,9 +2240,37 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var _pg=document.getElementById('pv-groups'); if(_pg) _pg.onclick=function(){ showManage('groups'); };
     try { if(window.cwLinks) cwLinks.draw({ own: !_viewingSomeoneElse && !_viewing, viewingAs: !!_viewing, code: _viewingSomeoneElse ? (_viewCode||_pubCodeFor(_id)) : '', shown: { get: _pubSwitchNow, set: _pubSwitchSet } }); } catch(e){}
   }
+  function cwSeenOpen(from,code){
+    if(document.getElementById('cw-seenwin')||!code) return;
+    var site=/(^|\.)2gather\.network$/.test(String(location.hostname||''))?'https://2appear.network':'';
+    var bar=document.getElementById('cw-topbar'), top=0;
+    try{ top=bar?Math.max(0,Math.round(bar.getBoundingClientRect().bottom)):0; }catch(e){}
+    var o=document.createElement('div'); o.id='cw-seenwin'; o.setAttribute('role','dialog'); o.setAttribute('aria-modal','true'); o.setAttribute('aria-labelledby','cw-seenwin-t');
+    o.style.setProperty('--seen-top',top+'px');
+    o.innerHTML='<div class="cw-seen-box"><div class="cw-seen-bar"><span id="cw-seenwin-t">As others see me</span><button type="button" class="cw-seen-x">Close</button></div></div>';
+    var fr=document.createElement('iframe'); fr.title='As others see me'; fr.src=site+'/me/?p='+encodeURIComponent(code)+'&seen=others';
+    o.firstChild.appendChild(fr);
+    var html=document.documentElement, was=html.style.overflow, pushed=false, shut=false;
+    var close=function(back){
+      if(shut) return; shut=true;
+      window.removeEventListener('popstate',onPop); document.removeEventListener('keydown',onKey,true);
+      if(o.parentNode) o.parentNode.removeChild(o); html.style.overflow=was;
+      try{ from.focus({preventScroll:true}); }catch(e){}
+      if(back&&pushed){ try{ if(history.state&&history.state.cwSeen) history.back(); }catch(e){} }
+    };
+    var onPop=function(){ close(false); };
+    var onKey=function(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); close(true); } else if(e.key==='Tab'&&!o.contains(document.activeElement)){ e.preventDefault(); x.focus(); } };
+    var x=o.querySelector('.cw-seen-x'); x.onclick=function(){ close(true); };
+    o.addEventListener('click',function(e){ if(e.target===o) close(true); });
+    document.body.appendChild(o); html.style.overflow='hidden';
+    try{ history.pushState({cwSeen:1},'',location.href); pushed=true; }catch(e){}
+    window.addEventListener('popstate',onPop); document.addEventListener('keydown',onKey,true);
+    x.focus({preventScroll:true});
+  }
   function cwViewToggle(){
     try{
       var h=document.getElementById('cw-vt'), pv=document.getElementById('profile-view');
+      if(window.CW&&CW.seenFrame&&CW.seenFrame()) return;
       var out=false, real='';
       try{ out=!!(window.CW&&CW.signedOutView&&CW.signedOutView()); }catch(e){}
       try{ real=String((window.CW&&(CW.atKeyboard||CW.realMe)&&(CW.atKeyboard||CW.realMe)().id)||''); }catch(e){}
@@ -2266,7 +2295,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         +'<button type="button" id="cw-vt-ot" aria-pressed="'+(out?'true':'false')+'" style="'+bs+(out?'background:#1F699E;color:#fff;':'background:#fff;color:#1F699E;')+'">As others see me</button></div>';
       if(inRow){ if(out) note.insertBefore(h,note.firstChild); else note.parentNode.insertBefore(h,note); } else pv.parentNode.insertBefore(h,pv);
       document.getElementById('cw-vt-me').onclick=function(){ if(!out) return; try{ CW.stopViewing(); }catch(e){} location.reload(); };
-      document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; try{ CW.viewSignedOut('profile'); }catch(e){} location.reload(); };
+      document.getElementById('cw-vt-ot').onclick=function(){ if(out) return; cwSeenOpen(this,CW.refCode(real)); };
     }catch(e){}
   }
   window.cwViewToggle=cwViewToggle;
@@ -3515,6 +3544,16 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 </script>
 <style>
   html.cw-pub .wrap{max-width:1200px;}
+  #cw-seenwin{position:fixed;left:0;right:0;bottom:0;top:var(--seen-top,0px);z-index:9000;background:rgba(26,46,66,.45);display:flex;justify-content:center;padding:20px;box-sizing:border-box;}
+  #cw-seenwin .cw-seen-box{width:100%;max-width:1100px;background:#fff;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;}
+  #cw-seenwin .cw-seen-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-bottom:1.5px solid #DDE4EE;font-size:16px;color:#1A2E42;}
+  #cw-seenwin .cw-seen-x{height:32px;box-sizing:border-box;padding:0 18px;border:1.5px solid #1F699E;border-radius:24px;background:#fff;color:#1F699E;font-family:inherit;font-size:13px;cursor:pointer;}
+  #cw-seenwin .cw-seen-x:hover{background:#F7FBFF;}
+  #cw-seenwin iframe{flex:1 1 auto;width:100%;min-height:0;border:0;display:block;background:#fff;}
+  @media(max-width:600px){#cw-seenwin{top:0;padding:0;z-index:100000;}#cw-seenwin .cw-seen-box{border-radius:0;}#cw-seenwin .cw-seen-bar{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;}}
+  html.cw-seen,html.cw-seen body{background:#fff !important;}
+  html.cw-seen .wrap{padding-top:12px;}
+  html.cw-seen .pv-trail,html.cw-seen #cw-vt{display:none !important;}
   html.cw-pubshared #profile-view :is(.v2-opppen,.v2-pen,.v2-secpen,.v2-tpen,.v2-subpen,.v2-add,.v2-qe-add,.v2-addwrap,.v2-ok-pen,.v2-ok-x,.pv-edit){display:none !important;}
   html.cw-pub #pe-shell,html.cw-pub #edit-mode,html.cw-pub #manage-mode,html.cw-pub .breadcrumb{display:none !important;}
   .cw-pub-place{font-size:14.5px;font-weight:600;color:var(--soft);margin:2px 0 0;}

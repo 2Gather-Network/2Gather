@@ -819,7 +819,9 @@
     if (signedOutView()) { return ''; }
     return ss(function () { return String(w.sessionStorage.getItem(VIEW_KEY) || '').trim(); }, '');
   }
+  var SEEN_FRAME = ss(function () { return w.self !== w.top && /^\/(hi|me)(\/|$)/.test(String(w.location.pathname || '')) && /[?&]seen=others(&|$)/.test(String(w.location.search || '')); }, false);
   function signedOutView() {
+    if (SEEN_FRAME) { return true; }
     return ss(function () { return w.sessionStorage.getItem(OUT_KEY) === '1'; }, false);
   }
   function nobody() {
@@ -876,6 +878,7 @@
     },
     viewingAs: viewingAs,
     signedOutView: signedOutView,
+    seenFrame: function () { return SEEN_FRAME; },
     viewSignedOut: function (from) {
       ss(function () {
         w.sessionStorage.removeItem(VIEW_KEY);
