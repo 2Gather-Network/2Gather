@@ -183,7 +183,7 @@
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
       if (xd) return xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock });
-      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
+      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
         var h = '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
         if (J.reports === 'Not right now') {
@@ -268,7 +268,7 @@
       h += '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody" id="efb-mbody">' + ids.map(function (id) { return link(id); }).join('') + '</div></div>';
       if (S.note) h += '<div class="cw-status info" style="margin:14px 0 0">' + esc(S.note) + '</div>';
       ids.forEach(function (id) { h += '<section class="efb-box" id="pjp-' + id + '"><div class="efb-bh"><h2>' + esc(panelTitle(id)) + '</h2></div>' + section(id) + '</section>'; });
-      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : 'Post ' + (sub === 'Project' ? 'project' : sub === 'Service' ? 'service' : 'job')) + '</a></div></div>';
+      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : (sub === 'Service' ? 'Publish request' : 'Post ' + (sub === 'Project' ? 'project' : 'job'))) + '</a></div></div>';
       h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
       mountGeo();
