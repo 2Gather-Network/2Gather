@@ -142,6 +142,7 @@
         page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
         send: send, role: ST.role, draftOnly: true,
+        onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; },
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
         onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
       });
