@@ -684,15 +684,9 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div style="margin-top:16px;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button></div>
     </div>
 
-    <div id="choice-step-one" style="display:none;">
-      <div class="modal-title">Which one?</div>
-      <input type="text" class="input" id="f-one" maxlength="80" aria-label="Which one?" autocomplete="off" style="margin-top:14px;">
-      <div style="margin-top:16px;display:flex;justify-content:space-between;"><button type="button" class="btn btn-outline" data-leave="1">Cancel</button><button type="button" class="btn" id="one-next">Next</button></div>
-    </div>
-
     <div id="choice-step-type" style="display:none;">
-      <div class="modal-title">What type of space?</div>
-      <div class="ev-tiles" style="margin-top:14px;">
+      <div class="modal-title" id="type-title">What type of space?</div>
+      <div class="ev-tiles" data-for="space" style="margin-top:14px;">
         <button type="button" class="ev-tile" data-type="Home"><span class="ev-tile-l">🏠 Home</span></button>
         <button type="button" class="ev-tile" data-type="Room"><span class="ev-tile-l">🛏 Room</span></button>
         <button type="button" class="ev-tile" data-type="Meeting room"><span class="ev-tile-l">🗣 Meeting room</span></button>
@@ -700,6 +694,12 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <button type="button" class="ev-tile" data-type="Studio"><span class="ev-tile-l">🎨 Studio</span></button>
         <button type="button" class="ev-tile" data-type="Workshop"><span class="ev-tile-l">🔧 Workshop</span></button>
         <button type="button" class="ev-tile" data-type="Desk"><span class="ev-tile-l">💻 Desk</span></button>
+        <button type="button" class="ev-tile" data-type="Other"><span class="ev-tile-l">Other</span></button>
+      </div>
+      <div class="ev-tiles" data-for="thing" style="margin-top:14px;display:none;">
+        <button type="button" class="ev-tile" data-type="Physical goods"><span class="ev-tile-l">📦 Physical goods</span></button>
+        <button type="button" class="ev-tile" data-type="Consumables"><span class="ev-tile-l">🍲 Consumables</span></button>
+        <button type="button" class="ev-tile" data-type="Living things"><span class="ev-tile-l">🪴 Living things</span></button>
         <button type="button" class="ev-tile" data-type="Other"><span class="ev-tile-l">Other</span></button>
       </div>
       <div id="other-part" style="display:none;margin-top:14px;">
@@ -721,7 +721,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 
   </div>
   <div class="cw-pageback"><a href="/possibilities/" data-leave="1">Back</a></div>
-  <p class="cw-testnote">Test page. Nothing you enter here is saved or posted. "What type of space?", "Which one?" (things), the box titles, "Others see" and the step names are proposed words, not approved.</p>
+  <p class="cw-testnote">Test page. Nothing you enter here is saved or posted. "What type of space?", "What type of thing?", the box titles, "Others see" and the step names are proposed words, not approved.</p>
 </div>
 
 <div class="modal-overlay cwpf" id="post-modal" style="z-index:300;">
@@ -752,8 +752,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <section class="efb-box" id="s-what">
       <div class="efb-bh"><h2>Details</h2></div>
       <div class="field">
-        <label class="field-label efb-sr">Which one?</label>
-        <textarea rows="1" class="input" id="f-title" placeholder="Which one?" aria-label="Which one?"></textarea>
+        <label class="field-label efb-sr">What type of space?</label>
+        <textarea rows="1" class="input" id="f-title" placeholder="What type of space?" aria-label="What type of space?"></textarea>
       </div>
       <div class="field">
         <p class="efb-note" style="margin:4px 0 0;font-size:13.5px;line-height:1.5;color:#4B5A6D;">Paste an image, an image link, or upload one.</p>
@@ -807,7 +807,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </aside>
   </div>
   <div class="cw-pageback"><a href="/possibilities/" data-leave="1">Back</a></div>
-  <p class="cw-testnote">Test page. Nothing you enter here is saved or posted. "What type of space?", "Which one?" (things), the box titles, "Others see" and the step names are proposed words, not approved.</p>
+  <p class="cw-testnote">Test page. Nothing you enter here is saved or posted. "What type of space?", "What type of thing?", the box titles, "Others see" and the step names are proposed words, not approved.</p>
 </div>
 
 <script src="/nav/post-format.js?v=3"></script>
@@ -819,7 +819,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
   var ST = { need: true, kind: 'space', cost: '', local: '' };
   function step(n) {
     root.classList.add('cw-choice-open'); choice.classList.add('open'); form.classList.remove('open');
-    ['0', 'one', 'type', 'cost'].forEach(function (i) { $('choice-step-' + i).style.display = i === n ? 'block' : 'none'; });
+    ['0', 'type', 'cost'].forEach(function (i) { $('choice-step-' + i).style.display = i === n ? 'block' : 'none'; });
     window.scrollTo(0, 0);
   }
   function head() { return (ST.need ? 'Needs a ' : 'Has a ') + ST.kind; }
@@ -842,15 +842,13 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     document.querySelectorAll('.crumb-kind').forEach(function (x) { x.textContent = k; });
   }
   function other() { var v = $('f-other').value.trim(); if (!v) { $('f-other').focus(); return; } $('f-title').value = v; step('cost'); }
-  function next() { var v = $('f-one').value.trim(); if (!v) { $('f-one').focus(); return; } $('f-title').value = v; step('cost'); }
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-type],#other-next,[data-st],[data-cost],[data-leave],[data-g],[data-pub],#draft-btn,#one-next,.efb-steps a');
+    var t = e.target.closest('[data-type],#other-next,[data-st],[data-cost],[data-leave],[data-g],[data-pub],#draft-btn,.efb-steps a');
     if (!t) return;
     if (t.hasAttribute('data-leave')) { e.preventDefault(); location.href = '/possibilities/'; return; }
-    if (t.hasAttribute('data-st')) { var p = t.getAttribute('data-st').split('-'); ST.need = p[0] === 'need'; ST.kind = p[1]; crumbs(); if (ST.kind === 'space') { $('f-title').setAttribute('aria-label', 'What type of space?'); $('f-title').placeholder = 'What type of space?'; step('type'); } else { $('f-title').setAttribute('aria-label', 'Which one?'); $('f-title').placeholder = 'Which one?'; step('one'); $('f-one').focus(); } return; }
+    if (t.hasAttribute('data-st')) { var p = t.getAttribute('data-st').split('-'); ST.need = p[0] === 'need'; ST.kind = p[1]; crumbs(); var q = 'What type of ' + ST.kind + '?'; $('type-title').textContent = q; $('f-title').setAttribute('aria-label', q); $('f-title').placeholder = q; document.querySelectorAll('[data-for]').forEach(function (x) { x.style.display = x.getAttribute('data-for') === ST.kind ? '' : 'none'; }); $('other-part').style.display = 'none'; step('type'); return; }
     if (t.hasAttribute('data-type')) { var y = t.getAttribute('data-type'); document.querySelectorAll('[data-type]').forEach(function (x) { x.classList.toggle('on', x === t); }); if (y === 'Other') { $('other-part').style.display = 'block'; $('f-other').focus(); return; } $('other-part').style.display = 'none'; $('f-title').value = y; step('cost'); return; }
     if (t.id === 'other-next') { other(); return; }
-    if (t.id === 'one-next') { next(); return; }
     if (t.hasAttribute('data-cost')) { ST.cost = t.getAttribute('data-cost'); document.querySelectorAll('[data-g="cost"]').forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-v') === ST.cost); }); showForm(); return; }
     if (t.id === 'draft-btn') { note('saved'); return; }
     if (t.hasAttribute('data-pub')) { note('published'); return; }
@@ -860,7 +858,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     refresh();
   });
   $('f-other').addEventListener('keydown', function (e) { if (e.key === 'Enter') other(); });
-  $('f-one').addEventListener('keydown', function (e) { if (e.key === 'Enter') next(); });
   document.addEventListener('input', function (e) { if (e.target.id === 'f-title') grow(e.target); if (e.target.id === 'f-title' || e.target.id === 'f-desc') refresh(); });
   $('f-image-file').addEventListener('change', function () {
     var f = this.files && this.files[0]; if (!f) return;
