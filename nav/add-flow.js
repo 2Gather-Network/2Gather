@@ -503,5 +503,5 @@
     };
   }
   function fromHash(h) { var m = String(h == null ? location.hash : h).match(/^#(someone-)?(offer|seek)(-work)?$/); return m ? { dir: m[2], someone: !!m[1], work: !!m[3] } : null; }
-  window.CWAdd = { start: start, fromHash: fromHash };
+  window.CWAdd = { start: start, fromHash: fromHash, css: css };
 })();
