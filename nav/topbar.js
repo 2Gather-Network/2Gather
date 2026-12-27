@@ -1628,7 +1628,7 @@
       t.textContent = shown + (it.looksLikeName ? ' (may be a first name)' : '');
       var m = d.createElement('div');
       m.style.cssText = 'font-size:13px;color:#2F3D4F;';
-      m.textContent = isCare ? 'Is this care social or ecological?' : (what || 'No categories chosen');
+      m.textContent = isCare ? 'Tag as social, ecological, or both.' : (what || 'No categories chosen');
       var careMark = isCare ? String(it.value || '') : '';
       var careBox = null;
       if (isCare) {
@@ -1636,7 +1636,7 @@
         careBox.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
         var paintCare = function () {
           [].slice.call(careBox.children).forEach(function (b) {
-            var on = b.textContent === careMark;
+            var on = careMark.split(', ').indexOf(b.textContent) > -1;
             b.setAttribute('aria-pressed', on ? 'true' : 'false');
             b.style.background = on ? '#1F699E' : '#fff';
             b.style.color = on ? '#fff' : '#1F699E';
@@ -1645,7 +1645,11 @@
         ['Social', 'Ecological'].forEach(function (o) {
           var b = d.createElement('button'); b.type = 'button'; b.textContent = o;
           b.style.cssText = 'font:inherit;font-weight:700;padding:5px 14px;border-radius:14px;cursor:pointer;border:1.5px solid #1F699E;';
-          b.onclick = function () { careMark = o; paintCare(); };
+          b.onclick = function () {
+            var had = careMark ? careMark.split(', ') : [];
+            careMark = ['Social', 'Ecological'].filter(function (x) { return (had.indexOf(x) > -1) !== (x === o); }).join(', ');
+            paintCare();
+          };
           careBox.appendChild(b);
         });
         paintCare();

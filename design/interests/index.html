@@ -367,7 +367,7 @@
 <div class="wrap" id="app"><span class="cw-loading" id="app-wait">Looking for your interests…</span></div>
 <script>if (/[?&]inpane=1/.test(location.search)) { document.getElementById("app-wait").style.display = "none"; }</script>
 <script src="/nav/tag-picker.js?v=6"></script>
-<script src="/nav/care-mark.js?v=1"></script>
+<script src="/nav/care-mark.js?v=2"></script>
 <script>
 (function(){
   var FITS = [['enjoy', 'I enjoy it'], ['skill', 'I can do it'], ['care', 'I care about it'], ['seek', 'I’m seeking it'], ['offer', 'I can offer it']];
@@ -1255,7 +1255,7 @@
   function qWord(word){ return '\u201C' + String(word).replace(/^[^A-Za-z0-9]+/, '').trim().toLowerCase() + '\u201D'; }
   function lensRow(host, word){
     var qb = el('div', 'qbox'); host.appendChild(qb); host = qb;
-    host.appendChild(el('div', 'qq', 'Is ' + qWord(word) + ' social or ecological?'));
+    host.appendChild(el('div', 'qq', 'Tag as social, ecological, or both.'));
     var row = el('div', 'lv');
     ['Social', 'Ecological'].forEach(function(o){
       var code = 'lens:' + o.toLowerCase(), on = (getA(word).careWays || []).indexOf(code) > -1, b = el('button', 'pill' + (on ? ' on' : ''), (o === 'Social' ? '\uD83D\uDC65 ' : '\uD83C\uDF10 ') + o); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -1266,7 +1266,8 @@
         putA(word, a);
         b.classList.toggle('on', at < 0); b.setAttribute('aria-pressed', at < 0 ? 'true' : 'false');
         if ((st.fits[lc(word)] || []).indexOf('care') > -1 && !careListed(word)) {
-          if (at < 0) { teach({ text: word, categories: o, askedIn: 'care' }); }
+          var tags = ['Social', 'Ecological'].filter(function(x){ return list.indexOf('lens:' + x.toLowerCase()) > -1; }).join(', ');
+          if (tags) { teach({ text: word, categories: tags, askedIn: 'care' }); }
           setFit(word, 'care', true); drawCards();
         }
       });

@@ -59,8 +59,8 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'cw-care-b'; b.textContent = o; b.setAttribute('aria-pressed', 'false');
       b.addEventListener('click', function(e){
         e.preventDefault(); e.stopPropagation();
-        Array.prototype.forEach.call(row.children, function(x){ x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
-        onPick(o);
+        b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+        onPick(Array.prototype.filter.call(row.children, function(x){ return x.getAttribute('aria-pressed') === 'true'; }).map(function(x){ return x.textContent; }).join(', '));
       });
       row.appendChild(b);
     });
@@ -92,9 +92,9 @@
       }
       if (state !== 'ask') {
         state = 'ask'; el.textContent = '';
-        var q = document.createElement('div'); q.className = 'cw-care-q'; q.textContent = 'Is this care social or ecological?';
+        var q = document.createElement('div'); q.className = 'cw-care-q'; q.textContent = 'Tag as social, ecological, or both.';
         el.appendChild(q);
-        el.appendChild(buttons(function(m){ mark = m; button(false, false); if (o.onPick) o.onPick(m); }));
+        el.appendChild(buttons(function(m){ mark = m; button(!m, false); if (o.onPick) o.onPick(m); }));
       }
       button(!mark, false);
     }
