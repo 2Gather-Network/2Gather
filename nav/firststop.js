@@ -136,7 +136,8 @@
           _keepReady(id, ready);
           if (ready) { finish('/me/?mine=1'); return; }
         }
-        finish((spoken || _asked(next) || onAppear) ? next : 'https://2gather.network/welcome/');
+        var failed = !d || d.status === 'error';
+        finish((spoken || failed || _asked(next) || onAppear) ? next : 'https://2gather.network/welcome/');
       })
       .catch(function () { clearTimeout(timer); finish(next); });
   };

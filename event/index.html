@@ -3417,7 +3417,7 @@ function cwGrpAsk(ev, d) {
   }, 500);
 })();
 
-var _viewerIntake = null;
+var _viewerIntake = null, _viewerIntakeFailed = false;
 const _introTry = /[?&]onepage=1/.test(location.search);
 function _introHref(page) {
   const back = location.href.replace(/([?&])nocache=1&?/, "$1").replace(/[?&]$/, "");
@@ -3428,8 +3428,10 @@ async function _viewerIntakeData(viewer) {
   try {
     const res = await fetch(GS_URL + "?action=getIntake&appearId=" + encodeURIComponent(viewer) + (_introTry && /[?&]nocache=1/.test(location.search) ? "&nocache=1&t=" + Date.now() : ""));
     const d = await res.json();
-    _viewerIntake = (d && d.found && d.data) ? d.data : {};
-  } catch(e) { _viewerIntake = {}; }
+    if (!d || d.status === "error") throw new Error("no answer");
+    _viewerIntakeFailed = false;
+    _viewerIntake = (d.found && d.data) ? d.data : {};
+  } catch(e) { _viewerIntakeFailed = true; return {}; }
   return _viewerIntake;
 }
 function _profileComplete(d) {
@@ -3453,11 +3455,26 @@ function _paintBoard() {
   hide(notes); hide(msg);
 }
 
+function _boardFailed(on) {
+  let el = document.getElementById("room-gate-fail");
+  const msg = document.getElementById("room-gate-msg");
+  if (on && !el && msg) {
+    el = document.createElement("div");
+    el.id = "room-gate-fail";
+    el.setAttribute("role", "status");
+    el.style.cssText = "margin-top:16px;font-size:14px;color:#7A2410;background:#fff;border:1px solid #E5A492;border-radius:8px;padding:10px 12px;";
+    el.textContent = "Your answers did not load. Reload the page to try again.";
+    msg.parentNode.insertBefore(el, msg);
+  }
+  if (el) el.style.display = on && window._isRegistered && !_notesHostView() ? "block" : "none";
+}
 async function applyBoardGate() {
   if (!_currentEv || !_currentEv.roomGated) return;
   const viewer = getMemberId();
   if (!viewer) { _boardOK = false; _paintBoard(); return; }
-  const d = await _viewerIntakeData(viewer);   
+  const d = await _viewerIntakeData(viewer);
+  _boardFailed(_viewerIntakeFailed);
+  if (_viewerIntakeFailed) { _boardOK = null; _paintBoard(); return; }
   _boardOK = _profileComplete(d);
   const link = document.getElementById("room-gate-link");
   if (link) link.href = _introTry ? _introHref("https://2gather.network/intro/start") : "https://creating.works/profile?eventId=" + encodeURIComponent(_currentEv.id);
@@ -3479,7 +3496,8 @@ async function maybeShowIntakePrompt() {
   if (!box) return;
   let label = "Create event profile";
   let complete = false;
-  const data = await _viewerIntakeData(_rsvpAppearId);   
+  const data = await _viewerIntakeData(_rsvpAppearId);
+  if (_viewerIntakeFailed) { box.style.display = "none"; return; }
   if (data && Object.keys(data).length) {
     label = "Update event profile";
     const has = (s) => String(s || "").split("|").filter(Boolean).length > 0;

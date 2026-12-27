@@ -292,7 +292,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 <script src="/nav/care-mark.js?v=2"></script>
   <script src="/nav/saved-copy.js?v=1"></script>
   <script src="/group/address.js?v=4"></script>
-  <script src="/nav/firststop.js?v=12"></script>
+  <script src="/nav/firststop.js?v=13"></script>
   <script src="/group/offer-count.js?v=1"></script>
   <script>try{if(window.name==='cw-group-chat-window')document.documentElement.classList.add('gp-popout');}catch(e){}</script>
   <script src="/group/messages.js?v=57"></script>
@@ -730,6 +730,7 @@ function pick(el, key){
     fetch(GS_URL + '?action=getProfile&appearId=' + encodeURIComponent(meId))
       .then(function(r){ return r.json(); })
       .then(function(d){
+        if (!d || d.status === 'error') throw new Error('no answer');
         _gpTopics = window.cwSplitTopics(((d && d.data) || {}).topics);
         try { localStorage.setItem('my-interests-' + meId, JSON.stringify(_gpTopics)); } catch (e) {}
       })
