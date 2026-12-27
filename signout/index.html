@@ -87,6 +87,7 @@ function cwOut() {
   try { history.replaceState(null, '', location.pathname); } catch (e) {}
 
   if (here && window.CW && CW.forget) { try { CW.forget(); } catch (e) {} }
+  if (here === 'balance') { try { ['bal-first-minute-held', 'bal-consent-pre', 'cw-bal-carry', 'cw-intention-draft', 'cw-intention-draft-send', 'cw-balance-recent'].forEach(function (k) { sessionStorage.removeItem(k); localStorage.removeItem(k); }); } catch (e) {} }
   if (here) { try { localStorage.setItem('cw-out-here', String(Date.now())); } catch (e) {} }
   if (here && here !== 'creatingworks' && window.CW && CW.jumpOn && CW.jumpOn()) { try { localStorage.setItem('cw-out-show', '1'); } catch (e) {} }
 
