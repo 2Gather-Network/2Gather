@@ -178,7 +178,7 @@
       if (!box) return;
       var h = '<div class="aof pj">';
       if (S.done) {
-        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My possibilities. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my possibilities</a>' : '<p class="cw-pq">Your possibility is being shared with people you know in their feed as well as shared groups and events.</p><p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
+        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My shares. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my shares</a>' : '<p class="cw-pq">Your possibility is being shared with people you know in their feed as well as shared groups and events.</p><p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My shares</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
         box.innerHTML = h + '</div>'; return;
       }
       h += '<p class="cw-fhelp" style="margin:0 0 8px;font-weight:700">Step ' + (S.step + 1) + ' of ' + STEPS.length + '</p>';
