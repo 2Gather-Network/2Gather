@@ -143,17 +143,23 @@
     }
     function showSkills() { var el = box && box.querySelector('#pj-skills'); if (el) el.innerHTML = skillHtml(); }
     function specSug() {
-      var i = box && box.querySelector('#pj-spec'), q = String(i ? i.value : '').toLowerCase().trim();
+      var i = box && box.querySelector('#pj-spec'), q = String(i ? i.value : '').toLowerCase().trim(), W = window.cwWords;
       if (!q) return '';
-      if (SK === null) return '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>';
-      var have = J.specialties.map(function (v) { return v.toLowerCase(); });
-      var hit = SK.filter(function (x) { return x.find.indexOf(q) > -1 && have.indexOf(x.item.toLowerCase()) < 0; });
-      hit.sort(function (a, b) { return (b.item.toLowerCase().indexOf(q) === 0) - (a.item.toLowerCase().indexOf(q) === 0) || a.item.localeCompare(b.item); });
-      return hit.length ? '<div class="sug">' + hit.slice(0, 8).map(function (x) { return '<button type="button" data-pj="spec" data-v="' + esc(x.item) + '">' + esc(x.item) + '</button>'; }).join('') + '</div>' : '';
+      var ready = !!(W && W.ready());
+      if (SK === null && !ready) return '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>';
+      var have = J.specialties.map(function (v) { return v.toLowerCase(); }), skill = {};
+      (SK || []).forEach(function (x) { skill[x.item.toLowerCase()] = 1; });
+      var out = ready ? W.match(q, { have: J.specialties, keep: function (x) { return W.under(x, function (y) { return y.s || skill[y.n.toLowerCase()]; }); } }) : [];
+      var got = out.map(function (v) { return v.toLowerCase(); }).concat(have);
+      (SK || []).filter(function (x) { return x.find.indexOf(q) > -1 && got.indexOf(x.item.toLowerCase()) < 0; })
+        .sort(function (a, b) { return (b.item.toLowerCase().indexOf(q) === 0) - (a.item.toLowerCase().indexOf(q) === 0) || a.item.localeCompare(b.item); })
+        .forEach(function (x) { out.push(x.item); });
+      return out.length ? '<div class="sug">' + out.slice(0, 8).map(function (v) { return '<button type="button" data-pj="spec" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '</div>' : '';
     }
     function showSpecs() { var el = box && box.querySelector('#pj-specs'); if (el) el.innerHTML = specSug(); }
     function specBlock() {
       loadSkills();
+      if (window.cwWords) window.cwWords.load(showSpecs);
       return '<p class="pj-l">Which specialty do you need? <span>(optional)</span></p><div class="pj-add"><input class="field" id="pj-spec" maxlength="60" placeholder="Ex: Plumbing" aria-label="Which specialty do you need?"><button type="button" class="pj-addbtn" data-pj="addspec">Add</button></div><div id="pj-specs"></div><div class="cw-fchips" style="margin-top:10px">' + J.specialties.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropspec" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
     }
     function addSpec(v) { var i = box && box.querySelector('#pj-spec'); v = String(v || (i ? i.value : '')).trim().slice(0, 60); if (v && J.specialties.length < 10 && J.specialties.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()) < 0) J.specialties.push(v); if (i) i.value = ''; }
