@@ -223,9 +223,21 @@
           } catch (e) {}
         }
         google.accounts.id.initialize(setup);
-        var w = Math.min(400, Math.max(200, Math.round(slot.getBoundingClientRect().width || 320)));
-        google.accounts.id.renderButton(slot.querySelector('.cw-g-btn'),
-          { theme: 'outline', size: 'large', shape: 'pill', text: opts.mode === 'signup' ? 'signup_with' : 'continue_with', width: w });
+        var drawnW = 0, drawT = 0;
+        var draw = function () {
+          var have = Math.round(slot.getBoundingClientRect().width), host = slot.querySelector('.cw-g-btn');
+          if (!host || (drawnW && !have)) return;
+          var w = Math.min(400, Math.max(200, have || 320));
+          if (w === drawnW) return;
+          drawnW = w;
+          host.innerHTML = '';
+          google.accounts.id.renderButton(host,
+            { theme: 'outline', size: 'large', shape: 'pill', text: opts.mode === 'signup' ? 'signup_with' : 'continue_with', width: w });
+        };
+        var later = function () { clearTimeout(drawT); drawT = setTimeout(draw, 150); };
+        draw();
+        if (window.ResizeObserver) new ResizeObserver(later).observe(slot);
+        else window.addEventListener('resize', later);
         if (justOut || outPending()) { try { google.accounts.id.disableAutoSelect(); } catch (e) {} }
         else if (opts.mode === 'signin') { try { google.accounts.id.prompt(); } catch (e) {} }
       } catch (e) { say('Google sign-in did not load. Use the emailed code.'); }
