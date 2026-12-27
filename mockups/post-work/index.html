@@ -68,13 +68,13 @@
   <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
 </div>
 <script src="/nav/identity.js?v=84"></script>
-<script src="/nav/post-job-place.js"></script>
+<script src="/nav/post-job-place.js?v=3"></script>
 <script src="/nav/bioregion.js"></script>
 <script src="./add-flow.js"></script>
 <script src="/nav/post-format.js?v=3"></script>
 <script src="/nav/post-project-steps.js?v=6"></script>
 <script src="./place-pref.js"></script>
-<script src="./post-job.js"></script>
+<script src="./post-job.js?v=2"></script>
 <script>
 (function () {
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
@@ -89,6 +89,7 @@
   var job = null;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
+  function myId() { try { var m = CW.me(); return m && m.id ? String(m.id).trim() : ''; } catch (e) { return ''; } }
   function send(action, params) {
     var me = ''; try { var m = CW.me(); me = m && m.id ? String(m.id).trim() : ''; } catch (e) {}
     var tk = ''; try { tk = localStorage.getItem('cw-token') || ''; } catch (e) {}
@@ -136,7 +137,7 @@
       window.CWAdd.css();
       job = window.CWPostJob.start({
         page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
-        gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: '',
+        gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
         send: send, role: ST.role, draftOnly: true,
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
         onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }

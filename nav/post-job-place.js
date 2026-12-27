@@ -54,13 +54,13 @@
     var box = el('div', 'margin-top:12px;border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:12px;padding:12px 14px;');
     var shown = el('div', 'font-size:14px;color:#1A2E42;line-height:1.5;');
     var val = el('div', 'font-size:16px;font-weight:700;color:#1A2E42;margin:2px 0 6px;');
-    var ask = el('div', 'font-size:14px;color:#1A2E42;margin-bottom:8px;', 'Is that right?');
+    var ask = el('div', 'font-size:14px;color:#1A2E42;margin-bottom:8px;', o.question || 'Is that right?');
     var yn = el('div', 'display:flex;gap:6px;');
     var yes = el('div', '', 'Yes'), no = el('div', '', 'No');
     yes.className = chip; no.className = chip;
     yn.appendChild(yes); yn.appendChild(no);
     var pick = el('div', 'display:none;margin-top:12px;');
-    pick.appendChild(el('div', 'font-size:13.5px;color:#2F3D4F;margin-bottom:6px;', 'Choose where the job is offered'));
+    pick.appendChild(el('div', 'font-size:13.5px;color:#2F3D4F;margin-bottom:6px;', o.choose || 'Choose where the job is offered'));
     var row = el('div', 'display:flex;flex-wrap:wrap;gap:8px;');
     pick.appendChild(row);
     var fieldStyle = 'flex:1 1 150px;min-width:140px;font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;';
@@ -127,9 +127,9 @@
     function drawLine() {
       var t = textFor(current(), state.level);
       var z = '';
-      shown.textContent = 'This job is offered, at the ' + state.level + ' level';
+      shown.textContent = (o.lead || 'This job is offered') + ', at the ' + state.level + ' level';
       val.textContent = t ? t + z : 'Choose a place';
-      ask.textContent = 'Everyone who can see this will see: ' + (t || 'a place') + '. Is that right?';
+      ask.textContent = 'Everyone who can see this will see: ' + (t || 'a place') + '. ' + (o.question || 'Is that right?');
     }
     function draw() {
       if (state.hostLoaded && !state.edit && !state.saved && !textFor(state.host, state.level)) {

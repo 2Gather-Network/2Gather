@@ -238,7 +238,7 @@
         if (!placeNode) {
           placeNode = document.createElement('div'); placeNode.id = 'pj-place-in'; slot.appendChild(placeNode);
           var bw = document.createElement('div'), bh = document.createElement('span'), root = document.createElement('div'); root.id = 'pj-place-root'; bw.style.cssText = 'margin-top:12px'; bw.appendChild(bh); placeNode.appendChild(root); placeNode.appendChild(bw); bioWrap = bw;
-          picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
+          picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, lead: sub === 'Service' ? 'This service is needed' : '', choose: sub === 'Service' ? 'Choose where you need it' : '', question: sub === 'Service' ? 'Is it this location?' : '', chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
           if (window.cwBioregion) window.cwBioregion(bh, { value: bio, style: 'font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;', onChange: function (v) { bio = v; } });
           if (J.loc) picker.set(J.loc.level, J.loc);
         } else slot.appendChild(placeNode);
@@ -278,7 +278,7 @@
         if (!placeNode) {
           placeNode = document.createElement('div'); placeNode.id = 'pj-place-in'; slot.appendChild(placeNode);
           var bw = document.createElement('div'), bh = document.createElement('span'), root = document.createElement('div'); root.id = 'pj-place-root'; bw.style.cssText = 'margin-top:12px'; bw.appendChild(bh); placeNode.appendChild(root); placeNode.appendChild(bw);
-          picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
+          picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, lead: sub === 'Service' ? 'This service is needed' : '', choose: sub === 'Service' ? 'Choose where you need it' : '', question: sub === 'Service' ? 'Is it this location?' : '', chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
           if (window.cwBioregion) window.cwBioregion(bh, { value: bio, style: 'font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;', onChange: function (v) { bio = v; } });
           if (J.loc) picker.set(J.loc.level, J.loc);
         } else slot.appendChild(placeNode);
