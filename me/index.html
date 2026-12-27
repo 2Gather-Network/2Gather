@@ -4326,7 +4326,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
             if(!ready){
               w.gpAddWord=function(k,word,cat){ if(k===key) setTimeout(function(){ take(word,cat); },0); };
               w.gpDropWord=function(k,word){ if(k===key) msg.textContent='That is already on your profile.'; };
-              w.gpTouchSave=function(){}; w.gpQuietSave=function(){ return 'same'; }; w.gpSetAlso=function(){};
+              w.gpSkip=had; w.gpTouchSave=function(){}; w.gpQuietSave=function(){ return 'same'; }; w.gpSetAlso=function(){};
               var st=d.createElement('style'); st.textContent='#gp-tagbox-'+noun+'sq{margin:0 !important}#gp-tagbox-'+noun+'sq > button{display:none !important}#gp-tagbox-'+noun+'sq > div{border:0 !important;padding:0 !important;background:none !important}'; d.head.appendChild(st);
               d.addEventListener('click',function(e){ if(e.target&&e.target.closest&&e.target.closest('button[aria-label="Cancel"]')) setTimeout(shut,0); },true);
               if(inp.parentNode.parentNode.style.display==='none') inp.parentNode.parentNode.style.display='block';

@@ -2513,6 +2513,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         if (fromTable && fromTable.length) {
           hits = fromTable.filter(function(h){ return !gpHasWord(key, h.word); }).map(function(h){ return { word: h.word, cat: h.cats[0] || '', also: h.cats.slice(1) }; });
         }
+        hits = hits.filter(function(h){ return !gpHasWord(key, h.word) && !(window.gpSkip && window.gpSkip(h.word)); });
         if (!hits.length) { return; }
         var pk = document.createElement('div');
         pk.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:10px;';
@@ -2522,7 +2523,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         pk.appendChild(pl);
         hits.forEach(function(h){
           var hb = gpPill(h.word, false);
-          hb.addEventListener('click', function(){ gpAddWord(key, h.word, h.cat, ta); if (h.also && h.also.length) { try { gpSetAlso(key, h.word, h.also); } catch (e) {} } search.value = ''; results.innerHTML = ''; repaint(); });
+          hb.addEventListener('click', function(){ gpAddWord(key, h.word, h.cat, ta); if (h.also && h.also.length) { try { gpSetAlso(key, h.word, h.also); } catch (e) {} } search.value = ''; results.innerHTML = ''; repaint(); if (careGate) careGate.refresh(); });
           pk.appendChild(hb);
         });
         results.appendChild(pk);
