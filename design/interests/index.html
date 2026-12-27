@@ -367,6 +367,7 @@
 <div class="wrap" id="app"><span class="cw-loading" id="app-wait">Looking for your interests…</span></div>
 <script>if (/[?&]inpane=1/.test(location.search)) { document.getElementById("app-wait").style.display = "none"; }</script>
 <script src="/nav/tag-picker.js?v=6"></script>
+<script src="/nav/care-mark.js?v=1"></script>
 <script>
 (function(){
   var FITS = [['enjoy', 'I enjoy it'], ['skill', 'I can do it'], ['care', 'I care about it'], ['seek', 'I’m seeking it'], ['offer', 'I can offer it']];
@@ -1016,12 +1017,25 @@
     host.appendChild(inner);
   }
 
+  function careListed(word){
+    return !window.CWCareMark || CWCareMark.listed(word, Object.keys(st.careWords || {}));
+  }
+  function careHeld(word){
+    var w = getA(word).careWays || [];
+    return !careListed(word) && w.indexOf('lens:social') < 0 && w.indexOf('lens:ecological') < 0;
+  }
+  function careAskNow(word){ return !!(st.careNew || {})[lc(word)] && (st.fits[lc(word)] || []).indexOf('care') > -1 && careHeld(word); }
   function setFit(word, tag, on){
     var k = lc(word), cur = (st.fits[k] || []).slice(), at = cur.indexOf(tag);
     if (on && at < 0) cur.push(tag);
     if (!on && at > -1) cur.splice(at, 1);
     st.fits[k] = cur;
-    var sendTags = cur.slice(), sk = sendTags.indexOf('skill');
+    st.careNew = st.careNew || {};
+    if (tag === 'care' && on && at < 0) { st.careNew[k] = 1; }
+    if (tag === 'care' && !on) { delete st.careNew[k]; }
+    var sendTags = cur.slice();
+    if (st.careNew[k] && careHeld(word) && sendTags.indexOf('care') > -1) { sendTags.splice(sendTags.indexOf('care'), 1); }
+    var sk = sendTags.indexOf('skill');
     if (sk > -1 && curVal(word, 'level').length === 0) { sendTags.splice(sk, 1); }
     toParent({ ao: 'intfit', word: word, tags: sendTags, level: curVal(word, 'level').slice() });
   }
@@ -1056,13 +1070,14 @@
     FITS.forEach(function(f){
       var on = (st.fits[lc(m.word)] || []).indexOf(f[0]) > -1, b = el('button', 'pill' + (on ? ' on' : ''), f[1]);
       b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false');
-      b.addEventListener('click', function(){ var now = !b.classList.contains('on'); b.classList.toggle('on', now); b.setAttribute('aria-pressed', now ? 'true' : 'false'); setFit(m.word, f[0], now); });
+      b.addEventListener('click', function(){ var now = !b.classList.contains('on'); b.classList.toggle('on', now); b.setAttribute('aria-pressed', now ? 'true' : 'false'); setFit(m.word, f[0], now); if (f[0] === 'care' && !careListed(m.word)) { drawCards(); } });
       lv.appendChild(b);
     });
       var mi = el('button', 'morelink inline', 'Add more info'); mi.type = 'button';
       mi.addEventListener('click', function(){ st.more = lc(m.word); st.moreTab = ({ enjoy: 1, skill: 1, care: 1, seek: 1, offer: 1 })[st.lkind] ? st.lkind : ''; drawCards(); });
       lv.appendChild(mi);
     fitHost.appendChild(lv);
+    if (careAskNow(m.word)) { lensRow(fitHost, m.word); }
 
         var fstrip = el('div', 'mstrip'), fcs = csRows(fstrip, getA(m.word), m.word, function(a){ putA(m.word, a); }, el);
         c.appendChild(fstrip);
@@ -1250,6 +1265,10 @@
         if (list.length) { a.careWays = list; } else { delete a.careWays; }
         putA(word, a);
         b.classList.toggle('on', at < 0); b.setAttribute('aria-pressed', at < 0 ? 'true' : 'false');
+        if ((st.fits[lc(word)] || []).indexOf('care') > -1 && !careListed(word)) {
+          if (at < 0) { teach({ text: word, categories: o, askedIn: 'care' }); }
+          setFit(word, 'care', true); drawCards();
+        }
       });
       row.appendChild(b);
     });
@@ -1584,6 +1603,7 @@
       tabs.appendChild(tb);
     });
     c.appendChild(tabs);
+    if (st.moreTab !== 'care' && careAskNow(m.word)) { lensRow(c, m.word); }
     fitPane(pane, m.word, st.moreTab);
     c.appendChild(pane);
     var mstrip = el('div', 'mstrip'); var mcs = csRows(mstrip, getA(m.word), m.word, function(a){ putA(m.word, a); }, el); c.appendChild(mstrip);

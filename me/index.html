@@ -50,6 +50,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   })();
 </script>
 <script src="https://2gather.network/nav/identity.js?v=89"></script>
+<script src="/nav/care-mark.js?v=1"></script>
 <script src="https://2gather.network/nav/waiting-words.js?v=22"></script>
 <script src="https://2gather.network/nav/saved-copy.js?v=2"></script>
 <script src="https://2gather.network/nav/appreciation.js?v=11"></script>
@@ -3978,6 +3979,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         refreshO=function(u){ Object.keys(TOPN).forEach(function(k){ var tk='>'+k, any=Object.keys(O).some(function(x){ return x.indexOf(tk+'>')===0&&O[x]; }); if(any) O[tk]=true; else if(u) delete O[tk]; }); regs.forEach(function(r){ r[1].hidden=!O[r[0]]; }); };
         refreshO(); f.appendChild(open2);
       }
+      var careGate=null;
       f.appendChild(msg);
       var acts=el('div','v2-qe-acts'), left=el('div','v2-qe-l');
       var cancel=el('button','v2-qe-btn'+(isJC?' cw-done':''),'Cancel'); cancel.type='button';
@@ -3988,7 +3990,9 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       function nMode(){ return MODES.filter(function(x){ return modes[x]; }).length; }
       function levelsShown(){ return !isEn||!!modes.Solo||!!modes['With others']||!nMode(); }
       function valid(){ return isEn&&nMode()?true:(levelsShown()&&nPick()>0); }
-      function refresh(){ lvlWrap.hidden=!levelsShown(); lvl.hidden=false; var ok=valid()||CATS.some(function(c){ return c[0]===key?!want[key]:want[c[0]]!==init[c[0]]; })||(isSk&&(wk!==wk0||catNow()!==cat0)); save.hidden=!ok; if(open2) open2.hidden=!(nPick()>0); }
+      function refresh(){ lvlWrap.hidden=!levelsShown(); lvl.hidden=false; var ok=valid()||CATS.some(function(c){ return c[0]===key?!want[key]:want[c[0]]!==init[c[0]]; })||(isSk&&(wk!==wk0||catNow()!==cat0)); save.hidden=!ok; if(open2) open2.hidden=!(nPick()>0); if(careGate) careGate.refresh(); }
+      var careLow=function(x){ return String(x||'').replace(/[:|,+~]/g,' ').replace(/\s+/g,' ').trim().toLowerCase(); };
+      if(window.CWCareMark){ careGate=CWCareMark.gate({ text:function(){ return String(inp.value||'').replace(/[:|,+~]/g,' '); }, add:function(){ return save; }, on:function(){ return !!want.introValues&&!(init.introValues&&careLow(inp.value)===careLow(old)); } }); f.insertBefore(careGate.el,msg); inp.addEventListener('input',function(){ careGate.refresh(); }); }
       refresh();
       function busy(on){ [save,cancel,del].forEach(function(b){ if(b) b.disabled=on; }); inp.disabled=on; }
       cancel.onclick=function(){ close(t); if(isAdd){ t.parentNode&&t.parentNode.removeChild(t); } };
@@ -3996,6 +4000,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         var nw=String(inp.value||'').replace(/[:|,+~]/g,' ').replace(/\s+/g,' ').trim();
         var lv=levelsShown()?L.list.filter(function(x){ return pick[x]; }):(fanOnly?fanKeep:[]); if(isEn) lv=MODES.filter(function(x){ return modes[x]; }).concat(lv);
         if(!nw){ say('Add a name.'); inp.focus(); return; }
+        if(careGate&&!careGate.allow()) return;
         var changed=CATS.filter(function(c){ return c[0]===key?!want[key]:want[c[0]]!==init[c[0]]; });
         var extra=isSk&&(wk!==wk0||catNow()!==cat0);
         if(changed.length||extra){
@@ -4011,6 +4016,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
               if(catNow()!==cat0){ var oo=(w._gpOrig.introSkills=w._gpOrig.introSkills||{}), b=String(oo[lk]||nw).split(':'); b[0]=nw; b[1]=catNow(); if(b.length<3) b.push(''); oo[lk]=b.join(':'); try{ w._gpOrigEdited['introSkills|'+lk]=oo[lk]; }catch(e){} try{ if(w._gpTags.introSkills) w._gpTags.introSkills[nw]=catNow(); }catch(e){} } }
             return true; };
           var away=!want[key], tile=t;
+          if(careGate) careGate.take(nw);
           close(t);
           if(isAdd){ if(away){ cwGone(t,true); } else { tile=newTile(nw,lv); t.parentNode.replaceChild(tile,t); bind(sec,key,tile); } } else if(away){ cwGone(t,true); } else { setTile(t,nw,lv); }
           recount(sec);
@@ -4029,6 +4035,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
           return true; };
         if(!isAdd&&tilesOf(sec).some(function(o){ return o!==t&&wordOf(o).toLowerCase()===nw.toLowerCase(); })){ say('That is already on your profile.'); return; }
         if(isAdd&&tilesOf(sec).some(function(o){ return wordOf(o).toLowerCase()===nw.toLowerCase(); })){ say('That is already on your profile.'); return; }
+        if(careGate) careGate.take(nw);
         close(t); var tile=t;
         if(isAdd){ tile=newTile(nw,lv); t.parentNode.replaceChild(tile,t); bind(sec,key,tile); } else { setTile(t,nw,lv); }
         if(!isAdd) delete PEND[key+'|'+old.toLowerCase()];
@@ -4694,7 +4701,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
               })();
             };
             if(window.cwCaresPicker){ start(); return; }
-            var sc=document.createElement('script'); sc.src='/groups/interests-form.js?v=64'; sc.onload=start; sc.onerror=function(){ wt.textContent='Could not load the list just now. Try again.'; wt.className=''; }; document.head.appendChild(sc);
+            var sc=document.createElement('script'); sc.src='/groups/interests-form.js?v=65'; sc.onload=start; sc.onerror=function(){ wt.textContent='Could not load the list just now. Try again.'; wt.className=''; }; document.head.appendChild(sc);
           }
           window._cwOpenCares=openCares;
           try{ card.querySelectorAll('.pv-section').forEach(function(sec){
@@ -5255,7 +5262,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   }catch(e){}
 })();
 </script>
-<script src="https://2gather.network/nav/topbar.js?v=8.49" defer></script>
+<script src="https://2gather.network/nav/topbar.js?v=8.50" defer></script>
 <style id="cw-unbold">html body button,html body button *,html body input[type=button],html body input[type=submit],html body a.mh-btn,html body a.pv-pill,html body a.pv-pill *{font-weight:400!important;}.v2-ie-inside > :not(.pv-section-header):not(.v2-ie){display:none !important;}.v2-ie-inside .v2-secpen{display:none !important;}</style>
 
 <script>

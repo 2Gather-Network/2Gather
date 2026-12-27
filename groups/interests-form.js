@@ -163,6 +163,8 @@
       add.className = 'btn'; add.style.cssText = 'display:none;';
     }
     row.appendChild(inp); row.appendChild(add); host.appendChild(row); host.appendChild(sg2);
+    var careGate = (sec.careGate && window.CWCareMark) ? CWCareMark.gate({ text: function(){ return inp.value; }, add: function(){ return add; }, extra: function(){ return allNodes(tree || [], [], []).map(function(n){ return n.name; }); } }) : null;
+    if (careGate) { host.insertBefore(careGate.el, sg2); inp.addEventListener('input', careGate.refresh); }
     var syncKey2 = sec.steps ? enterKey(inp, function(){ addOwn(); }) : null;
     function syncOwn(){ ownLabel.style.display = otherOpen ? '' : 'none'; row.style.display = otherOpen ? 'flex' : 'none'; if (!otherOpen) sg2.innerHTML = ''; }
     function otherPill(path){
@@ -646,6 +648,7 @@
       cats.appendChild(r);
     }
     function addOwn(){
+      if (careGate && !careGate.allow()) return;
       String(inp.value || '').split(',').forEach(function(w){
         w = w.trim().replace(/[|;›]/g, '');
         if (window.CW && CW.sentence) { w = CW.sentence(w); }
@@ -656,6 +659,7 @@
         var full = otherPath.length ? otherPath.concat(w).join(SEP) : w;
         if (w && !order.some(function(k){ return k.toLowerCase() === full.toLowerCase(); })) { mark(full, true); if (sec.steps) { for (var pi = 1; pi <= otherPath.length; pi++) { var pk = otherPath.slice(0, pi).join(SEP); if (on[pk]) unmark(pk); } suggest(otherPath, w); addRecent(full); } }
       });
+      if (careGate) careGate.take(inp.value);
       inp.value = ''; sg2.innerHTML = ''; if (syncKey2) syncKey2(); draw(); onChange();
     }
     add.addEventListener('click', addOwn);
@@ -728,7 +732,7 @@
 
   window.cwCaresPicker = function(host, o){
     o = o || {};
-    var sec = { key: 'cares', title: 'Interests', head: '', sub: '', own: 'Something else?', accordion: true, noFind: true, bare: true, onDone: o.onDone || null };
+    var sec = { key: 'cares', title: 'Interests', head: '', sub: '', own: 'Something else?', accordion: true, noFind: true, bare: true, careGate: true, onDone: o.onDone || null };
     return makePicker(host, sec, 'cwchip', o.onChange || function(){}, false);
   };
 

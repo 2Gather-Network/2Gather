@@ -289,6 +289,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/join-questions.js?v=2"></script>
   <script src="/group/share-invite.js?v=22"></script>
 <script src="/nav/identity.js?v=85"></script>
+<script src="/nav/care-mark.js?v=1"></script>
   <script src="/nav/saved-copy.js?v=1"></script>
   <script src="/group/address.js?v=4"></script>
   <script src="/nav/firststop.js?v=12"></script>
@@ -1222,6 +1223,11 @@ function pick(el, key){
       var h = document.createElement('div');
       h.style.cssText = 'font-size:13.5px;color:#2F3D4F;margin-bottom:12px;';
       h.textContent = q.hint;
+      if (q.key === 'introValues' && window.CWCareMark) {
+        wrap.appendChild(t); wrap.appendChild(h); gpCareBox(wrap);
+        box.appendChild(wrap);
+        return;
+      }
       var ta = document.createElement('textarea');
       ta.id = 'gp-intro-' + q.key;
       ta.rows = 3;
@@ -1265,6 +1271,54 @@ function pick(el, key){
     box.appendChild(tw);
   }
 
+  var _gpCares = [];
+  function gpCareBox(wrap){
+    _gpCares = [];
+    var chips = document.createElement('div'); chips.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px;';
+    var line = document.createElement('div'); line.style.cssText = 'display:flex;gap:8px;';
+    var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'Search or add a care'; inp.setAttribute('aria-label', 'Search or add a care');
+    inp.style.cssText = 'flex:1;min-width:0;border:1.5px solid #DDE3EA;background:#fff;border-radius:10px;height:40px;padding:0 12px;font:inherit;font-size:14.5px;color:#1A2E42;';
+    var add = document.createElement('button'); add.type = 'button'; add.textContent = 'Add';
+    add.style.cssText = 'font:inherit;font-size:14px;font-weight:700;padding:0 18px;border-radius:10px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
+    var hits = document.createElement('div'); hits.style.cssText = 'display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;';
+    var pill = function(label, on, fn){
+      var b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+      b.style.cssText = 'font:inherit;font-size:13.5px;padding:7px 14px;border-radius:20px;cursor:pointer;border:1.5px solid #1F699E;font-weight:700;'
+        + (on ? 'background:#1F699E;color:#fff;' : 'background:#fff;color:#1F699E;');
+      b.addEventListener('click', fn); return b;
+    };
+    var paint = function(){
+      chips.innerHTML = '';
+      chips.style.marginBottom = _gpCares.length ? '10px' : '0';
+      _gpCares.forEach(function(w, i){
+        var b = pill(w + ' \u00D7', true, function(){ _gpCares.splice(i, 1); paint(); });
+        b.setAttribute('aria-label', 'Remove ' + w); chips.appendChild(b);
+      });
+    };
+    var put = function(w){
+      if (!_gpCares.some(function(x){ return x.toLowerCase() === w.toLowerCase(); })) _gpCares.push(w);
+      inp.value = ''; hits.innerHTML = ''; paint(); gate.refresh();
+    };
+    var gate = CWCareMark.gate({ text: function(){ return inp.value; }, add: function(){ return add; } });
+    var commit = function(){
+      var typed = String(inp.value || '').replace(/[|:,]/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!typed || !gate.allow()) return;
+      var known = CWCareMark.names().filter(function(x){ return x.toLowerCase() === typed.toLowerCase(); })[0];
+      var w = known || ((window.CW && CW.sentence) ? CW.sentence(typed) : typed.charAt(0).toUpperCase() + typed.slice(1));
+      gate.take(w); put(w);
+    };
+    add.addEventListener('click', commit);
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); commit(); } });
+    inp.addEventListener('input', function(){
+      gate.refresh(); hits.innerHTML = '';
+      var t = String(inp.value || '').trim().toLowerCase();
+      if (t.length < 2) return;
+      CWCareMark.names().filter(function(x){ return x.toLowerCase().indexOf(t) > -1; }).slice(0, 6).forEach(function(x){ hits.appendChild(pill(x, false, function(){ put(x); })); });
+    });
+    line.appendChild(inp); line.appendChild(add);
+    wrap.appendChild(chips); wrap.appendChild(line); wrap.appendChild(gate.el); wrap.appendChild(hits);
+  }
+
   function gpSaveIntro(){
     var stat = document.getElementById('gp-intro-status');
     var btn = document.getElementById('gp-intro-go');
@@ -1282,7 +1336,8 @@ function pick(el, key){
     stat.textContent = 'Saving…';
     var qs = 'action=saveIntro&appearId=' + encodeURIComponent(meId) + (window.CW && CW.passParam ? CW.passParam() : '')
       + '&appreciation=' + encodeURIComponent(Object.keys(_gpThanksPicked).filter(function(k){ return _gpThanksPicked[k]; }).join('|'));
-    GP_INTRO_Q.forEach(function(q){ qs += '&' + q.key + '=' + encodeURIComponent(val(q.key)); });
+    GP_INTRO_Q.forEach(function(q){ if (q.key === 'introValues' && window.CWCareMark) return; qs += '&' + q.key + '=' + encodeURIComponent(val(q.key)); });
+    if (_gpCares.length) qs += '&caresTags=' + encodeURIComponent(_gpCares.join('|'));
     fetch(GS_URL + '?' + qs)
       .then(function(r){ return r.json(); })
       .then(function(d){
@@ -3602,6 +3657,6 @@ function gpRuleLine(gr){
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
 <script src="/nav/required-answers.js?v=3"></script>
-<script src="/nav/topbar.js?v=8.49" defer></script>
+<script src="/nav/topbar.js?v=8.50" defer></script>
 </body>
 </html>

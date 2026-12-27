@@ -1618,7 +1618,8 @@
     function line(it) {
       var row = d.createElement('div');
       row.style.cssText = 'border:1px solid #E3EAF0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;';
-      var shown = it.kind === 'word' ? it.word : (it.word + ' › ' + it.value);
+      var isCare = it.kind !== 'word' && it.added === 'care';
+      var shown = it.kind === 'word' || isCare ? it.word : (it.word + ' › ' + it.value);
       var what = it.kind === 'word'
         ? [(it.categories && it.categories.length ? 'Categories: ' + it.categories.join(', ') : ''),
            (it.kindOf && it.kindOf.length ? 'Kind of: ' + it.kindOf.join(', ') : '')].filter(String).join(' · ')
@@ -1628,7 +1629,28 @@
       t.textContent = shown + (it.looksLikeName ? ' (may be a first name)' : '');
       var m = d.createElement('div');
       m.style.cssText = 'font-size:13px;color:#2F3D4F;';
-      m.textContent = what || 'No categories chosen';
+      m.textContent = isCare ? 'Is this care social or ecological?' : (what || 'No categories chosen');
+      var careMark = isCare ? String(it.value || '') : '';
+      var careBox = null;
+      if (isCare) {
+        careBox = d.createElement('div');
+        careBox.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
+        var paintCare = function () {
+          [].slice.call(careBox.children).forEach(function (b) {
+            var on = b.textContent === careMark;
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            b.style.background = on ? '#1F699E' : '#fff';
+            b.style.color = on ? '#fff' : '#1F699E';
+          });
+        };
+        ['Social', 'Ecological'].forEach(function (o) {
+          var b = d.createElement('button'); b.type = 'button'; b.textContent = o;
+          b.style.cssText = 'font:inherit;font-weight:700;padding:5px 14px;border-radius:14px;cursor:pointer;border:1.5px solid #1F699E;';
+          b.onclick = function () { careMark = o; paintCare(); };
+          careBox.appendChild(b);
+        });
+        paintCare();
+      }
       var kindId = '';
       var kindBox = null;
       if (KINDOF_READY && !/^a\d+$/.test(String(it.ref))) {
@@ -1670,7 +1692,7 @@
       msg.style.cssText = 'font-size:13px;color:#8A6220;';
       function decide(dec) {
         ok.disabled = no.disabled = true; msg.textContent = 'Saving…';
-        return fetch(GS + '?action=reviewWord' + auth + '&ref=' + encodeURIComponent(it.ref) + '&decision=' + dec + (dec === 'keep' && kindId ? '&kindOf=' + encodeURIComponent(kindId) : '') + '&t=' + Date.now())
+        return fetch(GS + '?action=reviewWord' + auth + '&ref=' + encodeURIComponent(it.ref) + '&decision=' + dec + (dec === 'keep' && kindId ? '&kindOf=' + encodeURIComponent(kindId) : '') + (dec === 'keep' && careMark ? '&mark=' + encodeURIComponent(careMark) : '') + '&t=' + Date.now())
           .then(function (r) { return r.json(); })
           .then(function (r) {
             if (r && r.status === 'ok') { row.remove(); left--; count(); wordsSet(left); return true; }
@@ -1682,7 +1704,7 @@
       row._keep = function () { return decide('keep'); };
       no.onclick = function () { decide('remove'); };
       btns.appendChild(ok); btns.appendChild(no); btns.appendChild(msg);
-      row.appendChild(t); row.appendChild(m); if (kindBox) { row.appendChild(kindBox); } row.appendChild(btns);
+      row.appendChild(t); row.appendChild(m); if (careBox) { row.appendChild(careBox); } if (kindBox) { row.appendChild(kindBox); } row.appendChild(btns);
       return row;
     }
     fetch(GS + '?action=getWordReview' + auth + '&t=' + Date.now())
