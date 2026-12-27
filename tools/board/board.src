@@ -2841,7 +2841,7 @@ async function loadContributions(){
 }
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
-<script src="/nav/topbar.js?v=8.51" defer></script>
+<script src="/nav/topbar.js?v=8.52" defer></script>
 @@lobby
 <style>
 .chip.cnt.shared{cursor:pointer;}

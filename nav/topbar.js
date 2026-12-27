@@ -624,7 +624,7 @@
     }
     try { if (onAppear() && menuAcctOn()) { setTimeout(menuAcctRefresh, 1500); } } catch (e) {}
     function superLine() {
-      return (onAppear() && window.CW_SUPER_OK === true) ? anchor('All pages', '/all/', 'cwtb-item') : '';
+      return (onAppear() && window.CW_SUPER_OK === true && !(window.CW && window.CW.me && window.CW.me().viewing)) ? anchor('All pages', '/all/', 'cwtb-item') : '';
     }
     function onSite(name) {
       if (!jumpIsOn() || (window.CW.me && window.CW.me().viewing)) { return false; }
