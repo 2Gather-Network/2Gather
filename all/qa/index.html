@@ -238,7 +238,7 @@ if(!ME||!TK)nope();else{wait('Updating...','up');Promise.all([ask('load'),getRD(
  document.body.classList.add('ok');$('bar').style.display='';$('add').style.display='';$('head').style.display='';document.title='Questions and answers: profile test page';
  $('head').querySelector('h1').textContent='Profile: every question, live';
  ART=d.artifact||'';if(ART){var a=el('a',null,ART);a.href=ART;a.target='_blank';a.rel='noopener';$('sub').appendChild(a)}
- Q=d.questions||[];ACCTS=d.accounts||[];COLS=d.columns||[];RD=r[1]||{};
+ Q=d.questions||[];Q.forEach(function(q){if(q.kind==='tags'&&q.options&&q.options.length)q.kind='choiceOther'});ACCTS=d.accounts||[];COLS=d.columns||[];RD=r[1]||{};
  try{localStorage.removeItem('cw-qa-added');JSON.parse(localStorage.getItem('cw-qa-new')||'[]').forEach(function(x){if(!Q.some(function(y){return String(y.id)===String(x.id)}))Q.push(x)})}catch(e){}
  bar();addForm();var def=ACCTS.filter(function(a){return a.name==='Qa AppearProfileLists'})[0];if(def){$('acct').value=def.code;pick(def.code)}else render()})}
 </script></body></html>
