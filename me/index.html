@@ -3859,6 +3859,18 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         return fetch(API+'?action=saveIntro&appearId='+encodeURIComponent(me)+pp+'&'+f+'='+encodeURIComponent(entry),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ return j&&j.status==='ok'?'ok':'fail'; });
       }).catch(function(){ return 'fail'; });
     }
+    function offerWord(word,cats,asked){
+      try{
+        var me=(window.CW&&CW.realMe)?String(CW.realMe().id||''):'', API='https://cw-api-gate.jessieupp.workers.dev', k=String(word||'').replace(/\s+/g,' ').trim().toLowerCase();
+        cats=(cats||[]).map(function(c){ return String(c||'').trim(); }).filter(Boolean); if(!me||!k||!cats.length) return;
+        fetch(API+'?action=getCategories&words=1',{referrerPolicy:'no-referrer'}).then(function(r){ return r.json(); }).then(function(d){
+          var cols=(d&&d.wordCols)||[], iW=cols.indexOf('word'), iO=cols.indexOf('otherNames'); if(!d||!d.words||!d.words.length||iW<0) return;
+          var known=d.words.some(function(r){ return [r[iW]].concat(iO<0?[]:String(r[iO]||'').split(/[|,]/)).some(function(n){ return String(n||'').trim().toLowerCase()===k; }); }); if(known) return;
+          var send=function(left){ var again=function(){ if(left) setTimeout(function(){ send(left-1); },5000); }; fetch(API+'?action=addWord&appearId='+encodeURIComponent(me)+((window.CW&&CW.passParam)?CW.passParam():'')+'&text='+encodeURIComponent(word)+'&categories='+encodeURIComponent(cats.join('|'))+'&askedIn='+asked,{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(j){ if(!j||j.status!=='ok') again(); }).catch(again); };
+          send(1);
+        }).catch(function(){});
+      }catch(e){}
+    }
     function open(sec,key,t,isAdd,pre){
       if(key==='introSkills') return openSk(sec,key,t,isAdd);
       if(t.classList.contains('v2-qe-open')) return;
@@ -4002,7 +4014,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
           close(t);
           if(isAdd){ if(away){ cwGone(t,true); } else { tile=newTile(nw,lv); t.parentNode.replaceChild(tile,t); bind(sec,key,tile); } } else if(away){ cwGone(t,true); } else { setTile(t,nw,lv); }
           recount(sec);
-          cwBg(run(catJob),function(r){ if(r==='ok') return; if(r==='notes'){ cwBgNote(sec,'Saved, but the details did not save. Try again.'); return; } if(isAdd){ if(!away&&tile.parentNode) tile.parentNode.removeChild(tile); } else if(away){ cwGone(t,false); } else { setTile(t,old,oldLv); } recount(sec); cwBgNote(sec,r==='dup'?'That is already on your profile.':'Could not save just now. Try again.'); });
+          cwBg(run(catJob),function(r){ if(r==='ok'){ if(isEn&&!away&&(isAdd||nw!==old)) offerWord(nw,catsJ.slice(),'enjoy'); return; } if(r==='notes'){ cwBgNote(sec,'Saved, but the details did not save. Try again.'); return; } if(isAdd){ if(!away&&tile.parentNode) tile.parentNode.removeChild(tile); } else if(away){ cwGone(t,false); } else { setTile(t,old,oldLv); } recount(sec); cwBgNote(sec,r==='dup'?'That is already on your profile.':'Could not save just now. Try again.'); });
           return;
         }
         if(!valid()||!lv.length){ say('Pick a level.'); return; }
@@ -4029,7 +4041,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         var sent=(isAdd&&isJC)?QS.direct(function(){ return addDirect(key,nw,lv,catsJ.slice(),!!TJ.cat); }):run(job);
         cwBg(sent,function(r){
           tile.classList.remove('v2-qe-busy');
-          if(r==='ok'){ note.parentNode&&note.parentNode.removeChild(note); return; }
+          if(r==='ok'){ note.parentNode&&note.parentNode.removeChild(note); if(isEn&&(isAdd||nw!==old)) offerWord(nw,catsJ.slice(),'enjoy'); return; }
           var undoJ=function(){ if(!isSk) return; if(heart&&!hOld){ sync('introEnjoy',nw,null,null); } else if(!heart&&hOld){ sync('introEnjoy',null,isAdd?nw:old,[]); } else if(heart&&hOld&&!isAdd&&nw!==old){ sync('introEnjoy',nw,old,null); } };
           if(r==='notes'){ note.className='v2-qe-note v2-qe-bad'; note.textContent='Saved, but the details did not save. Try again.'; return; }
           if(isAdd){ var at=tile.parentNode, nx=tile.nextSibling; sync(key,nw,null,null); undoJ(); delete PEND[key+'|'+nw.toLowerCase()]; if(tile.parentNode) tile.parentNode.removeChild(tile); if(at){ var bad=el('div','v2-qe-note v2-qe-bad',r==='dup'?'That is already on your profile.':'Could not add '+nw+' just now. Try again.'); at.insertBefore(bad,nx&&nx.parentNode===at?nx:null); setTimeout(function(){ bad.parentNode&&bad.parentNode.removeChild(bad); },8000); } }
@@ -4220,7 +4232,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
         close(t);
         if(adding){ tile=newTile(nw,lv); if(t.parentNode) t.parentNode.replaceChild(tile,t); try{ bind(sec,key,tile); }catch(e){} } else { setTile(t,nw,null); }
         recount(sec);
-        cwBg(run(job).then(function(r){ if(r==='ok'||r==='notes') keepSup(nw); return r==='notes'?'ok':r; }),function(r){ if(r==='ok'){ if(movedWk) cwRedrawSoon(); return; } if(adding){ if(tile.parentNode) tile.parentNode.removeChild(tile); } else { setTile(tile,was,null); } recount(sec); cwBgNote(sec,r==='dup'?'That is already on your profile.':'Could not save just now. Try again.'); });
+        cwBg(run(job).then(function(r){ if(r==='ok'||r==='notes') keepSup(nw); return r==='notes'?'ok':r; }),function(r){ if(r==='ok'){ if(adding||nw!==was) offerWord(nw,cats.slice(),'skill'); if(movedWk) cwRedrawSoon(); return; } if(adding){ if(tile.parentNode) tile.parentNode.removeChild(tile); } else { setTile(tile,was,null); } recount(sec); cwBgNote(sec,r==='dup'?'That is already on your profile.':'Could not save just now. Try again.'); });
       };
       if(trash) trash.onclick=function(){
         f.style.display='none'; var c=el('div','v2-qe'); c.onclick=function(e){ e.stopPropagation(); };

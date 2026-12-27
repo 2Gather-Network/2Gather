@@ -4734,7 +4734,15 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       if (d.kindOf) { q += '&kindOf=' + encodeURIComponent(String(d.kindOf).slice(0, 60)); }
       if (d.categories) { q += '&categories=' + encodeURIComponent(String(d.categories).slice(0, 300)); }
       if (d.askedIn) { q += '&askedIn=' + encodeURIComponent(d.askedIn); }
-      fetch(q).then(function(r){ return r.json(); }).then(function(res){ try { if (window.CW_WORDS_REFRESH) { window.CW_WORDS_REFRESH(); } } catch (x) {} back(res); }).catch(function(){ back(null); });
+      var sendWord = function(left){
+        var end = function(res){
+          if (left && (!res || res.status !== 'ok')) { setTimeout(function(){ sendWord(left - 1); }, 5000); return; }
+          try { if (window.CW_WORDS_REFRESH) { window.CW_WORDS_REFRESH(); } } catch (x) {}
+          back(res);
+        };
+        fetch(q).then(function(r){ return r.json(); }).then(end, function(){ end(null); });
+      };
+      sendWord(1);
       return;
     }
     if (d.ao === 'dropword') {
