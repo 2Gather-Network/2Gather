@@ -361,7 +361,7 @@
       Promise.resolve(o.send('saveOpportunity', body)).then(function (r) {
         S.busy = false;
         if (r && r.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; }
-        if (r && r.ok) { S.done = true; S.draft = draft; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
+        if (r && r.ok) { S.done = true; S.draft = draft || !!o.draftOnly; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
         else S.note = r && r.error === 'bioregion' && r.note ? 'Not saved: ' + r.note + '.' : 'That did not save. Please try again.';
         draw();
       }).catch(function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); });
