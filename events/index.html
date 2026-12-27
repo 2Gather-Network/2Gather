@@ -2947,17 +2947,18 @@ Extract event details from this text. Use only what is written in it. Never inve
   "org": "the organization putting it on, if one is named (null if none)",
   "date": "YYYY-MM-DD format",
   "yearStated": true only if a 4-digit year is actually printed in the source, false if the source gives only a day and month,
+  "weekdayStated": the weekday name printed next to that date (e.g. "Monday"), null if none is printed,
   "time": "HH:MM in 24hr format (start time)",
   "endtime": "HH:MM in 24hr format (end time)",
   "format": "virtual" or "inperson" or "both",
   "venue": "venue / place name only, e.g. Lake Ballinger Community Center (null if none)",
   "location": "street address only, WITHOUT the venue name (e.g. 23000 Lakeview Dr, Mountlake Terrace, WA)",
-  "description": "the event's own description, copied from the text in its own words (you may leave out lines that are not about the event); null if the text has none - never write one",
+  "description": "the event's own description, copied from the text in its own words (you may leave out lines that are not about the event). Sentences on the page about the sessions, how to take part, or the organization running them all count. null only if the page says nothing about the event - never write one",
   "cooplink": "any group/organization URL",
   "paymentlink": "any registration/payment URL",
   "contactEmail": "contact email if mentioned",
   "contactPhone": "contact phone if mentioned",
-  "categories": array of 1-3 category names that best fit the event, chosen from: ${CATEGORIES.map(function(c) { return c.label; }).join(", ")},
+  "categories": array of 1-3 category names that best fit the event. Each must be copied exactly from this list, never any other word: ${CATEGORIES.map(function(c) { return c.label; }).join(", ")},
   "serving": array of who the event is for, ONLY keys clearly implied by the text, chosen from: ${servingFormOptions().map(function(o){ return o.key; }).join(", ")} (empty array if the text does not say - do NOT guess)
 }
 
@@ -3010,7 +3011,11 @@ Return ONLY the JSON object, no explanation.`;
     if (parsed.title) document.getElementById("f-title").value = parsed.title;
     if (parsed.host && !window._isSharing) { window._hcPicHost = String(parsed.host).trim(); }
     if (parsed.org) { var _orgEl = document.getElementById("f-org"); if (_orgEl && !_orgEl.value) _orgEl.value = parsed.org; _orgSyncFromValue(); }
-    if (parsed.date && parsed.yearStated === false) parsed.date = _resolveBareYear(parsed.date);
+    if (parsed.date && parsed.yearStated === false) {
+      parsed.date = _resolveBareYear(parsed.date);
+      var _wd = String(parsed.weekdayStated || "").slice(0, 3).toLowerCase();
+      if (_wd && ["sun","mon","tue","wed","thu","fri","sat"].indexOf(_wd) > -1 && ["sun","mon","tue","wed","thu","fri","sat"][new Date(parsed.date + "T12:00:00").getDay()] !== _wd) parsed.date = null;
+    }
     if (parsed.date) setDateField(parsed.date);
     if (parsed.time) document.getElementById("f-time").value = parsed.time;
     if (parsed.endtime) document.getElementById("f-endtime").value = parsed.endtime;
