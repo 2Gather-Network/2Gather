@@ -93,12 +93,11 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <style>
   .pc-upd{color:#1F699E;font-size:14px;font-weight:400;animation:pc-breathe 1.6s ease-in-out infinite;}
   @keyframes pc-breathe{0%,100%{opacity:1}50%{opacity:.62}}
-  #profile-view .pc-upd-row{flex:0 0 100%;order:-1;text-align:right;margin:0 0 2px;}
-  #profile-view .pc-bg-row{flex:0 0 100%;order:-1;text-align:right;margin:0 0 2px;}
+  #profile-view .pc-upd-row,#profile-view .pc-bg-row{display:flow-root;flex:0 0 auto;align-self:flex-start;width:max-content;margin:6px 0 0;padding:4px 14px;border:1.5px solid #1F699E;border-radius:20px;background:#fff;font-size:13px;font-weight:700;line-height:1.4;}
   html.cw-pc-wait #profile-view :is(.v2-add,.v2-qe-add,.v2-ok-x,.v2-ok-pen,.v2-pen,.v2-secpen,.v2-tpen,.v2-subpen),html.cw-pc-wait #pv-appr button:not(.v2-info):not([aria-expanded]),html.cw-pc-wait .v2-ok .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]),.v2-ok:has(.pc-upd) :is(.v2-ok-x,.v2-ok-pen),.v2-ok:has(.pc-upd) .v2-qe-btn:not(.v2-ok-open):not([aria-expanded]){visibility:hidden !important;}
   html.cw-pc-wait #profile-view .v2-workpill{position:relative;}
+  #profile-view:has(.pc-upd-row) .pc-bg-row{display:none;}
   #profile-view .pv-head{position:relative;}
-  #profile-view .pv-head > .pc-upd-row,#profile-view .pv-head > .pc-bg-row{position:absolute;top:10px;right:16px;margin:0;z-index:3;}
   html.cw-pc-wait #profile-view .v2-workpill::after{content:'Updating...';visibility:visible;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#1F699E;font-size:14px;font-weight:400;white-space:nowrap;animation:pc-breathe 1.6s ease-in-out infinite;}
   html.cw-pc-wait .v2-mypane .v2-ok>:is(.v2-qe-l,.v2-qe-acts),.v2-mypane .v2-ok:has(.pc-upd)>:is(.v2-qe-l,.v2-qe-acts){display:none !important;}
   .v2-mypane .v2-ok>.v2-qe-note:empty{margin:-10px 0 0 !important;padding:0 !important;min-height:0 !important;}
@@ -2450,7 +2449,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   function _pubToggle(note){
     var on=_pubSwitchNow();
     if(!note||on===null) return;
-    var pill='display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin:4px 0;border:0;border-radius:18px;background:#1F699E;color:#fff;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:'+(on?'0 5px 0 14px':'0 14px 0 5px')+';';
+    var pill='display:inline-flex;align-items:center;gap:8px;box-sizing:border-box;height:32px;margin:4px 0;border:0;border-radius:18px;background:#1F699E;color:#fff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;padding:'+(on?'0 5px 0 14px':'0 14px 0 5px')+';';
     var dot='<span aria-hidden="true" style="flex:none;width:22px;height:22px;border-radius:50%;background:'+(on?'#fff':'#BDB5AA')+';"></span>';
     var word=on?'Public':'Private';
     var h='<button type="button" aria-expanded="'+_pubOpen+'" aria-label="'+word+', change who sees this profile page" style="'+pill+'">'+(on?'<span>'+word+'</span>'+dot:dot+'<span>'+word+'</span>')+'</button>';
@@ -3202,13 +3201,14 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     } catch (e) {}
     return _pcSame ? _PC_SKIP : resp;
   }
+  function _pcPut(head, p){ var t = document.querySelector('#profile-view .pv-title, #profile-view .v2-nm'); if (t) { var a = t.closest('.v2-nm-row') || t; a.parentNode.insertBefore(p, a.nextSibling); } else head.insertBefore(p, head.firstChild); }
   function _pcMark(){
     try {
       var old = document.querySelectorAll('#profile-view .pc-upd-row'); for (var i = 0; i < old.length; i++) { old[i].parentNode.removeChild(old[i]); }
       if (!_pcShown) return;
       var head = document.querySelector('#profile-view .pv-head') || document.querySelector('#profile-view .pv-card'); if (!head) return;
       var p = document.createElement('p'); p.className = 'pc-upd pc-upd-row'; p.setAttribute('role', 'status'); p.textContent = 'Updating...';
-      head.insertBefore(p, head.firstChild);
+      _pcPut(head, p);
     } catch (e) {}
   }
   window._cwPcMark = _pcMark;
@@ -3221,7 +3221,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       if (_cwBgN <= 0) return;
       var head = document.querySelector('#profile-view .pv-head') || document.querySelector('#profile-view .pv-card'); if (!head) return;
       var p = document.createElement('p'); p.className = 'pc-upd pc-bg-row'; p.setAttribute('role', 'status'); p.textContent = 'Updating...';
-      head.insertBefore(p, head.firstChild);
+      _pcPut(head, p);
     } catch (e) {}
   }
   try { window.addEventListener('beforeunload', function(e){ if (_cwBgN > 0) { e.preventDefault(); e.returnValue = ''; return ''; } }); } catch (e) {}
