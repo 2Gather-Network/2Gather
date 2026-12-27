@@ -127,7 +127,7 @@
     box.appendChild(el('div', 'font-size:12px;font-weight:800;color:#2F3D4F;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 8px;', 'What members in ' + gname + ' see'));
     var pv = el('div', 'border:1.5px solid #DDE3EA;border-radius:12px;padding:14px;font-size:14.5px;line-height:1.5;');
     pv.appendChild(el('div', 'font-weight:700;', shownName));
-    var pvp = el('div', 'color:#2F3D4F;', placeText(state.where) || 'Location not set');
+    var pvp = el('div', 'color:#2F3D4F;', placeText(state.where) || (state.failed ? 'Your answers did not load. Reload the page to try again.' : 'Location not set'));
     pvp.setAttribute('data-pv-place', '1');
     pv.appendChild(pvp);
     box.appendChild(pv);
@@ -139,7 +139,7 @@
     if (!box) return;
     if (!ctx.meId) { box.textContent = 'Sign in to see your permissions in this group.'; return; }
     var _key = String(ctx.groupId) + '|' + String(ctx.meId) + '|' + (ctx.boxId || '');
-    if (state && state.loading === false && loadedKey === _key) { draw(); return; }
+    if (state && state.loading === false && !state.failed && loadedKey === _key) { draw(); return; }
     box.innerHTML = '';
     var mid = el('div', 'display:flex;justify-content:center;align-items:center;min-height:45vh;');
     var w = el('span', 'display:inline-flex;align-items:center;background:#1F699E;color:#fff;font-size:15px;font-weight:700;padding:12px 24px;border-radius:24px;', 'Opening your permissions…');
@@ -148,7 +148,7 @@
     box.appendChild(mid);
     var tok = ''; try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
     var pPerm = fetch(GS + '?action=getPermissions&appearId=' + encodeURIComponent(ctx.meId) + '&editToken=' + encodeURIComponent(token())).then(function (r) { return r.json(); });
-    var pProf = fetch(GS + '?action=getProfile&appearId=' + encodeURIComponent(ctx.meId) + '&meToken=' + encodeURIComponent(tok)).then(function (r) { return r.json(); }).catch(function () { return {}; });
+    var pProf = fetch(GS + '?action=getProfile&appearId=' + encodeURIComponent(ctx.meId) + '&meToken=' + encodeURIComponent(tok)).then(function (r) { return r.json(); }).catch(function () { return { status: 'error' }; });
     var profilePending = true;
     pPerm.then(function (d) {
       if (!d || d.status !== 'ok') {
@@ -178,7 +178,7 @@
       draw();
       pProf.then(function (pr) {
         pr = pr || {};
-        if (state) { state.profile = (pr.found && pr.data) ? pr.data : {}; state.loading = false; }
+        if (state) { state.profile = (pr.found && pr.data) ? pr.data : {}; state.loading = false; state.failed = pr.status === 'error'; }
         if (pr.found && pr.name) { try { localStorage.setItem('cw-name', String(pr.name)); localStorage.setItem('cw-name-for', String(ctx.meId || '')); localStorage.setItem('cw-name-at', String(Date.now())); } catch (e) {} }
         draw();
       });
