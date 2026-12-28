@@ -2788,6 +2788,11 @@ async function bulkRead() {
     var text = (page && page.text || "").trim();
     try { _bulk.image = String((page && page.image) || "").trim(); } catch (e) {}
     if (!text || page.error) { _bulkMsg("That page could not be read. Check the link opens in your browser, then press Read calendar again.", true); btn.disabled = false; return; }
+    var foot = "";
+    try {
+      var fullRes = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url }) });
+      foot = String(((await fullRes.json()) || {}).text || "").trim().slice(-900);
+    } catch (e) {}
     if (_blockedPage(text)) { _bulkMsg("That site wouldn't let us read the page. Open it in your browser and paste the events into Paste text instead.", true); btn.disabled = false; return; }
     var today = _bulkToday();
     var cats = (CATEGORIES || []).map(function (c) { return c.label; });
@@ -2795,12 +2800,13 @@ async function bulkRead() {
       + "List an event ONLY on a date that is printed on the page. A date printed without a year means the next time that day comes round on or after " + today + ". "
       + "A series printed on several dates is several items, one per printed date. Take times and places only from the text next to that date. Never invent or work out a date, a time or a place.\n\n"
       + "If the page says something happens regularly (for example every Thursday, or the 3rd Saturday of each month) without printing the dates, do NOT turn it into dates. Put it once in \"series\" instead.\n\n"
-      + "Return ONLY a JSON object: {\"events\": [...], \"series\": [...]}. Each series item: {\"title\": \"name\", \"pattern\": \"how often, in the page's own words\", \"time\": \"HH:MM 24-hour start or null\", \"endtime\": \"HH:MM 24-hour end or null\", \"weekday\": \"Sunday to Saturday if it happens on exactly one weekday, else null\", \"frequency\": \"weekly, biweekly or monthly if the page says so plainly, else null\", \"nth\": \"1 to 5 if monthly on the first to fifth of that weekday, else null\", \"venue\": \"place name only, or null\", \"location\": \"street address only, or null\", \"phone\": \"phone number to contact, or null\", \"description\": \"the page's own words about this meeting, or about the place if it has none for the meeting, or null\", \"categories\": array of 1 to 3 names chosen from: " + cats.join(", ") + "}. A venue, street address or phone number the page gives once for the whole organization or schedule goes on every series item. Copy them as printed and never invent one. Each events item:\n"
+      + "Return ONLY a JSON object: {\"events\": [...], \"series\": [...]}. Each series item: {\"title\": \"name\", \"pattern\": \"how often, in the page's own words\", \"time\": \"HH:MM 24-hour start or null\", \"endtime\": \"HH:MM 24-hour end or null\", \"weekday\": \"Sunday to Saturday if it happens on exactly one weekday, else null\", \"frequency\": \"weekly, biweekly or monthly if the page says so plainly (a schedule listed by day of the week is weekly), else null\", \"nth\": \"1 to 5 if monthly on the first to fifth of that weekday, else null\", \"venue\": \"place name only, or null\", \"location\": \"street address only, or null\", \"phone\": \"phone number to contact, or null\", \"description\": \"the page's own words about this meeting, or about the place if it has none for the meeting, or null\", \"categories\": array of 1 to 3 names chosen from: " + cats.join(", ") + "}. A venue, street address or phone number the page gives once for the whole organization or schedule goes on every series item. Copy them as printed and never invent one. Each events item:\n"
       + '{"title": "event name", "date": "YYYY-MM-DD", "time": "HH:MM 24-hour start, or null", "endtime": "HH:MM 24-hour end, or null", '
       + '"format": "inperson" or "virtual" or "both", "venue": "place name only, or null", "location": "street address only, or null", '
       + '"description": "one or two sentences from the page, or null", "link": "this event\'s own page or sign-up link if shown, or null", '
       + '"org": "the organization putting it on, or null", "categories": array of 1 to 3 names chosen from: ' + cats.join(", ") + '}\n\n'
-      + "Return ONLY the JSON object, no explanation.\n\nPage:\n" + text;
+      + "Return ONLY the JSON object, no explanation.\n\nPage:\n" + text
+      + (foot ? "\n\nThe end of the same page, use it only for the venue, street address and phone of the organization:\n" + foot : "");
     var modelRes = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 16000, messages: [{ role: "user", content: prompt }] }) });
     var data = await modelRes.json();
