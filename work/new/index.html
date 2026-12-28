@@ -139,7 +139,7 @@
       card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>' + heading() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">' + (ST.kind === 'Service' ? 'Publish request' : 'Post ' + word()) + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div></div><div id="jobhost"></div></div></div></div>';
       window.CWAdd.css();
       job = window.CWPostJob.start({
-        page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
+        page: true, orgChoice: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
         send: send, role: ST.role, draftOnly: false, fill: ST.fill,
         onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; },
