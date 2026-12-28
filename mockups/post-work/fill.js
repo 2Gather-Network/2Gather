@@ -23,6 +23,7 @@
   function words(v, max, n) { var out = [], seen = {}; arr(v).forEach(function (x) { var t = text(x, max).replace(/\|/g, ' '), k = t.toLowerCase(); if (t && !seen[k] && out.length < n) { seen[k] = 1; out.push(t); } }); return out; }
   function amount(v) { var m = String(v == null ? '' : v).replace(/,/g, '').match(/\d+(\.\d+)?/); return m ? m[0].slice(0, 12) : ''; }
   function noContacts(s) { return s.replace(/[^\s@<>()]+@[^\s@<>()]+\.[A-Za-z]{2,}/g, '').replace(/(\+?\d[\d\s().-]{8,}\d)/g, '').replace(/[ \t]{2,}/g, ' ').trim(); }
+  function localDay() { var d = new Date(), two = function (n) { return (n < 10 ? '0' : '') + n; }; return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); }
   function catName(l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; }
 
   function consent(gs, me) {
@@ -56,7 +57,7 @@
     var fields = {
       title: 'short title, 65 characters at most',
       org: 'name of the organization (not a person)',
-      start: 'earliest start date as YYYY-MM-DD',
+      start: 'earliest start date as YYYY-MM-DD, null unless the source states a start date; never use today',
       categories: '1 to 3 that fit best, ' + pick(ref.cats),
       payForms: 'ways of paying that the text states, ' + pick(payForms(ref, sub)),
       amounts: 'object keyed by the pay form, each {"min": number, "max": number}',
@@ -66,7 +67,7 @@
       fields.soffer = 'what is needed, 200 characters at most';
       fields.swho = 'who it is for, only if stated, never a person\'s name';
       fields.spay = 'one of: ' + OPEN.join(' | ');
-      fields.spayNote = 'other pay details, 200 characters at most';
+      fields.spayNote = 'pay details not already covered by payForms and amounts, 200 characters at most';
       fields.swhere = 'one of: ' + SWHERE.join(' | ');
       fields.sdetail = 'other details, in the text\'s own words';
       fields.specialties = 'array of the specialties needed, ex: Plumber';
@@ -162,7 +163,7 @@
   }
 
   function read(o, src) {
-    var today = new Date().toISOString().slice(0, 10);
+    var today = localDay();
     var page = src.url && !src.image
       ? worker(o.me, { url: src.url, mode: 'calendar' }).then(function (d) {
         var t = String((d && !d.error && d.text) || '').trim();
@@ -178,6 +179,7 @@
         var a = out.indexOf('{'), b = out.lastIndexOf('}');
         if (a < 0 || b < a) throw new Error('read');
         var made = shape(JSON.parse(out.slice(a, b + 1)), o.sub, got[1]);
+        if (made.J.start === today) delete made.J.start;
         if (!made.J.title && !made.J.desc && !made.J.soffer) throw new Error(src.url ? 'link' : 'read');
         return made;
       });
