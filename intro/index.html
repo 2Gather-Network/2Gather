@@ -68,7 +68,7 @@
     <div style="font-size:22px;font-weight:800;color:#1A2E42;margin:0 0 6px;" id="gp-intro-title">Before you go in</div>
     <p id="gp-intro-lede" style="font-size:14.5px;color:#2F3D4F;margin:0 0 22px;line-height:1.55;">
       Your answers below help others get to know you and will generate matches to the right people
-      over time. Answer the required ones to join. The rest can wait.</p>
+      over time.</p>
     <div id="gp-intro-qs"></div>
     <div style="display:flex;gap:12px;align-items:center;justify-content:flex-end;margin-top:22px;padding-top:18px;flex-wrap:wrap;">
       <span id="gp-intro-status" style="font-size:13px;color:#2F3D4F;"></span>
@@ -1340,11 +1340,9 @@
     }
     if (_l0) _l0.innerHTML = window._gpAlreadyIn
       ? 'Nothing changes about your place here. These answers are what let people find you and '
-        + 'what puts the right people in front of you, and we never asked for them. Answer the '
-        + 'required ones to join. The rest can wait.'
+        + 'what puts the right people in front of you, and we never asked for them.'
       : 'Write as much or as little as you like, in your own words. These answers are what let '
-        + 'people find you and what puts the right people in front of you. Answer the required '
-        + 'ones ' + (window.GP_JOINING ? 'to join' : 'to get started') + '. The rest can wait.';
+        + 'people find you and what puts the right people in front of you.';
     if (_l0 && /[?&]for=event\b/.test(location.search) && !window._gpAlreadyIn) _l0.innerHTML = '';
     box.innerHTML = '';
     _gpIntHost = {};
