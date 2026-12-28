@@ -70,14 +70,15 @@
   <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
 </div>
 <script src="/nav/identity.js?v=84"></script>
-<script src="/nav/post-job-place.js?v=4"></script>
+<script src="/nav/post-job-place.js?v=5"></script>
 <script src="/nav/bioregion.js"></script>
 <script src="./add-flow.js"></script>
 <script src="/nav/post-format.js?v=3"></script>
 <script src="/nav/post-project-steps.js?v=6"></script>
 <script src="./place-pref.js?v=3"></script>
 <script src="/nav/word-search.js?v=1"></script>
-<script src="./post-job.js?v=13"></script>
+<script src="./post-job.js?v=14"></script>
+<script src="./fill.js?v=1"></script>
 <script>
 (function () {
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
@@ -132,17 +133,16 @@
         '<button type="button" class="tile" data-m="upload">' + TL + IC.up + '</span><span class="l">Upload a flyer or image</span></button></div>' +
         '<a class="btn cancel" href="/possibilities/">Cancel</a>';
     } else if (ST.screen === 'link' || ST.screen === 'paste' || ST.screen === 'upload') {
-      var P = { link: ['Paste the link to the page that describes your ' + word() + '. We\'ll read the details and fill the form for you to review.', '<input type="url" aria-label="Link" placeholder="Link to your ' + word() + '" style="width:100%;border:1.5px solid #C9DFF3;border-radius:8px;padding:12px 14px;font:inherit;font-size:14px">'],
-        paste: ['Paste the text that describes your ' + word() + '. We\'ll read the details and fill the form for you to review.', '<textarea aria-label="Work info" rows="3" placeholder="Paste work info here" style="width:100%;border:1.5px solid #C9DFF3;border-radius:8px;padding:12px 14px;font:inherit;font-size:14px"></textarea>'],
-        upload: ['Upload an image like a flyer or poster. We\'ll read the details and fill the form for you to review.', '<div style="display:flex;align-items:center;gap:10px;border:1.5px solid #C9DFF3;border-radius:12px;padding:8px 10px"><span class="ic" style="width:44px;height:44px;border-radius:10px;background:#DDE4EE;border:0">' + IC.up.replace('#1F699E', '#5A6878') + '</span><span style="font-size:14px;color:var(--muted)">Paste an image, an image link, or upload one here.</span></div><div style="text-align:right;margin:10px 0 0"><span class="btn" style="border-color:var(--blue);color:var(--blue)">Upload</span></div>'] }[ST.screen];
-      card.innerHTML = '<h1>' + heading() + '</h1><p class="sub">' + P[0] + '</p><div style="margin:0 0 20px">' + P[1] + '</div><div class="row" style="justify-content:space-between"><button type="button" class="btn cancel" data-m="back">Cancel</button><button type="button" class="btn post" data-m="type">Fill form now</button></div>';
+      var me = ''; try { me = String(CW.me().realId || '').trim(); } catch (e) {}
+      window.CWWorkFill.mount({ card: card, mode: ST.screen, word: word(), heading: heading(), sub: ST.kind, gs: GS_URL, me: me,
+        onDone: function (made) { ST.fill = made; go('form'); } });
     } else if (ST.screen === 'form') {
       card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>' + heading() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">' + (ST.kind === 'Service' ? 'Publish request' : 'Post ' + word()) + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div></div><div id="jobhost"></div></div></div></div>';
       window.CWAdd.css();
       job = window.CWPostJob.start({
         page: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
-        send: send, role: ST.role, draftOnly: true,
+        send: send, role: ST.role, draftOnly: true, fill: ST.fill,
         onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; },
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
         onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
@@ -154,9 +154,9 @@
     var t = e.target.closest('[data-role],[data-kind],[data-m],#posttop,#cancelform');
     if (!t) return;
     if (t.getAttribute('data-role')) { ST.role = t.getAttribute('data-role'); go(ST.role === 'Socializer' ? 'soc' : 'kind'); }
-    else if (t.getAttribute('data-kind')) { ST.kind = t.getAttribute('data-kind'); go('method'); }
+    else if (t.getAttribute('data-kind')) { ST.fill = null; ST.kind = t.getAttribute('data-kind'); go('method'); }
     else if (t.getAttribute('data-m') === 'back') go('method');
-    else if (t.getAttribute('data-m') === 'type') go('form');
+    else if (t.getAttribute('data-m') === 'type') { ST.fill = null; go('form'); }
     else if (t.getAttribute('data-m')) go(t.getAttribute('data-m'));
     else if (t.id === 'posttop') { if (job) job.post(); }
     else if (t.id === 'cancelform') location.href = '/possibilities/';

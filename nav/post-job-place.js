@@ -132,7 +132,7 @@
       shown.textContent = (o.lead || 'This job is offered') + ', at the ' + state.level + ' level';
       val.textContent = t ? t + z : 'Choose a place';
       ask.textContent = 'Everyone who can see this will see: ' + (t || 'a place') + '. ' + (o.question || 'Is that right?');
-      var waiting = !state.hostLoaded && !state.saved;
+      var waiting = !state.hostLoaded && !state.saved && !state.suggested;
       loading.style.display = waiting ? '' : 'none';
       val.style.display = waiting ? 'none' : '';
       shown.style.display = ask.style.display = !waiting && t ? '' : 'none';
@@ -141,7 +141,7 @@
       pick.style.marginTop = t ? '12px' : '0';
     }
     function draw() {
-      if ((state.hostLoaded || state.saved) && !state.edit && !textFor(current(), state.level)) {
+      if ((state.hostLoaded || state.saved || state.suggested) && !state.edit && !textFor(current(), state.level)) {
         state.edit = true;
         if (!state.saved) {
           var h0 = state.host;
@@ -192,7 +192,7 @@
     hostPlace(o.meId, function (h) {
       state.host = h;
       state.hostLoaded = true;
-      if (!state.saved) {
+      if (!state.saved && !state.suggested) {
         state.v = { region: h.region || '', country: h.country || '', state: h.state || '', county: h.county || '', city: h.city || '', zip: '' };
       }
       draw();
@@ -206,6 +206,17 @@
         ['region', 'country', 'state', 'county', 'city'].forEach(function (k) { out[k] = LEVELS.indexOf(k) <= idx ? String(v[k] || '') : ''; });
         out.zip = state.level === 'neighborhood' ? String((state.edit || state.saved ? state.v.zip : '') || '') : '';
         return out;
+      },
+      suggest: function (level, vals) {
+        if (LEVELS.indexOf(level) > -1) state.level = level;
+        vals = vals || {};
+        state.suggested = true;
+        state.saved = false;
+        state.confirmed = false;
+        state.edit = true;
+        state.v = { region: vals.region || '', country: vals.country || '', state: vals.state || '', county: vals.county || '', city: vals.city || '', zip: vals.zip || '' };
+        loadPlaces(draw);
+        draw();
       },
       set: function (level, vals) {
         if (LEVELS.indexOf(level) > -1) state.level = level;

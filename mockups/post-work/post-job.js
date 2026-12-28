@@ -98,6 +98,8 @@
     if (!document.getElementById('pj-css')) { var st = document.createElement('style'); st.id = 'pj-css'; st.textContent = CSS; document.head.appendChild(st); }
     var E = o.edit || null, J = {};
     if (E) { try { var ea = typeof E.answers === 'string' ? JSON.parse(E.answers || '{}') : (E.answers || {}); J = JSON.parse(JSON.stringify(ea.job || {})); } catch (e) {} }
+    var F = (!E && o.fill) || null;
+    if (F) Object.keys(F.J || {}).forEach(function (k) { J[k] = F.J[k]; });
     ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther', 'specialties'].forEach(function (k) { J[k] = arr(J[k]); });
     J.rates = J.rates || {};
     J.mgr = J.mgr || {};
@@ -106,7 +108,7 @@
     J.within = J.reports === 'Not right now' && !J.other && !!J.mgr.name;
     var S = { step: 0, note: '', busy: false, done: false, draft: false, q: {} };
     var REF = null, box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
-    var picked = (E ? ((E.categories && E.categories.length ? E.categories : [E.category]) || []) : []).map(String).filter(Boolean);
+    var picked = (E ? ((E.categories && E.categories.length ? E.categories : [E.category]) || []) : ((F && F.cats) || [])).map(String).filter(Boolean);
     var catName = o.cat.name;
     var sub = String(o.sub || (E && E.sub) || 'Job');
     var STEPS = stepsFor(sub);
@@ -287,6 +289,7 @@
           picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, lead: sub === 'Service' ? 'This service is needed' : '', choose: sub === 'Service' ? 'Choose where you need it' : '', question: sub === 'Service' ? 'Is it this location?' : '', chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
           if (window.cwBioregion) window.cwBioregion(bh, { value: bio, style: 'font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;', onChange: function (v) { bio = v; } });
           if (J.loc) picker.set(J.loc.level, J.loc);
+          else if (F && F.place) picker.suggest(F.place.level, F.place);
         } else slot.appendChild(placeNode);
       }
     }
@@ -328,6 +331,7 @@
           picker = window.cwJobPlacePicker({ root: 'pj-place-root', meId: o.meId, lead: sub === 'Service' ? 'This service is needed' : '', choose: sub === 'Service' ? 'Choose where you need it' : '', question: sub === 'Service' ? 'Is it this location?' : '', chipClass: 'cw-fchip', onLevel: function (level) { bw.style.display = fine(level) ? '' : 'none'; } });
           if (window.cwBioregion) window.cwBioregion(bh, { value: bio, style: 'font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;', onChange: function (v) { bio = v; } });
           if (J.loc) picker.set(J.loc.level, J.loc);
+          else if (F && F.place) picker.suggest(F.place.level, F.place);
         } else slot.appendChild(placeNode);
       }
     }
