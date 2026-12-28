@@ -1,6 +1,6 @@
 (function () {
   if (window.CWPostJob) return;
-  var CSS = ".cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}";
+  var CSS = ".cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px 'Nunito Sans',sans-serif;color:var(--ink)}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}";
   var WHERE = ['Onsite full-time', 'Hybrid', 'Remote full-time'];
   var TRAVEL = ['No travel preferred', 'Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
   var TYPE = ['Full-time', 'Part-time', 'Temp'];
