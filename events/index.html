@@ -2658,7 +2658,7 @@ function _bulkRender() {
   var list = document.getElementById("bulk-list");
   if (!list) return;
   var up = _bulk.found.filter(function (e) { return !e.past; });
-  if (!up.length) { list.innerHTML = ""; return; }
+  if (!up.length) { list.innerHTML = _bulkSeriesHtml(); _bulkCount(); return; }
   list.innerHTML = up.map(function (e) {
     var when = (typeof fmtDate === "function" ? fmtDate(e.date, e.time, e.endtime) : (e.date + " " + (e.time || "")));
     var where = e.venue || e.location || "";
