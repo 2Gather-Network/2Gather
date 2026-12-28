@@ -328,8 +328,8 @@
   .time-wrap { position:relative; }
   .time-wrap .input { padding-right:88px; }
   .two-col.time-row { grid-template-columns:1fr 1fr !important; gap:10px !important; }
-  .two-col.time-row .time-wrap .input { padding-right:64px; }
-  .two-col.time-row .time-wrap .time-clear { right:30px; font-size:12px; }
+  .two-col.time-row .time-wrap .input { padding-left:10px; padding-right:44px; }
+  .two-col.time-row .time-wrap .time-clear { right:6px; font-size:12px; }
   .time-wrap .time-clear { position:absolute; right:46px; top:50%; transform:translateY(-50%); margin:0; padding:4px; }
   
   .field-label { display:flex; align-items:center; justify-content:space-between; gap:8px; }
@@ -1745,7 +1745,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
             <div class="efb-chips" id="efb-pv-chips"></div>
           </div>
         </div>
-        <p class="efb-seen" id="efb-pv-seen">Everyone can see it.</p>
+        <p class="efb-seen" id="efb-pv-seen"></p>
       </div>
     </aside>
   </div>
@@ -11931,7 +11931,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     try { host = has("f-host") || !!window._isSharing; } catch (e) {}
     var addr = String(($("f-location") || {}).value || "").trim();
     var desc = String(($("f-desc") || {}).value || "").trim();
-    var done = { basics: !!title && !!desc, when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
+    var done = { basics: !!title && !!desc && cats > 0, when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
     root.querySelectorAll("[data-done]").forEach(function (x) { tog(x, "done", !!done[x.getAttribute("data-done")]); });
     var pt = $("efb-pv-title"), wantT = title || "Your event title"; if (pt.textContent !== wantT) pt.textContent = wantT;
     var when = tbd ? "Date and time to be announced" : (d ? fmtDate(d) + (t ? ", " + fmtTime(t) : "") : "Pick a date");
@@ -11946,7 +11946,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (!src && pic.getAttribute("data-src")) { pic.removeAttribute("data-src"); pic.innerHTML = pic._blank || ""; }
     var chips = Array.prototype.map.call(root.querySelectorAll("#f-cat-chips .selected"), function (c) { return "<span>" + esc(c.textContent.trim()) + "</span>"; }).join("");
     var pc = $("efb-pv-chips"); if (pc.innerHTML !== chips) pc.innerHTML = chips;
-    var seen = { pub: "Everyone can see it.", grp: "Only your groups can see it.", priv: "Only people with the link can see it." }[vn];
+    var seen = { pub: "Everyone can see it.", grp: "Only your groups can see it.", priv: "Only people with the link can see it." }[vn] || "";
     var ps = $("efb-pv-seen"); if (ps.textContent !== seen) ps.textContent = seen;
   }
   var pv = $("efb-pv-pic"); if (pv) pv._blank = pv.innerHTML;
