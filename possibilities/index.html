@@ -658,6 +658,10 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     return h + back;
   }
   var FKINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
+  function postExtra(p) {
+    var st = window.CWSpaceThing, kind = p.kind === 'Place' ? 'space place' : String(p.kind || '');
+    return [p.place, st ? st.place(p) : '', kind, String(p.sub || '').replace(/\|/g, ' '), val(p, 'cat').join(' '), st && st.is(p) ? p.needs : ''].filter(Boolean).join(' ');
+  }
   function fkOf(p) { var sb = String(p.sub || '').split('|'); return p.kind === 'Experience' && (sb.indexOf('Job') > -1 || sb.indexOf('Project') > -1) ? 'Opportunity' : String(p.kind || ''); }
   var MAINROWS = [{ k: 'type', l: 'Type of opportunity' }, { k: 'match', l: 'Matches' }, { k: 'local', l: 'Local to me' }];
   var MKINDS = [['m:need', 'comp', 'Matching need/offer'], ['m:seek', 'coseek', 'Both seek this'], ['m:common', 'share', 'In common']];
@@ -724,7 +728,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var nm = named ? String(p.poster.name || '').trim() || 'Someone' : 'Someone on 2Appear';
       var where = named && p.poster.group ? 'In ' + p.poster.group + ' with you' : named && p.poster.event ? 'At ' + p.poster.event + ' with you' : '';
       var p6 = sort6(prs.map(function (r) { return r.text; }), 'p:' + p.postId);
-      rows.push({ src: psrc, p: p, gr: named && p.poster.group ? [String(p.poster.group)] : [], okF: pass(p), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), n: prs.length, nm: nm, cats: p6.cats, words: prs.map(function (r) { return String(r.word || '').toLowerCase().trim(); }).filter(Boolean), hay: (nm + ' ' + (p.title || '') + ' ' + prs.map(function (r) { return r.word; }).join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(nm, named ? p.poster.photo : '', !named) + '<div class="mp-body"><div class="mp-name">' + esc(nm) + (named && p.poster.staff ? '<span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + srcChip(psrc) + '</div>' + (where ? '<div class="mp-where">' + esc(where) + '</div>' : '') + '<div class="mp-where">' + esc(niceTitle(p.title)) + '</div>' + (p.place ? '<div class="mp-where">' + esc(p.place) + '</div>' : '') + p6.html + '</div><div class="mp-actions"><a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a></div></div>' });
+      rows.push({ src: psrc, p: p, gr: named && p.poster.group ? [String(p.poster.group)] : [], okF: pass(p), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), n: prs.length, nm: nm, cats: p6.cats, words: prs.map(function (r) { return String(r.word || '').toLowerCase().trim(); }).filter(Boolean), hay: (nm + ' ' + (p.title || '') + ' ' + prs.map(function (r) { return r.word; }).join(' ') + ' ' + postExtra(p)).toLowerCase(), exw: val(p, 'ex').map(function (x) { return x.toLowerCase(); }), html: '<div class="mp-row">' + photo(nm, named ? p.poster.photo : '', !named) + '<div class="mp-body"><div class="mp-name">' + esc(nm) + (named && p.poster.staff ? '<span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + srcChip(psrc) + '</div>' + (where ? '<div class="mp-where">' + esc(where) + '</div>' : '') + '<div class="mp-where">' + esc(niceTitle(p.title)) + '</div>' + (p.place ? '<div class="mp-where">' + esc(p.place) + '</div>' : '') + p6.html + '</div><div class="mp-actions"><a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a></div></div>' });
     });
     S.tabN = { people: 0, groups: 0, new: 0, all: rows.length }; rows.forEach(function (r) { if (S.tabN[r.src] !== undefined) S.tabN[r.src]++; if (r.alsoG) S.tabN.groups++; });
     rows = rows.filter(function (r) { return TB === 'all' || r.src === TB || (TB === 'groups' && r.alsoG); });
@@ -757,7 +761,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (S.ps === 'newest' || S.ps === 'oldest') rows.sort(function (a, b) { if (!a.at || !b.at) return (a.at ? 0 : 1) - (b.at ? 0 : 1); return S.ps === 'newest' ? b.at - a.at : a.at - b.at; });
     else if (S.ps === 'name') rows.sort(function (a, b) { return (b.own ? 1 : 0) - (a.own ? 1 : 0) || (a.own ? 0 : String(a.nm || '').localeCompare(String(b.nm || ''))); });
     S.rowsAll = rows;
-    var total = rows.length, list = rows.filter(function (r) { return !q || r.hay.indexOf(q) > -1; });
+    var total = rows.length, list = rows.filter(function (r) { return !q || r.hay.indexOf(q) > -1 || (r.exw || []).some(function (x) { return x.indexOf(q) === 0; }); });
     var none = !total && !hidN && !S.fSel.length && !S.gPick.length, waiting = d.needTopics || ((TB === 'groups' || TB === 'all') && !S.grpHide && S.mmg === null) || ((TB === 'new' || TB === 'all') && d.findMe === 'on' && S.mma === null);
     if (total) out += '<div class="mp-key" aria-label="Key"><span><span class="dot comp"></span>You both match on a need/offer</span><span><span class="dot coseek"></span>You both seek this</span><span><span class="dot share"></span>You both have in common</span></div>';
     if (!none) out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
