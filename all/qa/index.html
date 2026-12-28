@@ -167,7 +167,7 @@ function extra(q,rows){var out=[],open=q.kind==='tags'||q.kind==='purpose'||q.ki
  rows.forEach(function(r){
   if(r.label==='Reading answer choices from'){var t=r.text==='Hardcoded (second copy)'?'Hardcoded (in the page code)':r.text;if(t==='not checked'&&open)t='No choices list (open text)';out.push({label:r.label,text:t,links:r.links});return}
   if(r.label==='Answer choices type'){var list=open?[]:(q.live?opts(q):(q.options||[]));
-   out.push({label:r.label,text:none?'not checked':open?'Open text':'Multiple choice'});
+   out.push({label:r.label,text:none||(!open&&!list.length&&r.text==='not checked')?'not checked':open?'Open text':'Multiple choice'});
    out.push({label:'Answer choices',text:none?'not checked':open?'None (open text)':list.length?list.join('; '):r.text});
    out.push({label:'Added word',text:none?'not checked':needsWord(q)?'Yes':'No'});return}
   out.push(r)});
