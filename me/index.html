@@ -348,6 +348,17 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     .v2card .v2-purp-row .v2-purpose{display:inline;}
     .v2card .v2-purp-row .v2-pen{display:inline-flex;vertical-align:middle;margin-left:6px;}
   }
+  @media(max-width:760px){
+    .v2card .v2-who .v2-who-t{display:flow-root;}
+    .v2card .v2-who > .v2-ra{clear:both;width:100%;margin:0;padding-top:10px;gap:10px;flex-wrap:wrap !important;justify-content:flex-start;}
+    .v2card .v2-who > .v2-ra #cw-vt{margin:0 !important;}
+  }
+  @media(max-width:600px){
+    .v2card .v2-chips{gap:6px 5px;align-items:center;}
+    .v2card .v2-chips-row .v2-chips{flex:1 1 auto;min-width:0;}
+    .v2card .v2-chips span{box-sizing:border-box;width:calc((100% - 10px) / 3);min-width:max-content;display:flex;align-items:center;justify-content:center;padding-left:6px;padding-right:6px;white-space:nowrap;}
+    .v2card .v2-chips .v2-chip-ic{margin-right:4px;}
+  }
   @media(max-width:600px){.v2card{padding:16px !important;}.v2card .v2-pills{flex-direction:column;}.v2card .v2-pill{width:100%;}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4454,7 +4465,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     top.appendChild(chips);
     var foot=el('div','v2-foot'), ra=el('div','v2-ra');
     ['pv-edit-profile','pv-share'].forEach(function(id){ var x=document.getElementById(id); if(x&&card.contains(x)) ra.appendChild(x); });
-    wt.insertBefore(ra,wt.firstChild);
+    var phone=window.matchMedia('(max-width:760px)'), placeRa=function(){ if(phone.matches) who.appendChild(ra); else wt.insertBefore(ra,wt.firstChild); };
+    placeRa(); if(phone.addEventListener) phone.addEventListener('change',placeRa);
     var acts=card.querySelector('.pv-acts'); if(acts){ var m=acts.querySelector('#pv-message'), b=acts.querySelector('#pv-bookmark'), say=acts.querySelector('#pv-bm-say'), com=acts.querySelector('#pv-common'); [m,b,say,com].forEach(function(x){ if(x) foot.appendChild(x); }); }
     card.querySelectorAll('.pv-offer-btn').forEach(function(x){ foot.appendChild(x); });
     top.appendChild(foot);
