@@ -69,7 +69,7 @@
   <div class="back" id="back"><a id="backlink" role="button" tabindex="0">Back</a></div>
 </div>
 <script src="/nav/identity.js?v=84"></script>
-<script>(function(){var ok=false;try{var m=window.CW.me();ok=!!(m&&m.id&&localStorage.getItem('cw-token'))}catch(e){}if(!ok){location.replace('/signin/?next=%2Fwork%2Fnew%2F')}})();</script>
+<script>(function(){var ok=false;try{var m=window.CW.me();ok=!!(m&&m.id&&localStorage.getItem('cw-token'))}catch(e){}if(!ok){location.replace('/signin/?next='+encodeURIComponent('/work/new/'+location.search))}})();</script>
 <script src="/nav/post-job-place.js?v=6"></script>
 <script src="/nav/bioregion.js"></script>
 <script src="/work/new/add-flow.js"></script>
@@ -77,7 +77,7 @@
 <script src="/nav/post-project-steps.js?v=6"></script>
 <script src="/work/new/place-pref.js?v=3"></script>
 <script src="/nav/word-search.js?v=1"></script>
-<script src="/work/new/post-job.js?v=18"></script>
+<script src="/work/new/post-job.js?v=19"></script>
 <script src="/work/new/fill.js?v=4"></script>
 <script>
 (function () {
@@ -91,6 +91,9 @@
   };
   var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
   var job = null;
+  var EDIT = new URLSearchParams(location.search).get('edit') || '', post = null;
+  function toShare() { location.href = '/possibilities/?mine=' + encodeURIComponent(EDIT); }
+  function plain(s) { return String(s || '').replace(/^I['’]m (offering|seeking): /, ''); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
   function myId() { try { var m = CW.me(); return m && m.id ? String(m.id).trim() : ''; } catch (e) { return ''; } }
@@ -104,6 +107,7 @@
   function word() { return ST.kind === 'Project' ? 'project' : ST.kind === 'Service' ? 'service' : 'job'; }
   function heading() { return ST.kind === 'Service' ? 'Request a service' : 'Post a ' + word(); }
   function setCrumb(last) {
+    if (EDIT) { crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1">My shares</a>' + (post ? ' / <span class="now">' + esc(plain(post.title)) + '</span>' : ''); return; }
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
   }
   function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
@@ -143,6 +147,7 @@
         page: true, orgChoice: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
         send: send, role: ST.role, draftOnly: false, fill: ST.fill,
+        edit: post || undefined, onEdited: toShare,
         onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; var h = document.getElementById('jobhost'); if (h) h.classList.add('saved'); },
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
         onMine: function () { location.href = '/possibilities/?mine=1'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
@@ -159,14 +164,25 @@
     else if (t.getAttribute('data-m') === 'type') { ST.fill = null; go('form'); }
     else if (t.getAttribute('data-m')) go(t.getAttribute('data-m'));
     else if (t.id === 'posttop') { if (job) job.post(); }
-    else if (t.id === 'cancelform') location.href = '/possibilities/';
+    else if (t.id === 'cancelform') { if (EDIT) toShare(); else location.href = '/possibilities/'; }
   });
   document.getElementById('backlink').addEventListener('click', function () {
     var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method', link: 'method', paste: 'method', upload: 'method' }[ST.screen];
+    if (EDIT) { toShare(); return; }
     if (ST.screen === 'form' && job && job.back && job.back()) return;
     if (prev) go(prev);
   });
-  draw();
+  if (!EDIT) { draw(); return; }
+  backEl.style.display = '';
+  setCrumb('');
+  function failed() { card.innerHTML = '<p class="sub">That did not work. Please try again.</p>'; }
+  card.innerHTML = '<p class="cw-savestat cwa-wait">Updating...</p>';
+  window.CWAdd.css();
+  send('getMyOpportunities', { names: '0' }).then(function (j) {
+    post = ((j && j.ok && j.posts) || []).filter(function (x) { return x.postId === EDIT && x.answers && x.answers.job && (x.status === 'open' || x.status === 'draft'); })[0];
+    if (!post) { failed(); return; }
+    ST.kind = String(post.sub || 'Job'); ST.role = post.workPosterRole || ''; ST.screen = 'form'; draw();
+  }).catch(failed);
 })();
 </script>
 <script src="/nav/topbar.js?v=8.52"></script>

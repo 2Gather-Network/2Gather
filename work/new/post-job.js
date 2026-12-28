@@ -47,6 +47,22 @@
       body.onlyMatch = arr(J.plimit).indexOf('Only people who match') > -1 ? 'TRUE' : ''; body.interestCap = J.pcap || '';
     }
   }
+  function fromColumns(J, E) {
+    var list = function (v) { return String(v || '') ? String(v).split('|') : []; };
+    J.paidHow = list(E.paidHow); J.rates = {};
+    var lo = String(E.salaryMin || '').split('|'), hi = String(E.salaryMax || '').split('|');
+    J.paidHow.forEach(function (f, i) { J.rates[f] = { min: lo[i] || '', max: hi[i] || '' }; });
+    if (J.geo) J.geoOn = 'Yes';
+    if (String(E.sub || '') === 'Service') {
+      J.soffer = E.serviceOffer || ''; J.swho = E.serviceWho || ''; J.spay = E.servicePay || ''; J.spayNote = E.servicePayNote || '';
+      J.swhere = E.serviceWhere || ''; J.sdetail = E.serviceDetail || ''; J.specialties = list(E.workSpecialties);
+      return;
+    }
+    J.orgShow = E.orgShow || '';
+    J.kinds = list(E.workKinds); J.exWay = list(E.unpaidHow); J.exOther = list(E.exchangeOther);
+    J.pkind = E.projectKind || ''; J.phelp = list(E.helpTypes); J.phelpWho = E.helpWho || ''; J.proles = list(E.roles);
+    J.plimit = String(E.onlyMatch || '').toUpperCase() === 'TRUE' ? ['Only people who match'] : []; J.pcap = E.interestCap || '';
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function arr(v) { return Array.isArray(v) ? v : []; }
   function placeText(l) {
@@ -98,6 +114,7 @@
     if (!document.getElementById('pj-css')) { var st = document.createElement('style'); st.id = 'pj-css'; st.textContent = CSS; document.head.appendChild(st); }
     var E = o.edit || null, J = {};
     if (E) { try { var ea = typeof E.answers === 'string' ? JSON.parse(E.answers || '{}') : (E.answers || {}); J = JSON.parse(JSON.stringify(ea.job || {})); } catch (e) {} }
+    if (E && o.page) fromColumns(J, E);
     var F = (!E && o.fill) || null;
     if (F) Object.keys(F.J || {}).forEach(function (k) { J[k] = F.J[k]; });
     ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther', 'specialties'].forEach(function (k) { J[k] = arr(J[k]); });
@@ -107,12 +124,12 @@
     function fine(level) { return level === 'state' || level === 'county' || level === 'city' || level === 'neighborhood'; }
     J.within = J.reports === 'Not right now' && !J.other && !!J.mgr.name;
     var S = { step: 0, note: '', busy: false, done: false, draft: false, q: {} };
-    var REF = null, box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, P = null, asked = false, SK = null, skAsked = false, CATS = null;
+    var REF = null, box = null, placeNode = null, picker = null, geoNode = null, geoPicker = null, geoDropped = false, P = null, asked = false, SK = null, skAsked = false, CATS = null;
     var picked = (E ? ((E.categories && E.categories.length ? E.categories : [E.category]) || []) : ((F && F.cats) || [])).map(String).filter(Boolean);
     var catName = o.cat.name;
     var sub = String(o.sub || (E && E.sub) || 'Job');
     var STEPS = stepsFor(sub);
-    S.step = E ? STEPS.length - 1 : 0;
+    S.step = E && !o.page ? STEPS.length - 1 : 0;
     extSteps().forEach(function (d) { arr(d.arrays).forEach(function (k) { J[k] = arr(J[k]); }); });
     var FORCED = null;
     function at(id) { return (FORCED || STEPS[S.step]) === id; }
@@ -127,6 +144,7 @@
     }
     function area(key, label, max) { return '<label class="pj-l">' + label + ' <span>(optional)</span><textarea class="field" data-f="' + key + '" maxlength="' + max + '">' + esc(J[key] || '') + '</textarea></label>'; }
     function head(t) { return '<p class="pj-l">' + t + '</p>'; }
+    function keptGeo() { return !!(E && o.page && !geoDropped && J.geo); }
     function orgPick() {
       return head('Show the organization name to people who find this anonymously?') + '<div class="cw-fchips">' + [['TRUE', 'Show it'], ['FALSE', 'Keep it closed']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.orgShow === x[0] ? ' on' : '') + '" aria-pressed="' + (J.orgShow === x[0]) + '" data-pj="one" data-k="orgShow" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><p class="cw-fhelp" style="margin:8px 0 0">Closed: only people who can see your name see the organization. A title or description that names it still shows it.</p>';
     }
@@ -251,7 +269,7 @@
         if (away) l += '<div id="pj-place" style="margin-top:16px"></div>';
         if (away) l += head('How much travel does this work involve?') + chips('travel', TRAVEL) + input('travelNote', 'Travel details', true, 'type="text" maxlength="500"');
         l += head('Do you prefer people from a certain place?') + '<div class="cw-fchips">' + ['Yes', 'No'].map(function (x) { return '<button type="button" class="cw-fchip' + (J.geoOn === x ? ' on' : '') + '" data-pj="geoon" data-v="' + x + '">' + x + '</button>'; }).join('') + '</div>';
-        if (J.geoOn === 'Yes') l += '<div id="pj-geo" style="margin-top:12px"></div>';
+        if (J.geoOn === 'Yes') l += keptGeo() ? '<div class="cw-fchips" style="margin-top:12px"><button type="button" class="cw-fchip on" data-pj="dropgeo" aria-label="Remove ' + esc(J.geo) + '">' + esc(J.geo) + ' ×</button></div>' : '<div id="pj-geo" style="margin-top:12px"></div>';
         return l;
       }
       if (s === 'details') return head('Is this full-time, part-time or temp?') + chips('type', TYPE) + head('Which shifts does this work cover?') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
@@ -321,7 +339,7 @@
       h += '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody" id="efb-mbody">' + ids.map(function (id) { return link(id); }).join('') + '</div></div>';
       if (S.note) h += '<div class="cw-status info" style="margin:14px 0 0">' + esc(S.note) + '</div>';
       ids.forEach(function (id) { h += '<section class="efb-box" id="pjp-' + id + '"><div class="efb-bh"><h2>' + esc(panelTitle(id)) + '</h2></div>' + section(id) + '</section>'; });
-      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : (sub === 'Service' ? 'Publish request' : 'Post ' + (sub === 'Project' ? 'project' : 'job'))) + '</a></div></div>';
+      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title && !(E && E.status !== 'draft') ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : (sub === 'Service' ? 'Publish request' : 'Post ' + (sub === 'Project' ? 'project' : 'job'))) + '</a></div></div>';
       h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
       mountGeo();
@@ -347,6 +365,7 @@
       save(false);
     }
     function readGeo() {
+      if (keptGeo() && J.geoOn === 'Yes') return;
       if (J.geoOn !== 'Yes' || !geoPicker) { if (J.geoOn !== 'Yes') J.geo = ''; return; }
       J.geo = placeText(geoPicker.get());
     }
@@ -385,7 +404,7 @@
       J.paidHow = j.paidHow; J.rates = j.rates; J.exWay = j.exWay; J.exOther = j.exOther;
       if (j.where === 'Remote full-time') delete j.loc;
       var time = j.type.filter(function (t) { return t !== 'Temp'; });
-      var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: sub === 'Project' && arr(J.plimit).indexOf('Only people who match') > -1 ? 'Only people who match' : 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
+      var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: (E && E.words) || '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: sub === 'Project' && arr(J.plimit).indexOf('Only people who match') > -1 ? 'Only people who match' : 'Anyone', stayAnonymous: E && String(E.stayAnonymous).toUpperCase() === 'TRUE' ? 'TRUE' : 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       workFields(body, J, sub, o.role);
       if (o.draftOnly) body.draft = 'TRUE';
       if (o.orgChoice && String(j.org || '').trim() && J.orgShow) body.orgShow = J.orgShow;
@@ -432,6 +451,7 @@
         else if (a === 'reports') { J.reports = v; if (v === 'Yes') { J.within = false; J.other = false; J.mgr = {}; } }
         else if (a === 'addskill') addSkill();
         else if (a === 'geoon') { J.geoOn = J.geoOn === v ? '' : v; if (J.geoOn !== 'Yes') J.geo = ''; }
+        else if (a === 'dropgeo') { geoDropped = true; J.geo = ''; }
         else if (a === 'langshow') S.langAll = !S.langAll;
         else if (a === 'addlang') { var li = box.querySelector('#pj-lang'), lv = li ? li.value.trim().slice(0, 40) : ''; if (lv) { var lk = lv.toLowerCase(), lf = LANGS.filter(function (n) { return n.toLowerCase() === lk || String(NAT[n] || '').toLowerCase() === lk; })[0] || lv.charAt(0).toUpperCase() + lv.slice(1); if (J.langs.length < 20 && J.langs.indexOf(lf) < 0) J.langs.push(lf); S.q.langs = ''; } }
         else if (a === 'postall') { postAll(); return; }
