@@ -593,7 +593,7 @@
     var outBack = '';
     if (ls(function () { return w.localStorage.getItem('cw-out-show'); }, '') === '1') {
       if (found || onSignIn || site === 'creatingworks') { ls(function () { w.localStorage.removeItem('cw-out-show'); }); }
-      else { outBack = '/signin/?out=1&next=' + encodeURIComponent(here + String(w.location.search || '')); }
+      else if (!/^\/events?(\/|\/index\.html|\.html)?$/.test(here)) { outBack = '/signin/?out=1&next=' + encodeURIComponent(here + String(w.location.search || '')); }
     }
     var guestBack = onSignIn ? here + String(w.location.search || '') : outBack;
     if (onSignIn) {
