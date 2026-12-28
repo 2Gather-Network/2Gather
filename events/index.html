@@ -8468,6 +8468,25 @@ async function submitEvent() {
         _coverFailed(_newCover, submitBtn, "Save changes", errEl);
         return;
       }
+      var _cwPosted = function () {
+        if (submitBtn) submitBtn.style.display = "none";
+        var _ct = document.getElementById("cancel-top-btn"); if (_ct) _ct.style.display = "none";
+      };
+      var _cwPostedBox = function (viewGo, extra) {
+        var _row = submitBtn && submitBtn.parentNode;
+        if (!_row) { viewGo(); return null; }
+        _cwPosted();
+        _row.style.display = "none";
+        var _q = document.createElement("div");
+        _q.id = "cw-post-cal";
+        _q.style.cssText = "margin:12px 0 0;padding:14px 16px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;";
+        _q.innerHTML = '<p style="margin:0 0 10px;font-size:18px;font-weight:700;color:#1A2E42;">Your event is posted.</p>'
+          + '<div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-primary" id="cw-pc-view">View event</button></div>' + (extra || "");
+        _row.parentNode.insertBefore(_q, _row.nextSibling);
+        try { _q.scrollIntoView({ block: "center" }); } catch (e) {}
+        document.getElementById("cw-pc-view").onclick = viewGo;
+        return _q;
+      };
       var _cwPostAsk = function () {
         formDirty = false;
         var _url = "https://2appear.network/event/?id=" + encodeURIComponent(newId);
@@ -8480,6 +8499,7 @@ async function submitEvent() {
         if (_wantSheet && _wantNeeds) {
           var _rowB = submitBtn && submitBtn.parentNode;
           if (_rowB) {
+            _cwPosted();
             _rowB.style.display = "none";
             var _b = document.createElement("div");
             _b.id = "cw-post-help";
@@ -8500,19 +8520,16 @@ async function submitEvent() {
           }
         }
         var _after = _wantSheet ? _goSheet : _wantNeeds ? _goNeeds : function () { window.location.href = _url; };
-        if (!newEv || !newEv.date || newEv.date === "TBD") { _after(); return; }
-        var _row = submitBtn && submitBtn.parentNode;
-        if (!_row) { _after(); return; }
-        _row.style.display = "none";
-        var _q = document.createElement("div");
-        _q.id = "cw-post-cal";
-        _q.style.cssText = "margin:12px 0 0;padding:14px 16px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;text-align:right;";
-        _q.innerHTML = '<p style="margin:0 0 4px;font-size:15px;font-weight:700;color:#1A2E42;">Add this event to my calendar?</p>'
-          + '<p style="margin:0 0 12px;font-size:13.5px;color:#2F3D4F;">Your event is posted.</p>'
-          + '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;"><button type="button" class="btn btn-outline" id="cw-pc-no">Not right now</button>'
+        var _viewGo = function () { window.location.href = _url; };
+        if (!newEv || !newEv.date || newEv.date === "TBD") {
+          var _more = (_wantSheet || _wantNeeds) ? '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;"><button type="button" class="btn btn-outline" id="cw-pc-next">' + (_wantSheet ? "Sign-up sheet" : "Post your needs") + '</button></div>' : "";
+          if (_cwPostedBox(_viewGo, _more) && _more) document.getElementById("cw-pc-next").onclick = _after;
+          return;
+        }
+        var _ask = '<p style="margin:16px 0 8px;font-size:15px;font-weight:700;color:#1A2E42;">Add this event to my calendar?</p>'
+          + '<div style="display:flex;gap:10px;flex-wrap:wrap;"><button type="button" class="btn btn-outline" id="cw-pc-no">Not right now</button>'
           + '<button type="button" class="btn btn-outline" id="cw-pc-yes">Yes</button></div>';
-        _row.parentNode.insertBefore(_q, _row.nextSibling);
-        try { _q.scrollIntoView({ block: "center" }); } catch (e) {}
+        if (!_cwPostedBox(_viewGo, _ask)) return;
         document.getElementById("cw-pc-no").onclick = _after;
         document.getElementById("cw-pc-yes").onclick = function () { var y = document.getElementById("cw-pc-yes"); if (y.classList.contains("cw-calpill-on")) return; _calOpen(y, (_wantSheet || _wantNeeds) ? _after : null); };
       };
@@ -8521,7 +8538,7 @@ async function submitEvent() {
         window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(newId);
       };
       _saying.stop();
-      if (_wasSharing) { _goToNew(); return; }
+      if (_wasSharing) { formDirty = false; _cwPostedBox(_goToNew); return; }
       _cwPostAsk();
     })();
   }
