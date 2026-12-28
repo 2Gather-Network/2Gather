@@ -679,6 +679,8 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal #more-options-btn { display:flex !important; }
 #post-modal #post-top-btn { background:var(--green); color:#fff; border:none; border-radius:20px; font-weight:700; font-size:13px; padding-left:18px !important; padding-right:18px !important; cursor:pointer; white-space:nowrap; font-family:inherit; }
 #post-modal #post-top-btn:hover { background:#3d9e6a; }
+#post-modal #post-top-btn { border-radius:8px !important; height:36px !important; min-height:36px !important; padding-left:22px !important; padding-right:22px !important; }
+#post-modal .efb-topbtns { margin-left:auto; }
 #post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
 textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 #host-field-label { display:none !important; }
@@ -2687,12 +2689,73 @@ function _bulkSeriesHtml() {
   return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid #DDE4EE;">'
     + '<div style="font-size:13px;font-weight:700;color:#1A2E42;margin-bottom:4px;">Also on this page, repeating with no dates printed</div>'
     + '<p style="font-size:13px;color:#2F3D4F;line-height:1.5;margin:0 0 6px;">These are not posted from here. Post each as a repeating event in the Post an event form.</p>'
-    + ser.map(function (x) {
+    + ser.map(function (x, i) {
         var t = (x.time ? _bulkClock(x.time) : "") + (x.endtime ? " to " + _bulkClock(x.endtime) : "");
-        return '<div style="font-size:13px;color:#1A2E42;padding:4px 0;"><b>' + esc(x.title) + '</b>' + (x.pattern ? ", " + esc(x.pattern) : "") + (t ? ", " + esc(t) : "") + '</div>';
+        return '<div style="font-size:13px;color:#1A2E42;padding:4px 0;"><b>' + esc(x.title) + '</b>' + (x.pattern ? ", " + esc(x.pattern) : "") + (t ? ", " + esc(t) : "")
+          + '<div style="margin-top:6px;"><button type="button" class="btn btn-outline btn-sm" style="background:#fff;" onclick="bulkFill(' + i + ')">Fill in the form</button></div></div>';
       }).join("")
     + '</div>';
 }
+
+var _BULK_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+function _bulkFirstDay(weekday, nth) {
+  var wd = _BULK_DAYS.indexOf(String(weekday || "").toLowerCase());
+  if (wd < 0) return "";
+  var d = new Date(_bulkToday() + "T12:00:00");
+  for (var i = 0; i < 70; i++) {
+    if (d.getDay() === wd && (!nth || Math.floor((d.getDate() - 1) / 7) + 1 === nth)) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    d.setDate(d.getDate() + 1);
+  }
+  return "";
+}
+
+function bulkFill(i) {
+  var x = (_bulk.series || [])[i];
+  if (!x) return;
+  var listYes = !document.querySelector('#bulk-listme .pill.on[data-v="no"]');
+  var org = (document.getElementById("bulk-org").value || "").trim();
+  if (!org) { try { org = new URL(_bulk.source).hostname.replace(/^www\./, ""); } catch (e) {} }
+  var clock = function (v) { return /^\d{2}:\d{2}$/.test(v || "") ? v : ""; };
+  var put = function (id, v) { var el = document.getElementById(id); if (el) el.value = v || ""; };
+  closePasteModal();
+  _hcReset();
+  window._isSharing = true;
+  applySharingMode(true);
+  openModal(true);
+  window._fromBulk = true;
+  window._bulkListYes = listYes;
+  put("f-title", x.title);
+  put("f-time", clock(x.time));
+  put("f-endtime", clock(x.endtime));
+  put("f-desc", x.description);
+  put("f-host", "");
+  put("f-org", _bulkWhoRunsOrg(org)); _orgSyncFromValue();
+  setFormat("inperson");
+  put("f-venue", x.venue);
+  put("f-location", x.location);
+  put("f-contact-phone", x.phone);
+  if (x.phone) { var sc = document.getElementById("show-contact"); if (sc) sc.checked = true; }
+  put("f-image-url", _bulk.image);
+  try { _coverPreview(_bulk.image || ""); } catch (e) {}
+  put("f-paymentlink", _bulk.source);
+  var sp = document.getElementById("show-paymentlink"); if (sp) sp.checked = true;
+  toggleLinkFields();
+  (Array.isArray(x.categories) ? x.categories : []).slice(0, 3).forEach(function (v) { var c = resolveCategory(v); if (c) selectedCats.add(c.label); });
+  buildFormChips();
+  if (typeof setExperience === "function") setExperience("connected");
+  var freq = String(x.frequency || "").toLowerCase();
+  var nth = freq === "monthly" ? (parseInt(x.nth, 10) || 0) : 0;
+  var first = _bulkFirstDay(x.weekday, nth);
+  if (first) setDateField(first);
+  var cb = document.getElementById("f-recurring");
+  if (cb) { cb.checked = true; cb.dispatchEvent(new Event("change", { bubbles: true })); }
+  if (freq === "weekly" || freq === "biweekly") setRecurFreq(freq);
+  else if (freq === "monthly" && nth) setRecurFreq("monthlyNth");
+}
+
+function _bulkWhoRunsOrg(v) { return bulkWhoRuns(v).org; }
 
 function bulkPick(box) {
   var id = box.getAttribute("data-bulk");
@@ -2732,7 +2795,7 @@ async function bulkRead() {
       + "List an event ONLY on a date that is printed on the page. A date printed without a year means the next time that day comes round on or after " + today + ". "
       + "A series printed on several dates is several items, one per printed date. Take times and places only from the text next to that date. Never invent or work out a date, a time or a place.\n\n"
       + "If the page says something happens regularly (for example every Thursday, or the 3rd Saturday of each month) without printing the dates, do NOT turn it into dates. Put it once in \"series\" instead.\n\n"
-      + "Return ONLY a JSON object: {\"events\": [...], \"series\": [...]}. Each series item: {\"title\": \"name\", \"pattern\": \"how often, in the page's own words\", \"time\": \"HH:MM 24-hour start or null\", \"endtime\": \"HH:MM 24-hour end or null\"}. Each events item:\n"
+      + "Return ONLY a JSON object: {\"events\": [...], \"series\": [...]}. Each series item: {\"title\": \"name\", \"pattern\": \"how often, in the page's own words\", \"time\": \"HH:MM 24-hour start or null\", \"endtime\": \"HH:MM 24-hour end or null\", \"weekday\": \"Sunday to Saturday if it happens on exactly one weekday, else null\", \"frequency\": \"weekly, biweekly or monthly if the page says so plainly, else null\", \"nth\": \"1 to 5 if monthly on the first to fifth of that weekday, else null\", \"venue\": \"place name only, or null\", \"location\": \"street address only, or null\", \"phone\": \"phone number to contact, or null\", \"description\": \"the page's own words about this meeting, or about the place if it has none for the meeting, or null\", \"categories\": array of 1 to 3 names chosen from: " + cats.join(", ") + "}. A venue, street address or phone number the page gives once for the whole organization or schedule goes on every series item. Copy them as printed and never invent one. Each events item:\n"
       + '{"title": "event name", "date": "YYYY-MM-DD", "time": "HH:MM 24-hour start, or null", "endtime": "HH:MM 24-hour end, or null", '
       + '"format": "inperson" or "virtual" or "both", "venue": "place name only, or null", "location": "street address only, or null", '
       + '"description": "one or two sentences from the page, or null", "link": "this event\'s own page or sign-up link if shown, or null", '
@@ -3110,7 +3173,7 @@ function evToSheet(ev) {
     description: ev.description || "", host: ev.host || "", hostlink: ev.hostlink || "",
     contactEmail: ev.contactEmail || "", contactPhone: ev.contactPhone || "",
     passcode: ev.passcode || "", hostEmail: ev.hostEmail || "", cooplink: ev.cooplink || "", going: ev.going || 0,
-    paymentlink: ev.paymentlink || "", exchangeType: ev.exchangeType || "", showLinks: ev.showLinks || "", otherExchange: ev.otherExchange || "", recurFreq: ev.recurFreq || "", experience: ev.experience || "", imageUrl: ev.imageUrl || "", detailImageUrl: ev.detailImageUrl || "", isPrivate: ev.isPrivate || false, roomGated: ev.roomGated || false, careerStage: ev.lifeStage || "", lifeStage: ev.lifeStage || "", servesWho: ev.servesWho || ev.lifeStage || "", keywords: ev.keywords || "", venue: ev.venue || "", org: ev.org || "", county: ev.county || "", hostType: ev.hostType || "", groupId: ev.groupId || "", groupJoinOnRsvp: ev.groupJoinOnRsvp || "", meetinglink: ev.meetinglink || "", recurEnd: ev.recurEnd || "",
+    paymentlink: ev.paymentlink || "", exchangeType: ev.exchangeType || "", showLinks: ev.showLinks || "", otherExchange: ev.otherExchange || "", recurFreq: ev.recurFreq || "", dayOfWeek: ev._dow || undefined, experience: ev.experience || "", imageUrl: ev.imageUrl || "", detailImageUrl: ev.detailImageUrl || "", isPrivate: ev.isPrivate || false, roomGated: ev.roomGated || false, careerStage: ev.lifeStage || "", lifeStage: ev.lifeStage || "", servesWho: ev.servesWho || ev.lifeStage || "", keywords: ev.keywords || "", venue: ev.venue || "", org: ev.org || "", county: ev.county || "", hostType: ev.hostType || "", groupId: ev.groupId || "", groupJoinOnRsvp: ev.groupJoinOnRsvp || "", meetinglink: ev.meetinglink || "", recurEnd: ev.recurEnd || "",
     interestedEnabled: ev.interestedEnabled || "off", interested: ev.interested || "",
     sharedNotesEnabled: ev.sharedNotesEnabled || false, sharedNotes: ev.sharedNotes || "",
     host_note: ev.host_note || "",
@@ -5703,6 +5766,7 @@ function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
 
 function openModal(skipDraft = false) {
   formDirty = false;
+  window._fromBulk = false; window._bulkListYes = false;
   try { _dupOff(); _rcSet(false); } catch (e) {}
   setTimeout(_evtplOpened, 0);
   try { _hpReset(); } catch (e) {}
@@ -6207,6 +6271,7 @@ function _syncRecurringGate() {
   row.style.display = 'block';
   var hid = document.getElementById('f-group-ids');
   var gid = hid ? String(hid.value || '').trim() : '';
+  if (!gid && _signedInSuper()) gid = 'super';
   var cb = document.getElementById('f-recurring');
   var on = !!(cb && cb.checked);
 
@@ -8001,7 +8066,7 @@ async function submitEvent() {
     let log = [];
     try { log = JSON.parse(localStorage.getItem(RL_KEY) || "[]"); } catch {}
     log = log.filter(t => now24 - t < 24*60*60*1000);
-    if (log.length >= 4) { errEl.textContent = "You've posted 4 events in the last 24 hours. Please try again tomorrow."; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
+    if (log.length >= 4 && !(window._fromBulk && _signedInSuper())) { errEl.textContent = "You've posted 4 events in the last 24 hours. Please try again tomorrow."; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
     const dupExists = events.some(e => e.title.trim().toLowerCase() === title.toLowerCase() && e.date === date);
     if (dupExists) { errEl.textContent = `An event called "${title}" is already posted for this date. Please use a different title or date.`; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
   }
@@ -8195,8 +8260,12 @@ async function submitEvent() {
       })();
       return;
     }
-    const newId = Array.from({length:8}, () => Math.floor(Math.random()*36).toString(36)).join('');
+    const _rand = Array.from({length:8}, () => Math.floor(Math.random()*36).toString(36)).join('');
+    const _newSeries = !!(window._isSharing && eventData.recurFreq && date !== "TBD");
+    const newId = _newSeries ? "rec-" + title.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"") + "-" + _rand.slice(0, 4) : _rand;
     const newEv = { id:newId, ...eventData, passcode, going:0, hostType: window._isSharing ? "socializer" : "host" };
+    if (_newSeries) newEv._dow = new Date(date + "T12:00:00").getDay() || 7;
+    var _listYes = !!window._bulkListYes;
     const RL_KEY = "db-post-log";
     let log = []; try { log = JSON.parse(localStorage.getItem(RL_KEY)||"[]"); } catch {}
     log.push(Date.now()); localStorage.setItem(RL_KEY, JSON.stringify(log));
@@ -8233,6 +8302,7 @@ async function submitEvent() {
       if (_wasSharing) {
         var _me = (typeof getRealMemberId === "function") ? (getRealMemberId() || "") : "";
         if (_me) { try { await fetch(GS_URL + "?action=saveSocializer&appearId=" + encodeURIComponent(_me) + "&eventId=" + encodeURIComponent(newId) + "&refCode=&via=share"); } catch (e) {} }
+        if (_me && _listYes) { try { await fetch(GS_URL + "?action=socialize&id=" + encodeURIComponent(newId) + "&appearId=" + encodeURIComponent(_me) + "&shown=yes"); } catch (e) {} }
         try { await _hiSend(newId); } catch (e) {}
       }
       if (_newCover && _newCover.ok === false) {
@@ -11826,6 +11896,23 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   function sync() { top.textContent = real.textContent; top.disabled = !!real.disabled; top.style.display = real.style.display === "none" ? "none" : ""; }
   try { new MutationObserver(sync).observe(real, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) {}
   sync();
+})();
+</script>
+<script>
+(function () {
+  var modal = document.getElementById("post-modal");
+  if (!modal || !window.ResizeObserver) return;
+  function line() {
+    var group = modal.querySelector(".efb-topbtns"), box = document.getElementById("s-basics"), end = document.getElementById("cancel-top-btn");
+    if (!group || !box || !end || !box.offsetParent || !end.offsetParent) return;
+    var was = parseFloat(group.style.marginRight) || 0;
+    var want = Math.max(0, Math.round(end.getBoundingClientRect().right + was - box.getBoundingClientRect().right));
+    if (want !== was) group.style.marginRight = want + "px";
+  }
+  var ro = new ResizeObserver(function () { requestAnimationFrame(line); });
+  ro.observe(modal);
+  var b = document.getElementById("s-basics"); if (b) ro.observe(b);
+  window.addEventListener("resize", line);
 })();
 </script>
 <script src="/nav/post-format.js?v=3"></script>
