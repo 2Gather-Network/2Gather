@@ -252,7 +252,7 @@
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
       if (xd) { var xh = xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock }); return (s === 'spay' ? servicePay(xh) : xh) + (s === 'soffer' ? specBlock() : ''); }
-      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + (o.orgChoice ? orgPick() : '')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
+      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + (o.orgChoice ? '<div id="pj-orgq"' + (String(J.org || '').trim() ? '' : ' style="display:none"') + '>' + orgPick() + '</div>' : '')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
         var h = '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
         if (J.reports === 'Not right now') {
@@ -423,6 +423,7 @@
       box.addEventListener('input', function (e) {
         var t = e.target; if (!t.getAttribute) return;
         if (t.getAttribute('data-f')) setF(t);
+        if (t.getAttribute('data-f') === 'org') { var oq = box.querySelector('#pj-orgq'); if (oq) oq.style.display = t.value.trim() ? '' : 'none'; }
         if (t.id === 'pj-skill') showSkills();
         if (t.id === 'pj-spec') showSpecs();
         if (t.getAttribute('data-f') === 'mgr.name') showPeople();
