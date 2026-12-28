@@ -270,7 +270,7 @@
       if (!box) return;
       var h = '<div class="aof pj">';
       if (S.done) {
-        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My possibilities. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my possibilities</a>' : '<p class="cw-pq">Your possibility is being shared with people you know in their feed as well as shared groups and events.</p><p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
+        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My possibilities. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my possibilities</a>' : (S.match ? '<p class="cw-pq">Members who match can see your possibility.</p>' : '<p class="cw-pq">Members can now see your possibility.</p><p class="cw-statement">Your name shows only to people you know or who share a group with you. In addition, people can still find your published post based on their criteria. It will show up as anonymous and you can choose which people to respond to.</p>') + '<p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
         box.innerHTML = h + '</div>'; return;
       }
       if (o.page) { drawPage(h); return; }
@@ -388,7 +388,7 @@
       Promise.resolve(o.send('saveOpportunity', body)).then(function (r) {
         S.busy = false;
         if (r && r.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; }
-        if (r && r.ok) { S.done = true; S.draft = draft || !!o.draftOnly; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
+        if (r && r.ok) { S.done = true; S.draft = draft || !!o.draftOnly; S.match = body.who === 'Only people who match'; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
         else S.note = r && r.error === 'bioregion' && r.note ? 'Not saved: ' + r.note + '.' : 'That did not save. Please try again.';
         draw();
       }).catch(function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); });
