@@ -26,15 +26,17 @@
   function extDef(id) { var X = extSteps(); for (var i = 0; i < X.length; i++) if (X[i].id === id) return X[i]; return null; }
   function workFields(body, J, sub, role) {
     var pipe = function (v) { return Array.isArray(v) ? v.join('|') : ''; };
+    var ends = function (end) { var a = (J.paidHow || []).map(function (f) { return String(((J.rates || {})[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }); return a.join('') ? a.join('|') : ''; };
     if (sub === 'Service') {
       body.serviceOffer = J.soffer || ''; body.serviceWho = J.swho || ''; body.servicePay = J.spay || ''; body.servicePayNote = J.spayNote || '';
       body.serviceWhere = J.swhere || ''; body.serviceArea = J.swhere && J.swhere !== 'Virtual' ? placeText(J.loc) : ''; body.serviceDetail = J.sdetail || '';
       body.workSpecialties = (J.specialties || []).join('|');
+      body.paidHow = pipe(J.paidHow); body.salaryMin = ends('min'); body.salaryMax = ends('max');
       body.ex = { Paid: 'Paid', Unpaid: 'Volunteer', 'Not paid': 'Volunteer', Exchange: 'Trade' }[J.spay] || '';
       return;
     }
     body.workPosterRole = role || '';
-    body.workKinds = pipe(J.kinds); body.paidHow = pipe(J.paidHow); var ends = function (end) { var a = (J.paidHow || []).map(function (f) { return String(((J.rates || {})[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }); return a.join('') ? a.join('|') : ''; };
+    body.workKinds = pipe(J.kinds); body.paidHow = pipe(J.paidHow);
     body.salaryMin = ends('min'); body.salaryMax = ends('max');
     body.unpaidHow = pipe(J.exWay); body.exchangeOther = pipe(J.exOther);
     var m = { Paid: 'Paid', Unpaid: 'Volunteer', Exchange: 'Trade' }, ex = [];
@@ -193,21 +195,29 @@
         if (at('who') && !S.done) draw();
       }).catch(function () { SK = []; CATS = []; REF = { paidHow: [], exchangeWay: [], payPeriod: [] }; skAsked = !!o.page; showSkills(); if (at('who') && !S.done) draw(); });
     }
-    function payBlock() {
-      loadSkills();
-      var kinds = arr(J.kinds), h = chips('kinds', OPENTO);
-      if (kinds.indexOf('Paid') > -1 || kinds.indexOf('Exchange') > -1) { if (REF === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>'; }
-      if (kinds.indexOf('Paid') > -1) {
-        var forms = REF.paidHow.filter(function (v) { return v !== 'Donations' && !(sub === 'Project' && v === 'Salary'); });
+    function payForms() {
+      if (REF === null) return '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>';
+        var forms = REF.paidHow.filter(function (v) { return v !== 'Donations' && !((sub === 'Project' || sub === 'Service') && v === 'Salary'); });
         var typed = J.paidHow.filter(function (v) { return forms.indexOf(v) < 0; });
-        h += head('What payment forms are you open to providing?') + '<div class="cw-fchips">' + forms.concat(typed).map(function (v) { var on = J.paidHow.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="paidHow" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.payo ? ' on' : '') + '" data-pj="payo" aria-expanded="' + (S.payo ? 'true' : 'false') + '">+Other</button></div>';
+        var h = head('What payment forms are you open to providing?') + '<div class="cw-fchips">' + forms.concat(typed).map(function (v) { var on = J.paidHow.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="paidHow" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.payo ? ' on' : '') + '" data-pj="payo" aria-expanded="' + (S.payo ? 'true' : 'false') + '">+Other</button></div>';
         if (S.payo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-payo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addpayo">Add</button></div>';
         J.paidHow.forEach(function (f) {
           var hr = f === 'Hourly', r = J.rates[f] || {};
           var box1 = function (end, label) { return '<label class="pj-l">' + label + ' <span>(optional)</span><input class="field" data-f="rate" data-form="' + esc(f) + '" data-end="' + end + '" value="' + esc(r[end] || '') + '" type="text" inputmode="decimal" maxlength="12"></label>'; };
           h += (!hr && J.paidHow.length > 1 ? head(esc(f)) : '') + '<div class="pj-row">' + box1('min', hr ? 'Minimum per hour' : 'Minimum budget') + box1('max', hr ? 'Maximum per hour' : 'Maximum budget') + '</div>';
         });
-      }
+      return h;
+    }
+    function servicePay(html) {
+      if (J.spay !== 'Paid') return html;
+      var at2 = html.lastIndexOf('<label');
+      return html.slice(0, at2) + payForms() + html.slice(at2);
+    }
+    function payBlock() {
+      loadSkills();
+      var kinds = arr(J.kinds), h = chips('kinds', OPENTO);
+      if (kinds.indexOf('Paid') > -1 || kinds.indexOf('Exchange') > -1) { if (REF === null) return h + '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>'; }
+      if (kinds.indexOf('Paid') > -1) h += payForms();
       if (kinds.indexOf('Exchange') > -1) {
         h += head('What would you take in exchange?') + '<div class="cw-fchips">' + REF.exchangeWay.map(function (v) { var on = J.exWay.indexOf(v) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-pj="many" data-k="exWay" data-v="' + esc(v) + '">' + esc(v) + '</button>'; }).join('') + J.exOther.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropexo" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '<button type="button" class="cw-fchip' + (S.exo ? ' on' : '') + '" data-pj="exo" aria-expanded="' + (S.exo ? 'true' : 'false') + '">+Other</button></div>';
         if (S.exo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-exo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addexo">Add</button></div>';
@@ -218,7 +228,7 @@
     function addExo() { var i = box && box.querySelector('#pj-exo'), v = i ? i.value.trim().slice(0, 40) : ''; if (v && J.exOther.length < 10 && J.exOther.map(function (x) { return x.toLowerCase(); }).indexOf(v.toLowerCase()) < 0) J.exOther.push(v); if (i) i.value = ''; }
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
-      if (xd) return xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock }) + (s === 'soffer' ? specBlock() : '');
+      if (xd) { var xh = xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock }); return (s === 'spay' ? servicePay(xh) : xh) + (s === 'soffer' ? specBlock() : ''); }
       if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
         var h = '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
@@ -362,7 +372,7 @@
       S.busy = draft ? 'draft' : true; S.note = ''; draw();
       var j = JSON.parse(JSON.stringify(J));
       if (!j.other) { if (j.reports === 'Not right now' && String((j.mgr || {}).name || '').trim()) j.mgr = { name: j.mgr.name }; else delete j.mgr; }
-      if (j.kinds.indexOf('Paid') < 0) { j.paidHow = []; j.rates = {}; }
+      if (sub === 'Service' ? j.spay !== 'Paid' : j.kinds.indexOf('Paid') < 0) { j.paidHow = []; j.rates = {}; }
       if (j.kinds.indexOf('Exchange') < 0) { j.exWay = []; j.exOther = []; }
       J.paidHow = j.paidHow; J.rates = j.rates; J.exWay = j.exWay; J.exOther = j.exOther;
       if (j.where === 'Remote full-time') delete j.loc;
