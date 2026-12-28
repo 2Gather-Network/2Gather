@@ -664,11 +664,10 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 <link rel="stylesheet" href="/nav/post-format.css?v=1">
 <style>
 #post-modal #f-desc { min-height:0 !important; }
-#post-modal #post-top-btn, #post-modal #submit-btn { height:36px !important; min-height:36px !important; }
 #post-modal #room-schedules-btn { box-sizing:border-box; height:32px; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 @media (max-width:520px) {
   #paste-modal.open { padding:12px 8px; }
-  #post-modal #post-top-btn, #post-modal #cancel-top-btn { padding-left:14px !important; padding-right:14px !important; }
+  #post-modal #post-top-btn, #post-modal #cancel-top-btn { min-width:0 !important; padding-left:14px !important; padding-right:14px !important; }
 }
 #post-modal #efb-life-box.on { border:1.5px solid #DDE4EE; border-radius:14px; padding:16px; margin:0 0 14px; }
 #post-modal #efb-grp-slot.efb-follow { border-left:0; padding:0; margin:8px 0 0 0; }
@@ -676,12 +675,16 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal #efb-grp-slot:empty, #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display: none"]), #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display:none"]) { display:none; }
 #post-modal #vm-boxes, #post-modal #more-options-btn, #post-modal #more-options-intro { display:none !important; }
 #post-modal #more-options-section { display:block !important; }
-#post-modal #cancel-top-btn, #post-modal #view-event-btn, #post-modal #post-top-btn, #post-modal #more-options-btn { box-sizing:border-box; height:32px !important; min-height:32px !important; font-size:13px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
+#post-modal #view-event-btn, #post-modal #more-options-btn { box-sizing:border-box; height:32px !important; min-height:32px !important; font-size:13px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 #post-modal #more-options-btn { display:flex !important; }
 #post-modal #post-top-btn { background:var(--green); color:#fff; border:none; border-radius:20px; font-weight:700; font-size:13px; padding-left:18px !important; padding-right:18px !important; cursor:pointer; white-space:nowrap; font-family:inherit; }
 #post-modal #post-top-btn:hover { background:#3d9e6a; }
-#post-modal #post-top-btn { border-radius:8px !important; height:36px !important; min-height:36px !important; padding-left:22px !important; padding-right:22px !important; }
-#post-modal .efb-topbtns { margin-left:auto; }
+#post-modal #post-top-btn, #post-modal #cancel-top-btn, #post-modal #submit-btn, #post-modal #save-later-btn { box-sizing:border-box; height:40px !important; min-height:40px !important; border-radius:8px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:13px; }
+#post-modal #post-top-btn, #post-modal #cancel-top-btn { min-width:108px; }
+#post-modal #post-top-btn { padding-left:22px !important; padding-right:22px !important; }
+html.cw-soc #post-modal #save-later-btn { display:none !important; }
+@media (min-width:861px) { #post-modal .efb-steps { margin-top:18px; } }
+#post-modal .efb-topbtns { margin-left:auto; margin-right:0 !important; }
 #post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
 textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 #host-field-label { display:none !important; }
@@ -1065,8 +1068,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <div style="display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:16px;gap:10px 12px;">
         <div class="modal-title" id="modal-title" style="margin-bottom:0;flex:1 1 220px;min-width:0;overflow-wrap:anywhere;">Post an event</div>
         <div class="efb-topbtns" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">
+          <button type="button" id="cancel-top-btn" onclick="cancelForm()" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:13px;padding:0 22px;cursor:pointer;white-space:nowrap;font-family:inherit;">Cancel</button>
           <button type="button" id="post-top-btn" onclick="document.getElementById('submit-btn').click()">Post event</button>
-          <button type="button" id="cancel-top-btn" onclick="cancelForm()" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:13px;padding:6px 14px;border-radius:20px;cursor:pointer;white-space:nowrap;font-family:inherit;">Cancel</button>
         </div>
       </div>
       <div id="draft-notice" style="display:none; background:#e8f5e9; color:#2e7d32; border-radius:8px; padding:8px 12px; font-size:13px;">✏️ Your draft was restored - pick up where you left off!</div>
@@ -1715,6 +1718,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
             <option value="4">4</option>
           </select>
         </span>
+        <button type="button" class="btn btn-outline" id="save-later-btn" onclick="saveForLater()">Save for now</button>
         <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button>
       </div>
       <div id="save-note" style="display:none;margin-top:10px;font-size:13.5px;line-height:1.5;color:#1F699E;font-weight:600;"></div>
@@ -5846,6 +5850,7 @@ function saveDraft() {
     cats: [...selectedCats], format: selectedFormat, room: selectedRoom,
     interestedEnabled, sharedNotesEnabled,
   };
+  return draft;
 }
 
 function _formFill(d) {
@@ -5888,8 +5893,11 @@ function restoreDraft() {
     const raw = localStorage.getItem(DRAFT_KEY);
     if (!raw) return false;
     const d = JSON.parse(raw);
+    if (!d._by || d._by !== (getRealMemberId() || "")) return false;
     if (!d.title && !d.desc && !d.host) return false;
     _formFill(d);
+    if (d.imageUrl) { document.getElementById("f-image-url").value = d.imageUrl; _coverPreview(d.imageUrl); }
+    if (d.keywords) _kwLoad(d.keywords);
     if (d.visibility === "private") setVisibility("private");
     return true;
   } catch(e) { return false; }
@@ -7844,6 +7852,17 @@ function _coverFailed(res, btn, btnWord, errEl) {
 }
 
 
+function saveForLater() {
+  const d = saveDraft();
+  const me = getRealMemberId() || "";
+  if (d && me) {
+    d._by = me; delete d.passcode;
+    d.imageUrl = document.getElementById("f-image-url")?.value || "";
+    d.keywords = _kwOut();
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  }
+  closeModal();
+}
 function cancelForm() {
   if (formDirty && !confirm('You have unsaved changes. Close anyway?')) return;
   var id = editingId;
@@ -12030,27 +12049,10 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
 (function () {
   var real = document.getElementById("submit-btn"), top = document.getElementById("post-top-btn");
   if (!real || !top) return;
-  function sync() { top.textContent = real.textContent; top.disabled = !!real.disabled; top.style.display = real.style.display === "none" ? "none" : ""; }
+  var later = document.getElementById("save-later-btn");
+  function sync() { if (later) later.style.display = real.textContent === "Post event" && real.style.display !== "none" ? "" : "none"; top.textContent = real.textContent; top.disabled = !!real.disabled; top.style.display = real.style.display === "none" ? "none" : ""; }
   try { new MutationObserver(sync).observe(real, { childList: true, characterData: true, subtree: true, attributes: true }); } catch (e) {}
   sync();
-})();
-</script>
-<script>
-(function () {
-  var modal = document.getElementById("post-modal");
-  if (!modal || !window.ResizeObserver) return;
-  function line() {
-    var group = modal.querySelector(".efb-topbtns"), box = document.getElementById("s-basics"), end = document.getElementById("cancel-top-btn");
-    if (box && !seen) { seen = true; ro.observe(box); }
-    if (!group || !box || !end || !box.offsetParent || !end.offsetParent) return;
-    var was = parseFloat(group.style.marginRight) || 0;
-    var want = Math.max(0, Math.round(end.getBoundingClientRect().right + was - box.getBoundingClientRect().right));
-    if (want !== was) group.style.marginRight = want + "px";
-  }
-  var seen = false;
-  var ro = new ResizeObserver(function () { requestAnimationFrame(line); });
-  ro.observe(modal);
-  window.addEventListener("resize", line);
 })();
 </script>
 <script src="/nav/post-format.js?v=3"></script>
