@@ -55,6 +55,7 @@
   .kp { flex:none; min-width:100px; min-height:36px; padding:0 18px; border-radius:18px; border:1.5px solid #DDE4EE; background:#fff; color:var(--ink); font:700 14px 'Nunito Sans',sans-serif; cursor:pointer; }
   .kp:hover { background:#EEF1F5; }
   #jobhost, #jobhost > div, #jobhost .aof.pj { display:contents; }
+  #jobhost.saved, #jobhost.saved > div, #jobhost.saved .aof.pj { display:block; }
   .modal-header { margin:0 0 4px; }
   #card .cwpf.cwadd .modal-header, #card .cwpf.cwadd .modal-scroll-body { padding-left:0 !important; padding-right:0 !important; }
   @media (max-width:699px) { .head .row { margin-left:auto; justify-content:flex-end; } }
@@ -142,9 +143,9 @@
         page: true, orgChoice: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
         gs: 'https://cw-api-gate.jessieupp.workers.dev', meId: myId(),
         send: send, role: ST.role, draftOnly: false, fill: ST.fill,
-        onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; },
+        onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; var h = document.getElementById('jobhost'); if (h) h.classList.add('saved'); },
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
-        onMine: function () { location.href = '/possibilities/'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
+        onMine: function () { location.href = '/possibilities/?mine=1'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
       });
       job.mount(document.getElementById('jobhost'));
     }
