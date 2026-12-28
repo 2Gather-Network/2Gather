@@ -290,6 +290,8 @@
     }
   .modal input, .modal textarea, .modal select, .modal button { touch-action:manipulation; }
   .modal-title { font-size:22px; font-weight:800; margin-bottom:24px; }
+  #post-modal div:has(> #modal-title) { flex-wrap:wrap !important; }
+  #post-modal #modal-title { white-space:nowrap !important; flex:0 0 auto !important; }
   .modal-actions { display:flex; gap:10px; margin-top:8px; }
   html.cw-soc.cw-pic #post-modal .field:has(#f-image-url) { display:block !important; }
   #detail-file-name:empty::before { content:"Paste an image link, or upload"; }
