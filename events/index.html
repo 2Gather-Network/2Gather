@@ -1015,6 +1015,10 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           style="flex:1 1 240px;min-width:0;border:1.5px solid var(--border);border-radius:8px;padding:9px 14px;font-size:14px;font-family:inherit;color:var(--dark);outline:none;box-sizing:border-box;background:#fff;">
         <button class="btn btn-outline" style="flex-shrink:0;white-space:nowrap;background:#fff;" id="bulk-read-btn" onclick="bulkRead()">Read calendar</button>
       </div>
+      <div style="margin-top:8px;">
+        <input type="file" id="bulk-pdf" accept="application/pdf,.pdf" style="display:none;" onchange="bulkPdfPicked(this)">
+        <button type="button" class="btn btn-outline" style="background:#fff;" id="bulk-pdf-btn" onclick="document.getElementById('bulk-pdf').click()">Choose a PDF</button>
+      </div>
       <div id="bulk-org-row" style="display:none;margin-top:12px;">
         <label for="bulk-org" style="display:block;font-size:12px;font-weight:700;color:#2F3D4F;margin-bottom:4px;">Who runs these events</label>
         <input type="text" id="bulk-org" autocomplete="off"
@@ -2435,7 +2439,7 @@ function openPasteModal(mode) {
 }
 
 (function () {
-  ["fetchEventFromUrl", "parseEventText", "bulkRead"].forEach(function (n) {
+  ["fetchEventFromUrl", "parseEventText", "bulkRead", "bulkReadPdf"].forEach(function (n) {
     var f = window[n];
     window[n] = function () { var a = arguments, t = this; aiGate(function () { return f.apply(t, a); }); };
   });
@@ -2771,29 +2775,149 @@ function _bulkCount() {
   if (row) row.style.display = _bulk.found.some(function (e) { return !e.past; }) ? "block" : "none";
 }
 
-async function bulkRead() {
+function bulkPdfPicked(input) {
+  var file = input.files && input.files[0];
+  input.value = "";
+  if (file && typeof _signedInSuper === "function" && _signedInSuper()) bulkReadPdf(file);
+}
+function bulkReadPdf(file) { return _bulkReadFrom("", file); }
+function bulkRead() {
   var url = (document.getElementById("bulk-url").value || "").trim();
-  var btn = document.getElementById("bulk-read-btn");
   if (!/^https?:\/\/.+/i.test(url)) { _bulkMsg("Paste the full link to the events page, starting with http.", true); return; }
+  return _bulkReadFrom(url, null);
+}
+function _bulkFileData(file) {
+  return new Promise(function (ok, no) {
+    var r = new FileReader();
+    r.onload = function () { ok(String(r.result).split(",")[1] || ""); };
+    r.onerror = no;
+    r.readAsDataURL(file);
+  });
+}
+function _bulkPdfPrompt(cats, text) {
+  return (text ? "The text at the end was read from a PDF events calendar. A line such as \"== 2026-12-01 ==\" is a date heading: every item under it, up to the next heading, is on that date. A heading that says notes starts text that only describes the events. " : "The PDF above is an events calendar. ")
+    + "Copy what it prints. Return ONLY a JSON object, no explanation:\n"
+    + "{\"org\": \"organization name or null\", \"venue\": \"place name or null\", \"location\": \"street address only, or null\", \"phone\": \"phone number or null\", "
+    + "\"events\": [{\"title\": \"name\", \"date\": \"YYYY-MM-DD\", \"time\": \"HH:MM 24-hour start or null\", \"endtime\": \"HH:MM 24-hour end or null\"}], "
+    + "\"about\": {\"a title exactly as used in events\": {\"description\": \"the PDF's own words about it, or null\", \"categories\": [1 to 3 names chosen from: " + cats.join(", ") + "]}}}\n\n"
+    + "List an item once for every date it is printed under. Spell the same activity the same way every time. Never move an item to another date and never invent one. Leave out closures."
+    + (text ? "\n\nPDF text:\n" + text : "");
+}
+var BULK_PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/";
+var BULK_DAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+var BULK_MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+async function _bulkPdfText(file) {
+  var lib = await import(BULK_PDFJS + "pdf.min.mjs");
+  var code = await (await fetch(BULK_PDFJS + "pdf.worker.min.mjs")).blob();
+  lib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(new Blob([code], { type: "text/javascript" }));
+  var doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+  var out = [], gridSeen = false;
+  for (var n = 1; n <= Math.min(doc.numPages, 10); n++) {
+    var items = (await (await doc.getPage(n)).getTextContent()).items;
+    var pageText = _bulkPdfPage(items);
+    var grid = /^== 20\d\d-/m.test(pageText);
+    out.push((gridSeen && !grid ? "== notes about the events, not dates ==\n" : "") + pageText);
+    gridSeen = gridSeen || grid;
+  }
+  return out.join("\n\n").slice(0, 60000).trim();
+}
+function _bulkPdfPage(items) {
+  var plain = items.map(function (i) { return i.str + (i.hasEOL ? "\n" : ""); }).join("");
+  var bits = items.filter(function (i) { return i.str.trim(); })
+    .map(function (i) { return { s: i.str, x: i.transform[4], y: i.transform[5], mid: i.transform[4] + i.width / 2, right: i.transform[4] + i.width }; });
+  var heads = bits.filter(function (b) { return BULK_DAYS.indexOf(b.s.trim().toLowerCase()) > -1; }).sort(function (a, b) { return a.mid - b.mid; });
+  var month = plain.toLowerCase().match(new RegExp("\\b(" + BULK_MONTHS.join("|") + ")\\b"));
+  var year = plain.match(/\b20\d\d\b/);
+  if (heads.length < 5 || !month || !year) return plain;
+  var top = heads[0].y - 2;
+  var nums = bits.filter(function (b) { return b.y < top && /^\s*([1-9]|[12]\d|3[01])\s*$/.test(b.s); });
+  var edges = function (key) {
+    var v = [];
+    nums.map(function (d) { return d[key]; }).sort(function (a, b) { return a - b; }).forEach(function (x) { if (!v.length || x - v[v.length - 1] > 6) v.push(x); });
+    return v;
+  };
+  var rights = edges("right"), lefts = edges("x"), byRight = rights.length <= 7;
+  if (!byRight && lefts.length > 7) return plain;
+  var colOf = function (x) {
+    var i = 0;
+    if (byRight) { while (i < rights.length - 1 && x > rights[i]) i++; }
+    else { while (i < lefts.length - 1 && x + 2 >= lefts[i + 1]) i++; }
+    return i;
+  };
+  var cells = {}, rest = [];
+  bits.forEach(function (b) {
+    if (nums.indexOf(b) > -1 || b.y >= top) { if (b.y >= top && BULK_DAYS.indexOf(b.s.trim().toLowerCase()) < 0) rest.push(b.s); return; }
+    var col = colOf(b.x + 1), best = null;
+    nums.forEach(function (d) { if (colOf(byRight ? d.right - 1 : d.x + 1) === col && d.y >= b.y - 4 && (!best || d.y < best.y)) best = d; });
+    if (!best) { rest.push(b.s); return; }
+    (cells[+best.s] = cells[+best.s] || []).push(b);
+  });
+  var mm = ("0" + (BULK_MONTHS.indexOf(month[1]) + 1)).slice(-2);
+  var days = Object.keys(cells).sort(function (a, b) { return a - b; }).map(function (d) {
+    var line = null, text = "";
+    cells[d].sort(function (a, b) { return Math.abs(a.y - b.y) < 3 ? a.x - b.x : b.y - a.y; }).forEach(function (b) {
+      text += (line !== null && Math.abs(line - b.y) >= 3 ? "\n" : "") + b.s;
+      line = b.y;
+    });
+    return "== " + year[0] + "-" + mm + "-" + ("0" + d).slice(-2) + " ==\n" + text;
+  });
+  return rest.join(" ") + "\n" + days.join("\n");
+}
+function _bulkPdfSort(p) {
+  p = p || {};
+  var about = p.about || {}, groups = {}, events = [], series = [];
+  var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  (Array.isArray(p.events) ? p.events : []).forEach(function (e) {
+    if (!e || !e.title || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ""))) return;
+    var d = new Date(e.date + "T12:00:00");
+    var key = String(e.title).toLowerCase().replace(/[^a-z0-9]/g, "") + "|" + d.getDay() + "|" + (e.time || "");
+    (groups[key] = groups[key] || []).push({ e: e, d: d });
+  });
+  Object.keys(groups).forEach(function (k) {
+    var g = groups[k].sort(function (a, b) { return a.d - b.d; });
+    var e = g[0].e, a = about[e.title] || {};
+    var gap = 0;
+    for (var i = 1; i < g.length; i++) { var n = Math.round((g[i].d - g[i - 1].d) / 86400000); if (n && (!gap || n < gap)) gap = n; }
+    if (!gap) {
+      events.push({ title: e.title, date: e.date, time: e.time, endtime: e.endtime, format: "inperson", venue: p.venue || "", location: p.location || "", description: a.description || "", org: p.org || "", categories: a.categories || [] });
+      return;
+    }
+    var freq = gap === 7 ? "weekly" : (gap === 14 ? "biweekly" : "monthly");
+    series.push({ title: e.title, pattern: freq + " on " + days[g[0].d.getDay()], time: e.time, endtime: e.endtime, weekday: days[g[0].d.getDay()], frequency: freq,
+      nth: freq === "monthly" ? String(Math.ceil(g[0].d.getDate() / 7)) : null, venue: p.venue || p.org || null, location: p.location || null, phone: p.phone || null, description: a.description || null, categories: a.categories || [] });
+  });
+  return { events: events, series: series };
+}
+async function _bulkReadFrom(url, file) {
+  var btn = document.getElementById("bulk-read-btn");
+  var pdfBtn = document.getElementById("bulk-pdf-btn");
+  var where = file ? "in that PDF" : "on that page";
+  var unread = "That PDF could not be read. Choose it again to retry.";
+  if (file && file.size > 10 * 1024 * 1024) { _bulkMsg(unread, true); return; }
   _bulk = { found: [], series: [], batch: "", added: [], source: url, image: "" };
   document.getElementById("bulk-list").innerHTML = "";
   document.getElementById("bulk-actions").style.display = "none";
   document.getElementById("bulk-undo-btn").style.display = "none";
-  btn.disabled = true;
-  _bulkMsg("Reading the page. A long calendar can take up to a minute.");
+  btn.disabled = true; pdfBtn.disabled = true;
+  _bulkMsg("Reading the " + (file ? "PDF" : "page") + ". A long calendar can take up to a minute.");
   try {
+   var text = "", foot = "", pdfData = "", pdfText = "";
+   if (file) {
+    try { pdfText = await _bulkPdfText(file); } catch (e) {}
+    if (pdfText.length < 100) { pdfText = ""; pdfData = await _bulkFileData(file); }
+   } else {
     var pageRes = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ url: url, mode: "calendar" }) });
     var page = await pageRes.json();
-    var text = (page && page.text || "").trim();
+    text = (page && page.text || "").trim();
     try { _bulk.image = String((page && page.image) || "").trim(); } catch (e) {}
-    if (!text || page.error) { _bulkMsg("That page could not be read. Check the link opens in your browser, then press Read calendar again.", true); btn.disabled = false; return; }
-    var foot = "";
+    if (!text || page.error) { _bulkMsg("That page could not be read. Check the link opens in your browser, then press Read calendar again.", true); btn.disabled = false; pdfBtn.disabled = false; return; }
     try {
       var fullRes = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url: url }) });
       foot = String(((await fullRes.json()) || {}).text || "").trim().slice(-900);
     } catch (e) {}
-    if (_blockedPage(text)) { _bulkMsg("That site wouldn't let us read the page. Open it in your browser and paste the events into Paste text instead.", true); btn.disabled = false; return; }
+    if (_blockedPage(text)) { _bulkMsg("That site wouldn't let us read the page. Open it in your browser and paste the events into Paste text instead.", true); btn.disabled = false; pdfBtn.disabled = false; return; }
+   }
     var today = _bulkToday();
     var cats = (CATEGORIES || []).map(function (c) { return c.label; });
     var prompt = "Today's date is " + today + ". The text below is a web page that lists events.\n\n"
@@ -2808,11 +2932,12 @@ async function bulkRead() {
       + "Return ONLY the JSON object, no explanation.\n\nPage:\n" + text
       + (foot ? "\n\nThe end of the same page, use it only for the venue, street address and phone of the organization:\n" + foot : "");
     var modelRes = await fetch(WORKER_URL, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 16000, messages: [{ role: "user", content: prompt }] }) });
+      body: JSON.stringify({ model: "claude-haiku-4-5-20251001", max_tokens: 16000, messages: [{ role: "user", content: !file ? prompt : (pdfText ? _bulkPdfPrompt(cats, pdfText) : [{ type: "document", source: { type: "base64", media_type: "application/pdf", data: pdfData } }, { type: "text", text: _bulkPdfPrompt(cats, "") }]) }] }) });
     var data = await modelRes.json();
     var out = (data && data.content && data.content[0] && data.content[0].text) || "";
     var m = out.match(/```(?:json)?\s*([\s\S]*?)```/);
     var parsed = JSON.parse((m ? m[1] : out).trim());
+    if (file) parsed = _bulkPdfSort(parsed);
     var arr = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.events) ? parsed.events : null);
     if (!Array.isArray(arr)) throw new Error("not a list");
     _bulk.series = (parsed && Array.isArray(parsed.series) ? parsed.series : []).filter(function (x) { return x && x.title; });
@@ -2838,15 +2963,15 @@ async function bulkRead() {
     var already = up.filter(function (e) { return e.already; }).length;
     var topOrg = Object.keys(orgs).sort(function (a, b) { return orgs[b] - orgs[a]; })[0] || "";
     if (!topOrg) { topOrg = String(((_bulk.series || [])[0] || {}).venue || "").trim(); }
-    if (!topOrg) { try { topOrg = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {} }
+    if (!topOrg) { try { if (url) topOrg = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {} }
     document.getElementById("bulk-org").value = topOrg;
     document.getElementById("bulk-org-row").style.display = up.length ? "block" : "none";
     if (!up.length && (_bulk.series || []).length) {
-      _bulkMsg("No dated upcoming events on that page. It describes " + _bulk.series.length + " repeating event" + (_bulk.series.length === 1 ? "" : "s") + " below, which are posted as repeating events in the form.");
+      _bulkMsg("No dated upcoming events " + where + ". It describes " + _bulk.series.length + " repeating event" + (_bulk.series.length === 1 ? "" : "s") + " below, which are posted as repeating events in the form.");
     } else if (!up.length) {
       _bulkMsg(_bulk.found.length
-        ? "No upcoming events with a date printed on that page."
-        : "No events found on that page. If it loads its calendar after the page opens, paste the event text instead.", !_bulk.found.length);
+        ? "No upcoming events with a date printed " + where + "."
+        : (file ? "No events found in that PDF." : "No events found on that page. If it loads its calendar after the page opens, paste the event text instead."), !_bulk.found.length);
     } else {
       _bulkMsg(up.length + " upcoming event" + (up.length === 1 ? "" : "s") + " found"
         + (already ? ", " + already + " already on the calendar and left unticked" : "")
@@ -2854,9 +2979,9 @@ async function bulkRead() {
     }
     _bulkRender();
   } catch (err) {
-    _bulkMsg("The events on that page could not be read. Press Read calendar to try again.", true);
+    _bulkMsg(file ? unread : "The events on that page could not be read. Press Read calendar to try again.", true);
   }
-  btn.disabled = false;
+  btn.disabled = false; pdfBtn.disabled = false;
 }
 
 var BULK_ORG_WORDS = ("center centre club forest collective foundation church temple mosque synagogue library "
@@ -2898,7 +3023,7 @@ async function bulkPost() {
     var row = evToSheet({ id: e.id, title: e.title, date: e.date, time: e.time, endtime: e.endtime, format: e.format,
       venue: e.venue, location: e.location, description: e.description, categories: e.categories,
       imageUrl: _bulk.image || "",
-      paymentlink: e.link || _bulk.source, showLinks: "paymentlink",
+      paymentlink: e.link || _bulk.source, showLinks: (e.link || _bulk.source) ? "paymentlink" : "",
       exchangeType: "spread",
       cooplink: e.link || _bulk.source, host: _who.host, org: _who.org, hostType: "socializer", isPrivate: false, going: 0 });
     Object.keys(row).forEach(function (k) { if (row[k] === "" || row[k] === null) delete row[k]; });
