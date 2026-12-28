@@ -11752,7 +11752,7 @@ var svc=p.workType==='Service'||(p.dir==='Needed'&&subs.indexOf('Service')>-1);
 if(svc)ts=['services'];else if(p.dir==='Offered'&&p.kind==='Experience'){if(subs.indexOf('Job')>-1)ts.push('jobs');if(subs.indexOf('Project')>-1)ts.push('projects')}
 if(!ts.length)return null;
 var title=String(job.title||p.serviceOffer||p.title||'').replace(/^I['\u2019]m (offering|seeking):\s*/i,''),kinds=payKinds(p,job,svc);
-var seek=svc?String(p.serviceOffer||''):ts[0]==='jobs'?[].concat(job.skills||[]).join(', '):parts(p.helpTypes).join(', ');
+var seek=svc?String(p.serviceOffer||''):[].concat(job.skills||[]).join(', ')||parts(p.helpTypes).join(', ');
 return {ts:ts,pill:svc?'Service':ts[0]==='jobs'?'Job':'Project',title:title,who:String(job.org||(p.poster&&p.poster.name)||''),projkind:String(p.projectKind||''),seek:seek===title?'':seek,best:String((svc?p.serviceWho:p.helpWho)||''),roles:parts(p.roles).join(', '),help:parts(p.helpTypes),paynote:payLine(p,job,svc,kinds),open:kinds,where:places(p,job,svc),type:parts(job.type&&job.type.length?job.type:(p.workDuration||p.time)).map(function(x){return x==='Full-time'?'Full time':x==='Part-time'?'Part time':x}),why:(p.reasons||[]).slice(0,2).map(function(r){return r.text}).join('. '),n:i}}
 function vis(w){if(F.show!=='all'&&w.ts.indexOf(F.show)<0)return false;
 if(F.pay&&w.open.indexOf(F.pay)<0)return false;
