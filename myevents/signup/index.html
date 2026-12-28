@@ -109,6 +109,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 #app{grid-column:1;padding:0 32px 24px;min-width:0}
 .efb-side{grid-column:2;position:sticky;top:70px;align-self:start;min-width:0;margin:0 32px 24px 0}
 .efb-side:empty{display:none}
+#app .efb-box:empty{display:none}
+.efb-when:has(> p:only-child > [data-sc-hid]){visibility:hidden}
 #app .efb-box{border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 20px 18px;margin:18px 0 0;scroll-margin-top:16px;background:#fff}
 #app>.efb-box:first-child,#app>div:first-child>.efb-box{margin-top:8px}
 @media(max-width:520px){#app .efb-box{padding:12px 14px 16px}}
@@ -227,6 +229,9 @@ body.calpage .cal table{min-width:900px}
       return d;
     }).then(function (d) { if (d && !d.ok) { refused(d); } return d; });
   }
+  function quiet() {
+    return ask().then(function (d) { if (d && d.ok) { S.sheet = d; S.err = ''; try { if (window.cwSaved) cwSaved.put('evsheet-' + id, d); } catch (e) {} draw(); } }).catch(function () {});
+  }
   function load(fresh) {
     var key = 'evsheet-' + id;
     var p = window.cwSaved ? cwSaved.load(key, ask, function (d) { S.sheet = d; S.err = ''; draw(); }, {
@@ -265,22 +270,30 @@ body.calpage .cal table{min-width:900px}
     return out;
   }
 
+  var setting = null;
   function ensureSet(d) {
     if (d.set) return Promise.resolve(d.cols);
-    prefill();
-    if (S.ev && S.ev.date && !(S.ev.end > S.ev.date) && S.kind !== 'care' && S.kind !== 'baby') S.f.n = 1;
-    var cols = makeCols('day', S.f.n, S.f.anchor);
-    return send('saveEventSheet', { unit: 'day', anchor: S.f.anchor, cols: cols, paused: [] }).then(function (j) {
-      if (!j || !j.ok) throw new Error('set');
-      d.set = true; d.cols = cols; d.unit = 'day'; d.anchor = S.f.anchor; return cols;
-    });
+    if (!setting) {
+      prefill();
+      if (S.ev && S.ev.date && !(S.ev.end > S.ev.date) && S.kind !== 'care' && S.kind !== 'baby') S.f.n = 1;
+      var cols = makeCols('day', S.f.n, S.f.anchor), anchor = S.f.anchor;
+      var p = send('saveEventSheet', { unit: 'day', anchor: anchor, cols: cols, paused: [] }).then(function (j) {
+        setting = null;
+        if (!j || !j.ok) throw new Error('set');
+        return cols;
+      }, function (e) { setting = null; throw e; });
+      setting = { cols: cols, anchor: anchor, done: p };
+    }
+    var s = setting;
+    d.cols = s.cols; d.unit = 'day'; d.anchor = s.anchor;
+    return s.done.then(function () { d.set = true; return s.cols; });
   }
   function tsend(body) {
     return fetch(GS + '?action=eventTemplates&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ appearId: me, meToken: tok, realMe: viewing ? real : '' }, body)) }).then(function (r) { return r.json(); }).then(lapsed);
   }
   function tplLoad() {
     if (!me || viewing) return;
-    tsend({ op: 'list' }).then(function (j) { if (j && j.ok) { S.tpls = (j.templates || []).filter(function (t) { return t.needs > 0; }); if (S.sheet) draw(); } }).catch(function () {});
+    tsend({ op: 'list' }).then(function (j) { if (j && j.ok) { S.tpls = (j.templates || []).filter(function (t) { return t.needs > 0; }); if (S.sheet && S.tpls.length) draw(); } }).catch(function () {});
   }
   function failMsg() { S.msg = 'That did not save. Try again.'; wait(false); draw(); return load(true); }
   function taken(n, c) { return n.taken[c] || 0; }
@@ -311,7 +324,7 @@ body.calpage .cal table{min-width:900px}
   }
   function draw() {
     fixKeys(S.sheet);
-    var a = $('app'), d = S.sheet, h = ''; $('rl').innerHTML = ''; $('shl').className = 'shl norail';
+    var a = $('app'), d = S.sheet, h = '', sp = $('cw-share-panel'); $('rl').innerHTML = ''; $('shl').className = 'shl norail';
     if (!id) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">No event chosen</p><p class="cw-fhelp">Add ?id= and the event id to the address.</p></div>'; return; }
     if (!me) { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">Sign in to see the sign-up sheet</p><p class="cw-fhelp">Signing in brings your own profile with you, so the host knows who is coming.</p><a class="cw-btn solid" href="' + esc(signin) + '">Sign in</a></div>'; return; }
     if (S.err === 'notfound') { a.innerHTML = '<div class="efb-box cw-card"><p class="cw-fq">This event was not found</p></div>'; return; }
@@ -351,6 +364,7 @@ body.calpage .cal table{min-width:900px}
     if (d.host && !empty) h += '<div class="bx"><p class="cw-fq ask" style="margin-top:0">Can attendees add their own ideas?</p><div class="cw-fchips">' + chip(said === '1' ? 'on' : '', 'people', '1', 'Yes') + chip(said === '0' ? 'on' : '', 'people', '0', 'No') + '</div></div>';
     if (d.needs.length && d.about && (d.host || d.about.purpose || d.about.welcome || d.about.rather || d.about.hasAddr)) h += '<div class="bx" id="sec-about">' + aboutCard(d) + '</div>';
     h += '</div>';
+    if (h === '<div class="efb-box cw-card"></div>') h = '';
     var canAdd = d.host || (d.mayAdd && d.cols.length);
     if (d.host && S.setup) { h += '<div id="sec-panel" style="scroll-margin-top:12px">' + setupCard(d) + '</div>'; }
     if (canAdd && S.add && S.add.from === 'card') h += '<div id="sec-panel" style="scroll-margin-top:12px">' + addCard(d, canAdd) + '</div>';
@@ -373,6 +387,7 @@ body.calpage .cal table{min-width:900px}
       var shareH = viewing ? '' : '<p style="margin:10px 0 0"><button type="button" class="cw-btn ghost sm" data-act="share">Share</button></p>';
       var top = (whenH || statsH || shareH) ? '<div class="efb-steps efb-when">' + whenH + statsH + shareH + '</div>' : '';
       $('rl').innerHTML = (top || out) ? top + (out ? '<nav class="efb-steps">' + out + '</nav>' : '') : ''; $('shl').className = (top || out) ? 'shl' : 'shl norail';
+      var sb = sp && $('rl').querySelector('[data-act=share]'); if (sb) sb.parentNode.after(sp);
     })();
     try { if (window.cwSaved) { cwSaved.remark(W); } } catch (e) {}
     var rn = $('rn'); if (rn && S.renfocus) { S.renfocus = false; rn.focus(); rn.setSelectionRange(rn.value.length, rn.value.length); }
@@ -421,6 +436,7 @@ body.calpage .cal table{min-width:900px}
   }
   function startAdd(from) { S.add = { from: from, step: 1, kind: '', text: '', spots: 1, cols: from === 'else' ? [S.day] : [], when: '', clock: '' }; S.msg = ''; }
   function addSave() {
+    if (S.sheet && !S.sheet.set) ensureSet(S.sheet).catch(function () {});
     var x = S.add, d = S.sheet, title = x.text.trim(), thing = isTh(x.kind), cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
     var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: isTh(x.kind) ? '' : timeText(x) };
     if (x.mode === 'needed') body.needed = '1';
@@ -430,7 +446,7 @@ body.calpage .cal table{min-width:900px}
     if (take) showMine(tmp, day, true);
     d.needs.push(tmp); S.add = null; S.msg = ''; draw(); wait(true);
     var failed = function () { S.msg = 'That did not save. Try again.'; S.add = x; return load(true); };
-    send('saveEventNeed', body).then(function (j) {
+    ensureSet(d).then(function () { return send('saveEventNeed', body); }).then(function (j) {
       if (!j || !j.ok) return failed();
       if (!take) { S.msg = 'Added to the sheet.'; return load(true); }
       return send('takeEventSpot', { needId: j.id, col: day }).then(function (k) { S.msg = k && k.ok ? "You're in." : 'That did not save. Try again.'; return load(true); });
@@ -515,6 +531,11 @@ body.calpage .cal table{min-width:900px}
     S.mineAny = false;
     if (!help) {
       d.needs.forEach(function (n) { if (!isTh(n.kind) && n.kind !== 'Place' && n.cols.indexOf(c) > -1 && passF(d, n, c)) h += itemRow(d, n, c, false, c); });
+      KINDS.forEach(function (k) {
+        if (!isTh(k[0])) return;
+        var part = d.needs.filter(function (n) { return kindOf(n) === k[0] && passF(d, n, ''); }).map(function (n) { return itemRow(d, n, '', true, ''); }).join('');
+        if (part) h += '<p class="cw-fq" style="margin:14px 0 0">' + esc(k[1]) + '</p>' + part;
+      });
     } else {
       var shown = 0, more = false;
       KINDS.forEach(function (k) {
@@ -624,7 +645,7 @@ body.calpage .cal table{min-width:900px}
     if (a === 'aboutsave') { var A0 = (S.sheet && S.sheet.about) || {}, ab = { purpose: $('ap').value, welcome: A0.welcome || '', rather: $('ar').value, address: A0.address || '' }; S.aboutEd = false; wait(true); send('saveEventSheet', ab).then(function () { S.msg = 'Saved.'; return load(true); }); return; }
     if (a === 'kindpick') { S.kind = v; draw(); return; }
     if (a === 'kindback') { S.kind = ''; draw(); return; }
-    if (a === 'addmine') { if (S.add) { S.add = null; draw(); return; } ensureSet(d).then(function () { startAdd('card'); draw(); var fa2 = $('at'); if (fa2) fa2.focus(); scrollPanel(); }).catch(failMsg); return; }
+    if (a === 'addmine') { if (S.add) { S.add = null; draw(); return; } ensureSet(d).catch(function () { S.msg = 'That did not save. Try again.'; draw(); }); startAdd('card'); draw(); var fa2 = $('at'); if (fa2) fa2.focus(); scrollPanel(); return; }
     if (a === 'see') { S.att = true; S.msg = ''; draw(); return; }
     if (a === 'attback') { S.att = false; load(true); return; }
     if (a === 'save') { S.msg = ''; wait(true); tsend({ op: 'save', label: String(S.title || 'Sign-up sheet').slice(0, 60), category: 'Sign-up sheet', fields: '{}', eventId: id }).then(function (j) { wait(false); S.msg = j && j.ok ? 'Saved. You can start from it on any new event.' : 'That did not save. Try again.'; draw(); if (j && j.ok) tplLoad(); }).catch(function () { wait(false); S.msg = 'That did not save. Try again.'; draw(); }); return; }
@@ -676,7 +697,7 @@ body.calpage .cal table{min-width:900px}
     if (a === 'pause') { var np = d.paused.indexOf(v) > -1 ? d.paused.filter(function (x) { return x !== v; }) : d.paused.concat([v]); wait(true); send('saveEventSheet', { unit: d.unit, anchor: d.anchor, cols: d.cols, paused: np }).then(function () { return load(true); }); return; }
     if (a === 'allcols') { S.add.cols = S.add.cols.length === d.cols.length ? [] : d.cols.slice(); draw(); return; }
     if (a === 'pcol') { var i = S.add.cols.indexOf(v); if (i > -1) S.add.cols.splice(i, 1); else S.add.cols.push(v); draw(); return; }
-    if (a === 'share') { if (window.cwSharePanel) { cwSharePanel({ after: $('shp'), url: location.origin + location.pathname + '?id=' + encodeURIComponent(id), title: S.title || 'How can I help?', text: S.title || '' }); } return; }
+    if (a === 'share') { if (window.cwSharePanel) { cwSharePanel({ after: t.parentNode, url: location.origin + location.pathname + '?id=' + encodeURIComponent(id), title: S.title || 'How can I help?', text: S.title || '' }); } return; }
     if (a === 'saveneed') { addSave(); return; }
     if (a === 'rm') { var rkey = v + '|' + (t.getAttribute('data-c') || ''); S.rmv = S.rmv === rkey ? '' : rkey; draw(); return; }
     if (a === 'rmday' || a === 'rmall') { rmNeed(v, a === 'rmall', t.getAttribute('data-c')); return; }
@@ -696,8 +717,8 @@ body.calpage .cal table{min-width:900px}
         else if (j && j.error === 'paused') S.msg = 'That time is paused.';
         else if (j && j.error === 'signin') { location.href = signin; return; }
         else S.msg = 'That did not save. Try again.';
-        if (!j || !j.ok) undo();
-        return load(true);
+        if (!j || !j.ok) { undo(); return load(true); }
+        wait(false); draw(); return quiet();
       }).catch(function () { S.msg = 'That did not save. Try again.'; undo(); return load(true); });
     }
   });

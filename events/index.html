@@ -3688,7 +3688,9 @@ function fixModalForMobile() {
   setTimeout(() => { scrollBody.scrollTop = 0; window.scrollTo(0, 0); }, 100);
 }
 
-function _markMissing(ids) {
+function _missSayClear() { document.querySelectorAll(".cw-miss-say").forEach(function (x) { x.remove(); }); }
+function _markMissing(ids, say) {
+  _missSayClear();
   document.querySelectorAll(".cw-miss-field").forEach(function (f) { f.classList.remove("cw-miss-field"); });
   var first = null;
   (ids || []).forEach(function (id) {
@@ -3698,6 +3700,14 @@ function _markMissing(ids) {
     if (!first) first = f;
   });
   if (first) {
+    if (say) {
+      var line = document.createElement("p");
+      line.className = "error-msg cw-miss-say";
+      line.setAttribute("role", "alert");
+      line.textContent = say;
+      line.style.display = "block";
+      first.parentNode.insertBefore(line, first);
+    }
     setTimeout(function () {
       try { first.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {}
       try { var inp = first.querySelector("input:not([type=hidden]):not([type=checkbox]), textarea"); if (inp) inp.focus({ preventScroll: true }); } catch (e) {}
@@ -3707,7 +3717,7 @@ function _markMissing(ids) {
 ["input", "change", "click"].forEach(function (t) {
   document.addEventListener(t, function (e) {
     var f = e.target && e.target.closest ? e.target.closest(".cw-miss-field") : null;
-    if (f) f.classList.remove("cw-miss-field");
+    if (f) { f.classList.remove("cw-miss-field"); if (f.previousElementSibling && f.previousElementSibling.classList.contains("cw-miss-say")) f.previousElementSibling.remove(); }
     if (e.target && e.target.id === "f-date-tbd" && e.target.checked) {
       ["f-date", "f-time"].forEach(function (id) {
         var el = document.getElementById(id), fld = el && (el.closest(".field") || el);
@@ -5927,6 +5937,7 @@ function openModal(skipDraft = false) {
   try { _fillPosterName(); } catch (e) {}
   fixModalForMobile();
   document.getElementById("post-error").style.display = "none";
+  _missSayClear();
   const potluckPanelReset = document.getElementById("potluck-edit-panel"); if(potluckPanelReset) potluckPanelReset.style.display = "none";
   const _contribReset = document.getElementById("f-contributions"); if(_contribReset) _contribReset.checked = false;
   _potluckEditList = [];
@@ -6153,6 +6164,7 @@ function loadEditForm(id) {
   try { _fillPosterName(); } catch (e) {}
   fixModalForMobile();
   document.getElementById("post-error").style.display = "none";
+  _missSayClear();
   try { _paintNextSteps(ev, found); } catch (e) {}
   const panel = document.getElementById("registrations-panel");
   const list = document.getElementById("registrations-list");
@@ -7872,7 +7884,7 @@ function cancelForm() {
   closeModal();
   if (id) { location.href = 'https://2gather.network/event/?id=' + encodeURIComponent(String(id)); }
 }
-function closeModal() { formDirty = false; try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "⧉ Clone"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
+function closeModal() { formDirty = false; try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "⧉ Clone"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
 
 (function() {
   window.addEventListener("beforeunload", function (e) {
@@ -8174,6 +8186,7 @@ async function submitEvent() {
   const cooplink = document.getElementById("f-cooplink").value.trim();
   const passcode = document.getElementById("f-passcode") ? document.getElementById("f-passcode").value.trim() : "";
   const errEl    = document.getElementById("post-error");
+  _missSayClear();
 
   if (document.getElementById("show-hostlink")?.checked && hostlink && !hostlink.includes("appear.network") && !/^https:\/\/2gather\.network\/ikigai\/\?p=/.test(hostlink) && !/^https:\/\/2gather\.network\/(hi|me)\/\?v=[a-z0-9]{6}$/.test(hostlink)) {
     const hlErr = document.getElementById("hostlink-error"); if(hlErr) hlErr.style.display = "block";
@@ -8196,7 +8209,7 @@ async function submitEvent() {
   if (_series && date === "TBD") { missing.push("a real start date, because a repeating event counts forward from one"); missIds.push("f-date"); }
   if (!host && !window._isSharing) { missing.push("host name"); missIds.push("f-host"); }
   { var _hiM = _hiMissing(); if (_hiM) { missing.push(_hiM); missIds.push("f-host-email"); } }
-  if (missing.length > 0) { _markMissing(missIds); errEl.textContent = "Please add: " + missing.join(", ") + "."; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
+  if (missing.length > 0) { var _say = "Please add: " + missing.join(", ") + "."; _markMissing(missIds, _say); errEl.textContent = _say; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
   if (document.getElementById("f-recur-end")?.value && date && date !== "TBD" && document.getElementById("f-recur-end").value < date) { errEl.textContent = "The last day must be on or after the start date."; errEl.style.display = "block"; errEl.scrollIntoView({ behavior:"smooth", block:"nearest" }); return; }
   var _endDay = (document.getElementById("f-end-date") || {}).value || "";
   var _startDay = (document.getElementById("f-date") || {}).value || "";
@@ -9381,7 +9394,7 @@ function _cwEditFromUrl() {
         })();
       }
     } catch(e) {}
-    window.history.replaceState({}, "", window.location.pathname);
+    if (_editWantDup) { window.history.replaceState({}, "", window.location.pathname); }
   }
 }
 var _evFirstLoad = loadEvents();
