@@ -381,7 +381,7 @@
       J.paidHow = j.paidHow; J.rates = j.rates; J.exWay = j.exWay; J.exOther = j.exOther;
       if (j.where === 'Remote full-time') delete j.loc;
       var time = j.type.filter(function (t) { return t !== 'Temp'; });
-      var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
+      var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: sub === 'Project' && arr(J.plimit).indexOf('Only people who match') > -1 ? 'Only people who match' : 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       workFields(body, J, sub, o.role);
       if (o.draftOnly) body.draft = 'TRUE';
       if (E) body.editId = String(E.postId || '');
