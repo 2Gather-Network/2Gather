@@ -339,7 +339,7 @@
       h += '<div class="efb-msteps" id="efb-msteps"><button type="button" class="efb-mt" aria-expanded="false" aria-controls="efb-mbody"><span class="efb-mn" aria-hidden="true">1</span><span class="efb-mtt">Steps</span><svg class="efb-mc" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="efb-mbody" id="efb-mbody">' + ids.map(function (id) { return link(id); }).join('') + '</div></div>';
       if (S.note) h += '<div class="cw-status info" style="margin:14px 0 0">' + esc(S.note) + '</div>';
       ids.forEach(function (id) { h += '<section class="efb-box" id="pjp-' + id + '"><div class="efb-bh"><h2>' + esc(panelTitle(id)) + '</h2></div>' + section(id) + '</section>'; });
-      h += '</div><div class="modal-footer"><div class="modal-actions">' + (J.title && !(E && E.status !== 'draft') ? '<a class="cw-btn ghost form" data-pj="draft">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : (sub === 'Service' ? 'Publish request' : 'Post ' + (sub === 'Project' ? 'project' : 'job'))) + '</a></div></div>';
+      h += '</div><div class="modal-footer"><div class="modal-actions">' + (!(E && E.status !== 'draft') ? '<a class="cw-btn ghost form" data-pj="draft"' + (String(J.title || '').trim() ? '' : ' style="display:none"') + '>' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</a>' : '') + '<a class="cw-btn solid form" data-pj="postall">' + (S.busy === true ? 'Saving...' : (sub === 'Service' ? 'Publish request' : 'Post ' + (sub === 'Project' ? 'project' : 'job'))) + '</a></div></div>';
       h += '<aside class="efb-side" aria-label="Your progress"><nav class="efb-steps">' + ids.map(function (id) { return link(id); }).join('') + '</nav></aside></div>';
       box.innerHTML = h;
       mountGeo();
@@ -423,6 +423,7 @@
       box.addEventListener('input', function (e) {
         var t = e.target; if (!t.getAttribute) return;
         if (t.getAttribute('data-f')) setF(t);
+        if (t.getAttribute('data-f') === 'title') { var sv = box.querySelector('.modal-actions [data-pj="draft"]'); if (sv) sv.style.display = t.value.trim() ? '' : 'none'; }
         if (t.getAttribute('data-f') === 'org') { var oq = box.querySelector('#pj-orgq'); if (oq) oq.style.display = t.value.trim() ? '' : 'none'; }
         if (t.id === 'pj-skill') showSkills();
         if (t.id === 'pj-spec') showSpecs();
