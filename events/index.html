@@ -1020,6 +1020,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
       <div id="bulk-list" style="margin-top:10px;"></div>
       <div id="bulk-actions" style="display:none;margin-top:12px;">
+        <div class="pills efb-yn" id="bulk-listme" style="margin:0 0 10px;"><span class="pill on" data-v="yes" role="button" tabindex="0" aria-pressed="true" onclick="bulkListMe(this)">Yes, list me</span><span class="pill" data-v="no" role="button" tabindex="0" aria-pressed="false" onclick="bulkListMe(this)">No thank you</span></div>
         <button class="btn" id="bulk-post-btn" onclick="bulkPost()">Post events</button>
         <div style="font-size:12px;color:#2F3D4F;line-height:1.5;margin-top:6px;">Posts straight to the calendar. There is no form to fill in.</div>
         <p id="bulk-msg2" style="display:none;font-size:13px;line-height:1.5;margin:8px 0 0;"></p>
@@ -2807,6 +2808,13 @@ function bulkWhoRuns(v) {
   return looksLikeAPerson ? { host: s, org: "" } : { host: "", org: s };
 }
 
+function bulkListMe(el) {
+  Array.prototype.forEach.call(el.parentNode.children, function (p) {
+    p.classList.toggle("on", p === el);
+    p.setAttribute("aria-pressed", p === el ? "true" : "false");
+  });
+}
+
 async function bulkPost() {
   var me = (typeof getRealMemberId === "function") ? (getRealMemberId() || "") : "";
   var tok = (typeof _coverToken === "function") ? _coverToken() : "";
@@ -2843,7 +2851,8 @@ async function bulkPost() {
     var ans = null;
     try {
       var q = "?action=addMany&appearId=" + encodeURIComponent(me) + "&editToken=" + encodeURIComponent(tok)
-        + "&batch=" + encodeURIComponent(_bulk.batch) + "&events=" + encodeURIComponent(JSON.stringify(chunks[i]));
+        + "&batch=" + encodeURIComponent(_bulk.batch) + "&events=" + encodeURIComponent(JSON.stringify(chunks[i]))
+        + (document.querySelector('#bulk-listme .pill.on[data-v="no"]') ? "&listMe=no" : "");
       ans = await (await fetch(GS_URL + q)).json();
     } catch (err) { ans = null; }
     if (!ans || ans.status !== "ok") {
