@@ -1084,7 +1084,7 @@ function _closedCard(){
             .then(function(a){
               if(a&&(a.ok||a.status==='ok')){ b.textContent=a.joined?'Joined':'Asked'; tell(a.joined?'You’re in.':'Asked. The group’s host will let you know.',true); return; }
               b.disabled=false; b.textContent=lab;
-              if(a&&a.code==='profile-incomplete'){ tell('Before joining a group, add '+escHTML((a.missing||[]).join(', '))+' to your <a href="https://2gather.network/ikigai/" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">profile</a>.',false); return; }
+              if(a&&a.code==='profile-incomplete'){ tell('Before joining a group, add '+escHTML((a.missing||[]).join(', '))+' to your <a href="https://2appear.network/me/?mine=1" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">profile</a>.',false); return; }
               tell('Ask from the <a href="'+escHTML(g.url)+'" target="_blank" rel="noopener" style="color:#1F699E;font-weight:700;">group’s page</a>.',false);
             })
             .catch(function(){ b.disabled=false; b.textContent=lab; tell('That did not go through. Try again.',false); });
