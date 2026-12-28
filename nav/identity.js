@@ -135,6 +135,30 @@
       clearAnswerCopies();
     });
   }
+  function openSignedOut(here) {
+    var host = String(w.location.hostname || '').toLowerCase();
+    if (host.indexOf('creating.works') >= 0 || host.indexOf('balance.network') >= 0) { return false; }
+    if (['/event', '/event/', '/event/index.html', '/event.html', '/events', '/events/', '/events/index.html', '/events.html'].indexOf(here) > -1) { return true; }
+    if (host.indexOf('appear.network') >= 0 && /^\/(hi|me)(\/|\/index\.html)?$/.test(here)) {
+      var pubQ = String(w.location.search || '').replace(/^\?/, '');
+      var pubOk = ls(function () {
+        var u = new URLSearchParams(pubQ), ok = /^[0-9a-z]{6}$/i.test(String(u.get('p') || '').trim());
+        u.forEach(function (v, k) {
+          if (k === 'p' || k === 'cb') { return; }
+          if (k === 'tab' && v === 'contact') { return; }
+          if (k === 'hi' && /^[a-z0-9._-]{1,60}$/i.test(v)) { return; }
+          ok = false;
+        });
+        return ok && u.getAll('p').length === 1;
+      }, false);
+      if (pubOk) { return true; }
+      if (/^\/hi/.test(here) && pubQ && (/^[^=&]+=?$/.test(pubQ) || /^name=[^&]+(&tab=contact)?$/.test(pubQ))) { return true; }
+    }
+    if (/[?&]view=/.test(w.location.search)) { return false; }
+    if (/^\/group\/[A-Za-z0-9][A-Za-z0-9-]{1,59}\/?$/.test(here) && here !== '/group/index.html') { return true; }
+    return /^\/group\/?(index\.html)?$/.test(here);
+  }
+
   function outPending() {
     return ls(function () { return w.localStorage.getItem(PENDING_KEY) === '1'; }, false);
   }
@@ -593,7 +617,7 @@
     var outBack = '';
     if (ls(function () { return w.localStorage.getItem('cw-out-show'); }, '') === '1') {
       if (found || onSignIn || site === 'creatingworks') { ls(function () { w.localStorage.removeItem('cw-out-show'); }); }
-      else if (!/^\/events?(\/|\/index\.html|\.html)?$/.test(here)) { outBack = '/signin/?out=1&next=' + encodeURIComponent(here + String(w.location.search || '')); }
+      else if (!openSignedOut(here)) { outBack = '/signin/?out=1&next=' + encodeURIComponent(here + String(w.location.search || '')); }
     }
     var guestBack = onSignIn ? here + String(w.location.search || '') : outBack;
     if (onSignIn) {
@@ -737,7 +761,6 @@
       : onBalance
         ? ['/', '/signin', '/signup', '/signin-google', '/signout']
         : ['/signin', '/signup', '/signin-google', '/signout'];
-    var PUBLIC_EXACT = (!onCW && !onBalance) ? ['/event', '/event/', '/event/index.html', '/event.html', '/events', '/events/', '/events/index.html', '/events.html'] : [];
 
     var asked = ls(function () { return new URLSearchParams(w.location.search).get('lock'); }, null);
     if (asked !== null) {
@@ -752,29 +775,12 @@
     }
     if (ls(function () { return w.localStorage.getItem(LOCK_KEY); }, null) === '0') { return; }
 
-    if (PUBLIC_EXACT.indexOf(here) > -1) { return; }
-    if (onAppear && /^\/(hi|me)(\/|\/index\.html)?$/.test(here)) {
-      var pubQ = String(w.location.search || '').replace(/^\?/, '');
-      var pubOk = ls(function () {
-        var u = new URLSearchParams(pubQ), ok = /^[0-9a-z]{6}$/i.test(String(u.get('p') || '').trim());
-        u.forEach(function (v, k) {
-          if (k === 'p' || k === 'cb') { return; }
-          if (k === 'tab' && v === 'contact') { return; }
-          if (k === 'hi' && /^[a-z0-9._-]{1,60}$/i.test(v)) { return; }
-          ok = false;
-        });
-        return ok && u.getAll('p').length === 1;
-      }, false);
-      if (pubOk) { return; }
-      if (/^\/hi/.test(here) && pubQ && (/^[^=&]+=?$/.test(pubQ) || /^name=[^&]+(&tab=contact)?$/.test(pubQ))) { return; }
-    }
+    if (openSignedOut(here)) { return; }
     for (var i = 0; i < OPEN.length; i++) {
       if (here === OPEN[i] || here.indexOf(OPEN[i] + '/') === 0 || here.indexOf(OPEN[i] + '.') === 0) { return; }
     }
     if (!onCW && /^\/support\/?(index\.html)?$/.test(here)) { return; }
     if (onBalance && /^\/(intentions|welcome|explore|need)(\/.*|\/index\.html)?$/.test(here)) { return; }
-    if (!onCW && !onBalance && /^\/group\/[A-Za-z0-9][A-Za-z0-9-]{1,59}\/?$/.test(here) && here !== '/group/index.html' && !/[?&]view=/.test(w.location.search)) { return; }
-    if (!onCW && !onBalance && /^\/group\/?(index\.html)?$/.test(here) && !/[?&]view=/.test(w.location.search)) { return; }
 
     if (found) { return; }
 
