@@ -37,7 +37,8 @@
   @media (max-width:600px){#gp-loc-box input,#gp-loc-box select,#gp-loc-box button[aria-haspopup]{font-size:16px !important;}}
   .cw-intro-box::placeholder{color:#2F3D4F;opacity:.38;}
   .io-step{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#1F699E;margin:0 0 6px;}
-  .io-back{font:inherit;background:none;border:0;color:#1F699E;text-decoration:underline;cursor:pointer;font-size:14px;margin-right:auto;padding:0;}
+  .io-back{font:inherit;background:#fff;border:1.5px solid #1F699E;border-radius:999px;color:#1F699E;cursor:pointer;font-size:14px;font-weight:700;margin-right:auto;padding:0 18px;}
+  .wrap button:not(.cw-ib):not(.cw-sw),#cw-prail button{height:36px !important;box-sizing:border-box;padding-top:0 !important;padding-bottom:0 !important;}
   .io-savebar{font-size:13.5px;font-weight:700;color:#1A2E42;background:#EEF6EF;border:1px solid #BFE0C6;border-radius:10px;padding:8px 12px;margin:0 0 12px;}
   .io-savebar.wait{color:#fff;background:#1F699E;border-color:#1F699E;}
   .cw-loading{display:inline-flex;align-items:center;gap:8px;background:#1F699E;color:#fff;font-size:14px;font-weight:700;padding:10px 20px;border-radius:22px;white-space:nowrap;animation:cw-breathe 1.6s ease-in-out infinite;}
@@ -2043,6 +2044,7 @@
   back.addEventListener('click', function(){ var si = 0; STEPS.forEach(function(s, i){ if (s.slug === view) si = i; }); if (si > 0) { view = STEPS[si - 1].slug; show(); } else if (done) { view = 'answers'; show(); } });
   go.addEventListener('click', function(){
     var si = -1; STEPS.forEach(function(s, i){ if (s.slug === view) si = i; });
+    if (view === 'timezone') { var tzw = qs.querySelector('[data-k="tz"]'); if (tzw && tzw._guess && !tzw.querySelector('#io-tz-guess').hidden) { ioTzSave(tzw._guess); } }
     var miss = si > -1 ? stillNeeded(si) : [];
     if (miss.length) { stat.textContent = (miss.length === 1 && miss[0] === 'your postal code') ? 'Please enter your postal code.' : 'Still needed: ' + (miss.length > 1 ? miss.slice(0, -1).join(', ') + ' and ' + miss[miss.length - 1] : miss[0]) + '.'; stat.className = 'io-need'; var fb = qs.querySelector('.io-miss'); if (fb && fb.scrollIntoView) fb.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     stat.textContent = ''; stat.className = '';
