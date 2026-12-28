@@ -8395,7 +8395,7 @@ async function submitEvent() {
       return;
     }
     const _rand = Array.from({length:8}, () => Math.floor(Math.random()*36).toString(36)).join('');
-    const _newSeries = !!(window._isSharing && eventData.recurFreq && date !== "TBD");
+    const _newSeries = !!(eventData.recurFreq && date !== "TBD");
     const newId = _newSeries ? "rec-" + title.toLowerCase().replace(/\s+/g,"-").replace(/[^a-z0-9-]/g,"") + "-" + _rand.slice(0, 4) : _rand;
     const newEv = { id:newId, ...eventData, passcode, going:0, hostType: window._isSharing ? "socializer" : "host" };
     if (_newSeries) newEv._dow = new Date(date + "T12:00:00").getDay() || 7;
@@ -9078,7 +9078,9 @@ function getNextOccurrences(template, count) {
     const weekOffset = ((diffDays % 14) + 14) % 14;
     if (weekOffset !== 0) d.setDate(d.getDate() + (14 - weekOffset));
   }
-  const maxDate = new Date(now); maxDate.setDate(maxDate.getDate() + 31); maxDate.setHours(23,59,59,999);
+  const starts = template.date ? new Date(template.date + "T00:00:00") : null;
+  while (starts && d < starts) d.setDate(d.getDate() + step);
+  const maxDate = new Date(starts && starts > now ? starts : now); maxDate.setDate(maxDate.getDate() + 31); maxDate.setHours(23,59,59,999);
   const cap = Math.max(count, 8);
   for (let i = 0; i < cap && d <= maxDate; i++) {
     if (_end && d > _end) break;   
