@@ -111,6 +111,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans','D
 .efb-side:empty{display:none}
 #app .efb-box:empty{display:none}
 .efb-when:has(> p:only-child > [data-sc-hid]){visibility:hidden}
+@media(max-width:420px){.quick{flex-wrap:wrap}.quick .fld{flex:1 1 210px}.shr-p{height:auto !important;min-height:32px;max-width:100%;white-space:normal !important;padding-top:6px !important;padding-bottom:6px !important}}
 #app .efb-box{border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 20px 18px;margin:18px 0 0;scroll-margin-top:16px;background:#fff}
 #app>.efb-box:first-child,#app>div:first-child>.efb-box{margin-top:8px}
 @media(max-width:520px){#app .efb-box{padding:12px 14px 16px}}
@@ -420,6 +421,13 @@ body.calpage .cal table{min-width:900px}
   }
   function timed(k) { return k === 'Skill or service' || k === 'Experience'; }
   function kindChips(kind, act) { return '<div class="cw-fchips">' + chip(kind === 'Thing' ? 'on' : '', act, 'Thing', 'Thing') + chip(kind === 'Skill or service' ? 'on' : '', act, 'Skill or service', 'Person or skill') + chip(kind === 'Experience' ? 'on' : '', act, 'Experience', 'Experience') + chip(kind === 'Place' ? 'on' : '', act, 'Place', 'Place') + '</div>'; }
+  var TT = [['Physical goods', '\u{1F4E6}'], ['Consumables', '\u{1F372}'], ['Living things', '\u{1FAB4}']];
+  function thingKnown(t) { return TT.some(function (x) { return x[0] === t; }); }
+  function typeAsk(type, other, act, fid) {
+    var on = !!other || (!!type && !thingKnown(type));
+    return '<p class="cw-fq" style="margin-top:10px">What type of thing?</p><div class="cw-fchips">' + TT.map(function (t) { return chip(!on && type === t[0] ? 'on' : '', act, t[0], t[1] + ' ' + t[0]); }).join('') + chip(on ? 'on' : '', act, 'Other', 'Other') + '</div>' +
+      (on ? '<input class="fld" id="' + fid + '" maxlength="60" aria-label="Other" placeholder="Other" autocomplete="off" value="' + esc(thingKnown(type) ? '' : type) + '" style="margin-top:10px">' : '');
+  }
   function timeAsk(x, act) {
     return '<p class="cw-fq" style="margin-top:10px">Time (optional)</p><div class="cw-fchips whens">' + WHEN.map(function (w) { return chip(x.when === w ? 'on' : '', act, w, w); }).join('') + '</div>' +
       '<p class="cw-fhelp" style="margin:4px 0">or a specific time</p><input class="fld clock" type="time" aria-label="Specific time" value="' + esc(x.clock) + '" style="max-width:160px">';
@@ -427,7 +435,7 @@ body.calpage .cal table{min-width:900px}
   function addBody(d) {
     var x = S.add, cancel = '<button type="button" class="cw-btn ghost sm" data-act="cancel">Cancel</button>';
     if (x.step === 0) return '<p class="cw-fq" style="margin-top:0">Is this something you want to bring, or something that is needed?</p><div class="cw-fchips">' + chip('', 'amode', 'bring', 'I want to bring it') + chip('', 'amode', 'needed', 'It is needed') + '</div><div class="row" style="margin-top:12px">' + cancel + '</div>';
-    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (isTh(x.kind) ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + '<div class="row" style="margin-top:12px">' + cancel + '</div>';
+    if (x.step === 1) return kindChips(x.kind, 'akind') + (x.kind === 'Thing' ? typeAsk(x.type, x.otherType, 'atype', 'tto') : '') + (x.kind && (x.kind !== 'Thing' || x.type || x.otherType) ? '<div class="quick"><input class="fld" id="at" maxlength="80" aria-label="Item"' + (isTh(x.kind) ? ' placeholder="Ex: salad for the potluck"' : '') + ' value="' + esc(x.text) + '"><button type="button" class="cw-btn solid sm" data-act="addnext">Add</button></div>' : '') + '<div class="row" style="margin-top:12px">' + cancel + '</div>';
     return '<p class="cw-fq" style="margin-top:0">What is it?</p><input class="fld" id="at2" maxlength="80" aria-label="Item" value="' + esc(x.text) + '">' +
       '<p class="cw-fq">How many people for each time?</p><input class="fld" id="sp" type="number" min="1" max="50" value="' + esc(x.spots) + '" style="max-width:120px">' +
       '<p class="cw-fq" style="margin-top:10px">Which times?</p><div class="cw-fchips">' + chip(x.cols.length === d.cols.length ? 'on' : '', 'allcols', '1', 'All') + d.cols.map(function (c) { return chip(x.cols.indexOf(c) > -1 ? 'on' : '', 'pcol', c, c); }).join('') + '</div>' +
@@ -438,7 +446,7 @@ body.calpage .cal table{min-width:900px}
   function addSave() {
     if (S.sheet && !S.sheet.set) ensureSet(S.sheet).catch(function () {});
     var x = S.add, d = S.sheet, title = x.text.trim(), thing = isTh(x.kind), cols = d.cols.filter(function (c) { return thing || x.cols.indexOf(c) > -1; }); if (!cols.length) return;
-    var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: isTh(x.kind) ? '' : timeText(x) };
+    var body = { title: title, kind: x.kind, spots: isTh(x.kind) ? 1 : Math.max(1, Math.min(50, +x.spots || 1)), cols: cols, detail: x.kind === 'Thing' ? String(x.type || '').trim() : (isTh(x.kind) ? '' : timeText(x)) };
     if (x.mode === 'needed') body.needed = '1';
     var day = thing ? openCol(d, cols) : (cols.indexOf(S.day) > -1 ? S.day : cols[0]), take = x.mode === 'bring' && cols.indexOf(day) > -1;
     S.view = (thing || S.view === 'help') ? 'help' : 'day'; if (!thing && cols.indexOf(S.day) < 0) S.day = cols[0];
@@ -495,7 +503,7 @@ body.calpage .cal table{min-width:900px}
         Object.keys(n.people || {}).forEach(function (k) { (n.people[k] || []).forEach(function (p) { var key = p.c || p.n; if (!seen[key]) { seen[key] = 1; who.push(p); } }); });
         Object.keys(n.names || {}).forEach(function (k) { names = names.concat(n.names[k] || []); });
       }
-      var head = ren ? '<span class="editrow"><input class="fld" id="rn" maxlength="80" aria-label="Item" value="' + esc(S.rentext) + '"><button type="button" class="cw-btn solid sm" data-act="rensave" data-v="' + esc(n.id) + '">Save</button><button type="button" class="cw-btn ghost sm" data-act="rencancel">Cancel</button><span style="flex:1 0 100%">' + kindChips(S.ed.kind, 'ekind') + (timed(S.ed.kind) ? timeAsk(S.ed, 'ewhen') : '') + '</span></span>'
+      var head = ren ? '<span class="editrow"><input class="fld" id="rn" maxlength="80" aria-label="Item" value="' + esc(S.rentext) + '"><button type="button" class="cw-btn solid sm" data-act="rensave" data-v="' + esc(n.id) + '">Save</button><button type="button" class="cw-btn ghost sm" data-act="rencancel">Cancel</button><span style="flex:1 0 100%">' + kindChips(S.ed.kind, 'ekind') + (S.ed.kind === 'Thing' ? typeAsk(S.ed.other, S.ed.otherType, 'etype', 'tte') : '') + (timed(S.ed.kind) ? timeAsk(S.ed, 'ewhen') : '') + '</span></span>'
         : '<span class="entry"><span class="nm">' + esc(n.title) + '</span>' + (own && !viewing ? '<button type="button" class="pen" data-act="ren" data-v="' + esc(n.id) + '" aria-label="Edit ' + esc(n.title) + '">' + PEN + '</button>' : '') + '</span>';
       var rmAll = things || multi;
       return '<div class="item">' + head + (dayName ? '<span class="dn">' + esc(dayName) + '</span>' : '') + (n.spots > 1 && !pz && !full && !multi ? '<span class="cw-fhelp" style="margin:0">' + (n.spots - t) + ' open</span>' : '') +
@@ -664,10 +672,12 @@ body.calpage .cal table{min-width:900px}
     if (a === 'addkind') { S.menu = false; startAdd(S.view === 'day' ? 'else' : 'card'); S.add.kind = v; S.add.mode = d.peopleAdd ? '' : (d.host ? 'needed' : 'bring'); S.add.step = d.peopleAdd ? 0 : 1; S.setup = false; S.meal = null; draw(); var ak = $('at'); if (ak) ak.focus(); scrollPanel(); return; }
     if (a === 'view') { S.view = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
     if (a === 'day') { S.day = v; S.ren = ''; S.rmv = ''; if (S.add && S.add.from === 'else') S.add = null; draw(); return; }
-    if (a === 'akind') { S.add.kind = v; draw(); var at = $('at'); if (at) at.focus(); return; }
+    if (a === 'akind') { S.add.kind = v; S.add.type = ''; S.add.otherType = false; draw(); var at = $('at'); if (at) at.focus(); return; }
+    if (a === 'atype') { S.add.otherType = v === 'Other'; S.add.type = v === 'Other' ? (thingKnown(S.add.type) ? '' : S.add.type || '') : v; draw(); var tf = $(v === 'Other' ? 'tto' : 'at'); if (tf) tf.focus(); return; }
+    if (a === 'etype') { S.ed.otherType = v === 'Other'; S.ed.other = v === 'Other' ? (thingKnown(S.ed.other) ? '' : S.ed.other || '') : v; draw(); if (v === 'Other' && $('tte')) $('tte').focus(); return; }
     if (a === 'addnext') { if (!S.add.text.trim()) { var q = $('at'); if (q) q.focus(); return; } if (isTh(S.add.kind)) { addSave(); return; } S.add.step = 2; draw(); return; }
     if (a === 'awhen') { S.add.when = S.add.when === v ? '' : v; S.add.clock = ''; draw(); return; }
-    if (a === 'ekind') { S.ed.kind = v; draw(); return; }
+    if (a === 'ekind') { if (S.ed.kind === 'Thing' && v !== 'Thing') { S.ed.other = ''; S.ed.otherType = false; } S.ed.kind = v; draw(); return; }
     if (a === 'ewhen') { S.ed.when = S.ed.when === v ? '' : v; S.ed.clock = ''; S.ed.other = ''; draw(); return; }
     if (a === 'peopleedit') { S.peopleOpen = true; draw(); return; }
     if (a === 'people') {
@@ -727,6 +737,8 @@ body.calpage .cal table{min-width:900px}
     var t = e.target;
     if (t.id === 'rn') S.rentext = t.value;
     if ((t.id === 'at' || t.id === 'at2') && S.add) S.add.text = t.value;
+    if (t.id === 'tto' && S.add) S.add.type = t.value;
+    if (t.id === 'tte' && S.ed) S.ed.other = t.value;
     if (t.id === 'sp' && S.add) S.add.spots = t.value;
     if (t.classList && t.classList.contains('clock')) {
       var inEdit = !!t.closest('.editrow'), x = inEdit ? S.ed : S.add; if (!x) return;
