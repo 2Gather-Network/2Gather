@@ -59,6 +59,13 @@
   .modal-header { margin:0 0 4px; }
   #card .cwpf.cwadd .modal-header, #card .cwpf.cwadd .modal-scroll-body { padding-left:0 !important; padding-right:0 !important; }
   @media (max-width:699px) { .head .row { margin-left:auto; justify-content:flex-end; } }
+  #card .cwpf.cwadd .head .row { gap:8px; }
+  #card .cwpf.cwadd .head .btn, #card .cwpf.cwadd .modal-footer .cw-btn { box-sizing:border-box; height:40px !important; min-height:40px !important; border-radius:8px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:13px !important; }
+  #card .cwpf.cwadd .head .btn { min-width:108px; }
+  #card .cwpf.cwadd #posttop { padding-left:22px; padding-right:22px; }
+  #card .cwpf.cwadd .modal-footer .cw-btn.solid { background:var(--green); border-color:var(--green); }
+  #card .cwpf.cwadd .modal-footer .modal-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:18px; }
+  @media (min-width:861px) { #card .cwpf.cwadd .efb-side { margin-right:0; } #card .cwpf.cwadd .efb-steps { margin-top:18px; } }
   .hide { display:none !important; }
 </style>
 </head>
@@ -141,7 +148,7 @@
       window.CWWorkFill.mount({ card: card, mode: ST.screen, word: word(), heading: heading(), sub: ST.kind, gs: GS_URL, me: me,
         onDone: function (made) { ST.fill = made; go('form'); } });
     } else if (ST.screen === 'form') {
-      card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>' + heading() + '</h1><div class="row"><a class="btn post" id="posttop" role="button" tabindex="0">' + (ST.kind === 'Service' ? 'Publish request' : 'Post ' + word()) + '</a><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a></div></div></div><div id="jobhost"></div></div></div></div>';
+      card.innerHTML = '<div class="cwpf cwadd"><div class="modal"><div class="modal-form"><div class="modal-header"><div class="head"><h1>' + heading() + '</h1><div class="row"><a class="btn cancel" id="cancelform" role="button" tabindex="0">Cancel</a><a class="btn post" id="posttop" role="button" tabindex="0">' + (ST.kind === 'Service' ? 'Publish request' : 'Post ' + word()) + '</a></div></div></div><div id="jobhost"></div></div></div></div>';
       window.CWAdd.css();
       job = window.CWPostJob.start({
         page: true, orgChoice: true, titles: TITLES, sub: ST.kind, cat: { kinds: [], kind: '', name: function (l) { l = String(l || '').replace(/^[^A-Za-z0-9]+/, '').trim(); return l === 'Personal Care' ? 'Personal Care & Beauty' : l; } },
