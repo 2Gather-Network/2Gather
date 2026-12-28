@@ -5902,12 +5902,14 @@ function recurToEv(r, dateObj) {
 }
 
 function findRecurringBase(id) {
+  var found = [];
+  var wd = new Date(String(id).slice(-10) + "T12:00").getDay();
   for (const r of RECURRING_EVENTS) {
     const slugStrict = "recurring-" + r.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const slugSimple = "recurring-" + r.title.toLowerCase().replace(/\s+/g, "-");
-    if (id.startsWith(slugStrict + "-20") || id.startsWith(slugSimple + "-20")) return r;
+    if (id.startsWith(slugStrict + "-20") || id.startsWith(slugSimple + "-20")) found.push(r);
   }
-  return null;
+  return found.find(function (r) { return Number(r.dayOfWeek) % 7 === wd; }) || found[0] || null;
 }
 
 function findEvById(id) {
@@ -8148,7 +8150,7 @@ async function submitEvent() {
         saved[slug] = RECURRING_EVENTS[tIdx];
         localStorage.setItem("db-recurring-overrides", JSON.stringify(saved));
       }
-      const recTemplate = RECURRING_EVENTS.find(r => r.title.toLowerCase() === title.toLowerCase());
+      const recTemplate = findRecurringBase(editingId) || RECURRING_EVENTS.find(r => r.title.toLowerCase() === title.toLowerCase());
       const existingRecRow = recTemplate || events.find(e => e.title.toLowerCase() === title.toLowerCase() && !e.id.startsWith("recurring-"));
       const recSheetData = { ...eventData, title, passcode: "", going: 0, date: "" };
       if (existingRecRow) {
