@@ -52,6 +52,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   })();
 </script>
 <script src="https://2gather.network/nav/identity.js?v=90"></script>
+<script src="/nav/firststop.js?v=13"></script>
 <script>try{if(window.CW&&CW.seenFrame&&CW.seenFrame()){document.documentElement.classList.add('cw-seen');var _sb=document.createElement('base');_sb.target='_blank';document.head.appendChild(_sb);}}catch(e){}</script>
 <script src="/nav/care-mark.js?v=2"></script>
 <script src="https://2gather.network/nav/waiting-words.js?v=22"></script>
@@ -3297,9 +3298,21 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var n = document.getElementById('pe-booting');
     if (n && n.parentNode) { n.parentNode.removeChild(n); }
   }
+  function _introNorm(x){ return String(x||'').split('.').join('').toLowerCase(); }
+  function _introHas(d, photo){
+    var t=function(v){ return !!String(v==null?'':v).trim(); }; d=d||{};
+    return (t(d.photoURL)||t(d.photo)||t(photo)) && (t(d.location)||t(d.city)||t(d.county)||t(d.postal)||String(d.postalHeld).toLowerCase()==='true') && t(d.languages);
+  }
+  function _introMayAsk(){
+    if (!_id || _viewing || _viewingSomeoneElse || _pubCode || _manageParam || _param('edit') === '1') return false;
+    if (window.top !== window.self || /(^|\.)2balance\.network$/.test(location.hostname)) return false;
+    try { return localStorage.getItem('cw-intro-gone') !== _introNorm(_id); } catch (e) { return false; }
+  }
+  function _introGo(){ location.replace('/intro/start?cb=' + Date.now()); }
   var _pcAllDone = false;
   function _pcDraw(){
     if (_pcAllDone || _pcShown || _pcFreshIn) return;
+    if (_introMayAsk() && !_introHas(_pcCopy.data, _pcCopy.photo)) return;
     try {
       _pcRaw = JSON.stringify(_pcCopy);
       buildTreesFromRefData(_pcRefCopy);
@@ -3324,6 +3337,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       if (n) { n.textContent = (_viewingSomeoneElse ? 'This information did not load. Reload the page to try again.' : 'Your information did not load. Reload the page to try again.'); }
       return;
     }
+    var _draw = function(){
     _bootDone();
     if(_manageParam){ var _mk=(['groups','events','permissions','data'].indexOf(_manageParam)>-1)?_manageParam:'data'; showManage(_mk); }
     else if(_viewingSomeoneElse && _showParam){
@@ -3335,6 +3349,12 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     }
     else { showView(); }
     _pcDone();
+    };
+    if (_introMayAsk()) {
+      if (window._profFound) { if (!_introHas(window._profRaw, _profilePhoto)) { _introGo(); return; } }
+      else if (window.CW && CW.pageReady) { CW.pageReady(_id, function(ready){ if (ready === false) { _introGo(); return; } _draw(); }); return; }
+    }
+    _draw();
   }).catch(function(){
     _pcAllDone = true;
     if (_pcShown) { _pcDone(); return; }

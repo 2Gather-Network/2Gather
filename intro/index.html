@@ -2065,6 +2065,7 @@
     var si = -1; STEPS.forEach(function(s, i){ if (s.slug === view) si = i; });
     if (view === 'timezone') { var tzw = qs.querySelector('[data-k="tz"]'); if (tzw && tzw._guess && !tzw.querySelector('#io-tz-guess').hidden) { ioTzSave(tzw._guess); } }
     stat.textContent = '';
+    try { if (!window._ioViewing && meId) localStorage.setItem('cw-intro-gone', String(meId).split('.').join('').toLowerCase()); } catch (e) {}
     if (view === 'start') { try { if (aboutAnswered()) window.ioPageReady(); } catch (e) {} }
     if (view === 'ready') { go.disabled = true; go.classList.add('io-breathe'); go.textContent = 'Opening your page\u2026'; saveChain.catch(function(){}).then(function(){ if (window._ioSaveFailed) { go.disabled = false; go.classList.remove('io-breathe'); go.textContent = 'See my page'; return; } location.href = '/me/?mine=1&cb=' + Date.now(); }); return; }
     var pend = view === 'timezone' ? saveChain : runSave();
