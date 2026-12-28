@@ -2917,7 +2917,7 @@
     box.innerHTML = '';
     if (bmViewing()) { return; }
     (TABS.fpAsked || []).forEach(function (a) {
-      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.setAttribute('data-fpcard', String(a.card || '')); if (FP_ASK && String(a.card || '') === FP_ASK) { row.style.boxShadow = '0 0 0 2px var(--brand)'; row.style.borderRadius = '10px'; }
+      var row = personRow('Someone ready to appear reached out', [], ''); row.className = 'row ct fp'; row.setAttribute('data-fpcard', String(a.card || '')); if (FP_ASK && String(a.card || '') === FP_ASK) { row.style.boxShadow = '0 0 0 2px var(--brand)'; row.style.borderRadius = '10px'; }
       row.querySelector('.av').textContent = '?';
       var who = row.querySelector('.who'); fpLines(who, a.reasons);
       var bx = document.createElement('div'); bx.className = 'notice'; bx.style.margin = '10px 0 0'; var bs = document.createElement('span'); bs.textContent = FP_BOX; bx.appendChild(bs); who.appendChild(bx);
@@ -2936,7 +2936,7 @@
     if (nnList.length && FP_ARCH) {
       var gl = document.createElement('p'); gl.className = 'rq-grp'; gl.textContent = 'Not now'; box.appendChild(gl);
       nnList.forEach(function (a) {
-        var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp'; row.querySelector('.av').textContent = '?';
+        var row = personRow('Someone ready to appear reached out', [], ''); row.className = 'row ct fp'; row.querySelector('.av').textContent = '?';
         var who = row.querySelector('.who'); fpLines(who, a.reasons);
         var said = a.picks.length || a.text ? 'On ' + longDate(a.at) + ', you said Not now and shared: ' + a.picks.concat(a.text ? ['\u201C' + a.text + '\u201D'] : []).join(', ') : 'On ' + longDate(a.at) + ', you said Not now.';
         who.appendChild(rqNote(said));

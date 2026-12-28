@@ -2865,7 +2865,7 @@
     box.innerHTML = '';
     if (bmViewing()) { return; }
     (TABS.fpAsked || []).forEach(function (a) {
-      var row = personRow('Someone on 2Appear reached out', [], ''); row.className = 'row ct fp';
+      var row = personRow('Someone ready to appear reached out', [], ''); row.className = 'row ct fp';
       row.querySelector('.av').textContent = '?';
       var who = row.querySelector('.who'); fpLines(who, a.reasons);
       var bx = document.createElement('div'); bx.className = 'notice'; bx.style.margin = '10px 0 0'; var bs = document.createElement('span'); bs.textContent = FP_BOX; bx.appendChild(bs); who.appendChild(bx);
