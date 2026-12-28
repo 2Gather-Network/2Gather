@@ -102,7 +102,9 @@
       drawLine();
     });
     row.appendChild(zip);
-    box.appendChild(shown); box.appendChild(val); box.appendChild(ask); box.appendChild(yn); box.appendChild(pick);
+    var loading = el('div', '', 'Loading information...');
+    loading.className = 'cw-savestat cwa-wait';
+    box.appendChild(loading); box.appendChild(shown); box.appendChild(val); box.appendChild(ask); box.appendChild(yn); box.appendChild(pick);
     root.appendChild(pills); root.appendChild(box);
 
     function fill(s, list, current, ph) {
@@ -127,12 +129,21 @@
       shown.textContent = (state.level === 'region' && current().region === 'Global') ? 'Preferred everywhere' : 'Preferred, at the ' + state.level + ' level';
       val.textContent = t ? t + z : 'Choose a place';
       ask.textContent = state.edit ? 'Everyone who can see this will see: ' + (t ? t + z : 'a place') + '.' : 'Everyone who can see this will see: ' + (t || 'a place') + '. Is that right?';
+      var waiting = !state.hostLoaded && !state.saved;
+      loading.style.display = waiting ? '' : 'none';
+      val.style.display = waiting ? 'none' : '';
+      shown.style.display = ask.style.display = !waiting && t ? '' : 'none';
+      yn.style.display = !waiting && t ? 'flex' : 'none';
+      pick.style.display = !waiting && (state.edit || !t) ? 'block' : 'none';
+      pick.style.marginTop = t ? '12px' : '0';
     }
     function draw() {
-      if (state.hostLoaded && !state.edit && !state.saved && !textFor(state.host, state.level)) {
+      if ((state.hostLoaded || state.saved) && !state.edit && !textFor(current(), state.level)) {
         state.edit = true;
-        var h0 = state.host;
-        state.v = { region: h0.region || '', country: h0.country || '', state: h0.state || '', county: h0.county || '', city: h0.city || '', zip: '' };
+        if (!state.saved) {
+          var h0 = state.host;
+          state.v = { region: h0.region || '', country: h0.country || '', state: h0.state || '', county: h0.county || '', city: h0.city || '', zip: '' };
+        }
         loadPlaces(draw);
       }
       pills.innerHTML = '';
@@ -153,7 +164,6 @@
       });
       yes.className = chip + (!state.edit ? ' on' : '');
       no.className = chip + (state.edit ? ' on' : '');
-      pick.style.display = state.edit ? 'block' : 'none';
       fill(sel.region, REGIONS, state.v.region, 'Region');
       fill(sel.country, state.v.region === 'North America' ? NA : [], state.v.country, 'Country');
       fill(sel.state, state.v.country === 'United States' ? US : [], state.v.state, 'State');
