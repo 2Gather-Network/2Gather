@@ -686,7 +686,14 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   var STAGE_W = { met: 'Met', contacted: 'Contacted', connected: 'Connected' };
   function srcChip(k) { return '<span class="src">' + ({ people: 'My people', groups: 'My groups', new: 'Anonymous' })[k] + '</span>'; }
   function findQ() { var q = S.pq || ''; return q.length >= 3 ? q : ''; }
-  var findT = 0;
+  var findT = 0, warmAt = 0, warming = null;
+  function findWarm() {
+    if (!ownView() || Date.now() - warmAt < 540000) return;
+    warmAt = Date.now();
+    var over = function () { warming = null; };
+    warming = ask('possFind57b', { warm: '1' }).then(over, over);
+  }
+  document.addEventListener('focusin', function (e) { if (e.target && e.target.id === 'mp-search') findWarm(); });
   function findSoon() {
     clearTimeout(findT);
     var q = findQ(); if (!q || !S.found || !ownView() || S.found[q] || S.found[q] === null) return;
@@ -695,7 +702,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = S.found; if (findQ() !== q || box[q] === null) return;
       box[q] = null; draw();
       var put = function (d) { box[q] = d; draw(); };
-      ask('possFind57b', { q: q }).then(function (d) { put(d && d.status === 'ok' && !d.limit ? d : false); }).catch(function () { put(false); });
+      (warming || Promise.resolve()).then(function () { return ask('possFind57b', { q: q }); }).then(function (d) { put(d && d.status === 'ok' && !d.limit ? d : false); }).catch(function () { put(false); });
     }, 700);
   }
   function filterOn() { return !!(S.fSel.length || S.gPick.length || S.local || S.kindOf !== 'all' || S.grpHide || Object.keys(S.fs).some(function (k) { return S.fs[k].length && !(k === 'region' && S.fs[k][0] === 'North America'); })); }
