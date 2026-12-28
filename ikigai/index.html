@@ -4078,7 +4078,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var shown = [];
     var bulkRow = document.createElement('div'); bulkRow.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 6px;';
     var bulkNote = document.createElement('div'); bulkNote.setAttribute('role', 'status'); bulkNote.style.cssText = 'font-size:13px;line-height:1.5;color:#2F3D4F;min-height:18px;margin:0 0 6px;';
-    var activeKey = '', bulkWas = {}, bulkBtns = {}, sensOnly = false;
+    var activeKey = '', bulkWas = {}, bulkBtns = {}, sensOnly = true;
     var bulkPaint = function(){
       Object.keys(bulkBtns).forEach(function(m){
         var on = m === activeKey, b = bulkBtns[m];
@@ -4141,8 +4141,8 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       });
       sensSegs[String(o[0])] = sb; sensPill.appendChild(sb);
     });
-    sensSegs['false'].style.background = '#1F699E'; sensSegs['false'].style.color = '#fff';
-    sensSegs['true'].style.background = '#fff'; sensSegs['true'].style.color = '#1F699E';
+    sensSegs['false'].style.background = '#fff'; sensSegs['false'].style.color = '#1F699E';
+    sensSegs['true'].style.background = '#1F699E'; sensSegs['true'].style.color = '#fff';
     bulkRow.appendChild(sensPill);
     box.appendChild(bulkRow); box.appendChild(bulkNote);
     var colRow = document.createElement('div'); colRow.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;margin:0 0 4px;';
