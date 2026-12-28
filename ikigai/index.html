@@ -87,7 +87,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     </div>
     <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 6px;">
       <div style="font-size:22px;font-weight:800;color:#1A2E42;" id="gp-intro-title">Before you go in</div>
-      <a id="gp-my-profile" role="link" tabindex="0" style="margin-left:auto;font:inherit;font-size:14px;font-weight:700;padding:8px 16px;border-radius:24px;border:1.5px solid #1F699E;background:#1F699E;color:#fff;text-decoration:none;cursor:pointer;white-space:nowrap;">View public profile</a>
     </div>
     <p id="gp-intro-lede" style="font-size:14.5px;color:#2F3D4F;margin:0 0 22px;line-height:1.55;">
       Your answers below help others get to know you and will generate matches to the right people
@@ -3560,15 +3559,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       b.onclick = function(){ window._gpDockOpen = false; if (t.on) { gpSheetArrange(); } else if (t.tab) { t.tab.click(); setTimeout(gpSheetArrange, 50); } else { gpShowStep(t.step); setTimeout(gpSheetArrange, 50); } };
       dock.appendChild(b);
     });
-    var pubHref = '';
-    try { pubHref = gpReqAllDone() ? gpMyProfileHref() : ''; } catch (e) { pubHref = ''; }
-    if (pubHref) {
-      var pb = document.createElement('button'); pb.type = 'button';
-      pb.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-      pb.appendChild(document.createTextNode('View public profile'));
-      pb.onclick = function(){ window.location.href = pubHref; };
-      dock.appendChild(pb);
-    }
     document.body.appendChild(dock);
     if (act) { try { dock.scrollTop = Math.max(0, act.offsetTop - 80); } catch (e) {} }
   }
@@ -5738,13 +5728,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
       '<div style="font-size:13.5px;color:#2F3D4F;margin-bottom:16px;line-height:1.55;">'
       + 'This is how you look to somebody in a group you join. You can change any of it later from '
       + 'your profile.</div>'
-      + (function () {
-          var href = gpMyProfileHref();
-          if (!href) { return ''; }
-          return '<a href="' + href + '" style="display:inline-block;font:inherit;font-size:14px;'
-            + 'font-weight:700;padding:9px 16px;border-radius:24px;border:1.5px solid #C9DFF3;'
-            + 'background:#fff;color:#1F699E;text-decoration:none;margin:0 0 18px;">View public profile</a>';
-        })()
       + '<div style="display:flex;align-items:center;gap:16px;">'
       + (photo
           ? '<img src="' + photo + '" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:1.5px solid #DDE3EA;">'
@@ -7532,11 +7515,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         + (_wait ? ' disabled' : '') + ' data-rail="' + i + '">' + l + (_wait ? '' : _badge) + '</button>';
     });
     var _doors = '';
-    var _profHref = '';
-    try { _profHref = (!waiting && gpReqAllDone()) ? (gpMyProfileHref() || '') : ''; } catch (e) { _profHref = ''; }
-    if (_profHref) {
-      _doors += '<a role="link" tabindex="0" class="gp-tab gp-door gp-prof-door" data-prof="1">View profile</a>';
-    }
     var _lastKey = 'cw-saw-last:' + String(meId || '');
     var _sawLast = false;
     try {
@@ -7545,11 +7523,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     } catch (e) { _sawLast = _gpStep === GP_LAST; }
     if (_doors) { h += '<div class="gp-doors">' + _doors + '</div>'; }
     r.innerHTML = h;
-    var _pd = r.querySelector('[data-prof]');
-    if (_pd && _profHref) {
-      _pd.setAttribute('href', _profHref);
-      _pd.onclick = function(){ gpQuietSave(); window.location.href = _profHref; return false; };
-    }
     var _door = r.querySelector('[data-door]');
     if (_door) { _door.onclick = function(){ gpQuietSave(); window.location.href = 'https://2gather.network/account/#gather'; }; }
     r.querySelectorAll('[data-rail]').forEach(function(b){
