@@ -127,6 +127,9 @@
     }
     function area(key, label, max) { return '<label class="pj-l">' + label + ' <span>(optional)</span><textarea class="field" data-f="' + key + '" maxlength="' + max + '">' + esc(J[key] || '') + '</textarea></label>'; }
     function head(t) { return '<p class="pj-l">' + t + '</p>'; }
+    function orgPick() {
+      return head('Show the organization name to people who find this anonymously?') + '<div class="cw-fchips">' + [['TRUE', 'Show it'], ['FALSE', 'Keep it closed']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.orgShow === x[0] ? ' on' : '') + '" aria-pressed="' + (J.orgShow === x[0]) + '" data-pj="one" data-k="orgShow" data-v="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div><p class="cw-fhelp" style="margin:8px 0 0">Closed: only people who can see your name see the organization. A title or description that names it still shows it.</p>';
+    }
     function peopleHtml() {
       if (P === null) return '<p class="cw-savestat cwa-wait" style="margin:10px 0 0">Loading information...</p>';
       var q = String(J.mgr.name || '').toLowerCase().trim();
@@ -231,7 +234,7 @@
     function section() {
       var s = arguments[0] || STEPS[S.step], xd = extDef(s);
       if (xd) { var xh = xd.render(J, { chips: chips, input: input, area: area, head: head, esc: esc, pay: payBlock }); return (s === 'spay' ? servicePay(xh) : xh) + (s === 'soffer' ? specBlock() : ''); }
-      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
+      if (s === 'who') return input('title', 'Opportunity title', false, 'type="text" maxlength="65"') + (sub === 'Service' ? '' : input('org', 'Organization', true, 'type="text" maxlength="100" placeholder="Type the name"') + (o.orgChoice ? orgPick() : '')) + input('start', 'Earliest desired start date', true, 'type="date"') + (loadSkills(), catHtml());
       if (s === 'lead') {
         var h = '<div class="cw-fchips">' + [['Yes', 'Yes'], ['No', 'Not right now']].map(function (x) { return '<button type="button" class="cw-fchip' + (J.reports === x[1] ? ' on' : '') + '" data-pj="reports" data-v="' + x[1] + '">' + x[0] + '</button>'; }).join('') + '</div>';
         if (J.reports === 'Not right now') {
@@ -362,6 +365,7 @@
       var xc = extDef(FORCED || STEPS[S.step]);
       if (xc && xc.check) { var xm = xc.check(J); if (xm) return xm; }
       if (at('who') && !String(J.title || '').trim()) return 'Add a title to post this.';
+      if (o.orgChoice && at('who') && sub !== 'Service' && String(J.org || '').trim() && !J.orgShow) return 'Choose whether the organization name shows.';
       if (at('who') && CATS && CATS.length && !picked.length) return 'Pick a category.';
       if (at('budget') && !arr(J.kinds).length) return 'Pick what you are open to.';
       if (at('lead') && J.other && (!String(J.mgr.name || '').trim() || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(String(J.mgr.email || '').trim()))) return 'Add the manager’s name and email.';
@@ -384,6 +388,7 @@
       var body = { dir: sub === 'Service' ? 'Seeking it' : 'Offering it', kind: 'Experience', sub: sub, time: time.join('|'), category: picked[0] || '', categories: picked.join('|'), answers: JSON.stringify({ job: j }), words: '', needs: (sub === 'Service' ? "I'm seeking: " : "I'm offering: ") + j.title, who: sub === 'Project' && arr(J.plimit).indexOf('Only people who match') > -1 ? 'Only people who match' : 'Anyone', stayAnonymous: 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       workFields(body, J, sub, o.role);
       if (o.draftOnly) body.draft = 'TRUE';
+      if (o.orgChoice && String(j.org || '').trim() && J.orgShow) body.orgShow = J.orgShow;
       if (E) body.editId = String(E.postId || '');
       Promise.resolve(o.send('saveOpportunity', body)).then(function (r) {
         S.busy = false;
