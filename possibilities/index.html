@@ -367,7 +367,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var DOT = { need: '#D2822F', seek: '#7B6BD6', common: '#4F9F7A' };
-  var S = { local: '', home: null, rev: {}, revBusy: {}, revAll: false, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
+  var S = { local: '', home: null, rev: {}, revBusy: {}, revAll: false, gPick: [], st: {}, had: {}, seq: {}, found: {}, sent: {}, pend: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [], fmt: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
   var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Washington D.C."];
   var REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'];
   var COUNTRIES = ['United States', 'Canada', 'Mexico'];
@@ -573,10 +573,10 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   });
   var FP_BOX = 'If you both say yes, you see each other\u2019s names and you both appear in each other\u2019s Contacted tab. If you say not now, they are never told.';
   function keep(t) { var c = kindOfLine(t); return S.kindOf === 'all' || (S.kindOf === 'match' ? c !== 'share' : c === 'share'); }
-  function kindOfLine(t) { var x = String(t || ''); return /^Offers .+, which you are seeking$/.test(x) || /^Seeking .+, which you offer$/.test(x) ? 'comp' : /^You are both seeking /.test(x) ? 'coseek' : 'share'; }
+  function kindOfLine(t) { var x = String(t || ''); return /^Offers .+, which you are seeking$/.test(x) || /^Seeking .+, which you offer$/.test(x) || /^Offers [^,]+$/.test(x) ? 'comp' : /^You are both seeking /.test(x) ? 'coseek' : 'share'; }
   function item(t) {
     var x = String(t || ''), m, cls = 'share', w = x;
-    if ((m = x.match(/^Offers (.+), which you are seeking$/)) || (m = x.match(/^Seeking (.+), which you offer$/))) { cls = 'comp'; w = m[1]; }
+    if ((m = x.match(/^Offers (.+), which you are seeking$/)) || (m = x.match(/^Seeking (.+), which you offer$/)) || (m = x.match(/^Offers ([^,]+)$/))) { cls = 'comp'; w = m[1]; }
     else if ((m = x.match(/^You are both seeking (.+)$/))) { cls = 'coseek'; w = m[1]; }
     else if ((m = x.match(/^You both (?:offer|enjoy|care about) (.+)$/))) { cls = 'share'; w = m[1]; }
     w = w.charAt(0).toUpperCase() + w.slice(1);
@@ -601,7 +601,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       S.wcat = m; draw();
     }).catch(function () { S.wcat = {}; draw(); });
   }
-  var WORD_RX = [/^Seeking (.+), which you offer$/, /^Offers (.+), which you are seeking$/, /^You are both seeking (.+)$/, /^You both enjoy (.+)$/, /^You both care about (.+)$/, /^You both work in (.+)$/, /^You both offer (.+)$/];
+  var WORD_RX = [/^Seeking (.+), which you offer$/, /^Offers (.+), which you are seeking$/, /^You are both seeking (.+)$/, /^You both enjoy (.+)$/, /^You both care about (.+)$/, /^You both work in (.+)$/, /^You both offer (.+)$/, /^Offers ([^,]+)$/];
   function cardWords(texts) {
     var out = [];
     (texts || []).forEach(function (t) { WORD_RX.forEach(function (rx) { var m = String(t || '').match(rx); if (m) m[1].split(/,\s*|\s+and\s+/).forEach(function (w) { w = w.toLowerCase().trim(); if (w) out.push(w); }); }); });
@@ -623,6 +623,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       else if ((m = x.match(/^You are both seeking (.+)$/))) { g.both.push(it('coseek', 'You both seek: ' + cap(m[1]), m[1])); cats.bothSeek = 1; }
       else if ((m = x.match(/^Offers (.+), which you are seeking$/))) { g.offer.push(it('comp', 'They offer/ you need: ' + cap(m[1]), m[1])); cats.theyOffer = 1; }
       else if (x === 'They offer something you are seeking') { g.offer.push(it('comp', 'They offer/ you need: something you are seeking')); cats.theyOffer = 1; }
+      else if ((m = x.match(/^Offers ([^,]+)$/))) { g.offer.push(it('comp', 'They offer/ you need: ' + cap(m[1]), m[1])); cats.theyOffer = 1; }
       else if ((m = x.match(/^You both enjoy (.+)$/))) { g.joy.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both care about (.+)$/))) { g.care.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both work in (.+)$/))) { g.sector.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
@@ -696,25 +697,34 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       ask('possFind57b', { q: q }).then(function (d) { put(d && d.status === 'ok' && !d.limit ? d : false); }).catch(function () { put(false); });
     }, 700);
   }
-  function findRows(got, TB, list) {
-    var out = [], have = {};
-    list.forEach(function (r) { if (r.pc) have[r.pc] = 1; });
+  function filterOn() { return !!(S.fSel.length || S.gPick.length || S.local || S.kindOf !== 'all' || S.grpHide || Object.keys(S.fs).some(function (k) { return S.fs[k].length && !(k === 'region' && S.fs[k][0] === 'North America'); })); }
+  function tally(rs) { var n = { people: 0, groups: 0, new: 0, all: rs.length }; rs.forEach(function (r) { if (n[r.src] !== undefined) n[r.src]++; if (r.alsoG) n.groups++; }); return n; }
+  function findRows(got, listed, q) {
+    var out = [], have = {}, posted = {};
+    listed.forEach(function (r) { if (r.pc) have[r.pc] = 1; if (r.p) posted[r.p.postId] = 1; });
     var line = function (t) { return '<div class="mp-where">' + esc(t) + '</div>'; };
-    if (TB === 'people' || TB === 'all') (got.people || []).forEach(function (k) {
+    var row = function (src, pic, name, lines, acts, fp) { return { src: src, fp: fp, html: '<div class="mp-row">' + pic + '<div class="mp-body"><div class="mp-name">' + name + '</div>' + lines + '</div><div class="mp-actions' + (fp ? ' mp-fp' : '') + '">' + acts + '</div></div>' }; };
+    (got.people || []).forEach(function (k) {
       var pk = String(k.person || '').toLowerCase(); if (!pk || have[pk]) return;
       var name = String(k.name || '').trim() || 'Someone';
-      out.push({ html: '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name"><a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a><span class="src">' + STAGE_W.connected + '</span></div>' + (k.reasons || []).map(line).join('') + '</div><div class="mp-actions"><button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button></div></div>' });
+      out.push(row('people', photo(name, k.photo, false, k.person), '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a><span class="src">' + (STAGE_W[k.stage] || STAGE_W.connected) + '</span>', (k.reasons || []).map(line).join(''), '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>'));
     });
-    if (TB === 'new' || TB === 'all') (got.words || []).forEach(function (w) {
-      var t = 'offers ' + String(w).toLowerCase();
-      if (list.some(function (r) { return r.src === 'new' && r.hay.indexOf(t) > -1; })) return;
-      out.push({ html: '<div class="mp-row">' + photo('', '', true) + '<div class="mp-body"><div class="mp-name">Ready to appear' + srcChip('new') + '</div>' + line('Offers ' + String(w).toLowerCase()) + '</div><div class="mp-actions"></div></div>' });
+    (got.cards || []).forEach(function (c) {
+      var ref = String(c.ref || ''); if (!ref) return;
+      var act = S.pend && S.pend[ref] ? '<span class="cw-upd" role="status">Updating...</span>' : S.sent[ref] ? '<span class="cw-sent">Request sent</span>' : '<a class="mp-btn primary" data-act="sreach" data-id="' + esc(ref) + '" data-v="' + esc(q) + '">Reach out</a>';
+      out.push(row('new', photo('', '', true), '<span>Ready to appear</span><span class="srcrow">' + srcChip('new') + '</span>', (c.reasons || []).map(line).join(''), act, true));
+    });
+    (got.posts || []).forEach(function (p) {
+      if (!p.postId || posted[p.postId]) return;
+      var name = String(p.name || '').trim();
+      out.push(row('groups', photo(name, p.photo, !name), esc(name || 'Ready to appear') + srcChip('groups'), (p.group ? line('In ' + p.group + ' with you') : '') + line(niceTitle(p.title)), '<a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a>'));
     });
     return out;
   }
   function tabWait(k) { var d = S.mm, need = { people: [d], groups: [S.mmg], new: [d && d.findMe === 'on' ? S.mma : 1] }; var l = k === 'all' ? need.people.concat(need.groups, need.new) : need[k]; return l.some(function (x) { return x === null || x === undefined; }); }
   function tabsReady() { return S.mm !== null && S.mm !== undefined; }
   function tabs() { if (!tabsReady()) return '<p style="margin:4px 0 14px;min-height:44px;display:flex;align-items:center"><span class="cw-inload">Updating latest possibilities...</span></p>'; return '<div class="vtrow"><nav class="vt" aria-label="Show possibilities from">' + TABS.map(function (t) { var on = S.tab === t[0], n = S.tabN && !tabWait(t[0]) ? S.tabN[t[0]] : null; return '<a data-act="tab" data-v="' + t[0] + '" class="' + (on ? 'on' : '') + '" aria-current="' + (on ? 'true' : 'false') + '">' + t[1] + (n === null ? ' <span class="w">(...)</span>' : ' <span class="n">(' + n + ')</span>') + '</a>'; }).join('') + '</nav>' + upd(['posts', 'mm:mine', 'mm:anon', 'mm:groups']) + '</div>'; }
+  function searchBox(withSort) { return '<div class="mp-tools"><input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + (withSort ? sortWrap('psort', PSORTS, S.ps) : '') + '</div>'; }
   function people() {
     var d = S.mm;
     if (d === null) return '<p style="margin:0 0 12px"><span class="cw-inload">Loading information...</span></p>';
@@ -745,7 +755,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars, 'a:' + x.card);
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Ready to appear', cats: a6.cats, words: cardWords(ars), hay: ('ready to appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span class="srcrow">Ready to appear' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions mp-fp">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Ready to appear', cats: a6.cats, words: cardWords(ars), hay: ('ready to appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span>Ready to appear</span><span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions mp-fp">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -759,7 +769,15 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var p6 = sort6(prs.map(function (r) { return r.text; }), 'p:' + p.postId);
       rows.push({ src: psrc, p: p, gr: named && p.poster.group ? [String(p.poster.group)] : [], okF: pass(p), cl: val(p, 'cat'), at: Date.parse(p.createdAt) || 0, fk: fkOf(p), n: prs.length, nm: nm, cats: p6.cats, words: prs.map(function (r) { return String(r.word || '').toLowerCase().trim(); }).filter(Boolean), hay: (nm + ' ' + (p.title || '') + ' ' + prs.map(function (r) { return r.word; }).join(' ') + ' ' + postExtra(p)).toLowerCase(), exw: val(p, 'ex').map(function (x) { return x.toLowerCase(); }), html: '<div class="mp-row">' + photo(nm, named ? p.poster.photo : '', !named) + '<div class="mp-body"><div class="mp-name">' + esc(nm) + (named && p.poster.staff ? '<span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + srcChip(psrc) + '</div>' + (where ? '<div class="mp-where">' + esc(where) + '</div>' : '') + '<div class="mp-where">' + esc(niceTitle(p.title)) + '</div>' + (p.place ? '<div class="mp-where">' + esc(p.place) + '</div>' : '') + p6.html + '</div><div class="mp-actions"><a class="mp-btn primary" data-act="openpost" data-id="' + esc(p.postId) + '">Open</a></div></div>' });
     });
-    S.tabN = { people: 0, groups: 0, new: 0, all: rows.length }; rows.forEach(function (r) { if (S.tabN[r.src] !== undefined) S.tabN[r.src]++; if (r.alsoG) S.tabN.groups++; });
+    var hit = function (r) { return !q || r.hay.indexOf(q) > -1 || (r.exw || []).some(function (x) { return x.indexOf(q) === 0; }); };
+    var fq = findQ(), got = fq && S.found ? S.found[fq] : undefined, looking = !!fq && ownView() && (got === undefined || got === null), fOn = filterOn();
+    var extra = [];
+    S.tabN = tally(rows);
+    if (fq) {
+      var matched = rows.filter(hit);
+      if (got && !fOn) extra = findRows(got, matched, fq);
+      S.tabN = looking && !fOn ? null : tally(matched.concat(extra));
+    }
     rows = rows.filter(function (r) { return TB === 'all' || r.src === TB || (TB === 'groups' && r.alsoG); });
     rows.forEach(function (r) { if (!r.cl) r.cl = catsOfWords(r.words); });
     var fKs = S.fSel.filter(function (x) { return x.indexOf('m:') !== 0; }), fMs = S.fSel.filter(function (x) { return x.indexOf('m:') === 0; });
@@ -790,17 +808,18 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (S.ps === 'newest' || S.ps === 'oldest') rows.sort(function (a, b) { if (!a.at || !b.at) return (a.at ? 0 : 1) - (b.at ? 0 : 1); return S.ps === 'newest' ? b.at - a.at : a.at - b.at; });
     else if (S.ps === 'name') rows.sort(function (a, b) { return (b.own ? 1 : 0) - (a.own ? 1 : 0) || (a.own ? 0 : String(a.nm || '').localeCompare(String(b.nm || ''))); });
     S.rowsAll = rows;
-    var total = rows.length, list = rows.filter(function (r) { return !q || r.hay.indexOf(q) > -1 || (r.exw || []).some(function (x) { return x.indexOf(q) === 0; }); });
-    var fq = findQ(), got = fq && S.found ? S.found[fq] : undefined, looking = !!fq && ownView() && (got === undefined || got === null);
-    if (got && !hidN && !S.fSel.length && !S.gPick.length) list = list.concat(findRows(got, TB, list));
+    var total = rows.length, list = rows.filter(hit).concat(extra.filter(function (r) { return TB === 'all' || r.src === TB; }));
+    if (fOn) looking = false;
     var none = !total && !hidN && !S.fSel.length && !S.gPick.length, waiting = d.needTopics || ((TB === 'groups' || TB === 'all') && !S.grpHide && S.mmg === null) || ((TB === 'new' || TB === 'all') && d.findMe === 'on' && S.mma === null);
     if (total) out += '<div class="mp-key" aria-label="Key"><span><span class="dot comp"></span>You both match on a need/offer</span><span><span class="dot coseek"></span>You both seek this</span><span><span class="dot share"></span>You both have in common</span></div>';
-    if (!none) out += '<div class="mp-tools">' + '<input type="text" class="mp-search" id="mp-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.pqRaw || S.pq || '') + '">' + sortWrap('psort', PSORTS, S.ps) + '</div>';
-    if (none) return out + (waiting ? '' : '<p class="cw-statement">No matches or people in common yet.</p>');
+    out += searchBox(!none);
+    if (fq && fOn && ownView()) out += '<p class="cw-fhelp" style="margin:0 0 10px">Reset filters to search everyone</p>';
+    if (none && !fq) return out + (waiting ? '' : '<p class="cw-statement">No matches or people in common yet.</p>');
     var shownN = Math.min(S.pageN || 12, list.length);
-    var fpI = boxShown && (TB === 'new' || TB === 'all');
+    var fpI = (boxShown || list.some(function (r) { return r.fp; })) && (TB === 'new' || TB === 'all');
     var ucl = '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (fpI ? ' <button type="button" class="uc-i" data-act="fphelp" aria-label="What this means" aria-expanded="' + (S.fpHelp ? 'true' : 'false') + '">i</button>' : '') + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
-    out += ucl + (fpI && S.fpHelp ? '<div class="cw-status info" style="margin:0 0 10px">' + esc(FP_BOX) + '</div>' : '');
+    var count = list.length || (!looking && !none);
+    out += (count ? ucl : '') + (fpI && S.fpHelp ? '<div class="cw-status info" style="margin:0 0 10px">' + esc(FP_BOX) + '</div>' : '');
     out += list.length ? '<div class="mm-grid">' + list.slice(0, shownN).map(function (r) { return r.html; }).join('') + '</div>' : looking ? '' : got === false ? '<div class="cw-status info" style="margin:0 0 12px">That did not load. Try again in a moment.</div>' : q ? '<p class="mp-sub" style="padding:20px 0">No matches for "' + esc(q) + '".</p>' : '<p class="mp-sub" style="padding:20px 0">No one matches these filters.</p>';
     if (looking) out += '<p style="margin:12px 0 0"><span class="cw-inload">Updating...</span></p>';
     if (list.length) out += ucl;
@@ -850,7 +869,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function fresh(keys) { return keys.every(function (k) { return S.st[k] === 'ok'; }); }
   function needs(act) {
     var post = 'post:' + (S.post ? S.post.postId : ''), pid = S.mp ? S.mp.postId : '';
-    return ({ reach: ['mm:anon'], notnow: ['mm:anon'], findme: ['mm:mine'], interest: [post], withdraw: [post], ask: [post], sendq: [post], answer: ['resp:' + pid], report: ['qs:' + pid], del: ['mine'], delask: ['mine'], pubsaved: ['mine'], unpub: ['mine'], mail: ['mine'] })[act] || null;
+    return ({ reach: ['mm:anon'], sreach: ['mm:anon'], notnow: ['mm:anon'], findme: ['mm:mine'], interest: [post], withdraw: [post], ask: [post], sendq: [post], answer: ['resp:' + pid], report: ['qs:' + pid], del: ['mine'], delask: ['mine'], pubsaved: ['mine'], unpub: ['mine'], mail: ['mine'] })[act] || null;
   }
   function hold(st) {
     Array.prototype.forEach.call(st.querySelectorAll('[data-act]'), function (el) {
@@ -869,9 +888,12 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.onKey = key; var mine = key;
     readGet('getOnline', { codes: key }).then(function (r) { if (S.onKey !== mine) return; S.on = r && r.status === 'ok' && r.online ? r.online : {}; draw(); }, function () {});
   }
+  function loadAnon(done) {
+    saved('mm:anon', function () { return ask('myMatches57b', { part: 'anon' }); }, function (d) { return d && d.status === 'ok'; }, function (d) { S.mma = d; setTimeout(revealAll, 0); if (done) done(); }, function () {});
+  }
   function loadPeople() {
     S.mm = null; S.mmg = null; S.mma = null;
-    S.on = {}; S.onKey = ''; S.found = {}; findSoon();
+    S.on = {}; S.onKey = ''; S.found = {}; S.sent = {}; findSoon();
     S.usedCache = pcRead('mm:mine') !== null;
     var ok = function (d) { return d && d.status === 'ok'; };
     [['mine', 'mm'], ['anon', 'mma'], ['groups', 'mmg']].forEach(function (x) {
@@ -885,7 +907,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (S.list === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div></div>' + rail() + '</div>';
     var body = people();
     var nothingAtAll = tabsReady() && !tabWait('all') && S.tabN && !S.tabN.all && !S.fSel.length && !S.gPick.length && !S.pq && !(S.mm && S.mm.needTopics);
-    h += nothingAtAll ? '' : tabs() + body;
+    h += nothingAtAll ? searchBox(false) : tabs() + body;
     return h + '</div>' + '</div>' + rail() + '</div>';
   }
   function post() {
@@ -1214,7 +1236,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (ma === 'mfreset') { S.mf = { dir: [], who: [], st: [], cat: [] }; S.mineShow = 9; vSave('mine'); draw(); return; }
     var nd = needs(t.getAttribute('data-act')); if (nd && !fresh(nd)) { e.preventDefault(); return; }
     var a = t.getAttribute('data-act'), k = t.getAttribute('data-k'), v = t.getAttribute('data-v');
-    if (['reach', 'notnow', 'findme', 'interest', 'withdraw', 'sendq', 'answer', 'report', 'del', 'pubsaved', 'cpub', 'cunpub', 'unpub', 'mail'].indexOf(a) > -1) pcForget();
+    if (['reach', 'sreach', 'notnow', 'findme', 'interest', 'withdraw', 'sendq', 'answer', 'report', 'del', 'pubsaved', 'cpub', 'cunpub', 'unpub', 'mail'].indexOf(a) > -1) pcForget();
     if (a !== 'menu') S.menu = false;
     if (a === 'cmenu') { e.preventDefault(); e.stopPropagation(); var cm = t.getAttribute('data-id'); S.cardMenu = S.cardMenu === cm ? '' : cm; S.cardConfirm = ''; draw(); return; }
     if (a === 'carch') { S.cardMenu = ''; S.cardConfirm = t.getAttribute('data-id'); draw(); return; }
@@ -1251,6 +1273,19 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
         else if (y && y.state === 'waiting') A.forEach(function (x) { if (x.card === cid) x.state = 'waiting'; });
         draw();
       }).catch(function () { S.busy = false; delete S.pend[cid]; draw(); });
+      return;
+    }
+    else if (a === 'sreach') {
+      var ref = t.getAttribute('data-id'); S.busy = true; S.pend[ref] = 1; draw();
+      var moved = function () {
+        var key = findQ(), box = S.found[key]; S.found = {};
+        if (box && key === v) { box.cards = (box.cards || []).filter(function (c) { return c.ref !== ref; }); S.found[key] = box; } else findSoon();
+      };
+      send('possReach57b', { q: v, ref: ref }).then(function (y) {
+        S.busy = false; delete S.pend[ref];
+        if (y && y.state === 'waiting') S.sent[ref] = 1;
+        loadAnon(moved); draw();
+      }).catch(function () { S.busy = false; delete S.pend[ref]; draw(); });
       return;
     }
     else if (a === 'add') { S.screen = 'add'; S.note = ''; window.scrollTo(0, 0); }
