@@ -2837,6 +2837,7 @@ async function bulkRead() {
     var past = _bulk.found.length - up.length;
     var already = up.filter(function (e) { return e.already; }).length;
     var topOrg = Object.keys(orgs).sort(function (a, b) { return orgs[b] - orgs[a]; })[0] || "";
+    if (!topOrg) { topOrg = String(((_bulk.series || [])[0] || {}).venue || "").trim(); }
     if (!topOrg) { try { topOrg = new URL(url).hostname.replace(/^www\./, ""); } catch (e) {} }
     document.getElementById("bulk-org").value = topOrg;
     document.getElementById("bulk-org-row").style.display = up.length ? "block" : "none";
@@ -11910,14 +11911,15 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   if (!modal || !window.ResizeObserver) return;
   function line() {
     var group = modal.querySelector(".efb-topbtns"), box = document.getElementById("s-basics"), end = document.getElementById("cancel-top-btn");
+    if (box && !seen) { seen = true; ro.observe(box); }
     if (!group || !box || !end || !box.offsetParent || !end.offsetParent) return;
     var was = parseFloat(group.style.marginRight) || 0;
     var want = Math.max(0, Math.round(end.getBoundingClientRect().right + was - box.getBoundingClientRect().right));
     if (want !== was) group.style.marginRight = want + "px";
   }
+  var seen = false;
   var ro = new ResizeObserver(function () { requestAnimationFrame(line); });
   ro.observe(modal);
-  var b = document.getElementById("s-basics"); if (b) ro.observe(b);
   window.addEventListener("resize", line);
 })();
 </script>
