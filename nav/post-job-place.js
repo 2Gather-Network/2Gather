@@ -157,7 +157,7 @@
         pills.appendChild(p);
       });
       yes.className = chip + (state.confirmed ? ' on' : '');
-      no.className = chip + (state.edit && !state.confirmed ? ' on' : '');
+      no.className = chip + (state.saidNo && state.edit && !state.confirmed ? ' on' : '');
       fill(sel.region, REGIONS, state.v.region, 'Region');
       fill(sel.country, state.v.region === 'North America' ? NA : [], state.v.country, 'Country');
       fill(sel.state, state.v.country === 'United States' ? US : [], state.v.state, 'State');
@@ -185,6 +185,7 @@
         if (!state.v.region && !state.v.country && !state.v.state) state.v = { region: h.region || '', country: h.country || '', state: h.state || '', county: h.county || '', city: h.city || '', zip: '' };
       }
       state.edit = true;
+      state.saidNo = true;
       state.confirmed = false;
       loadPlaces(draw);
       draw();
@@ -211,6 +212,7 @@
         if (LEVELS.indexOf(level) > -1) state.level = level;
         vals = vals || {};
         state.suggested = true;
+        state.saidNo = false;
         state.saved = false;
         state.confirmed = false;
         state.edit = true;

@@ -73,7 +73,7 @@
       fields.specialties = 'array of the specialties needed, ex: Plumber';
       delete fields.org;
     } else {
-      fields.desc = 'the source\'s own sentences about the work, copied word for word, never rewritten or summarized, leaving out site menus and unrelated lines';
+      fields.desc = 'the source\'s own sentences about the work, copied word for word, never rewritten or summarized, keeping line breaks and putting each list item on its own line, leaving out site menus and unrelated lines';
       fields.openTo = 'array, ' + pick(OPEN);
       fields.exchangeWays = 'array, ' + pick(ref.exchange);
       fields.skills = 'array of skills the text asks for';
