@@ -192,6 +192,11 @@
   };
   var _gpChipsPicked = {};
   var _gpLangPicked = {}, _gpMethodPicked = {}, _gpLangPrimary = '', _gpOfferPicked = {}, _gpSeekPicked = {}, _gpOpen = false;
+  var GP_THING_CHIPS = ['\u{1F4E6} Physical goods', '\u{1F372} Consumables', '\u{1FAB4} Living things'];
+  var GP_SPACE_CHIPS = ['\u{1F3E0} Home', '\u{1F6CF}\uFE0F Room', '\u{1F5E3}\uFE0F Meeting room', '\u{1F3AA} Venue', '\u{1F3A8} Studio', '\u{1F527} Workshop', '\u{1F4BB} Desk'];
+  var GP_THING_CAT = { 'Physical goods': 'Physical good', 'Consumables': 'Consumable', 'Living things': 'Living thing' };
+  var _gpDetText = { introOffer: {}, introNeed: {} };
+  function gpPlain(l){ return String(l).replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
   var GP_LANGS = ['English','Mandarin','Cantonese','Hindi','Spanish','Arabic','Bengali','Portuguese','French','Urdu',
     'Russian','Indonesian','German','Japanese','Swahili','Marathi','Telugu','Turkish','Tamil','Vietnamese','Korean',
     'Italian','Thai','Persian (Farsi)','Polish','Pashto','Punjabi','Ukrainian','Malayalam','Kannada','Romanian','Dutch',
@@ -1402,8 +1407,7 @@
       if (/[?&]for=event\b/.test(location.search) && (q.key === 'introSkills' || q.key === 'introOffer' || q.key === 'introEnjoy')) h.style.display = 'none';
       if (q.key === 'introOffer' || q.key === 'introNeed') {
         var gpSeek = q.key === 'introNeed', gpPk = gpSeek ? _gpSeekPicked : _gpOfferPicked;
-        var gpThings = ['\u{1F4E6} Physical goods', '\u{1F372} Consumables', '\u{1FAB4} Living things'];
-        var gpGroups = gpSeek ? [['Something I’m seeking', gpThings], ['A space I’m seeking', ['\u{1F3E0} Home', '\u{1F6CF}️ Room', '\u{1F5E3}️ Meeting room', '\u{1F3AA} Venue', '\u{1F3A8} Studio', '\u{1F527} Workshop', '\u{1F4BB} Desk']]] : [['Something I’m offering', gpThings], ['A space I’m offering', ['\u{1F3E0} Home', '\u{1F6CF}️ Room', '\u{1F5E3}️ Meeting room', '\u{1F3AA} Venue', '\u{1F3A8} Studio', '\u{1F527} Workshop', '\u{1F4BB} Desk']]];
+        var gpGroups = gpSeek ? [['Something I’m seeking', GP_THING_CHIPS], ['A space I’m seeking', GP_SPACE_CHIPS]] : [['Something I’m offering', GP_THING_CHIPS], ['A space I’m offering', GP_SPACE_CHIPS]];
         var gpDets = {};
         var gpDetWrap = document.createElement('div');
         var gpShowDet = function(){
@@ -1413,6 +1417,8 @@
               d.innerHTML = '<div style="font-size:14px;font-weight:800;color:#1A2E42;margin-bottom:6px;"></div>';
               d.firstChild.textContent = 'Details for ' + k + ': what exactly are you ' + (gpSeek ? 'seeking' : 'offering') + ' right now?';
               var t = document.createElement('textarea'); t.rows = 2; t.className = 'gp-det-' + q.key; t.setAttribute('data-chip', k);
+              t.value = _gpDetText[q.key][k] || '';
+              (function(box, chip){ box.addEventListener('input', function(){ _gpDetText[q.key][chip] = box.value; }); })(t, k);
               t.style.cssText = 'width:100%;box-sizing:border-box;border:1.5px solid #DDE3EA;background:#F7FBFF;border-radius:10px;padding:10px 12px;font:inherit;font-size:14px;color:#1A2E42;line-height:1.5;resize:vertical;';
               d.appendChild(t); gpDets[k] = d;
             }
@@ -1424,6 +1430,7 @@
           wrap.appendChild(gpPickRow(g[1], gpPk, 0, null, gpShowDet).row);
         });
         wrap.appendChild(gpDetWrap);
+        gpShowDet();
       }
       blocks[q.key] = wrap;
       if (q.key === 'introSkills') {
@@ -1763,6 +1770,29 @@
   window._ioLoaded = {}; window._ioLoadedOk = false; window._ioLocText = ''; window._ioDoneLoaded = false;
   var IO_COLS = { introEnjoy: ['interests'], introValues: ['cares', 'values', 'domains'], introSkills: ['skills'], introNeed: ['needs'], introOffer: ['haves'] };
   function ioWord(part){ return String(part).split(':')[0].trim().replace(/^[^\p{L}\p{N}]+/u, '').trim(); }
+  window._ioPick = { introOffer: {}, introNeed: {} };
+  function ioChipPart(k, part){
+    var raw = String(part).trim(), detail = '', local = false, kind = '';
+    var open = function(v){ try { return decodeURIComponent(v); } catch (e) { return v; } };
+    if (k === 'introNeed' && raw.indexOf('~') > -1) { detail = open(raw.slice(raw.indexOf('~') + 1)); raw = raw.slice(0, raw.indexOf('~')); }
+    var bits = raw.split(':');
+    for (var i = 1; i < bits.length; i++) {
+      var seg = String(bits[i]).trim(), low = seg.toLowerCase();
+      if (low === 'thing' || low === 'space') kind = low;
+      else if (low === 'local' || (low.indexOf('f=') === 0 && low.indexOf('local') > -1)) local = true;
+      else if (seg.indexOf('d=') === 0) detail = open(seg.slice(2));
+    }
+    if (!kind) return null;
+    var name = ioWord(bits[0]).toLowerCase();
+    var label = (kind === 'space' ? GP_SPACE_CHIPS : GP_THING_CHIPS).filter(function(x){ return gpPlain(x).toLowerCase() === name; })[0];
+    return label ? { label: label, detail: detail, local: local } : null;
+  }
+  function ioChipJoin(k, c){
+    var name = gpPlain(c.label), space = GP_SPACE_CHIPS.indexOf(c.label) > -1;
+    var kind = space ? 'space' : 'thing', cat = space ? name : GP_THING_CAT[name];
+    if (k === 'introNeed') return name + ':' + (c.local ? 'local:' : '') + kind + ':' + cat + (c.detail ? '~' + encodeURIComponent(c.detail) : '');
+    return name + ':c=' + cat + (c.local ? ':f=local' : '') + (c.detail ? ':d=' + encodeURIComponent(c.detail) : '') + ':work:' + kind;
+  }
   function ioLoad(){
     return fetch(GS_URL + '?action=getIntake&appearId=' + encodeURIComponent(meId))
       .then(function(r){ return r.json(); })
@@ -1774,6 +1804,13 @@
           IO_COLS[k].forEach(function(col){
             String(have[col] || '').split('|').forEach(function(part){
               if (/:work$/i.test(String(part).trim())) return;
+              var chip = (k === 'introOffer' || k === 'introNeed') ? ioChipPart(k, part) : null;
+              if (chip) {
+                window._ioPick[k][chip.label] = chip;
+                (k === 'introNeed' ? _gpSeekPicked : _gpOfferPicked)[chip.label] = true;
+                _gpDetText[k][chip.label] = chip.detail;
+                return;
+              }
               var w = ioWord(part); var lw = w.toLowerCase();
               if (w && !seen[lw]) { seen[lw] = w; words.push(w); }
             });
@@ -1836,7 +1873,7 @@
     var TAGP = { introEnjoy: 'interestsTags', introValues: 'caresTags', introSkills: 'skillsTags', introNeed: 'needsTags', introOffer: 'havesTags' };
     var picked = function(map, sep){ return Object.keys(map).filter(function(k){ return map[k]; }).join(sep); };
     var qs = 'action=saveIntro&appearId=' + encodeURIComponent(meId) + (window.CW && CW.passParam ? CW.passParam() : '');
-    var added = {}, dropped = [], drop = {};
+    var added = {}, dropped = [], drop = {}, send = {}, picksNow = {};
     Object.keys(TAGP).forEach(function(k){
       if ((k === 'introNeed' || k === 'introOffer') && String(params.get('for') || '') === 'group') { return; }
       var el = document.getElementById('gp-intro-' + k);
@@ -1844,8 +1881,24 @@
       var inBox = {};
       var add = box.filter(function(w){ inBox[w.toLowerCase()] = 1; return !window._ioLoaded[k][w.toLowerCase()]; });
       Object.keys(window._ioLoaded[k]).forEach(function(lw){ if (!inBox[lw]) { var w0 = String(window._ioLoaded[k][lw] === 1 ? lw : window._ioLoaded[k][lw]); dropped.push({ k: k, lw: lw }); (drop[TAGP[k]] = drop[TAGP[k]] || []).push(w0); } });
-      if (add.length) { qs += '&' + TAGP[k] + '=' + encodeURIComponent(add.join('|')); added[k] = add; }
+      if (add.length) { send[TAGP[k]] = add.slice(); added[k] = add; }
     });
+    ['introOffer', 'introNeed'].forEach(function(k){
+      if (String(params.get('for') || '') === 'group') return;
+      var picked1 = k === 'introNeed' ? _gpSeekPicked : _gpOfferPicked, was = window._ioPick[k], now = {}, param = TAGP[k];
+      var off = function(label){ (drop[param] = drop[param] || []).push(gpPlain(label)); };
+      Object.keys(picked1).forEach(function(label){
+        if (!picked1[label]) return;
+        var old = was[label];
+        now[label] = { label: label, detail: String(_gpDetText[k][label] || '').trim(), local: !!(old && old.local) };
+        if (old && old.detail === now[label].detail) return;
+        if (old) off(label);
+        (send[param] = send[param] || []).push(ioChipJoin(k, now[label]));
+      });
+      Object.keys(was).forEach(function(label){ if (!now[label]) off(label); });
+      picksNow[k] = now;
+    });
+    Object.keys(send).forEach(function(param){ qs += '&' + param + '=' + encodeURIComponent(send[param].join('|')); });
     if (Object.keys(drop).length) qs += '&tagDrop=' + encodeURIComponent(JSON.stringify(drop));
     qs += '&languages=' + encodeURIComponent(picked(_gpLangPicked, ', '))
       + '&methods=' + encodeURIComponent(picked(_gpMethodPicked, '|'))
@@ -1868,6 +1921,7 @@
         if (pz) window._ioPostalSaved = pz;
         if (bioSent) { _gpPlace.bioTouched = false; window._gpBioNote = d.bioregionNote || ''; if (d.bioregion !== undefined) _gpPlace.bioregion = d.bioregion; if (window._gpBio) window._gpBio.saved(d.bioregion, d.bioregionNote); }
         dropped.forEach(function(x){ delete window._ioLoaded[x.k][x.lw]; });
+        Object.keys(picksNow).forEach(function(k){ window._ioPick[k] = picksNow[k]; });
         return { dropped: [] };
       });
   };
