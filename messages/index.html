@@ -48,7 +48,7 @@
 <div class="wrap">
   <div id="gp-tile-msg-sub" style="display:none;"></div>
   <div class="breadcrumb" id="crumbs" style="display:none;"></div>
-  <nav aria-label="Messages" id="msg-tabs" style="display:flex;gap:18px;margin:0 0 12px;"><span aria-current="page" style="color:#fff;font-weight:700;font-size:15px;padding:4px 0;border-bottom:2.5px solid #fff;">Chats</span><a id="ext-tab" href="/messages/external/" style="color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:4px 0;">External messages</a></nav>
+  <nav aria-label="Messages" id="msg-tabs" style="display:flex;gap:18px;margin:0 0 12px;"><span aria-current="page" style="color:#fff;font-weight:700;font-size:15px;padding:4px 0;border-bottom:2.5px solid #fff;">Chats</span><a id="ext-tab" hidden href="/messages/external/" style="color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:4px 0;">External messages</a></nav>
   <div class="card" id="sc-list" hidden></div>
   <div class="card" id="gp-messages"><span class="cw-loading">Opening your messages…</span></div>
   <div class="backrow"><button type="button" class="cw-back" id="msg-back">Back</button></div>
@@ -152,9 +152,27 @@
   if (!a) return;
   try { me = (window.CW && CW.realMe && CW.realMe().id) || ''; } catch (e) {}
   try { var k = JSON.parse(sessionStorage.getItem('cw-ext-' + me) || 'null'); if (me && k && k.waiting) n = k.waiting.length; } catch (e) {}
-  function put(x){ a.textContent = 'External messages' + (x > 0 ? ' (' + x + ')' : ''); }
+  function put(x){ a.textContent = 'External messages' + (x > 0 ? ' (' + x + ')' : ''); if (x > 0) a.hidden = false; }
   put(window.CW_EXT_WAITING != null ? window.CW_EXT_WAITING : n);
   document.addEventListener('cw-ext-waiting', function(ev){ put(ev.detail); });
+  function some(k){ return !!(k && ((k.waiting || []).length || (k.history || []).length || (k.sent || []).length)); }
+  try { if (me && some(JSON.parse(sessionStorage.getItem('cw-ext-' + me) || 'null'))) a.hidden = false; } catch (e) {}
+  var tok = '';
+  try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
+  if (!me || !tok || !a.hidden) return;
+  var MSG = 'https://cw-messages.jessieupp.workers.dev', key = 'cw-msg-session-' + me;
+  var kept = '';
+  try { kept = sessionStorage.getItem(key) || ''; } catch (e) {}
+  var session = (kept && parseInt(kept.split('.')[1] || '0', 10) > Date.now() + 60000) ? Promise.resolve(kept)
+    : fetch(MSG + '/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: me, token: tok }) })
+        .then(function (r) { return r.json(); })
+        .then(function (x) { if (!x || x.status !== 'ok' || !x.session) throw new Error('session'); try { sessionStorage.setItem(key, x.session); } catch (e) {} return x.session; });
+  session.then(function (s) {
+    var get = function (p) { return fetch(MSG + p, { headers: { 'x-msg-session': s } }).then(function (r) { return r.json(); }); };
+    return Promise.all([get('/ext/list'), get('/ext/mine')]);
+  }).then(function (r) {
+    if (r[0] && r[0].status === 'ok' && r[1] && r[1].status === 'ok' && some({ waiting: r[0].waiting, history: r[0].history, sent: r[1].sent })) a.hidden = false;
+  }).catch(function () {});
 })();
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
