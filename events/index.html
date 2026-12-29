@@ -688,6 +688,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal #post-top-btn { padding-left:22px !important; padding-right:22px !important; }
 html.cw-soc #post-modal #save-later-btn { display:none !important; }
 @media (min-width:861px) { #post-modal .efb-steps { margin-top:18px; } }
+@media (max-width:480px) { #post-modal #f-contact-email, #post-modal #f-contact-phone { padding-left:10px !important; padding-right:10px !important; } #post-modal #f-contact-email::placeholder, #post-modal #f-contact-phone::placeholder, #post-modal #f-cohost-email::placeholder { font-size:13px; } }
 @media (max-width:420px) { #post-modal .modal { padding-left:8px !important; padding-right:8px !important; } #post-modal .modal-scroll-body { padding-left:6px !important; padding-right:6px !important; } #post-modal .two-col.time-row { grid-template-columns:minmax(0,1fr) !important; } #post-modal #efb-cat-search { padding-left:14px !important; padding-right:40px !important; } #post-modal #efb-cat-search::placeholder { font-size:13.5px; } #post-modal div:has(> #efb-cat-search) > svg { display:none; } #post-modal div:has(> #f-image-url) { flex-wrap:wrap !important; } #post-modal input#f-image-url { flex:1 1 130px !important; min-width:130px !important; } }
 #post-modal .efb-topbtns { margin-left:auto; margin-right:0 !important; }
 #post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
@@ -1369,7 +1370,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <button type="button" id="host-find-open" onclick="_openHostFind()" style="background:none;border:none;padding:0;margin-top:6px;font:inherit;font-size:12px;color:var(--cw-blue);font-weight:700;text-decoration:underline;cursor:pointer;">The host is someone else on the network</button>
       <div id="host-find-box" style="display:none;margin-top:8px;">
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <input class="input" id="f-host-find" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:180px;">
+          <input class="input" id="f-host-find" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:240px;">
           <button type="button" onclick="_findHost()" style="background:var(--cw-blue);border:1.5px solid var(--cw-blue);color:#fff;border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Find them</button>
         </div>
         <p id="host-find-stat" style="display:none;font-size:12px;margin:6px 0 0;line-height:1.5;"></p>
@@ -1406,7 +1407,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <label class="field-label cw-q efb-q">Co-hosts</label>
         <div id="cohost-list" style="display:flex;flex-direction:column;gap:6px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-          <input class="input" id="f-cohost-email" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:180px;">
+          <input class="input" id="f-cohost-email" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:240px;">
           <button type="button" onclick="_addCoHost()" style="background:#fff;border:1.5px solid var(--cw-blue);color:var(--cw-blue);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Add co-host</button>
         </div>
         <p id="cohost-stat" style="display:none;font-size:12px;margin:6px 0 0;line-height:1.5;"></p>
@@ -1623,12 +1624,12 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div id="field-contact" class="efb-follow" data-ui-show="contact">
       <p class="field-help" id="efb-contact-filled" style="display:none;margin:0 0 8px;">Filled in from your account. Change either one for this event only.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:140px;" class="field">
+        <div style="flex:1;min-width:240px;" class="field">
           <label class="field-label efb-sr">Contact email</label>
           <input class="input" id="f-contact-email" type="email" placeholder="Contact email. hello@example.com" aria-label="Contact email">
           <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">Shared with registrants.</p>
         </div>
-        <div style="flex:1;min-width:140px;" class="field">
+        <div style="flex:1;min-width:240px;" class="field">
           <label class="field-label efb-sr">Contact phone</label>
           <input class="input" id="f-contact-phone" type="tel" placeholder="Contact phone. Example: 206-555-0100" aria-label="Contact phone">
           <p style="font-size:11px;color:var(--muted);margin:4px 0 0;">Shared with registrants.</p>
@@ -3368,6 +3369,7 @@ function sheetToEv(row) {
     host_note: row.host_note || "",
     lifeEvent: row.lifeEvent || "", lifeKind: row.lifeKind || "", lifeUntil: row.lifeUntil ? String(row.lifeUntil).slice(0, 10) : "", payLink: row.payLink || "", shareOnProfile: row.shareOnProfile == null ? "" : String(row.shareOnProfile),
     cancelled: row.cancelled === "true" || row.cancelled === true || false,
+    coHostNames: row.coHostNames || "",
     hostRegMail: String(row.hostRegMail == null ? "" : row.hostRegMail).trim().toLowerCase() === "false" ? "false" : "true",
   };
 }
