@@ -1619,7 +1619,10 @@
       var row = d.createElement('div');
       row.style.cssText = 'border:1px solid #E3EAF0;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;';
       var isCare = it.kind !== 'word' && it.added === 'care';
-      var shown = it.kind === 'word' || isCare ? it.word : (it.word + ' › ' + it.value);
+      var shown = it.kind === 'word' || isCare ? it.word : (it.word + ' / ' + it.value);
+      var typedUnder = it.added === 'paidHow' ? 'Typed under +Other on a work post. Approve adds it to everyone\'s pay choices; Reject leaves it on that post only.'
+        : it.added === 'exchangeWayPost' ? 'Typed under +Other on a work post. Approve adds it to everyone\'s exchange choices; Reject leaves it on that post only.'
+        : it.added === 'exchangeWay' ? 'Typed under +Other on a profile. Approve adds it to everyone\'s exchange choices; Reject leaves it only on that person\'s profile.' : '';
       var what = it.kind === 'word'
         ? [(it.categories && it.categories.length ? 'Categories: ' + it.categories.join(', ') : ''),
            (it.kindOf && it.kindOf.length ? 'Kind of: ' + it.kindOf.join(', ') : '')].filter(String).join(' · ')
@@ -1629,7 +1632,7 @@
       t.textContent = shown + (it.looksLikeName ? ' (may be a first name)' : '');
       var m = d.createElement('div');
       m.style.cssText = 'font-size:13px;color:#2F3D4F;';
-      m.textContent = isCare ? 'Tag as social, ecological, or both.' : (what || 'No categories chosen');
+      m.textContent = isCare ? 'Tag as social, ecological, or both.' : (typedUnder || what || 'No categories chosen');
       var careMark = isCare ? String(it.value || '') : '';
       var careBox = null;
       if (isCare) {
