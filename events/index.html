@@ -705,6 +705,9 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 <div id="loading-bar" class="loading-bar"></div>
 
 <div id="cw-boot-pill"><span class="cw-loading">Loading events</span></div>
+<div id="cw-pv-boot" role="status"><span class="cw-pv-upd">Updating...</span></div>
+<style>#cw-pv-boot{display:none;max-width:1200px;margin:24px auto;padding:0 20px;box-sizing:border-box;min-height:60vh;}html.cw-pv-boot #cw-pv-boot{display:block;}html.cw-pv-boot #cw-boot-pill,html.cw-pv-boot .page-body{display:none !important;}.cw-pv-upd{display:inline-block;color:#1F699E;background:#fff;font-size:14px;line-height:1.4;padding:6px 18px;border-radius:22px;box-shadow:0 4px 16px rgba(16,42,67,.22);animation:cw-breathe 1.6s ease-in-out infinite;}@media (prefers-reduced-motion:reduce){.cw-pv-upd{animation:none}}</style>
+<script>(function(){var p=/^\/(mockups\/cal-person\/)?events\/[0-9a-z]{6}\/(hosting|attending|socialized)\/?$/i.test(location.pathname)||/[?&]person=/.test(location.search);if(!p)return;document.documentElement.className+=' cw-pv-boot';var t0=Date.now(),iv=setInterval(function(){var ready=false;try{ready=(!_pv||_pv.host!==null)&&!isLoadingData&&document.readyState!=='loading';}catch(e){}if(!ready&&Date.now()-t0<20000)return;clearInterval(iv);document.documentElement.className=document.documentElement.className.replace(/\s*cw-pv-boot/g,'');},150);})();</script>
 <script>(function(){if(!window.__cwEditPending)return;var l=document.querySelector("#cw-boot-pill .cw-loading");if(l)l.textContent="Updating...";document.addEventListener("DOMContentLoaded",function(){var m=document.getElementById("post-modal");if(!m)return;new MutationObserver(function(){if(m.classList.contains("open")){window.__cwEditPending=false;document.documentElement.className=document.documentElement.className.replace(/\s*cw-ev-boot/g,"");}}).observe(m,{attributes:true,attributeFilter:["class"]});});})();</script>
 <div class="page-body">
   <div id="geo-btn-wrap" style="display:none;margin-bottom:12px;">
@@ -5664,7 +5667,7 @@ function renderEvents() {
     if (isLoadingData) {
       grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:30px 20px;"><div style="width:32px;height:32px;border:3px solid #e5e7eb;border-top-color:#1b6896;border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 12px;"></div><p style="color:#2F3D4F;font-size:14px;margin:0;">Loading information</p></div>`;
     } else {
-      grid.innerHTML = "";
+      grid.innerHTML = (typeof _pv !== "undefined" && _pv && _pv.host !== null) ? '<div style="grid-column:1/-1;color:#2F3D4F;font-size:15px;padding:6px 0;">None at this time</div>' : "";
       var _uc0 = document.getElementById("upcoming-count");
       if (_uc0) { _uc0.textContent = "(0)"; }
       try { renderGroupEvents(); } catch (e) {}
