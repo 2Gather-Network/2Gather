@@ -7,7 +7,7 @@
   var WHERE = ['Onsite full-time','Hybrid','Remote full-time'];
   var TRAVEL = ['Local only','Day trips','Occasional overnight trips','Frequent domestic travel','Frequent international travel','Location independent/anywhere','Based on project or season'];
   var TYPE = ['Full-time','Part-time','Temp'];
-  var SHIFT = ['Mornings','Afternoons','Evenings','Fluctuating'];
+  var SHIFT = ['Mornings','Afternoons','Evenings','Fluctuating','Negotiable'];
   var OPEN = ['Paid','Unpaid','Exchange'];
   var PKIND = ['Project','Event','Community','Course','Product','Publication','Recording','Video','Visual art','Performance','Business or venture','Software or app','Cause or campaign','Other'];
   var PHELP = ['Knowledge','Collaboration','Access','Feedback','Accountability','A resource','Funding','A workspace'];

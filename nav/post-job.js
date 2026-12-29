@@ -4,7 +4,7 @@
   var WHERE = ['Onsite full-time', 'Hybrid', 'Remote full-time'];
   var TRAVEL = ['No travel preferred', 'Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
   var TYPE = ['Full-time', 'Part-time', 'Temp'];
-  var SHIFT = ['Mornings', 'Afternoons', 'Evenings', 'Fluctuating'];
+  var SHIFT = ['Mornings', 'Afternoons', 'Evenings', 'Fluctuating', 'Negotiable'];
   var PAY = ['Budget', 'Volunteer', 'Pro bono'];
   var LANGS = ['English', 'Mandarin', 'Cantonese', 'Hindi', 'Spanish', 'Arabic', 'Bengali', 'Portuguese', 'French', 'Urdu', 'Russian', 'Indonesian', 'German', 'Japanese', 'Swahili', 'Marathi', 'Telugu', 'Turkish', 'Tamil', 'Vietnamese', 'Korean', 'Italian', 'Thai', 'Persian (Farsi)', 'Polish', 'Pashto', 'Punjabi', 'Ukrainian', 'Malayalam', 'Kannada', 'Romanian', 'Dutch', 'Greek', 'Czech', 'Hungarian', 'Gujarati', 'Somali', 'Swedish', 'Norwegian', 'Hebrew', 'Danish', 'Finnish', 'Albanian', 'Croatian', 'Lithuanian', 'Nepali', 'Khmer (Cambodian)', 'Hmong', 'Estonian', 'Laotian', 'Sign Language'];
   var SECTORS = ['Aerospace', 'Agriculture and Food', 'Arts and Entertainment', 'Building and Construction', 'Ecology and Nature', 'Education and Learning', 'Energy and Utilities', 'Financial', 'Government and Policy', 'Hospitality', 'Manufacturing', 'Media', 'Medical', 'Real Estate', 'Retail', 'Security and Defense', 'Technology', 'Telecommunications', 'Transportation', 'Wellness and Fitness'];
@@ -178,7 +178,7 @@
       if (!box) return;
       var h = '<div class="aof pj">';
       if (S.done) {
-        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My shares. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my shares</a>' : '<p class="cw-pq">Your possibility is being shared with people you know in their feed as well as shared groups and events.</p><p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My shares</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
+        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My shares. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my shares</a>' : '<p class="cw-statement">Your name shows only to people you know, including those who share a group with you. In addition, people can still find your published post based on their criteria. It will show up as anonymous and you can choose which people to respond to.</p><p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My shares</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
         box.innerHTML = h + '</div>'; return;
       }
       h += '<p class="cw-fhelp" style="margin:0 0 8px;font-weight:700">Step ' + (S.step + 1) + ' of ' + STEPS.length + '</p>';
