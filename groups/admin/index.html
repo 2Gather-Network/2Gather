@@ -151,7 +151,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/saved-copy.js?v=1"></script>
 <script src="/nav/loadlog.js?v=2"></script>
   <script src="/group/address.js?v=3"></script>
-  <script src="/group/share-invite.js?v=22"></script>
+  <script src="/group/share-invite.js?v=23"></script>
   <script src="/group/offer-count.js?v=1"></script>
   <script src="/nav/category-tree.js?v=8"></script>
   <script src="/groups/place-picker.js?v=3"></script>
@@ -3156,7 +3156,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           });
           row.appendChild(who); row.appendChild(pill);
           if (r.status !== 'joined' && !r.known) row.appendChild(cp);
-          if (r.status !== 'joined' && r.known && r.mine) {
+          if (r.status !== 'joined' && (r.known || r.canNudge) && r.mine) {
             var nu = document.createElement('button'); nu.type = 'button';
             nu.style.cssText = 'font:inherit;font-size:13px;background:none;border:0;color:#1F699E;text-decoration:none;cursor:pointer;padding:0;';
             var due = new Date(r.sentAt).getTime() + 86400000;

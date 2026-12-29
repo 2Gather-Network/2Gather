@@ -335,7 +335,7 @@
           who.appendChild(el('div', 'font-weight:700;color:#1A2E42;overflow-wrap:anywhere;', (joined && r.joinedName) || r.toFirst || r.email || 'Someone you invited'));
           who.appendChild(el('div', 'font-size:13px;color:#2F3D4F;', joined ? 'accepted invite by you on ' + us(r.joinedAt) : 'Invited on ' + us(r.sentAt)));
           row.appendChild(who);
-          if (!joined && r.known) {
+          if (!joined && (r.known || r.canNudge)) {
             var due = new Date(r.sentAt).getTime() + 86400000;
             var nb = el('button', PILL, r.nudged ? 'Nudge sent' : 'Send a nudge'); nb.type = 'button';
             if (r.nudged) { nb.disabled = true; nb.style.cursor = 'default'; }
