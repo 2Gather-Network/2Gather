@@ -1161,6 +1161,7 @@
 
   function askToSignIn() {
     var path = (window.location.pathname || '').toLowerCase();
+    if (path.indexOf('/messages/confirm') === 0) return;
     var gated = MINE_ONLY.some(function (p) { return path.indexOf(p) === 0; });
     if (!gated && (path.indexOf('/me') === 0 || path.indexOf('/ikigai') === 0)) {
       var _q = ''; try { var _sp = new URLSearchParams(window.location.search);

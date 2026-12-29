@@ -138,6 +138,7 @@
   function openSignedOut(here) {
     var host = String(w.location.hostname || '').toLowerCase();
     if (host.indexOf('creating.works') >= 0 || host.indexOf('balance.network') >= 0) { return false; }
+    if (/^\/messages\/confirm(\/|\/index\.html)?$/.test(here)) { return true; }
     if (['/event', '/event/', '/event/index.html', '/event.html', '/events', '/events/', '/events/index.html', '/events.html'].indexOf(here) > -1) { return true; }
     if (host.indexOf('appear.network') >= 0 && /^\/(hi|me)(\/|\/index\.html)?$/.test(here)) {
       var pubQ = String(w.location.search || '').replace(/^\?/, '');
@@ -146,6 +147,7 @@
         u.forEach(function (v, k) {
           if (k === 'p' || k === 'cb') { return; }
           if (k === 'tab' && v === 'contact') { return; }
+          if (k === 'chat' && v === '1') { return; }
           if (k === 'hi' && /^[a-z0-9._-]{1,60}$/i.test(v)) { return; }
           ok = false;
         });
