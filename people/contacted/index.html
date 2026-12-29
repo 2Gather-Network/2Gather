@@ -914,7 +914,7 @@
       out.push({ at: m.lastAt || m.firstAt || '', text: 'Messaged' + where + on(m.lastAt || m.firstAt) });
     });
     (TABS.invited || []).forEach(function (r) {
-      if (String(r.person || '') !== code) { return; }
+      if (r.kind === 'engage' || String(r.person || '') !== code) { return; }
       var t = r.title || (r.kind === 'group' ? 'a group' : 'an event');
       if (r.accepted && r.kind === 'group') { out.push({ at: r.at || '', text: 'Joined group ' + t + on(r.at) }); }
       else { out.push({ at: r.at || '', text: 'Invited to ' + (r.kind === 'group' ? 'group ' : 'event ') + t + on(r.at) }); }
