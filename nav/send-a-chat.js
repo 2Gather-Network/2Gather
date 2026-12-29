@@ -104,7 +104,7 @@
       var r1 = el('div', 'cwsc-acts'); r1.appendChild(si); panel.appendChild(r1);
       var ask = el('p', 'cwsc-ask');
       ask.appendChild(el('strong', '', 'Not a member yet?'));
-      ask.appendChild(d.createTextNode(' Request to connect by sending a message to ' + n + ' below. ' + n + ' will be notified about your message.'));
+      ask.appendChild(d.createTextNode(' Request to connect by sending a message to ' + n + ' below. They’ll be notified about your message.'));
       panel.appendChild(ask);
     } else {
       panel.appendChild(el('h3', '', 'Send ' + n + ' a message.'));
