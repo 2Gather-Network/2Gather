@@ -688,7 +688,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal #post-top-btn { padding-left:22px !important; padding-right:22px !important; }
 html.cw-soc #post-modal #save-later-btn { display:none !important; }
 @media (min-width:861px) { #post-modal .efb-steps { margin-top:18px; } }
-@media (max-width:480px) { #post-modal #f-contact-email, #post-modal #f-contact-phone { padding-left:10px !important; padding-right:10px !important; } #post-modal #f-contact-email::placeholder, #post-modal #f-contact-phone::placeholder, #post-modal #f-cohost-email::placeholder { font-size:13px; } }
+@media (max-width:480px) { #post-modal #f-contact-email, #post-modal #f-contact-phone { padding-left:10px !important; padding-right:10px !important; } #post-modal #f-contact-email::placeholder, #post-modal #f-contact-phone::placeholder, #post-modal #f-cohost-email::placeholder, #post-modal #f-host-email::placeholder, #post-modal #f-host-find::placeholder, #post-modal #hc-first::placeholder, #post-modal #hc-email::placeholder { font-size:13px; } #post-modal #hc-ob, #post-modal #hi-fields { margin-left:0 !important; } }
 @media (max-width:420px) { #post-modal .modal { padding-left:8px !important; padding-right:8px !important; } #post-modal .modal-scroll-body { padding-left:6px !important; padding-right:6px !important; } #post-modal .two-col.time-row { grid-template-columns:minmax(0,1fr) !important; } #post-modal #efb-cat-search { padding-left:14px !important; padding-right:40px !important; } #post-modal #efb-cat-search::placeholder { font-size:13.5px; } #post-modal div:has(> #efb-cat-search) > svg { display:none; } #post-modal div:has(> #f-image-url) { flex-wrap:wrap !important; } #post-modal input#f-image-url { flex:1 1 130px !important; min-width:130px !important; } }
 #post-modal .efb-topbtns { margin-left:auto; margin-right:0 !important; }
 #post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
@@ -1107,7 +1107,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
         <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
         <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
-        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
+        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is hosting?</a>
         <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
         <a href="#s-publish"><span class="efb-dot"></span><span class="efb-step-pub2">Post it</span></a>
       </div>
@@ -1170,7 +1170,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
       <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
       <div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:0;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button></div>
-      <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Who is involved.</p>
+      <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Who is hosting.</p>
     </div>
 
     </section>
@@ -1344,7 +1344,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     </section>
     <section class="efb-box" id="s-hosts">
-      <div class="efb-bh"><h2 id="s-hosts-h">Who is involved?</h2></div>
+      <div class="efb-bh"><h2 id="s-hosts-h">Who is hosting?</h2></div>
     <div class="efb-sub" style="border:1.5px solid #DDE4EE;border-radius:14px;padding:14px 16px;margin:0 0 14px;">
     <div class="field" id="host-box">
       <div id="hc-radios" style="display:none;margin:0 0 8px;">
@@ -1385,7 +1385,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
           <input class="input" id="f-host-email" type="email" placeholder="Example: sheila@example.com" oninput="_hiPaint()" autocomplete="off">
           <p id="hi-picked" style="display:none;font-size:13.5px;margin:4px 0 0;line-height:1.5;color:#1A2E42;"></p>
           </div><label class="field-label efb-sr" for="f-hi-note" style="margin-top:10px;">Add a line from you (optional)</label>
-          <input class="input" id="f-hi-note" maxlength="300" oninput="_hiPaint()" placeholder="Add a line from you (optional). Example: Loved your lunch last month, want more people to find it." aria-label="Add a line from you (optional)">
+          <textarea class="input" id="f-hi-note" rows="4" maxlength="300" oninput="_hiPaint()" placeholder="Add a line from you (optional). Example: Loved your lunch last month, want more people to find it." aria-label="Add a line from you (optional)"></textarea>
           <label style="display:flex;align-items:flex-start;gap:8px;font-size:14px;cursor:pointer;margin-top:10px;line-height:1.45;">
             <input type="checkbox" id="f-hi-cc" onchange="_hiPaint()" style="width:16px;height:16px;accent-color:var(--primary);margin-top:2px;flex-shrink:0;">
             <span>Let this person email me back if they have any questions. I understand my email will be put in the &ldquo;cc&rdquo; line.</span>
@@ -1738,7 +1738,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <a href="#s-when"><span class="efb-dot" data-done="when"></span>When is the event?</a>
         <a href="#s-where"><span class="efb-dot" data-done="where"></span>Where is it?</a>
         <a href="#s-reg"><span class="efb-dot" data-done="reg"></span>How do people register?</a>
-        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is involved?</a>
+        <a href="#s-hosts"><span class="efb-dot" data-done="hosts"></span>Who is hosting?</a>
         <a href="#s-extras"><span class="efb-dot"></span>Extras<span class="efb-o">optional</span></a>
         <a href="#s-publish"><span class="efb-dot"></span><span id="efb-step-pub">Post it</span></a>
       </nav>
@@ -8188,6 +8188,35 @@ function setDateField(val) {
   else { if (cb) cb.checked = false; toggleDateTbd(); var d = document.getElementById("f-date"); if (d) d.value = val || ""; }
 }
 
+function _cwGoSaved(id) {
+  var me = "";
+  try { me = (typeof getRealMemberId === "function") ? (getRealMemberId() || "") : ""; } catch (e) {}
+  if (!me || !id) return false;
+  var help = false;
+  try { help = !!(window._efbSignupOn && window._efbSignupOn()); } catch (e) {}
+  try { sessionStorage.setItem("cw-ev-saved", JSON.stringify({ id: String(id), help: help })); } catch (e) {}
+  formDirty = false;
+  window.location.replace("/myevents/saved/?id=" + encodeURIComponent(id));
+  return true;
+}
+
+function _cwEditAt(at) {
+  var el = null;
+  if (at === "cohost") {
+    var w = document.getElementById("f-wants-cohosts");
+    if (w && !w.checked) { w.checked = true; w.dispatchEvent(new Event("change", { bubbles: true })); }
+    el = document.getElementById("cohost-row");
+  } else if (at === "note") {
+    try { _hnSet(true); } catch (e) {}
+    el = document.getElementById("field-host-note");
+  } else if (at === "cover") {
+    var u = document.getElementById("f-image-url");
+    el = u ? u.closest(".field") : null;
+  }
+  formDirty = false;
+  if (el) { el.style.scrollMarginTop = "80px"; el.scrollIntoView({ block: "start" }); }
+}
+
 async function submitEvent() {
   const title    = document.getElementById("f-title").value.trim();
   const date     = getDateValue();
@@ -8398,6 +8427,7 @@ async function submitEvent() {
           formDirty = false;
           clearEditDraft();
           try { _cwHandOff(events[idx] || updatedEv, false); } catch (e) {}
+          if (!isCancelling && _cwGoSaved(savedId)) return;
           window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(savedId);
         };
         var _saying = _sayWhileSaving(_saveBtn, "Saving");
@@ -8576,6 +8606,8 @@ async function submitEvent() {
       };
       _saying.stop();
       if (_wasSharing) { formDirty = false; _cwPostedBox(_goToNew); return; }
+      formDirty = false;
+      if (_cwGoSaved(newId)) { _cwPosted(); return; }
       _cwPostAsk();
     })();
   }
@@ -9378,8 +9410,8 @@ function _cwSaysHasEvents(who) {
 try { fbarDraw(); } catch (e) {}
 
 var _editWanted = null;
-var _editWantDup = false, _editWantDate = "";
-try { _editWanted = new URLSearchParams(window.location.search).get("edit"); _editWantDup = new URLSearchParams(window.location.search).get("duplicate") === "1"; _editWantDate = (new URLSearchParams(window.location.search).get("date") || "").trim(); } catch (e) {}
+var _editWantDup = false, _editWantDate = "", _editWantAt = "";
+try { _editWanted = new URLSearchParams(window.location.search).get("edit"); _editWantDup = new URLSearchParams(window.location.search).get("duplicate") === "1"; _editWantDate = (new URLSearchParams(window.location.search).get("date") || "").trim(); _editWantAt = new URLSearchParams(window.location.search).get("at") || ""; } catch (e) {}
 var _editRowPromise = null;
 if (_editWanted) {
   _editRowPromise = (async function () {
@@ -9420,6 +9452,7 @@ function _cwEditFromUrl() {
               done();
               loadEditForm(editId);
               if (_editWantDup) { try { _makeDuplicate(); } catch (e) {} }
+              if (_editWantAt) { setTimeout(function () { try { _cwEditAt(_editWantAt); } catch (e) {} }, 500); }
             } catch (e) {
               try { document.documentElement.classList.remove('cw-editing'); } catch (e2) {}
             }

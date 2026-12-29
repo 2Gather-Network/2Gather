@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+
+  The code and the content here power Creating.Works, DayBalancer, Appear Network,
+  and 2Gather. They are published so they can be read, audited, and dated.
+
+  Running either as a separate offering requires a license, whether you brand it as
+  ours or as your own, and whether or not money changes hands.
+
+  hello@creating.works
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your event is saved · 2Gather</title>
+<script src="/nav/crash-trail.js?v=1"></script>
+<script src="/nav/identity.js?v=84"></script>
+<style>
+*{box-sizing:border-box;}
+body{margin:0;background:#1F699E;color:#1A2E42;font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;line-height:1.5;}
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 60px;}
+.cw-breadcrumb{color:#fff;font-size:15px;font-weight:500;margin-bottom:18px;}
+.cw-breadcrumb a{color:#fff;text-decoration:none;}
+.cw-breadcrumb .now{font-weight:800;}
+.panel{background:#fff;border-radius:16px;padding:20px 18px 24px;}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px;}
+h2{font-size:15px;margin:18px 0 8px;}
+.sub{margin:0;font-size:14px;color:#2F3D4F;overflow-wrap:anywhere;}
+.upd{margin:6px 0 0;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;}
+.box{display:block;width:100%;min-height:44px;margin:0;padding:12px;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;color:#1A2E42;font:inherit;text-align:left;text-decoration:none;cursor:pointer;}
+.box:hover,.box:focus-visible{border-color:#1F699E;}
+.box b{display:block;font-size:14px;color:#1F699E;}
+.box span{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:#5A6878;}
+.done{display:inline-block;margin-top:20px;padding:10px 20px;border:1.5px solid #1F699E;border-radius:24px;background:#fff;color:#1F699E;font-size:15px;font-weight:700;text-decoration:none;}
+[hidden]{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="cw-breadcrumb"><a href="/events/">Events</a> / <span class="now">Your event is saved</span></div>
+  <main class="panel">
+    <h1>Your event is saved</h1>
+    <p class="sub" id="sub">What would you like to do next?</p>
+    <p class="cw-sc-upd upd" id="upd" role="status" hidden>Updating...</p>
+    <h2>Your people</h2>
+    <div class="grid">
+      <a class="box" id="bx-invite"><b>Invite people</b><span>Send the link to guests.</span></a>
+      <a class="box" id="bx-cohost"><b>Add a co-host</b><span>Someone who can edit with you.</span></a>
+      <a class="box" id="bx-note" hidden><b>Note to guests</b><span>Tell people registered what changed.</span></a>
+    </div>
+    <h2>Help with it</h2>
+    <div class="grid">
+      <a class="box" id="bx-help"><b>How can I help?</b><span>A sign-up sheet for guests.<i id="help-on" style="font-style:normal" hidden> Turned on.</i></span></a>
+      <a class="box" id="bx-needs"><b>Outside help</b><span>Venue, photographer, music.</span></a>
+      <button type="button" class="box" id="bx-doc"><b>Shared doc</b><span id="doc-say">Plan together in one document.</span></button>
+    </div>
+    <h2>Your event</h2>
+    <div class="grid">
+      <a class="box" id="bx-view"><b>View event</b><span>See what guests see.</span></a>
+      <a class="box" id="bx-edit"><b>Edit details</b><span>Time, place, description.</span></a>
+      <a class="box" id="bx-cover"><b>Cover photo</b><span>Add or change it.</span></a>
+      <a class="box" id="bx-cal" hidden><b>Add to my calendar</b><span>Keep the date.</span></a>
+      <a class="box" id="bx-copy"><b>Make a copy</b><span>Same details, new event.</span></a>
+    </div>
+    <a class="done" href="/events/?list=hosting">Done for now</a>
+  </main>
+</div>
+<script src="/nav/saved-copy.js?v=1"></script>
+<script src="/nav/topbar.js?v=8.52" defer></script>
+<script>
+(function () {
+  var GS = 'https://cw-api-gate.jessieupp.workers.dev';
+  var $ = function (x) { return document.getElementById(x); };
+  var id = ''; try { id = String(new URLSearchParams(location.search).get('id') || '').trim(); } catch (e) {}
+  if (!id) { location.replace('/events/'); return; }
+  var me = '', real = '', tok = '', viewing = false;
+  try { var m = CW.me(); me = m.known ? m.id : ''; viewing = !!m.viewing; real = String((CW.realMe && CW.realMe().id) || ''); } catch (e) {}
+  try { tok = localStorage.getItem('cw-token') || ''; } catch (e) {}
+  var q = encodeURIComponent(id), evUrl = '/event/?id=' + q, editUrl = '/events/?edit=' + q;
+  if (!me) { location.replace(evUrl); return; }
+
+  var fresh = null, want = false, row = null;
+  try {
+    var h = JSON.parse(sessionStorage.getItem('cw-ev-fresh') || 'null');
+    if (h && String(h.id) === id && h.row && Date.now() - (Number(h.at) || 0) < 600000) { fresh = h.row; }
+  } catch (e) {}
+  try { var s = JSON.parse(sessionStorage.getItem('cw-ev-saved') || 'null'); want = !!(s && s.id === id && s.help); } catch (e) {}
+
+  function day(v) { v = String(v || '').trim(); if (v.indexOf('T') > -1 && /^\d{4}-/.test(v)) { v = v.split('T')[0]; } return v; }
+  function clock(v) {
+    v = String(v || ''); if (v.indexOf('T') > -1) { v = v.split('T')[1].substring(0, 5); }
+    var p = v.match(/^(\d{1,2}):(\d{2})/); if (!p) { return ''; }
+    var n = Number(p[1]); return (n % 12 || 12) + ':' + p[2] + ' ' + (n >= 12 ? 'PM' : 'AM');
+  }
+  function when(r) {
+    var d = day(r.date);
+    if (/^tbd$/i.test(d)) { return 'Date and time to be announced'; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { return ''; }
+    var out = new Date(d + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+    var a = clock(r.startTime), b = clock(r.endTime);
+    if (a) { out += ' \u00b7 ' + a + (b ? ' - ' + b : ''); }
+    return out;
+  }
+  function draw() {
+    var title = String((row && row.title) || '');
+    var line = row ? [title, when(row)].filter(Boolean).join(' \u00b7 ') : '';
+    $('sub').textContent = (line ? line + '. ' : '') + 'What would you like to do next?';
+    $('bx-needs').href = 'https://2appear.network/opportunities/?add=need&fromEvent=' + q + '&t=' + encodeURIComponent(title.slice(0, 120));
+    $('bx-cal').hidden = !(row && /^\d{4}-\d{2}-\d{2}$/.test(day(row.date)));
+    var reg = String((row && row.interestedEnabled) || '').toLowerCase();
+    $('bx-note').hidden = !reg || reg === 'off' || reg === 'false';
+  }
+  $('bx-invite').href = 'https://2appear.network/event/' + q + '/invite';
+  $('bx-cohost').href = editUrl + '&at=cohost';
+  $('bx-note').href = editUrl + '&at=note';
+  $('bx-help').href = '/myevents/signup/?id=' + q;
+  $('bx-view').href = evUrl;
+  $('bx-edit').href = editUrl;
+  $('bx-cover').href = editUrl + '&at=cover';
+  $('bx-cal').href = evUrl + '&cal=1';
+  $('bx-copy').href = editUrl + '&duplicate=1';
+
+  function saved(name) { try { return window.cwSaved ? cwSaved.get(name) : null; } catch (e) { return null; } }
+  function drop(name) { try { if (window.cwSaved) { cwSaved.drop(name); } } catch (e) {} }
+  function post(action, body) {
+    var b = { appearId: me, meToken: tok, realMe: viewing ? real : '', eventId: id };
+    Object.keys(body).forEach(function (k) { b[k] = typeof body[k] === 'object' ? JSON.stringify(body[k]) : String(body[k]); });
+    return fetch(GS + '?action=' + action + '&t=' + Date.now(), { method: 'POST', keepalive: true, cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json(); });
+  }
+  function get(action) {
+    return fetch(GS + '?action=' + action + (action === 'getEventById' ? '&id=' : '&eventId=') + q + '&appearId=' + encodeURIComponent(me) + '&meToken=' + encodeURIComponent(tok) + '&realMe=' + encodeURIComponent(viewing ? real : '') + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); });
+  }
+
+  row = fresh || saved('evsaved-' + id);
+  draw();
+  $('upd').hidden = false;
+  var read = get('getEventById').then(function (d) {
+    var ev = d && d.event;
+    if (ev && ev.row && (ev.myRole === 'host' || ev.myRole === 'cohost' || ev.myRole === 'super')) {
+      if (!fresh) { row = ev.row; draw(); }
+      try { cwSaved.put('evsaved-' + id, { title: row.title, date: row.date, startTime: row.startTime, endTime: row.endTime, endDate: row.endDate, interestedEnabled: row.interestedEnabled }); } catch (e) {}
+    } else if (ev && ev.myRole === 'visitor' && !fresh) { location.replace(evUrl); }
+    $('upd').hidden = true;
+  }, function () { $('upd').hidden = true; });
+
+  function helpOn(d) { return !!d && !d.off && !!(d.set || (d.needs && d.needs.length)); }
+  function sheetDays() {
+    var d = day((row || {}).date), e = day((row || {}).endDate), ok = /^\d{4}-\d{2}-\d{2}$/.test(d);
+    if (!ok) { return { anchor: '', cols: ['Day 1'] }; }
+    var n = /^\d{4}-\d{2}-\d{2}$/.test(e) && e > d ? Math.min(60, Math.round((new Date(e + 'T12:00:00') - new Date(d + 'T12:00:00')) / 86400000) + 1) : 1, cols = [];
+    for (var i = 0; i < n; i++) {
+      var x = new Date(new Date(d + 'T12:00:00').getTime() + i * 86400000);
+      cols.push(x.toLocaleDateString('en-US', { weekday: 'short' }) + ' ' + x.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+    }
+    return { anchor: d, cols: cols };
+  }
+  var known = saved('evsheet-' + id);
+  $('help-on').hidden = !helpOn(known);
+  get('getEventSheet').then(function (d) {
+    if (!d || !d.ok) { return; }
+    $('help-on').hidden = !helpOn(d);
+    if (!want || helpOn(d) || viewing) { return; }
+    return (row ? Promise.resolve() : read).then(function () {
+      var first = d.off ? post('saveEventSheet', { off: '0' }) : Promise.resolve({ ok: true });
+      return first.then(function (j) {
+        if (!j || !j.ok || d.set || (d.needs && d.needs.length)) { return j; }
+        var days = sheetDays();
+        return post('saveEventSheet', { unit: 'day', anchor: days.anchor, cols: days.cols, paused: [] });
+      }).then(function (j) {
+        drop('evsheet-' + id);
+        if (j && j.ok) { $('help-on').hidden = false; want = false; try { sessionStorage.removeItem('cw-ev-saved'); } catch (e) {} }
+      });
+    });
+  }).catch(function () {});
+
+  $('bx-doc').addEventListener('click', function () {
+    var btn = $('bx-doc'), say = $('doc-say');
+    if (viewing) { location.href = evUrl + '#notes-section'; return; }
+    if (btn.getAttribute('aria-busy') === 'true') { return; }
+    btn.setAttribute('aria-busy', 'true');
+    say.className = 'cw-sc-upd'; say.textContent = 'Updating...';
+    var failed = function () { btn.removeAttribute('aria-busy'); say.className = ''; say.textContent = 'That did not save. Try again.'; };
+    post('saveSharedNotes', { turn: 'on' }).then(function (j) {
+      if (!j || j.status !== 'ok' || j.on !== true) { failed(); return; }
+      drop('ev-one-' + id);
+      try {
+        var f = JSON.parse(sessionStorage.getItem('cw-ev-fresh') || 'null');
+        if (f && String(f.id) === id && f.row) { f.row.sharedNotesEnabled = true; sessionStorage.setItem('cw-ev-fresh', JSON.stringify(f)); }
+      } catch (e) {}
+      btn.removeAttribute('aria-busy'); say.className = ''; say.textContent = 'Plan together in one document.';
+      location.href = evUrl + '#notes-section';
+    }).catch(failed);
+  });
+})();
+</script>
+</body>
+</html>
