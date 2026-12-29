@@ -56,6 +56,7 @@
   .xerr{color:#7A2410;font-size:13px;margin:8px 0 0;}
   #ext h1{font-size:30px;font-weight:800;line-height:1.2;margin:0;}
   .wrap:has(.cwhc){max-width:1200px;}
+  .xsay-line{font-size:16px;line-height:1.6;margin:10px 0 0;}
   @media(max-width:700px){#ext h1{font-size:25px;}}
   .xupd{color:#1F699E;font-size:14px;animation:cw-breathe 1.6s ease-in-out infinite;}
 </style>
@@ -75,9 +76,10 @@
   } catch (e) {}
   function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
   function show(head){ box.textContent = ''; box.appendChild(el('h2', '', head)); }
-  function thanks(){
+  function thanks(name){
     box.textContent = '';
     box.appendChild(el('h1', '', 'Thank you for confirming!'));
+    if (name) box.appendChild(el('p', 'xsay-line', 'Your message is on its way to ' + name + '. We’ll email you if they add you to their people.'));
     window.cwHomeCards(box);
   }
   if (!/^[0-9a-f]{64}$/.test(t)) { show('That link does not work any more.'); return; }
@@ -85,7 +87,7 @@
   fetch('https://cw-messages.jessieupp.workers.dev/ext/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: t }) })
     .then(function(r){ return r.json(); }).then(function(x){
       if (!x || x.status !== 'ok') { show((x && x.message) || 'That did not work. Open the link in your email again.'); return; }
-      thanks();
+      thanks(String(x.toName || ''));
     }).catch(function(){ show('That did not work. Open the link in your email again.'); });
 })();
 </script>
