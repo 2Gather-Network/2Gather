@@ -46,7 +46,7 @@
     var root = document.createElement('div'); root.className = 'cwam';
     root.addEventListener('click', function (e) { e.stopPropagation(); });
     WHO.forEach(function (w) {
-      group(root, w[1], '', path.who === w[0], function (on) { path.who = on ? w[0] : ''; path.dir = ''; path.cat = -1; }, function (wn) {
+      group(root, host.getAttribute('data-long') ? 'Share a possibility ' + w[1].charAt(0).toLowerCase() + w[1].slice(1) : w[1], '', path.who === w[0], function (on) { path.who = on ? w[0] : ''; path.dir = ''; path.cat = -1; }, function (wn) {
         DIR.forEach(function (d) {
           group(wn, d[1], '', path.who === w[0] && path.dir === d[0], function (on) { path.who = w[0]; path.dir = on ? d[0] : ''; path.cat = -1; }, function (dn) {
             CATS.forEach(function (c, ci) {
