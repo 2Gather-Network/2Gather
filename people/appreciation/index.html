@@ -411,7 +411,9 @@
     if (!ME) { $('wait').hidden = true; $('list').hidden = false; document.querySelector('.ap-tabs').hidden = true; listSay('Sign in to see your appreciations.', true); return; }
     if (viewing()) { $('wait').textContent = 'Appreciation can only be seen as yourself.'; return; }
     DATA = saved();
-    $('addappr').hidden = false; $('list').hidden = true; $('wait').hidden = false; $('wait').classList.add('ap-pillwait');
+    $('addappr').hidden = false;
+    if (DATA) { settle(); $('upd').hidden = false; }
+    else { $('list').hidden = true; $('wait').hidden = false; $('wait').classList.add('ap-pillwait'); }
     fetch(GS_URL + '?action=getMyAppreciations&all=1&allShow=1&appearId=' + encodeURIComponent(ME) + '&meToken=' + encodeURIComponent(token()) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
       .then(function (r) { return r.json(); }).then(function (d) {
         $('wait').classList.remove('ap-pillwait');
