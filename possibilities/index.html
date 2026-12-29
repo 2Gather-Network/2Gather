@@ -649,7 +649,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function sort6(texts, key) {
     var g = { seek: [], offer: [], both: [], joy: [], care: [], sector: [], skill: [] }, cats = {};
     var cap = function (w) { w = String(w || ''); return w.charAt(0).toUpperCase() + w.slice(1); };
-    var it = function (cls, t, w) { var x = esc(t); if (w) { var lw = String(w).toLowerCase().trim(), c = cap(w); x = esc(t.slice(0, t.length - c.length)) + '<a class="mp-word" data-act="word" data-v="' + esc(lw) + '">' + esc(c) + '</a>'; } return '<div class="mp-item"><span class="dot ' + cls + '"></span><div class="mp-item-text">' + x + '</div></div>'; };
+    var it = function (cls, t, w, low) { var x = esc(t); if (w) { var lw = String(w).toLowerCase().trim(), c = low ? String(w) : cap(w); x = esc(t.slice(0, t.length - c.length)) + '<a class="mp-word" data-act="word" data-v="' + esc(lw) + '">' + esc(c) + '</a>'; } return '<div class="mp-item"><span class="dot ' + cls + '"></span><div class="mp-item-text">' + x + '</div></div>'; };
     (texts || []).forEach(function (t) {
       var x = String(t || ''), m;
       if ((m = x.match(/^Seeking (.+), which you offer$/))) { g.seek.push(it('seekme', 'They need/ you offer: ' + cap(m[1]), m[1])); cats.theySeek = 1; }
@@ -661,7 +661,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       else if ((m = x.match(/^You both enjoy (.+)$/))) { g.joy.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both care about (.+)$/))) { g.care.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
       else if ((m = x.match(/^You both work in (.+)$/))) { g.sector.push(it('share', 'In common: ' + cap(m[1]), m[1])); cats.common = 1; }
-      else if ((m = x.match(/^You both offer (.+)$/))) { g.skill.push(it('share', 'You both offer: ' + cap(m[1]), m[1])); cats.common = 1; }
+      else if ((m = x.match(/^You both offer (.+)$/))) { var role = /^(mentor|advisor|board member|tutor|volunteer|intern|coach|consultant|facilitator|trainer|host|feedback provider|feedback giver|apprentice|accountability buddy|partner|cofounder|collaborator|fundraiser|speaker|resource provider|funder)$/i.test(m[1]); g.skill.push(it('share', role ? 'You are both offering to be ' + (/^[aeiou]/i.test(m[1]) ? 'an ' : 'a ') + m[1] : 'You both offer: ' + cap(m[1]), m[1], role)); cats.common = 1; }
       else { g.joy.push(it('share', x)); cats.common = 1; }
     });
     var left = g.seek.concat(g.offer, g.both, g.joy), right = g.care.concat(g.sector, g.skill), more = '';
