@@ -4819,7 +4819,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
           var aw=document.createElement('div'); aw.className='v2-addwrap'; var ab=document.createElement('button'); ab.type='button'; ab.className='v2-add'; ab.setAttribute('aria-haspopup','true'); ab.setAttribute('aria-expanded','false'); ab.innerHTML='<span style="font-size:19px;font-weight:800;line-height:1;">+</span> Add need';
           var mn=document.createElement('div'); mn.className='v2-addmenu'; mn.hidden=true;
           var am=document.createElement('div'); am.setAttribute('data-cw-addmenu',''); am.setAttribute('data-from','profile'); am.style.width='300px'; am.style.maxWidth='100%'; mn.appendChild(am);
-          ab.onclick=function(e){ e.stopPropagation(); var o=mn.hidden; mn.hidden=!o; ab.setAttribute('aria-expanded',o?'true':'false'); if(o){ mn.style.left='0px'; mn.style.right='auto'; var over=mn.getBoundingClientRect().right-(document.documentElement.clientWidth-8); if(over>0) mn.style.left=(-over)+'px'; } };
+          ab.onclick=function(e){ e.stopPropagation(); var o=mn.hidden; mn.hidden=!o; ab.setAttribute('aria-expanded',o?'true':'false'); if(o){ mn.style.left=''; mn.style.right=''; if(mn.getBoundingClientRect().left<8){ mn.style.left='0px'; mn.style.right='auto'; var over=mn.getBoundingClientRect().right-(document.documentElement.clientWidth-8); if(over>0) mn.style.left=(-over)+'px'; } } };
           document.addEventListener('click',function(e){ if(!aw.contains(e.target)){ mn.hidden=true; ab.setAttribute('aria-expanded','false'); } });
           aw.appendChild(ab); aw.appendChild(mn); raEl.insertBefore(aw,raEl.firstChild);
         }
