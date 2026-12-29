@@ -208,24 +208,35 @@
     opts = opts || {};
     var h = { 'Content-Type': 'application/json' };
     if (session) h['x-msg-session'] = session;
+    var used = session;
     return fetch(API + path, { method: opts.body ? 'POST' : 'GET', headers: h, body: opts.body ? JSON.stringify(opts.body) : undefined })
-      .then(function (r) { return r.json().then(function (d) { d._http = r.status; return d; }); });
+      .then(function (r) { return r.json().then(function (d) { d._http = r.status; d._used = used; return d; }); });
   }
   function token() { return devAs || (ctx.token ? ctx.token() : ''); }
+  var SESSION_WAIT = 60000, starting = null, refusedToken = null, refusedAt = 0, renewedAt = 0;
   function start() {
     session = keptSession();
     if (session) { me = session.split('.')[0]; return Promise.resolve(true); }
-    return api('/session', { body: { id: ctx.meId, token: token() } }).then(function (d) {
-      if (!d || d.status !== 'ok') return false;
+    if (starting) return starting;
+    var t = token();
+    if (refusedToken === t && Date.now() - refusedAt < SESSION_WAIT) return Promise.resolve(false);
+    starting = api('/session', { body: { id: ctx.meId, token: t } }).then(function (d) {
+      starting = null;
+      if (!d || d.status !== 'ok') { refusedToken = t; refusedAt = Date.now(); return false; }
       session = d.session; me = d.me;
       try { sessionStorage.setItem(skey(), session); } catch (e) {}
       return true;
-    });
+    }, function (e) { starting = null; throw e; });
+    return starting;
   }
   function again(d) {
     if (d && d._http === 401 && d.code === 'session') {
+      var now = keptSession();
+      if (starting || (now && now !== d._used)) return true;
       try { sessionStorage.removeItem(skey()); } catch (e) {}
       session = '';
+      if (Date.now() - renewedAt < SESSION_WAIT) return false;
+      renewedAt = Date.now();
       return true;
     }
     return false;
