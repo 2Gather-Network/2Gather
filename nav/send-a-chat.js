@@ -133,7 +133,7 @@
     S.open = true; paint();
     var box = d.getElementById('cwsc-btn'); if (scroll && box && box.scrollIntoView) { box.scrollIntoView({ block: 'start' }); }
   }
-  var chatBtn = null, chatPanel = null;
+  var chatBtn = null, chatPanel = null, watch = null;
   function home(card) {
     var group = card.querySelector('.v2-g2[data-wp="d"]'); if (!group) { return; }
     if (!chatBtn) {
@@ -170,9 +170,14 @@
     }
     card.classList.add('cwsc-has');
     home(card);
-    if (w.MutationObserver && !card.cwscWatch) {
-      card.cwscWatch = new w.MutationObserver(function () { home(card); });
-      card.cwscWatch.observe(card, { childList: true, subtree: true });
+    var view = d.getElementById('profile-view');
+    if (w.MutationObserver && view && !watch) {
+      watch = new w.MutationObserver(function () {
+        var now = d.querySelector('#profile-view .v2card.cwsc-has');
+        if (now) { home(now); }
+        watch.takeRecords();
+      });
+      watch.observe(view, { childList: true, subtree: true });
     }
     var tab = card.querySelector('.v2-pill[data-w="d"]');
     if (tab && tab.hidden) { tab.hidden = false; tab.parentNode.style.display = ''; }
