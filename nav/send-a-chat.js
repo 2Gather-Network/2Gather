@@ -34,6 +34,7 @@
       + '#cwsc-panel label{display:block;font-weight:700;margin:10px 0 4px;}'
       + '#cwsc-panel textarea,#cwsc-panel input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #DDE3EA;border-radius:12px;background:#fff;color:#1A2E42;}'
       + '.v2card.cwsc-has .v2-who-t .v2-sub.cw-pub-place{margin-top:10px;}'
+      + '#cwsc-panel textarea:focus,#cwsc-panel input:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(31,105,158,.18);}'
       + '.cwsc-soft{color:#5A6878;font-size:13px;}'
       + '.cwsc-count{text-align:right;color:#5A6878;font-size:12px;}'
       + '.cwsc-err{color:#7A2410;font-size:13px;margin-top:8px;}'
@@ -77,10 +78,6 @@
         S.state = 'sent'; paint();
       }).catch(function () { S.busy = false; S.err = 'That did not send. Try again.'; paint(); });
   }
-  function signUp() {
-    ls(function () { w.localStorage.setItem('cw-sendchat-pending', JSON.stringify({ to: S.code, name: S.name, msg: String(S.msg || '').slice(0, 280), at: Date.now() })); });
-    w.location.href = '/signup/?next=' + encodeURIComponent('/messages/external/?send=1');
-  }
   function messageField(panel) {
     var id = 'cwsc-msg';
     var lab = el('label', '', 'Your message'); lab.setAttribute('for', id);
@@ -121,7 +118,6 @@
     if (S.busy) { var u = el('span', 'cwsc-upd', 'Updating...'); u.setAttribute('role', 'status'); acts.appendChild(u); }
     else {
       acts.appendChild(btn('Send message', 'solid', send));
-      if (!inn) { acts.appendChild(el('span', 'cwsc-soft', 'or')); acts.appendChild(btn('Create an account', '', signUp)); }
     }
     panel.appendChild(acts);
   }
