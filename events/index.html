@@ -7884,7 +7884,7 @@ function cancelForm() {
   closeModal();
   if (id) { location.href = 'https://2gather.network/event/?id=' + encodeURIComponent(String(id)); }
 }
-function closeModal() { formDirty = false; try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "⧉ Clone"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
+function closeModal() { formDirty = false; document.documentElement.classList.remove("cw-editing"); try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "⧉ Clone"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
 
 (function() {
   window.addEventListener("beforeunload", function (e) {
@@ -8672,7 +8672,7 @@ async function _askRepeatingDelete(ev) {
   try { onManage = location.pathname.indexOf("/myevents") > -1; } catch (e) {}
   try { sessionStorage.setItem("cw-me-said", '"' + title + '" on ' + _occLabel(occId.slice(-10)) + ' is archived. Every other date stays.'); } catch (e) {}
   if (onManage) { location.href = "https://2gather.network/myevents/"; return false; }
-  closeModal(); renderEvents(); showToast(_occLabel(occId.slice(-10)) + " is archived. Every other date stays.");
+  _afterArchive(_occLabel(occId.slice(-10)) + " is archived. Every other date stays.");
   return false;
 }
 
@@ -8717,6 +8717,14 @@ function qrEvAddr() {
   document.head.appendChild(sc);
 }
 
+function _afterArchive(said) {
+  closeModal();
+  try { _hostMode = "only"; _onAtt = false; _onSoc = false; _onStar = false; } catch (e) {}
+  try { history.replaceState(history.state, "", "/events/?list=hosting"); } catch (e) {}
+  try { _showRowDraw(); } catch (e) {}
+  renderEvents(); window.scrollTo(0, 0); showToast(said);
+}
+
 async function deleteEvent() {
   if (!editingId) return;
   let found = findEvById(editingId);
@@ -8751,6 +8759,8 @@ async function deleteEvent() {
     return;
   }
   events = events.filter(e => e.id !== editingId);
+  RECURRING_EVENTS = RECURRING_EVENTS.filter(e => e.id !== editingId);
+  if (window._myPriv) { window._myPriv = window._myPriv.filter(e => e.id !== editingId); }
   _cwWrote();
   try {
     var _mk = "cw-manage-rail-" + ((typeof getMemberId === "function" && getMemberId()) || "");
@@ -8765,7 +8775,7 @@ async function deleteEvent() {
     showToast(delRes.message || "That event belongs to somebody else.");
     return;
   }
-  closeModal(); renderEvents(); showToast("Event archived.");
+  _afterArchive("Event archived.");
 }
 
 function setTab(tab) {
