@@ -242,6 +242,10 @@ window._safeNavGo = window._safeNavGo || function (el) {
     var kindL = document.getElementById('kind');
     if (kindL) { kindL.value = 'Login issue'; }
   }
+  if (params.get('topic') === 'conduct') {
+    var kindC = document.getElementById('kind');
+    if (kindC) { kindC.value = 'Report conduct concern'; }
+  }
   if (/2appear|2balance/.test(location.hostname)) {
     var claimOpt = document.querySelector('#kind option[value="Claim event"]');
     if (claimOpt) { claimOpt.parentNode.removeChild(claimOpt); }
