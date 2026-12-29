@@ -37,12 +37,14 @@ h2{font-size:15px;margin:18px 0 8px;}
 .box span{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:#5A6878;}
 .done{display:inline-block;margin-top:20px;padding:10px 20px;border:1.5px solid #1F699E;border-radius:24px;background:#fff;color:#1F699E;font-size:15px;font-weight:700;text-decoration:none;}
 [hidden]{display:none !important;}
+.panel.wait>:not(#upd){display:none !important;}
+.panel.wait>#upd{margin:0;}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="cw-breadcrumb"><a href="/events/">Events</a> / <span class="now">Your event is saved</span></div>
-  <main class="panel">
+  <main class="panel wait" id="panel">
     <h1>Your event is saved</h1>
     <p class="sub" id="sub">What would you like to do next?</p>
     <p class="cw-sc-upd upd" id="upd" role="status" hidden>Updating...</p>
@@ -138,16 +140,19 @@ h2{font-size:15px;margin:18px 0 8px;}
   }
 
   row = fresh || saved('evsaved-' + id);
+  function show() { $('panel').classList.remove('wait'); }
   draw();
+  if (row) { show(); }
   $('upd').hidden = false;
   var read = get('getEventById').then(function (d) {
     var ev = d && d.event;
     if (ev && ev.row && (ev.myRole === 'host' || ev.myRole === 'cohost' || ev.myRole === 'super')) {
       if (!fresh) { row = ev.row; draw(); }
+      show();
       try { cwSaved.put('evsaved-' + id, { title: row.title, date: row.date, startTime: row.startTime, endTime: row.endTime, endDate: row.endDate, interestedEnabled: row.interestedEnabled }); } catch (e) {}
-    } else if (ev && ev.myRole === 'visitor' && !fresh) { location.replace(evUrl); }
+    } else if (!fresh && (!row || (ev && ev.myRole === 'visitor'))) { drop('evsaved-' + id); location.replace(evUrl); return; }
     $('upd').hidden = true;
-  }, function () { $('upd').hidden = true; });
+  }, function () { if (!row) { location.replace(evUrl); return; } $('upd').hidden = true; });
 
   function helpOn(d) { return !!d && !d.off && !!(d.set || (d.needs && d.needs.length)); }
   function sheetDays() {
