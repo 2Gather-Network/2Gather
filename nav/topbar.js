@@ -768,7 +768,7 @@
         }
         if (_ts && !window.CW_MESSAGE_PILL) {
           var _mp = document.createElement('script');
-          _mp.src = _ts.src.split('?')[0].replace('topbar.js', 'message-pill.js') + '?v=1';
+          _mp.src = _ts.src.split('?')[0].replace('topbar.js', 'message-pill.js') + '?v=2';
           _mp.async = true;
           document.head.appendChild(_mp);
         }

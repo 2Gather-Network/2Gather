@@ -5,7 +5,7 @@
   w.CW_MESSAGE_PILL = true;
   var MSG = 'https://cw-messages.jessieupp.workers.dev';
   var EVERY = 60000;
-  var pill = null, count = 0;
+  var pill = null, count = 0, ext = 0;
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function who() { return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, ''); }
   function viewing() { return ls(function () { return !!(w.CW && w.CW.me && w.CW.me().viewing); }, false); }
@@ -35,8 +35,8 @@
     if (!pill) {
       pill = d.createElement('a');
       pill.className = 'cwtb-mp';
-      pill.href = '/messages/';
     }
+    pill.href = ext > 0 ? '/messages/external/' : '/messages/';
     pill.textContent = 'Messages (' + (count > 99 ? '99+' : count) + ')';
     if (!pill.parentNode) {
       var ol = tabs.parentNode.querySelector('.cwtb-ol');
@@ -60,6 +60,9 @@
       .then(function (x) {
         if (!x || x.status !== 'ok') { return; }
         count = Math.max(0, parseInt(x.unread, 10) || 0);
+        ext = Math.max(0, parseInt(x.ext, 10) || 0);
+        w.CW_EXT_WAITING = ext;
+        ls(function () { d.dispatchEvent(new CustomEvent('cw-ext-waiting', { detail: ext })); });
         paint();
       }).catch(function () {});
   }
@@ -67,6 +70,7 @@
     setTimeout(look, 2500);
     setInterval(look, EVERY);
     setInterval(function () { if (count > 0 && !(pill && pill.parentNode)) { paint(); } }, 2000);
+    d.addEventListener('cw-messages-changed', look);
     d.addEventListener('visibilitychange', function () { if (!d.hidden) { look(); } });
   }
   if (d.readyState === 'loading') { d.addEventListener('DOMContentLoaded', begin); } else { begin(); }

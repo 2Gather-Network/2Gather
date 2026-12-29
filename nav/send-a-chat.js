@@ -86,7 +86,7 @@
     var n = S.name, inn = signedIn();
     if (S.state === 'check') {
       panel.appendChild(el('h3', '', 'Check your email'));
-      panel.appendChild(el('div', '', 'Press Confirm in the email we sent you, so ' + n + ' gets your message.'));
+      panel.appendChild(el('div', '', 'Press "Yes, this is me" in the email we sent you, so ' + n + ' gets your message.'));
       return;
     }
     if (S.state === 'sent') {

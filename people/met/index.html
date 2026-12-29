@@ -2899,11 +2899,11 @@
       acts.appendChild(msg); acts.appendChild(vp); row.querySelector('.who').appendChild(acts);
       box.appendChild(row);
     });
-    var n = (TABS.fpAsked || []).length + (TABS.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && isHostInvite(c); }).length;
+    var n = (TABS.fpAsked || []).length + (TABS.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && (isHostInvite(c) || (extOf(c) && !(TABS.invited || []).some(function (r) { return recOf(r) === c; }))); }).length;
     if (n && $('tn-invited')) { $('tn-invited').textContent = (parseInt($('tn-invited').textContent, 10) || 0) + n; }
   }
   var _dt1 = drawTabs;
-  drawTabs = function () { _dt1(); try { drawFp(); } catch (e) {} try { var T2 = TABS || {}, cnt = (T2.requests || []).length + (T2.invited || []).length + (T2.fpAsked || []).length + (T2.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && inviteOnly(c); }).length; Array.prototype.forEach.call(document.querySelectorAll('.cp-empty'), function (x) { x.classList.toggle('cphide', cnt > 0); }); } catch (e) {} };
+  drawTabs = function () { _dt1(); try { drawFp(); } catch (e) {} try { var T2 = TABS || {}, cnt = (T2.requests || []).length + (T2.invited || []).length + (T2.fpAsked || []).length + (T2.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && (inviteOnly(c) || extOf(c)); }).length; Array.prototype.forEach.call(document.querySelectorAll('.cp-empty'), function (x) { x.classList.toggle('cphide', cnt > 0); }); } catch (e) {} };
   function tabFilterUi() {
     var am = ONLYMAN ? 1 : 0, cnt = function (o) { return Object.keys(o).reduce(function (a, k) { return a + (Array.isArray(o[k]) ? o[k].length : 0); }, 0); }, n = { contacts: cnt(CF) + (BM_ON && BM_ON() ? 1 : 0) + am, invited: cnt(TF['in']) + am, connected: cnt(TF.co) + am, requests: RQ_ARCH ? 1 : 0 };
     Array.prototype.forEach.call(document.querySelectorAll('button.ficon[aria-label="Filter"]'), function (b) { var p = b.closest('[data-cp]'), k = p ? p.getAttribute('data-cp') : 'contacts'; b.setAttribute('data-n', String(n[k] || 0)); });
@@ -3322,6 +3322,7 @@
     $('tn-connected').textContent = T.connected.length;
     var iv = $('in-list'); iv.innerHTML = '';
     var HOSTIV = ALL.filter(function (c) { return !c.archived && isHostInvite(c) && bmPass(c); }).map(function (c) { return { kind: 'host', person: c.person || '', name: c.name || '', first: c.name || '', email: c.email || '', photo: c.photo || '', title: evTitle(c.sourceId), at: c.addedAt || '', host: true }; });
+    HOSTIV = HOSTIV.concat(ALL.filter(function (c) { return !c.archived && extOf(c) && bmPass(c); }).map(function (c) { var x = extOf(c); return { kind: 'ext', person: c.person || '', name: c.name || '', first: c.name || '', email: c.email || '', photo: c.photo || '', title: '', at: x.at ? new Date(x.at).toISOString() : '', accepted: true }; }));
     var IV0 = tabPick(oneShare(T.invited).concat(HOSTIV), 'in', function (r) { return (r.kind === 'group' || (r.kind === 'engage' && r.line === 'grpIn')) && r.title ? [r.title] : []; }, function (r) { return r.at; }, function (r) { return r.first || r.email; }, function (r) { var own = (r.kind === 'event' || r.kind === 'host') && r.title ? [r.title] : []; return uniqSort(own.concat(evNamesOf(recOf(r)))); });
     $('in-tools').hidden = !(T.invited.length + HOSTIV.length);
     var ivKey = function (r) { return r.person ? 'p:' + r.person : r.email ? 'e:' + String(r.email).toLowerCase() : 'n:' + String(r.first || r.name || '').toLowerCase(); };
@@ -3331,6 +3332,7 @@
     var ivLine = function (r, iname) {
       var il = document.createElement('div'); il.className = 'line';
       if (r.kind === 'engage') { return engLine(il, r, String(iname || '').trim().split(/\s+/)[0] || 'They'); }
+      if (r.kind === 'ext') { il.textContent = (String(iname || '').trim().split(/\s+/)[0] || 'They') + ' sent me a message' + (r.at ? ' on ' + longDate(r.at) : ''); return il; }
       il.appendChild(document.createTextNode((iname ? 'I invited ' + String(iname).trim().split(/\s+/)[0] + ' to ' : 'I invited someone to ') + (r.kind === 'host' ? 'host ' : r.kind === 'group' ? 'Group: ' : 'Event: ')));
       var ib = document.createElement('b'); ib.textContent = r.title || (r.kind === 'group' ? 'a group' : 'an event');
       if (r.kind === 'group' && r.groupId) { var ia = document.createElement('a'); ia.href = 'https://2appear.network/group/?id=' + encodeURIComponent(r.groupId); ia.style.color = 'inherit'; ia.appendChild(ib); il.appendChild(ia); } else { il.appendChild(ib); }
@@ -3478,6 +3480,21 @@
   }
   function bmDrop() { try { var s = lastGet(); if (s) { delete s.list; delete s.listAt; localStorage.setItem(BM_KEY, JSON.stringify(s)); } } catch (e) {} }
   function bmPass(c) { return !BMON || !!(c && c.bookmarked); }
+  var EXT_OK = null;
+  function extRows() {
+    if (bmViewing()) { return []; }
+    if (!EXT_OK) { var s = lastGet(); EXT_OK = s && Array.isArray(s.ext) ? s.ext : []; }
+    return EXT_OK;
+  }
+  function extPut(d) {
+    if (!d || d.status !== 'ok' || !Array.isArray(d.history)) { return; }
+    EXT_OK = d.history.filter(function (h) { return h && h.chose === 'accepted'; }).map(function (h) { return { person: String(h.code || ''), email: h.code ? '' : String(h.from || '').toLowerCase(), at: Number(h.at) || 0 }; });
+    lastPut('ext', EXT_OK);
+  }
+  function extOf(c) {
+    var em = String((c && c.email) || '').trim().toLowerCase(), pc = String((c && c.person) || '').toLowerCase();
+    return extRows().filter(function (x) { return x.person ? x.person === pc : !!em && x.email === em; })[0] || null;
+  }
   var MSG_ROWS = [], MSG_OK = false;
   function addMessaged(rows) {
     if (Array.isArray(rows)) { MSG_OK = true; }
@@ -3486,7 +3503,7 @@
     if (MSG_OK) {
       var talk = {};
       (rows || []).forEach(function (m) { if (m && m.code && m.bothWritten) { talk[m.code] = 1; } });
-      ALL = ALL.filter(function (c) { return !(c.sourceKind === 'message' && c.contactId && c.person && !talk[c.person]); });
+      ALL = ALL.filter(function (c) { return !(c.sourceKind === 'message' && c.contactId && c.person && !talk[c.person] && !extOf(c)); });
     }
     var have = {};
     ALL.forEach(function (c) { if (c.person) { have[c.person] = c; } });
@@ -3514,8 +3531,9 @@
   var MSG_EARLY = null;
   function msgFetch() {
     return msgSession().then(function (sk) {
-      return fetch(MSG_API + '/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-msg-session': sk }, body: '{}' })
-        .then(function (r) { return r.json(); });
+      var ext = bmViewing() ? Promise.resolve(null) : fetch(MSG_API + '/ext/list', { headers: { 'x-msg-session': sk } }).then(function (r) { return r.json(); }).catch(function () { return null; });
+      return Promise.all([fetch(MSG_API + '/contacts', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-msg-session': sk }, body: '{}' })
+        .then(function (r) { return r.json(); }), ext]).then(function (x) { extPut(x[1]); return x[0]; });
     });
   }
   function loadMessaged() {

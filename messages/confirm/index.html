@@ -54,6 +54,14 @@
   .xrow{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #DDE4EE;padding:8px 0;font-size:14px;overflow-wrap:anywhere;}
   .xacts{display:flex;flex-wrap:wrap;gap:10px;}
   .xerr{color:#7A2410;font-size:13px;margin:8px 0 0;}
+  #ext h1{font-size:30px;font-weight:800;line-height:1.2;margin:0;}
+  .halves{display:grid;grid-template-columns:1fr;gap:16px;margin-top:26px;}
+  .half{background:#fff;border:1px solid #C9DFF3;border-radius:14px;padding:20px 22px;min-width:0;}
+  .half h2{font-size:18px;font-weight:800;margin:0 0 8px;}
+  .half p{font-size:15px;line-height:1.65;color:#2F3D4F;margin:0;}
+  .half a{display:inline-flex;gap:8px;align-items:center;margin-top:14px;background:#1F699E;color:#fff;font-size:15px;font-weight:700;text-decoration:none;border-radius:24px;padding:10px 18px;}
+  .half a:focus-visible{outline:3px solid #1A2E42;outline-offset:2px;}
+  @media(max-width:700px){#ext h1{font-size:25px;}}
   .xupd{color:#1F699E;font-size:14px;animation:cw-breathe 1.6s ease-in-out infinite;}
 </style>
 </head>
@@ -61,32 +69,50 @@
 <div class="wrap">
   <div class="card xcard" id="ext"></div>
 </div>
+<template id="home-boxes">
+    <div class="halves">
+      <div class="half">
+        <h2>Be seen the way you want to be seen</h2>
+        <p>Describe what drives you and what you bring. You choose what shows and who sees it.</p>
+        <a href="/intro/start">Build my page</a>
+      </div>
+      <div class="half">
+        <h2>Find events that matter to you</h2>
+        <p>Explore and share interests and get matched to events.</p>
+        <a href="/events/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Find events</a>
+      </div>
+      <div class="half">
+        <h2>Discover shared interests</h2>
+        <p>Discover shared interests - with people you know and don't know yet.</p>
+        <a href="/groups/create">Start a group</a>
+      </div>
+    </div>
+</template>
 <script>
 (function(){
-  var box = document.getElementById('ext');
-  var t = '';
-  try { t = (location.hash.match(/[#&]t=([0-9a-f]{64})/) || [])[1] || ''; history.replaceState(null, '', location.pathname); } catch (e) {}
+  var box = document.getElementById('ext'), KEY = 'cw-ext-confirm', t = '';
+  try {
+    t = (location.hash.match(/[#&]t=([0-9a-f]{64})/) || [])[1] || '';
+    if (t) { sessionStorage.setItem(KEY, t); history.replaceState(null, '', location.pathname); }
+    else { t = sessionStorage.getItem(KEY) || ''; }
+  } catch (e) {}
   function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
-  function show(head, line){ box.textContent = ''; box.appendChild(el('h2', '', head)); if (line) box.appendChild(el('div', '', line)); }
-  if (!t) { show('That link does not work any more.'); return; }
-  function ask(){
+  function show(head){ box.textContent = ''; box.appendChild(el('h2', '', head)); }
+  function thanks(){
     box.textContent = '';
-    box.appendChild(el('h2', '', 'Confirm your message'));
-    var b = el('button', 'btn', 'Confirm'); b.type = 'button';
-    b.onclick = function(){
-      b.remove(); var u = el('span', 'xupd', 'Updating...'); u.setAttribute('role', 'status'); box.appendChild(u);
-      fetch('https://cw-messages.jessieupp.workers.dev/ext/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: t }) })
-        .then(function(r){ return r.json(); }).then(function(x){
-          if (!x || x.status !== 'ok') { show((x && x.message) || 'That did not work. Open the link in your email again.'); return; }
-          show('Sent to ' + (x.toName || 'them'), 'Waiting for ' + (x.toName || 'them') + ' to accept');
-        }).catch(function(){ show('That did not work. Open the link in your email again.'); });
-    };
-    box.appendChild(b);
+    box.appendChild(el('h1', '', 'Thank you for confirming!'));
+    box.appendChild(document.getElementById('home-boxes').content.cloneNode(true));
   }
-  ask();
+  if (!/^[0-9a-f]{64}$/.test(t)) { show('That link does not work any more.'); return; }
+  var u = el('span', 'xupd', 'Updating...'); u.setAttribute('role', 'status'); box.appendChild(u);
+  fetch('https://cw-messages.jessieupp.workers.dev/ext/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: t }) })
+    .then(function(r){ return r.json(); }).then(function(x){
+      if (!x || x.status !== 'ok') { show((x && x.message) || 'That did not work. Open the link in your email again.'); return; }
+      thanks();
+    }).catch(function(){ show('That did not work. Open the link in your email again.'); });
 })();
 </script>
 <script src="/nav/waiting-words.js?v=16"></script>
-<script src="/nav/topbar.js?v=8.54" defer></script>
+<script src="/nav/topbar.js?v=8.55" defer></script>
 </body>
 </html>

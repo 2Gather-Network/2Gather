@@ -59,7 +59,7 @@
 </head>
 <body>
 <div class="wrap">
-  <nav class="xtabs" aria-label="Messages"><a href="/messages/">Chats</a><span aria-current="page">External messages</span></nav>
+  <nav class="xtabs" aria-label="Messages"><a href="/messages/">Chats</a><span aria-current="page" id="ext-tab">External messages</span></nav>
   <div id="ext"><div class="card xcard"><span class="xupd" role="status">Updating...</span></div></div>
 </div>
 <script>
@@ -85,9 +85,17 @@
   }
   var session = '', data = null, KEY = 'cw-ext-' + me;
   try { data = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (data && !(data.waiting && data.history && data.sent)) data = null; } catch (e) {}
-  var updating = true, note = '';
+  var updating = true, note = '', added = [];
+  var tab = document.getElementById('ext-tab');
   function draw(){
     box.textContent = '';
+    var n = data ? data.waiting.length : 0;
+    tab.textContent = 'External messages' + (n ? ' (' + n + ')' : '');
+    added.forEach(function(name){
+      var k = card(), h = el('h2', '', name + ' is now part of your people.'); h.setAttribute('role', 'status');
+      var v = el('a', 'btn', 'View my people'); v.href = '/people/contacted/'; v.style.cssText = 'display:inline-block;text-decoration:none;margin-top:6px;';
+      k.appendChild(h); k.appendChild(v);
+    });
     if (updating) { var u = card(); var s = el('span', 'xupd', 'Updating...'); s.setAttribute('role', 'status'); u.appendChild(s); }
     if (note) { var n = card(); var t = el('div', 'xerr', note); t.setAttribute('role', 'alert'); t.style.margin = '0'; n.appendChild(t); }
     if (!data) return;
@@ -105,7 +113,7 @@
       }
       c.appendChild(acts);
     });
-    if (!data.waiting.length && !updating && !data.sent.length) { card().appendChild(el('div', 'xsoft', 'No external messages.')); }
+    if (!data.waiting.length && !updating && !data.sent.length && !added.length) { card().appendChild(el('div', 'xsoft', 'No external messages.')); }
     if (data.sent.length) {
       var m = card(); m.appendChild(el('h2', '', 'Sent'));
       data.sent.forEach(function(x){
@@ -129,6 +137,8 @@
     note = '';
     api('/ext/answer', { id: a.id, answer: what }, session).then(function(x){
       if (!x || x.status !== 'ok') { note = (x && x.message) || 'That did not save. Try again.'; }
+      else if (what === 'accepted') { added.unshift(a.member ? String(a.from).trim().split(/\s+/)[0] : a.from); }
+      try { document.dispatchEvent(new CustomEvent('cw-messages-changed')); } catch (e) {}
       load();
     }).catch(function(){ note = 'That did not save. Try again.'; load(); });
   }
@@ -160,6 +170,6 @@
 })();
 </script>
 <script src="/nav/waiting-words.js?v=16"></script>
-<script src="/nav/topbar.js?v=8.53" defer></script>
+<script src="/nav/topbar.js?v=8.55" defer></script>
 </body>
 </html>
