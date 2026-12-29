@@ -46,11 +46,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 .cw-savestat{font-size:13px;color:var(--muted);font-weight:600}
 .cw-statement{font-size:16px;line-height:1.55;margin:0 0 20px}
 .cw-pq{font-size:20px;font-weight:800;line-height:1.3;margin:0 0 12px}
-.am-r{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;box-sizing:border-box;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:8px 16px;margin:0 0 4px;font:700 16px/1.3 'Nunito Sans',sans-serif;color:#1A2E42;text-align:left;cursor:pointer}
-.am-r span{flex:1}
-.am-ic{width:22px;height:22px;flex:none}
-.am-end{width:20px;height:20px;flex:none}
-.am-n{margin:0 0 4px 20px;padding-left:12px;border-left:3px solid var(--line)}
 .cw-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:32px}
 .cw-foot .cw-btn{min-height:44px}
 .cw-invite h3{font-size:20px;font-weight:800;margin:0 0 6px}
@@ -352,6 +347,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/online-status.js?v=2"></script>
 <script src="/nav/add-flow.js?v=44"></script>
 <script src="/nav/space-thing.js?v=3"></script>
+<script src="https://2gather.network/nav/add-menu.js?v=1" defer></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=7"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
@@ -408,21 +404,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   try { if (/\/dashboard\//.test(document.referrer) || ['from', 'ref'].some(function (k) { return new URLSearchParams(location.search).get(k) === 'dashboard'; })) sessionStorage.setItem('ao-from-dash', '1'); } catch (e) {}
   try { if (location.pathname.indexOf('/possibilities/') === 0 && /[?&](ref|from)=/.test(location.search)) { var q0 = new URLSearchParams(location.search); q0.delete('ref'); q0.delete('from'); var q1 = q0.toString(); history.replaceState(null, '', location.pathname + (q1 ? '?' + q1 : '') + location.hash); } } catch (e) {}
   function crumb(mid, now) { if (now === 'My possibilities') return '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <span class="now">My shares</span></div>'; var root = now === 'Possibilities' || now === 'Opportunities' || now === 'My possibilities'; if (mid === 'My possibilities') mid = ''; return (root && !fromDash()) ? '' : '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + (root ? '<span class="now">Possibilities</span>' : '<a href="/possibilities/">Possibilities</a> / ' + (mid ? esc(mid) + ' / ' : '') + '<span class="now">' + esc(now) + '</span>') + '</div>'; }
-  var AMI = {
-    person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
-    place: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
-    thing: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>',
-    exp: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
-  };
   var AMC = [['Person / service', 'person', ['Skills and services', 'Work']], ['Place', 'place', ['Residential', 'Work space']], ['Thing', 'thing', ['Goods', 'Food and drink', 'Living']], ['Experience', 'exp', ['Event', 'Adventure', 'Peer group']]];
-  function amSvg(d, cls) { return '<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; }
-  function amRow(label, attrs, icon, end) { return '<button type="button" class="am-r" ' + attrs + '>' + (icon ? amSvg(AMI[icon], 'am-ic') : '') + '<span>' + label + '</span>' + (end ? amSvg(end === 'go' ? '<path d="M5 12h14M13 6l6 6-6 6"/>' : end === 'open' ? '<path d="M6 9l6 6 6-6"/>' : '<path d="M9 6l6 6-6 6"/>', 'am-end') : '') + '</button>'; }
   function amStart(who, dir) { S.am = { who: who || '', dir: dir || '', open: -1, first: who && dir ? 2 : 0 }; S.screen = 'add'; S.note = ''; setPath('/possibilities/'); draw(); window.scrollTo(0, 0); }
-  function amBack() {
-    var m = S.am, step = m.who ? (m.dir ? 2 : 1) : 0;
-    if (step <= (m.first || 0)) { S.screen = 'list'; if (S.list === null) load(); return; }
-    if (step === 2) { m.dir = ''; m.open = -1; } else m.who = '';
-  }
+  function amBack() { S.screen = 'list'; if (S.list === null) load(); }
   function amPick(c, i) {
     var m = S.am, me = m.who === 'self', dir = m.dir, label = AMC[c][2][i];
     if (c === 0 && i === 1) { if (me) { location.href = '/work/'; return; } startFlow(dir, true, false, { lk: 'Experience', lop: true }); return; }
@@ -434,22 +418,13 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     }
     startFlow(dir, !me, false, i === 2 ? { lk: 'Experience', lx: 'Other', word: label } : { lk: 'Experience', lx: i ? 'Adventures' : 'Events' });
   }
+  window.cwAddPick = function (who, dir, c, i) { S.menu = false; S.am = { who: who, dir: dir }; amPick(c, i); };
   function shareBtn() {
-    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn ghost sm" style="background:#fff;display:inline-flex;align-items:center;gap:6px" data-act="mine"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M10 7h10M10 12h10M10 17h6"/></svg>My shares</a><a class="cw-btn solid sm" data-act="menu">+ Share a possibility</a>' + '</div>';
+    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn ghost sm" style="background:#fff;display:inline-flex;align-items:center;gap:6px" data-act="mine"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M10 7h10M10 12h10M10 17h6"/></svg>My shares</a><a class="cw-btn solid sm" data-act="menu" aria-expanded="' + !!S.menu + '">+ Share a possibility</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:320px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
   }
   function addMenu() {
-    var m = S.am || (S.am = { who: '', dir: '', open: -1, first: 0 }), q, h = '';
-    if (!m.who) { q = 'Is this for yourself or for someone else?'; h = amRow('For yourself', 'data-act="amwho" data-v="self"') + amRow('For someone else', 'data-act="amwho" data-v="other"'); }
-    else if (!m.dir) { q = m.who === 'self' ? 'Are you seeking or offering something?' : 'Are they seeking or offering something?'; h = amRow('Seeking', 'data-act="amdir" data-v="seek"') + amRow('Offering', 'data-act="amdir" data-v="offer"'); }
-    else {
-      q = 'What are ' + (m.who === 'self' ? 'you ' : 'they ') + (m.dir === 'seek' ? 'seeking?' : 'offering?');
-      AMC.forEach(function (c, n) {
-        var on = m.open === n;
-        h += amRow(c[0], 'data-act="amcat" data-v="' + n + '" aria-expanded="' + on + '"', c[1], on ? 'open' : 'shut');
-        if (on) h += '<div class="am-n">' + c[2].map(function (k, i) { return amRow(k, 'data-act="ampick" data-v="' + n + '-' + i + '"', '', n === 0 ? 'go' : ''); }).join('') + '</div>';
-      });
-    }
-    return crumb('', 'Add something') + '<div class="cw-card"><p class="cw-pq">' + q + '</p>' + h + '</div><div style="margin-top:16px"><a class="backb" data-act="amback">Back</a></div>';
+    var m = S.am || (S.am = { who: '', dir: '' });
+    return crumb('', 'Add something') + '<div class="cw-card"><div data-cw-addmenu data-who="' + esc(m.who) + '" data-dir="' + esc(m.dir) + '" style="max-width:420px"></div></div><div style="margin-top:16px"><a class="backb" data-act="amback">Back</a></div>';
   }
   function back() { return '<div style="margin-top:16px"><a class="backb" data-act="list">Back</a></div>'; }
   function signedOut() {
@@ -1253,7 +1228,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function myCode() { try { return ME && CW.refCode ? String(CW.refCode(ME) || '') : ''; } catch (e) { return ''; } }
   var ON_MEMBERS = location.pathname.indexOf('/possibilities/') === 0;
-  function setPath(p) { if (!ON_MEMBERS) return; try { var q = new URLSearchParams(location.search); ['add', 'ref', 'from'].forEach(function (k) { q.delete(k); }); var qs = q.toString(), h = /^#(someone-)?(offer|seek)(-work)?$/.test(location.hash) ? '' : location.hash, to = p + (qs ? '?' + qs : '') + h; if (to !== location.pathname + location.search + location.hash) history.replaceState(null, '', to); } catch (e) {} }
+  function setPath(p) { if (!ON_MEMBERS) return; try { var q = new URLSearchParams(location.search); ['add', 'am', 'ref', 'from'].forEach(function (k) { q.delete(k); }); var qs = q.toString(), h = /^#(someone-)?(offer|seek)(-work)?$/.test(location.hash) ? '' : location.hash, to = p + (qs ? '?' + qs : '') + h; if (to !== location.pathname + location.search + location.hash) history.replaceState(null, '', to); } catch (e) {} }
   function workPost(p) { var a = p.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } } var staff = false; try { staff = !!CW.me().viewing; } catch (e) {} return !!(a && a.job) && !p.via && !staff; }
   function startFlow(dk, some, work, preset, st2) { S.editP = null; S.st2 = st2 || null; S.preset = preset || null; S.fromMenu = !!(preset || st2); S.addDir = dk; S.addSome = !!some; S.addWork = !!work && dk === 'offer' && !some; S.addm = null; S.screen = 'share'; S.note = ''; setPath(S.addWork ? '/possibilities/work/seeking-skills' : '/possibilities/'); draw(); window.scrollTo(0, 0); }
   document.addEventListener('input', function (e) {
@@ -1267,6 +1242,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var t = e.target.closest('[data-act]');
     if ((!t || t.getAttribute('data-act') !== 'cmenu') && S.cardMenu && !(t && /^c(edit|arch|unarch)$/.test(t.getAttribute('data-act')))) { S.cardMenu = ''; if (!t) { draw(); return; } }
     if (S.msOpen && !(t && /^(msort|psort)/.test(t.getAttribute('data-act')))) { S.msOpen = false; if (!t) { draw(); return; } }
+    if (S.menu && !(t && t.getAttribute('data-act') === 'menu')) { S.menu = false; if (!t) { draw(); return; } }
     if (!t || S.busy) return;
     var ma = t.getAttribute('data-act');
     if (ma === 'msort' || ma === 'psort') { S.msOpen = !S.msOpen; draw(); return; }
@@ -1288,7 +1264,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (a === 'list') { setPath('/possibilities/'); if (ON_MEMBERS && /[?&]mine=/.test(location.search)) { try { history.replaceState(null, '', '/possibilities/'); } catch (x) {} } S.screen = 'list'; S.note = ''; window.scrollTo(0, 0); if (S.list === null) load(); }
     else if (a === 'tab') { S.tab = v; S.pageN = 12; try { localStorage.setItem(TAB_KEY, v); } catch (x) {} }
     else if (a === 'godrafts') { var gd = document.getElementById('msdrafts'); if (gd) gd.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
-    else if (a === 'menu') { amStart(); return; }
+    else if (a === 'menu') { S.menu = !S.menu; }
     else if (a === 'want') { S.want = v; }
     else if (a === 'findme') { var fmOn = !(S.mm && S.mm.findMe === 'on'); S.busy = true; send('setFindMe57b', { on: fmOn ? '1' : '0' }).then(function (j) { S.busy = false; if (j && j.status === 'ok') { S.mm.findMe = j.findMe; loadPeople(); } draw(); }).catch(function () { S.busy = false; draw(); }); return; }
     else if (a === 'kindof') { S.kindOf = v; }
@@ -1333,10 +1309,6 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'copylink') { var u = 'https://2appear.network/possibilities/' + myCode() + '/seeking' + (pkind() === 'all' ? '' : '?k=' + pkind()); try { navigator.clipboard.writeText(u).then(function () { S.copied = true; draw(); }); } catch (e) {} return; }
     else if (a === 'addme') { amStart('self', v === 'Offering it' ? 'offer' : 'seek'); return; }
     else if (a === 'share') { amStart(); return; }
-    else if (a === 'amwho') { S.am.who = v; }
-    else if (a === 'amdir') { S.am.dir = v; }
-    else if (a === 'amcat') { S.am.open = S.am.open === +v ? -1 : +v; }
-    else if (a === 'ampick') { var p9 = String(v).split('-'); amPick(+p9[0], +p9[1]); return; }
     else if (a === 'amback') { amBack(); }
     else if (a === 'mine') { e.preventDefault(); goMine(); return; }
     else if (a === 'mail') { if (S.mailBusy) return; var want = !S.mailOff; var undo = function () { S.mailBusy = false; S.mailOff = !want; S.note = 'That did not save. Please try again.'; draw(); }; S.mailBusy = true; S.mailOff = want; send('setOpportunityMail', { off: want ? '1' : '0' }).then(function (j) { if (!(j && j.ok)) return undo(); S.mailBusy = false; S.mailOff = want; draw(); }).catch(undo); draw(); return; }
@@ -1385,6 +1357,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     fetch(GS_URL + '?action=vanity&slug=' + encodeURIComponent(hslug) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (v) { hdone(v && v.found ? String(v.code || '').toLowerCase() : (/^[0-9a-z]{6}$/.test(hslug) ? hslug : '')); }).catch(function () { hdone(/^[0-9a-z]{6}$/.test(hslug) ? hslug : ''); });
   }
   else if (ME && (PM = location.pathname.match(/^\/possibilities\/([0-9a-z]{6})\/(seeking|offering)\/?$/) || (new URLSearchParams(location.search).get('person') || '').replace(/^me\//, myCode() + '/').match(/^([0-9a-z]{6})\/(seeking|offering)$/))) { openPerson(PM[1], (['all', 'seeking', 'offering'].indexOf(new URLSearchParams(location.search).get('k')) > -1 ? new URLSearchParams(location.search).get('k') : 'all')); load(); }
+  else if (ME && /^(self|other)\.(seek|offer)\.(0\.[01]|1\.[01]|2\.[012]|3\.[012])$/.test(new URLSearchParams(location.search).get('am') || '')) { var am = new URLSearchParams(location.search).get('am').split('.'); load(); window.cwAddPick(am[0], am[1], +am[2], +am[3]); }
   else if (ME && /^(need|offer)$/.test(new URLSearchParams(location.search).get('add') || '')) { load(); amStart('self', new URLSearchParams(location.search).get('add') === 'offer' ? 'offer' : 'seek'); }
   else if (ME && /^(theyneed|theyoffer)$/.test(new URLSearchParams(location.search).get('add') || '')) { load(); amStart('other', new URLSearchParams(location.search).get('add') === 'theyoffer' ? 'offer' : 'seek'); }
   else if (ME && (WQ = String(new URLSearchParams(location.search).get('word') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60))) { S.word = WQ; S.screen = 'word'; draw(); }

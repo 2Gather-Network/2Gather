@@ -318,6 +318,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/post-job-place.js?v=6"></script>
 <script src="/nav/post-job.js?v=11"></script>
 <script src="/nav/add-flow.js?v=44"></script>
+<script src="https://2gather.network/nav/add-menu.js?v=1" defer></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=1"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
@@ -379,13 +380,11 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     theyoffer: '<path d="M3 9.5v5h3.2L14 18.5v-13L6.2 9.5z"/><path d="M6.2 14.5l1.2 4.2a1.2 1.2 0 0 0 1.2.9h.4a1.2 1.2 0 0 0 1.1-1.6L9.4 16.2"/><path d="M16.6 10.6a2.2 2.2 0 0 1 0 2.8"/><path d="M18.6 8.8a4.6 4.6 0 0 1 0 6.4"/><path d="M20.6 7a7 7 0 0 1 0 10"/>',
     mine: '<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>'
   };
-  function mrow(ic, label, attrs) { return '<a ' + attrs + ' style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font:600 14px \'Nunito Sans\',sans-serif;color:#1A2E42;cursor:pointer;text-decoration:none"><span style="display:inline-flex;flex:none;line-height:0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[ic] + '</svg></span>' + label + '</a>'; }
-  function menuRows() { return mrow('need', 'I&#39;m seeking something ...', 'data-act="addme" data-v="Seeking it"') + mrow('offer', 'I&#39;m offering something ...', 'data-act="addme" data-v="Offering it"') + mrow('theyneed', 'I know someone seeking something...', 'data-act="addsome" data-v="seek"') + mrow('theyoffer', 'I know someone offering something...', 'data-act="addsome" data-v="offer"'); }
   function shareBtn() {
-    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn solid sm" data-act="menu">Share a possibility</a>' + (S.menu ? '<div style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:320px;max-width:calc(100vw - 32px);padding:6px">' + menuRows()  + '</div>' : '') + '</div>';
+    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn solid sm" data-act="menu">Share a possibility</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:320px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
   }
   function addMenu() {
-    return crumb('', 'Add something') + '<div class="cw-card"><p class="cw-pq">Add something</p>' + menuRows() + '</div>' + back();
+    return crumb('', 'Add something') + '<div class="cw-card"><p class="cw-pq">Add something</p><div data-cw-addmenu style="max-width:420px"></div></div>' + back();
   }
   function back() { return '<div style="margin-top:16px"><a class="backb" data-act="list">Back</a></div>'; }
   function signedOut() {
@@ -1127,8 +1126,6 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'add') { S.screen = 'add'; S.note = ''; window.scrollTo(0, 0); }
     else if (a === 'pkind') { if (S.person) { S.person.kind = v; try { if (ON_MEMBERS && location.pathname.match(/^\/opportunities\/[0-9a-z]{6}\//)) history.replaceState(null, '', location.pathname + (v === 'all' ? '' : '?k=' + v)); } catch (e) {} } }
     else if (a === 'copylink') { var u = 'https://2appear.network/opportunities/' + myCode() + '/seeking' + (pkind() === 'all' ? '' : '?k=' + pkind()); try { navigator.clipboard.writeText(u).then(function () { S.copied = true; draw(); }); } catch (e) {} return; }
-    else if (a === 'addsome') { startFlow(v === 'offer' ? 'offer' : 'seek', true); return; }
-    else if (a === 'addme') { startFlow(v === 'Offering it' ? 'offer' : 'seek'); return; }
     else if (a === 'share') { S.screen = 'add'; S.note = ''; window.scrollTo(0, 0); }
     else if (a === 'mine') { e.preventDefault(); goMine(); return; }
     else if (a === 'mail') { if (S.mailBusy) return; var want = !S.mailOff; var undo = function () { S.mailBusy = false; S.mailOff = !want; S.note = 'That did not save. Please try again.'; draw(); }; S.mailBusy = true; S.mailOff = want; send('setOpportunityMail', { off: want ? '1' : '0' }).then(function (j) { if (!(j && j.ok)) return undo(); S.mailBusy = false; S.mailOff = want; draw(); }).catch(undo); draw(); return; }
