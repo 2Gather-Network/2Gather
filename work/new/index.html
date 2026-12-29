@@ -84,7 +84,7 @@
 <script src="/nav/post-project-steps.js?v=6"></script>
 <script src="/work/new/place-pref.js?v=3"></script>
 <script src="/nav/word-search.js?v=1"></script>
-<script src="/work/new/post-job.js?v=23"></script>
+<script src="/work/new/post-job.js?v=24"></script>
 <script src="/work/new/fill.js?v=5"></script>
 <script>
 (function () {
@@ -99,7 +99,7 @@
   var TITLES = { who: 'What are the basics?', lead: 'Who will they report to?', where: 'Where is the work?', details: 'What kind of work is it?', budget: 'What does it pay?', desc: 'Describe the role', expert: 'Who fits?' };
   var job = null;
   var EDIT = new URLSearchParams(location.search).get('edit') || '', post = null;
-  function toShare() { location.href = '/possibilities/?mine=' + encodeURIComponent(EDIT); }
+  function toShare() { location.href = '/work/?mine=' + encodeURIComponent(EDIT); }
   function plain(s) { return String(s || '').replace(/^I['’]m (offering|seeking): /, ''); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
@@ -114,7 +114,7 @@
   function word() { return ST.kind === 'Project' ? 'project' : ST.kind === 'Service' ? 'service' : 'job'; }
   function heading() { return ST.kind === 'Service' ? 'Request a service' : 'Post a ' + word(); }
   function setCrumb(last) {
-    if (EDIT) { crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1">My shares</a>' + (post ? ' / <span class="now">' + esc(plain(post.title)) + '</span>' : ''); return; }
+    if (EDIT) { crumb.innerHTML = '<a href="/work/">Work</a> / <a href="/work/?mine=1">My work</a>' + (post ? ' / <span class="now">' + esc(plain(post.title)) + '</span>' : ''); return; }
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
   }
   function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
@@ -157,7 +157,7 @@
         edit: post || undefined, onEdited: toShare,
         onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; var h = document.getElementById('jobhost'); if (h) h.classList.add('saved'); },
         read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
-        onMine: function () { location.href = '/possibilities/?mine=1'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
+        onMine: function () { location.href = '/work/?mine=1'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
       });
       job.mount(document.getElementById('jobhost'));
     }

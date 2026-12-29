@@ -961,10 +961,10 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function mineList() {
     var h = crumb('', 'My possibilities') + '<div class="cw-card">' + updRow(['mine']) + '<div class="sm-head"><h2 style="margin:0;font-size:22px;font-weight:800">My shares</h2>' + notif() + '</div>';
     if (S.mine === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div>';
-    var mf = S.mf, fN = mf.dir.length + mf.who.length + mf.st.length + mf.cat.length, cmp = (MSORTS.filter(function (o) { return o.k === S.ms; })[0] || MSORTS[0]).cmp;
-    var mq = S.mq || '', picked = S.mine.filter(function (p) { return mPass(p) && (!mq || [p.title, p.needs, p.viaName].concat(mCats(p)).join(' ').toLowerCase().indexOf(mq) > -1); });
+    var own = S.mine.filter(function (x) { return !workPost(x); }), mf = S.mf, fN = mf.dir.length + mf.who.length + mf.st.length + mf.cat.length, cmp = (MSORTS.filter(function (o) { return o.k === S.ms; })[0] || MSORTS[0]).cmp;
+    var mq = S.mq || '', picked = own.filter(function (p) { return mPass(p) && (!mq || [p.title, p.needs, p.viaName].concat(mCats(p)).join(' ').toLowerCase().indexOf(mq) > -1); });
     var live = (mf.st.length ? picked : picked.filter(function (x) { return !isArch(x); })).sort(cmp), gone = mf.st.length ? [] : picked.filter(isArch).sort(cmp);
-    var anyLive = S.mine.some(function (x) { return !isArch(x); });
+    var anyLive = own.some(function (x) { return !isArch(x); });
     h += needsYou() + mTools(fN);
     var row = function (x) { return mineCard(x); };
     if (!anyLive && !fN && !mq) h += '<p class="cw-pq">You have not shared a possibility yet</p><a class="cw-btn solid sm" data-act="share">Share a possibility</a>';
@@ -980,7 +980,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     return h + '</div>' + back();
   }
   function needsYou() {
-    var lm = (S.mine || []).filter(function (x) { return !isArch(x); }), rows = [];
+    var lm = (S.mine || []).filter(function (x) { return !isArch(x) && !workPost(x); }), rows = [];
     var ni = lm.filter(function (x) { return x.status === 'open' && (parseInt(x.responses, 10) || 0) > 0; });
     var pi = ni.reduce(function (a, x) { return a + (parseInt(x.responses, 10) || 0); }, 0);
     if (pi) rows.push([(pi === 1 ? '1 person is' : pi + ' people are') + ' interested in ' + (ni.length === 1 ? esc(shortTitle(ni[0].title)) : ni.length + ' of your shares'), 'See who', ni[0].postId]);
@@ -1018,7 +1018,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var h = '<div class="sm-tools"><input type="text" class="mp-search" id="sm-search" placeholder="🔍 Search" aria-label="Search" value="' + esc(S.mqRaw || '') + '">' + sortBtn + '<button type="button" class="ficon" data-act="mfopen" aria-label="Filter" aria-expanded="' + (S.mfOpen ? 'true' : 'false') + '" data-n="' + fN + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M15 7h5M4 17h3M11 17h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button></div>';
     if (!S.mfOpen) return h;
     var chip = function (k, v, l) { var on = S.mf[k].indexOf(v) > -1; return '<button type="button" class="fchip' + (on ? ' on' : '') + '" data-act="mfc" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(l) + '</button>'; };
-    var cats = []; (S.mine || []).forEach(function (p) { mCats(p).forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); }); cats.sort();
+    var cats = []; (S.mine || []).filter(function (x) { return !workPost(x); }).forEach(function (p) { mCats(p).forEach(function (c) { if (cats.indexOf(c) < 0) cats.push(c); }); }); cats.sort();
     var line = function (l, c) { return '<div class="fline"><span class="flab">' + l + '</span><div class="frow">' + c + '</div></div>'; };
     h += '<div class="fpanel sm-fpanel"><div class="ftop"><button type="button" class="freset" data-act="mfreset">Reset</button></div>';
     h += line('Type', chip('dir', 'seek', 'Seeking') + chip('dir', 'offer', 'Offering'));
@@ -1207,6 +1207,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var st = document.getElementById('stage');
     if (!ME) { st.innerHTML = signedOut(); return; }
     endBoot();
+    if (S.screen === 'manage' && S.mp && workPost(S.mp)) { location.replace('/work/?mine=' + encodeURIComponent(S.mp.postId)); return; }
     if (S.boot && S.screen === 'list') { if (!st.querySelector('.cw-loading')) st.innerHTML = '<div class="cw-loadmid"><span class="cw-loading">Loading information...</span></div>'; return; }
     var top = '<div class="cw-tabs"><button type="button" data-act="list" class="' + (S.screen === 'list' ? 'on' : '') + '">Possibilities</button><button type="button" data-act="mine" class="' + (S.screen === 'mine' || S.screen === 'manage' ? 'on' : '') + '">My shares</button><button type="button" data-act="share" class="' + (S.screen === 'share' ? 'on' : '') + '">Share a possibility</button></div>';
     if (S.screen === 'share') { if (!document.getElementById('addroot')) { var EP = S.editP; st.innerHTML = (EP ? '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1" data-act="mine">My shares</a> / <a href="/possibilities/?mine=' + encodeURIComponent(EP.postId) + '" data-act="openmine" data-id="' + esc(EP.postId) + '">' + esc(shortTitle(EP.title)) + '</a></div>' : crumb('', 'Share')) + '<div class="cw-card" id="addroot"></div><div style="margin-top:16px" id="addbackw"><a class="backb" id="addback">Back</a></div>'; S.addm = (window.CWSpaceThing && (EP ? CWSpaceThing.is(EP) : S.st2) ? CWSpaceThing : CWAdd).start(document.getElementById('addroot'), { need: S.st2 && S.st2.need, kind: S.st2 && S.st2.kind, type: S.st2 && S.st2.type, preset: EP ? null : S.preset, home: function () { return S.home; }, work: S.addWork, onWhat: EP ? null : function (w) { var n = st.querySelector('.cw-breadcrumb .now'); if (!n) return; if (!n.hasAttribute('data-what')) { n.insertAdjacentHTML('beforebegin', '<a href="/possibilities/" data-act="share">Share</a> / '); n.setAttribute('data-what', '1'); } n.textContent = w; if (!EP) setPath(/^Offering: work opportunities/i.test(w) ? '/possibilities/work' : '/possibilities/'); }, edit: EP || null, onEdited: function () { var id = EP.postId; S.editP = null; pcForget(); openMine(id); if (!S.mp) S.mp = EP; fetchMine(); draw(); }, dir: S.addDir, someone: !!S.addSome, gs: GS_URL, send: send, read: readGet, group: S.group, onExit: function () { if (EP) { S.editP = null; openMine(EP.postId); if (!S.mp) S.mp = EP; draw(); return; } setPath('/possibilities/'); if (S.fromMenu) { S.screen = 'add'; draw(); return; } S.screen = 'list'; if (S.list === null) load(); else draw(); }, onSaved: function () { S.list = null; }, onMine: function () { setPath('/possibilities/'); S.screen = 'mine'; S.note = ''; loadMine(); }, onList: function () { setPath('/possibilities/'); S.screen = 'list'; S.note = ''; if (S.list === null) load(); else draw(); }, onChange: function (sc) { var w = document.getElementById('addbackw'); if (w) w.style.display = sc === 'done' ? 'none' : ''; } }); document.getElementById('addback').addEventListener('click', function () { if (S.addm) S.addm.back(); }); } return; }
