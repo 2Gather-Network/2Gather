@@ -138,7 +138,7 @@
   function openSignedOut(here) {
     var host = String(w.location.hostname || '').toLowerCase();
     if (host.indexOf('creating.works') >= 0 || host.indexOf('balance.network') >= 0) { return false; }
-    if (/^\/messages\/(confirm|sent)(\/|\/index\.html)?$/.test(here)) { return true; }
+    if (/^\/messages\/(confirm|confirmed|sent)(\/|\/index\.html)?$/.test(here)) { return true; }
     if (['/event', '/event/', '/event/index.html', '/event.html', '/events', '/events/', '/events/index.html', '/events.html'].indexOf(here) > -1) { return true; }
     if (host.indexOf('appear.network') >= 0 && /^\/(hi|me)(\/|\/index\.html)?$/.test(here)) {
       var pubQ = String(w.location.search || '').replace(/^\?/, '');

@@ -87,6 +87,7 @@
   fetch('https://cw-messages.jessieupp.workers.dev/ext/confirm', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ token: t }) })
     .then(function(r){ return r.json(); }).then(function(x){
       if (!x || x.status !== 'ok') { show((x && x.message) || 'That did not work. Open the link in your email again.'); return; }
+      try { history.replaceState(null, '', '/messages/confirmed/'); sessionStorage.setItem('cw-confirmed-to', String(x.toName || '')); } catch (e) {}
       thanks(String(x.toName || ''));
     }).catch(function(){ show('That did not work. Open the link in your email again.'); });
 })();
