@@ -211,7 +211,16 @@
     var GATE = 'cw-api-gate.jessieupp.workers.dev';
     if (!w.fetch || w._cwPassOn) { return; }
     w._cwPassOn = true;
-    var orig = w.fetch;
+    var orig = w.fetch, asking = {};
+    function oneSession(input, init) {
+      var key = init.body;
+      if (!asking[key]) {
+        var done = function () { delete asking[key]; };
+        asking[key] = orig.call(w, input, init);
+        asking[key].then(done, done);
+      }
+      return asking[key].then(function (r) { return r.clone(); });
+    }
     w.fetch = function (input, init) {
       var out = input, carries = false;
       try {
@@ -246,6 +255,9 @@
           }
         }
       } catch (e) { out = input; }
+      if (url === 'https://cw-messages.jessieupp.workers.dev/session' && init && init.method === 'POST' && typeof init.body === 'string') {
+        return oneSession(out, init);
+      }
       var p = orig.call(this, out, init);
       if (!carries || !p || !p.then) { return p; }
       var asked = '';
