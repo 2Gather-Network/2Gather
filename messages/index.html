@@ -15,9 +15,9 @@
 <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta property="og:site_name" content="2Gather">
-<meta property="og:title" content="Messages · 2Gather">
-<title>Messages · 2Gather</title>
+<meta property="og:site_name" content="2Appear">
+<meta property="og:title" content="Messages · 2Appear">
+<title>Messages · 2Appear</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -42,7 +42,7 @@
   #sc-list[hidden]{display:none;}
 </style>
 <script src="/nav/identity.js?v=84"></script>
-<script src="/group/messages.js?v=60"></script>
+<script src="/group/messages.js?v=61"></script>
 </head>
 <body>
 <div class="wrap">
@@ -100,7 +100,27 @@
   function go(){
     try { if (window.cwSmallChats && !gid) { window.cwSmallChats.list(document.getElementById('sc-list')); } } catch (e) {}
     window.cwGroupMessages.init({ groupId: '', meId: meId, token: token, group: function(){ return grp; }, people: function(){ return folks; }, iHost: function(){ return false; }, groupName: function(){ return String(grp.name || ''); }, boxId: 'gp-messages' });
+    var ext = '';
+    try { ext = String(new URLSearchParams(location.search).get('ext') || '').toLowerCase(); } catch (e) {}
+    if (/^[a-z0-9]{6}$/.test(ext)) { openAccepted(ext); return; }
     window.cwGroupMessages.open(to);
+  }
+  function openAccepted(code) {
+    var w = document.createElement('span'); w.className = 'cw-loading'; w.textContent = 'Opening your messages…';
+    box.innerHTML = ''; box.appendChild(w);
+    var MSG = 'https://cw-messages.jessieupp.workers.dev';
+    var post = function (path, body, s) {
+      var h = { 'Content-Type': 'application/json' }; if (s) h['x-msg-session'] = s;
+      return fetch(MSG + path, { method: 'POST', headers: h, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+    };
+    var list = function () { window.cwGroupMessages.open(''); };
+    post('/session', { id: meId, token: token() }).then(function (x) {
+      if (!x || x.status !== 'ok' || !x.session) { list(); return; }
+      try { sessionStorage.setItem('cw-msg-session-' + meId, x.session); } catch (e) {}
+      return post('/ext/open', { code: code }, x.session).then(function (d) {
+        if (d && d.status === 'ok' && d.threadId) { window.cwGroupMessages.openThread(d.threadId); } else { list(); }
+      });
+    }).catch(list);
   }
   if (!gid) { go(); return; }
   var done = false;

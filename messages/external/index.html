@@ -53,6 +53,14 @@
   .xsoft{color:#5A6878;font-size:13px;}
   .xrow{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #DDE4EE;padding:8px 0;font-size:14px;overflow-wrap:anywhere;}
   .xacts{display:flex;flex-wrap:wrap;gap:10px;}
+  .xacts .btn{box-sizing:border-box;height:36px;padding:0 18px;border-radius:18px;}
+  .xmsg{display:flex;gap:12px;border:1.5px solid #DDE4EE;border-radius:14px;padding:12px;margin-top:10px;}
+  .xav{width:44px;height:44px;border-radius:50%;background:#E4E8ED;flex:none;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;overflow:hidden;}
+  .xav img{width:100%;height:100%;object-fit:cover;}
+  .xbody{flex:1;min-width:0;}
+  .xtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;overflow-wrap:anywhere;}
+  .xtop b{font-size:15px;}
+  .xtext{margin:6px 0 10px;font-size:14px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;}
   .xerr{color:#7A2410;font-size:13px;margin:8px 0 0;}
   .xupd{color:#1F699E;font-size:14px;animation:cw-breathe 1.6s ease-in-out infinite;}
 </style>
@@ -85,7 +93,25 @@
   }
   var session = '', data = null, KEY = 'cw-ext-' + me;
   try { data = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (data && !(data.waiting && data.history && data.sent)) data = null; } catch (e) {}
-  var updating = true, note = '', added = [];
+  var updating = true, note = '', added = [], photos = {};
+  function avatar(a){
+    var av = el('div', 'xav'); av.setAttribute('aria-hidden', 'true');
+    var letter = function(){ av.textContent = String(a.from || '?').trim().charAt(0).toUpperCase(); };
+    var show = function(u){
+      if (!u) return;
+      var im = document.createElement('img'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onerror = letter; im.src = u;
+      av.textContent = ''; av.appendChild(im);
+    };
+    letter();
+    if (a.member && a.code) {
+      if (!(a.code in photos)) {
+        photos[a.code] = fetch('https://cw-api-gate.jessieupp.workers.dev?action=publicProfile&p=' + encodeURIComponent(a.code)).then(function(r){ return r.json(); })
+          .then(function(d){ var u = String((d && d.data && d.data.photo) || ''); return /^https:\/\//i.test(u) ? u : ''; }).catch(function(){ return ''; });
+      }
+      photos[a.code].then(show);
+    }
+    return av;
+  }
   var tab = document.getElementById('ext-tab');
   function draw(){
     box.textContent = '';
@@ -99,26 +125,32 @@
     if (updating) { var u = card(); var s = el('span', 'xupd', 'Updating...'); s.setAttribute('role', 'status'); u.appendChild(s); }
     if (note) { var n = card(); var t = el('div', 'xerr', note); t.setAttribute('role', 'alert'); t.style.margin = '0'; n.appendChild(t); }
     if (!data) return;
-    data.waiting.forEach(function(a){
-      var c = card();
-      c.appendChild(el('b', '', a.from));
-      c.appendChild(el('div', 'xsay', a.text));
-      var acts = el('div', 'xacts');
-      if (!updating) {
-        [['Accept', 'accepted', 'btn'], ['Not now', 'notnow', 'btn ghost']].forEach(function(o){
-          var b = el('button', o[2], o[0]); b.type = 'button';
-          b.onclick = function(){ answer(a, o[1], acts); };
-          acts.appendChild(b);
-        });
-      }
-      c.appendChild(acts);
-    });
+    if (data.waiting.length) {
+      var w = card(); w.appendChild(el('h2', '', 'External messages (' + data.waiting.length + ')'));
+      data.waiting.forEach(function(a){
+        var row = el('div', 'xmsg'), body = el('div', 'xbody'), top = el('div', 'xtop');
+        row.appendChild(avatar(a));
+        top.appendChild(el('b', '', a.from)); top.appendChild(el('span', 'xsoft', day(a.at)));
+        body.appendChild(top);
+        if (a.met) body.appendChild(el('div', 'xsoft', 'Where you met: ' + String(a.met).split('|').join(' · ')));
+        if (a.text) body.appendChild(el('div', 'xtext', a.text));
+        var acts = el('div', 'xacts'); acts.style.marginTop = '8px';
+        if (!updating) {
+          [['Accept', 'accepted', 'btn'], ['Not now', 'notnow', 'btn ghost']].forEach(function(o){
+            var b = el('button', o[2], o[0]); b.type = 'button';
+            b.onclick = function(){ answer(a, o[1], acts); };
+            acts.appendChild(b);
+          });
+        }
+        body.appendChild(acts); row.appendChild(body); w.appendChild(row);
+      });
+    }
     if (!data.waiting.length && !updating && !data.sent.length && !added.length) { card().appendChild(el('div', 'xsoft', 'No external messages.')); }
     if (data.sent.length) {
       var m = card(); m.appendChild(el('h2', '', 'Sent'));
       data.sent.forEach(function(x){
         m.appendChild(el('b', '', x.name || 'Sent'));
-        m.appendChild(el('div', 'xsay', x.text));
+        if (x.text) m.appendChild(el('div', 'xsay', x.text));
         m.appendChild(el('div', 'xsoft', x.accepted ? 'Accepted' : 'Waiting for ' + (x.name || 'them') + ' to accept'));
         if (x.accepted && x.code) { var a = el('a', '', 'Send ' + (x.name || 'them') + ' a chat'); a.href = '/me/?p=' + encodeURIComponent(x.code) + '&chat=1'; a.style.cssText = 'color:#1F699E;font-weight:700;'; m.appendChild(a); }
       });
@@ -137,7 +169,7 @@
     note = '';
     api('/ext/answer', { id: a.id, answer: what }, session).then(function(x){
       if (!x || x.status !== 'ok') { note = (x && x.message) || 'That did not save. Try again.'; }
-      else if (what === 'accepted') { added.unshift(a.member ? String(a.from).trim().split(/\s+/)[0] : a.from); }
+      else if (what === 'accepted') { added.unshift(String(a.from).trim().split(/\s+/)[0]); }
       try { document.dispatchEvent(new CustomEvent('cw-messages-changed')); } catch (e) {}
       load();
     }).catch(function(){ note = 'That did not save. Try again.'; load(); });

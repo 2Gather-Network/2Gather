@@ -1295,6 +1295,16 @@
         });
       }).catch(function () { say(w, 'Your messages did not load. Reload the page to try again.', true); });
     },
+    openThread: function (id) {
+      if (!ctx) return;
+      box = document.getElementById(ctx.boxId || 'gp-messages');
+      if (!box) return;
+      var self = this;
+      start().then(function (ok) {
+        if (!ok) { self.open(''); return; }
+        return api('/prefs').then(function (d) { if (d && d.status === 'ok') enterSends = d.enterSends === false ? false : true; }).catch(function () {}).then(function () { drawThread(id); });
+      }).catch(function () { self.open(''); });
+    },
     close: stopPoll
   };
 

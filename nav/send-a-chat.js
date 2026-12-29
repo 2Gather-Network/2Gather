@@ -4,7 +4,9 @@
   if (w.cwSendChat) { return; }
   var MSG = 'https://cw-messages.jessieupp.workers.dev';
   var BUBBLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></svg>';
-  var S = { code: '', name: '', open: false, state: 'form', msg: '', email: '', err: '', busy: false };
+  var MET = [['Event', 'Event', 'Which event?'], ['Group', 'Group', 'Which group?'], ['Online', 'Online'], ['Referral', 'Referral'], ['Other', '+ Other', 'In my own words']];
+  function fresh(code) { return { code: code, name: '', open: false, state: 'form', msg: '', email: '', you: '', addMsg: '', met: {}, metName: {}, err: '', busy: false }; }
+  var S = fresh('');
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function token() {
@@ -31,6 +33,13 @@
       + '#cwsc-panel{margin-top:14px;text-align:left;color:#1A2E42;font-size:14px;line-height:1.5;max-width:460px;}'
       + '#cwsc-panel .cwsc-ask{margin:16px 0 0;}'
       + '#cwsc-panel textarea{resize:none;overflow:hidden;}'
+      + '#cwsc-panel [hidden]{display:none !important;}'
+      + '#cwsc-panel .cwsc-q{font-weight:700;margin:12px 0 6px;}'
+      + '#cwsc-panel .cwsc-choices{display:flex;flex-wrap:wrap;gap:8px;}'
+      + '.cwsc-choice{box-sizing:border-box;height:32px;padding:0 16px;border-radius:16px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 13px "Nunito Sans",system-ui,sans-serif;cursor:pointer;}'
+      + '.cwsc-choice[aria-pressed="true"]{background:#1F699E;color:#fff;}'
+      + '.cwsc-choice:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(31,105,158,.18);}'
+      + '#cwsc-panel .cwsc-more{margin-top:8px;}'
       + '#cwsc-panel h3{font-size:16px;margin:16px 0 6px;}'
       + '#cwsc-panel label{display:block;font-weight:700;margin:10px 0 4px;}'
       + '#cwsc-panel textarea,#cwsc-panel input{display:block;width:100%;max-width:345px;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #DDE3EA;border-radius:12px;background:#fff;color:#1A2E42;}'
@@ -61,25 +70,43 @@
   }
   function here() { return w.location.pathname + w.location.search + (w.location.search ? '&' : '?') + 'chat=1'; }
 
+  function metValue() {
+        var out = [];
+    MET.forEach(function (m) {
+      var k = m[0]; if (!S.met[k]) { return; }
+      var n = String(S.metName[k] || '').replace(/\|/g, ' ').trim();
+      if (k === 'Other') { if (n) { out.push(n); } }
+      else { out.push(n && m[2] ? k + ', ' + n : k); }
+    });
+    return out.join('|');
+  }
   function send() {
     var inn = signedIn();
     S.msg = String(S.msg || '').trim();
-    if (!S.msg) { S.err = 'Write your message first.'; return paint(); }
+    var msg = (inn || S.addMsg === 'yes') ? S.msg : '';
+    if (inn && !msg) { S.err = 'Write your message first.'; return paint(); }
+    if (!inn && !String(S.you).trim()) { S.err = 'Enter your name.'; return paint(); }
     if (!inn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(S.email).trim())) { S.err = 'Enter your email address.'; return paint(); }
     S.err = ''; S.busy = true; paint();
-    var body = { to: S.code, msg: S.msg };
-    if (!inn) { body.email = String(S.email).trim(); }
+    var body = { to: S.code, msg: msg };
+    if (!inn) { body.email = String(S.email).trim(); body.name = String(S.you).trim(); body.met = metValue(); }
     (inn ? session().then(function (s) { return api('/ext/send', body, s); }) : api('/ext/send', body))
       .then(function (x) {
         S.busy = false;
         if (!x || x.status !== 'ok') { S.err = (x && x.message) || 'That did not send. Try again.'; return paint(); }
         if (x.state === 'confirm') {
           ls(function () { w.sessionStorage.setItem('cw-sent-to', S.name); });
-          S.msg = ''; S.email = ''; S.open = false; paint();
+          var keepName = S.name; S = fresh(S.code); S.name = keepName; paint();
           w.location.href = '/messages/sent/'; return;
         }
         S.state = 'sent'; paint();
       }).catch(function () { S.busy = false; S.err = 'That did not send. Try again.'; paint(); });
+  }
+  function textField(box, id, label, key, type, auto, max) {
+    var lab = el('label', '', label); lab.setAttribute('for', id);
+    var inp = el('input'); inp.id = id; inp.type = type; inp.autocomplete = auto; inp.maxLength = max; inp.value = S[key];
+    inp.oninput = function () { S[key] = inp.value; };
+    box.appendChild(lab); box.appendChild(inp);
   }
   function messageField(panel) {
     var id = 'cwsc-msg';
@@ -90,6 +117,41 @@
     ta.oninput = function () { S.msg = ta.value; count.textContent = ta.value.length + ' / 300'; grow(); };
     w.setTimeout(grow, 0);
     panel.appendChild(lab); panel.appendChild(ta); panel.appendChild(count);
+  }
+  function choice(label, on, click) {
+    var b = el('button', 'cwsc-choice', label); b.type = 'button'; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.onclick = function () { click(b); }; return b;
+  }
+  function yesNo(panel, id, words, key) {
+    var q = el('div', 'cwsc-q', words); q.id = id;
+    var row = el('div', 'cwsc-choices'); row.setAttribute('role', 'group'); row.setAttribute('aria-labelledby', id);
+    var more = el('div', 'cwsc-more'); more.hidden = S[key] !== 'yes';
+    var both = [['yes', 'Yes'], ['no', 'No']].map(function (o) {
+      return choice(o[1], S[key] === o[0], function (b) {
+        S[key] = o[0];
+        both.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        more.hidden = o[0] !== 'yes';
+      });
+    });
+    both.forEach(function (b) { row.appendChild(b); });
+    panel.appendChild(q); panel.appendChild(row); panel.appendChild(more);
+    return more;
+  }
+  function metFields(box) {
+    var row = el('div', 'cwsc-choices'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Where you met');
+    box.appendChild(row);
+    MET.forEach(function (m) {
+      var k = m[0], name = null;
+      if (m[2]) {
+        name = el('div', 'cwsc-more'); name.hidden = !S.met[k];
+        var inp = el('input'); inp.type = 'text'; inp.maxLength = 75; inp.autocomplete = 'off'; inp.placeholder = m[2]; inp.setAttribute('aria-label', m[2]); inp.value = S.metName[k] || '';
+        inp.oninput = function () { S.metName[k] = inp.value; };
+        name.appendChild(inp); box.appendChild(name);
+      }
+      row.appendChild(choice(m[1], !!S.met[k], function (b) {
+        S.met[k] = !S.met[k]; b.setAttribute('aria-pressed', S.met[k] ? 'true' : 'false');
+        if (name) { name.hidden = !S.met[k]; }
+      }));
+    });
   }
   function fill(panel) {
     var n = S.name, inn = signedIn();
@@ -112,12 +174,13 @@
     } else {
       panel.appendChild(el('h3', '', 'Send ' + n + ' a message.'));
     }
-    messageField(panel);
-    if (!inn) {
-      var lab = el('label', '', 'Your email address'); lab.setAttribute('for', 'cwsc-email');
-      var em = el('input'); em.id = 'cwsc-email'; em.type = 'email'; em.autocomplete = 'email'; em.value = S.email;
-      em.oninput = function () { S.email = em.value; };
-      panel.appendChild(lab); panel.appendChild(em);
+    if (inn) { messageField(panel); }
+    else {
+      textField(panel, 'cwsc-name', 'Your name', 'you', 'text', 'name', 60);
+      textField(panel, 'cwsc-email', 'Your email address', 'email', 'email', 'email', 200);
+      messageField(yesNo(panel, 'cwsc-q-msg', 'Want to add a message?', 'addMsg'));
+      var mq = el('div', 'cwsc-q', 'Want to share where you met?'); panel.appendChild(mq);
+      var mb = el('div'); panel.appendChild(mb); metFields(mb);
     }
     if (S.err) { var er = el('div', 'cwsc-err', S.err); er.setAttribute('role', 'alert'); panel.appendChild(er); }
     var acts = el('div', 'cwsc-acts');
@@ -197,7 +260,7 @@
       var code = String(o.code || '').toLowerCase();
       if (o.own || !/^[a-z0-9]{6}$/.test(code)) { return; }
       css();
-      if (code !== S.code) { S = { code: code, name: '', open: false, state: 'form', msg: '', email: '', err: '', busy: false }; }
+      if (code !== S.code) { S = fresh(code); }
       S.name = String(o.name || '').trim().split(/\s+/)[0] || 'them';
       var wanted = /[?&]chat=1\b/.test(w.location.search);
       var n = 0;
