@@ -56,6 +56,18 @@
   #none{display:none;font-size:15px;color:var(--soft);margin:4px 0 0;}
   #none a{color:var(--brand);font-weight:700;}
   .hide,.off{display:none !important;}
+  html{scroll-behavior:smooth;}
+  .kind{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--brand);margin:18px 0 8px;}
+  details.flat,details.flat[open]{background:#fff;}
+  .flat summary{cursor:default;padding-right:14px;pointer-events:none;}
+  .flat summary::after{content:none;}
+  .a a.jump{text-decoration:underline;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0;}
+  .a a.cw-btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border-radius:16px;border:1.5px solid var(--brand);color:var(--brand);background:#fff;font-size:13px;font-weight:700;text-decoration:none;}
+  .a a.cw-btn.solid{background:var(--brand);color:#fff;}
+  details.flat.hit{border:2.5px solid var(--brand);}
+  .a a.ret{display:block;margin-top:10px;font-size:13.5px;}
+  .a a.ret[hidden]{display:none;}
   .over{font-size:14.5px;margin:12px 0 0;color:var(--ink);}
   .over a{color:var(--brand);font-weight:700;}
   .tag{display:inline-block;margin-left:6px;padding:1px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--brand);font-size:12px;font-weight:700;vertical-align:middle;white-space:nowrap;}
@@ -282,35 +294,40 @@
 
   <div class="card faq-sec">
     <div class="sec-head"><h2>Groups <span class="tag">2Appear</span></h2><p class="where"><a href="https://2gather.network/mygroups/">My groups</a></p></div>
-    <details data-site="appear"><summary>What are groups?</summary><div class="a">
-      <p>A shared home for people with something in common, with its own page, chat and events. Groups help you belong, organize and get more done together than alone.</p>
+    <h3 class="kind">What is it</h3>
+    <details class="flat" data-site="appear" open id="faq-groups"><summary tabindex="-1">What are groups?</summary><div class="a">
+      <p>A shared home for people with something in common, with its own page, chat and events. Groups help you belong, organize and get more done together than alone.</p><div class="btns"><a class="cw-btn ghost" href="https://2gather.network/mygroups/">My groups</a></div><a class="ret" href="#" hidden>&larr; Back to your question</a>
 </div></details>
-    <details data-site="appear"><summary>Where do I see my groups?</summary><div class="a">
-      <p>Open <a href="https://2gather.network/mygroups/">My groups</a>. It shows once you are in a group.</p>
+    <details class="flat" data-site="appear" open id="faq-invites"><summary tabindex="-1">What are invites?</summary><div class="a">
+      <p>Requests from someone to join their <a class="jump" href="#faq-groups">group</a>. You choose whether to accept.</p><a class="ret" href="#" hidden>&larr; Back to your question</a>
 </div></details>
-    <details data-site="appear"><summary>How do I join a group?</summary><div class="a">
-      <p>Open My groups, press <b>Join a group</b> and enter the password the group's host gives you. You can also open the group's page from the link its host shares. If you were invited, press <b>Invites</b> on My groups, then <b>Accept</b>. No password is needed.</p>
+    <details class="flat" data-site="appear" open id="faq-assoc"><summary tabindex="-1">What are associated groups?</summary><div class="a">
+      <p>A group can be started from another group. If its host answers Yes to showing the two as associated, members of each group can see the other. This includes the groups further up and down that line. A host can change the answer at any time under <b>Manage</b>, on the <b>Associated groups</b> tab.</p><a class="ret" href="#" hidden>&larr; Back to your question</a>
 </div></details>
-    <details data-site="appear"><summary>How do I leave a group?</summary><div class="a">
-      <p>On the group's page, press <b>Leave this group</b> at the bottom, then <b>Yes, leave this group</b>. You can come back with the group password. People you only know through this group will no longer show under My people unless you contacted them. If you host the group, hand it on or close it first.</p>
+    <h3 class="kind">How do I use it</h3>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I join a group?</summary><div class="a">
+      <p>Open My groups, press <b>Join a group</b> and enter the password the <a class="jump" href="#faq-groups">group</a>'s host gives you. You can also open the group's page from the link its host shares. If you were invited, press <a class="jump" href="#faq-invites"><b>Invites</b></a> on My groups, then <b>Accept</b>. No password is needed.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/mygroups/">Join a group</a><a class="cw-btn ghost" href="https://2gather.network/mygroups/">My groups</a></div>
 </div></details>
-    <details data-site="appear"><summary>How do I post an event for my group?</summary><div class="a">
-      <p>On the group's page, open <b>See group events</b> and press <b>+ Post event</b>. If nothing is coming up, press <b>Post the first event for this group</b> or <b>Post a new event</b>. The group is ticked for you in the form.</p>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I start a group?</summary><div class="a">
+      <p>Open My groups and press <b>Create a group</b>.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/groups/create/">Start a group</a></div>
 </div></details>
-    <details data-site="appear"><summary>How do I start a group?</summary><div class="a">
-      <p>Open My groups and press <b>Create a group</b>.</p>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">Where do I see my groups?</summary><div class="a">
+      <p>Open <a href="https://2gather.network/mygroups/">My groups</a>. It shows once you are in a <a class="jump" href="#faq-groups">group</a>.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/mygroups/">My groups</a></div>
 </div></details>
-    <details data-site="appear"><summary>How do I invite people to my group?</summary><div class="a">
-      <p>Press <b>Invite people</b> on the group's page. Hosts and co-hosts can do this, and so can members if the group allows it.</p>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I invite people to my group?</summary><div class="a">
+      <p>Press <b>Invite people</b> on the <a class="jump" href="#faq-groups">group</a>'s page. Hosts and co-hosts can do this, and so can members if the group allows it.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/mygroups/">My groups</a></div>
 </div></details>
-    <details data-site="appear"><summary>How do I stop group invitation emails?</summary><div class="a">
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I post an event for my group?</summary><div class="a">
+      <p>On the <a class="jump" href="#faq-groups">group</a>'s page, open <b>See group events</b> and press <b>+ Post event</b>. If nothing is coming up, press <b>Post the first event for this group</b> or <b>Post a new event</b>. The group is ticked for you in the form.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/myevents/#new">Post an event</a><a class="cw-btn ghost" href="https://2gather.network/mygroups/">My groups</a></div>
+</div></details>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">Where do I see associated groups?</summary><div class="a">
+      <p>Look under <a class="jump" href="#faq-assoc"><b>Associated groups</b></a> on the group page, below <b>Group chat</b>. On <a href="https://2gather.network/mygroups/">My groups</a>, you can also open a group's three dots and choose <b>View associated groups</b>. Choose <b>Open</b> for a group you are in or <b>Ask to join</b> for any other.</p><div class="btns"><a class="cw-btn solid" href="https://2gather.network/mygroups/">My groups</a></div>
+</div></details>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I leave a group?</summary><div class="a">
+      <p>On the <a class="jump" href="#faq-groups">group</a>'s page, press <b>Leave this group</b> at the bottom, then <b>Yes, leave this group</b>. You can come back with the group password. People you only know through this group will no longer show under My people unless you contacted them. If you host the group, hand it on or close it first.</p><div class="btns"><a class="cw-btn ghost" href="https://2gather.network/mygroups/">My groups</a></div>
+</div></details>
+    <details class="flat" data-site="appear" open><summary tabindex="-1">How do I stop group invitation emails?</summary><div class="a">
       <p>Press <b>Manage invitations from 2Appear</b> at the end of the invitation email. Choose <b>Just this group</b> or <b>All groups</b>, then press <b>Stop invitations</b>.</p>
-</div></details>
-    <details data-site="appear"><summary>What are associated groups?</summary><div class="a">
-      <p>A group can be started from another group. If its host answers Yes to showing the two as associated, members of each group can see the other. This includes the groups further up and down that line. A host can change the answer at any time under <b>Manage</b>, on the <b>Associated groups</b> tab.</p>
-</div></details>
-    <details data-site="appear"><summary>Where do I see associated groups?</summary><div class="a">
-      <p>Look under <b>Associated groups</b> on the group page, below <b>Group chat</b>. On <a href="https://2gather.network/mygroups/">My groups</a>, you can also open a group's three dots and choose <b>View associated groups</b>. Choose <b>Open</b> for a group you are in or <b>Ask to join</b> for any other.</p>
 </div></details>
   </div>
 
@@ -520,6 +537,25 @@
     over.querySelector('a').href = 'https://' + '2gather.network/faqs/';
     over.hidden = false;
   }
+  var from = 0;
+  function unmark() {
+    document.querySelectorAll('.flat.hit').forEach(function (d) { d.classList.remove('hit'); });
+    document.querySelectorAll('.ret').forEach(function (r) { r.hidden = true; });
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.jump, a.ret');
+    if (!a) { return; }
+    e.preventDefault();
+    if (a.classList.contains('ret')) { unmark(); window.scrollTo(0, from); return; }
+    var to = document.getElementById(a.getAttribute('href').slice(1));
+    if (!to) { return; }
+    from = window.scrollY;
+    if (to.classList.contains('hide')) { box.value = ''; box.dispatchEvent(new Event('input')); }
+    unmark();
+    to.classList.add('hit');
+    to.querySelector('.ret').hidden = false;
+    to.scrollIntoView({ block: 'center' });
+  });
   box.addEventListener('input', function () {
     var words = box.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
     secs.forEach(function (sec) {
@@ -530,9 +566,14 @@
         d.classList.toggle('hide', !hit);
         if (d.classList.contains('off')) { return; }
         if (hit) { left++; }
-        d.open = !!words.length && hit;
+        d.open = d.classList.contains('flat') || (!!words.length && hit);
       });
       sec.classList.toggle('hide', !left);
+      sec.querySelectorAll('.kind').forEach(function (h) {
+        var n = h.nextElementSibling, any = false;
+        while (n && n.tagName === 'DETAILS') { if (!n.classList.contains('hide') && !n.classList.contains('off')) { any = true; } n = n.nextElementSibling; }
+        h.classList.toggle('hide', !any);
+      });
       shown += left;
     });
     none.style.display = shown ? 'none' : 'block';
