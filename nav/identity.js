@@ -212,12 +212,40 @@
     if (!w.fetch || w._cwPassOn) { return; }
     w._cwPassOn = true;
     var orig = w.fetch, asking = {};
+    var MSG_HOST = 'https://cw-messages.jessieupp.workers.dev/';
+    var MSG_KEPT = 'cw-sc-msg-session', MSG_KEPT_MS = 60 * 60 * 1000;
+    function sessionFor(body) {
+      return ls(function () {
+        var b = JSON.parse(body), t = String(w.localStorage.getItem('cw-token') || '');
+        var id = normalise(w.localStorage.getItem('cw-id') || w.localStorage.getItem('appear-id') || '');
+        if (!t || !id || viewingAs() || String(b.token || '') !== t || normalise(b.id) !== id) { return null; }
+        return { o: id, t: t.slice(-24) };
+      }, null);
+    }
+    function keptSession(who) {
+      return ls(function () {
+        var k = JSON.parse(w.localStorage.getItem(MSG_KEPT) || 'null');
+        var age = k ? Date.now() - k.at : -1;
+        if (!k || !k.d || k.o !== who.o || k.t !== who.t || age < 0 || age >= MSG_KEPT_MS) { return null; }
+        return (parseInt(String(k.d.session || '').split('.')[1], 10) || 0) > Date.now() + 60000 ? k.d : null;
+      }, null);
+    }
+    function keepSession(who, r) {
+      r.clone().json().then(function (d) {
+        var now = sessionFor(JSON.stringify({ id: who.o, token: ls(function () { return w.localStorage.getItem('cw-token'); }, '') }));
+        if (!d || d.status !== 'ok' || !d.session || !now || now.t !== who.t) { return; }
+        ls(function () { w.localStorage.setItem(MSG_KEPT, JSON.stringify({ o: who.o, t: who.t, at: Date.now(), d: { status: 'ok', session: d.session, me: d.me, name: d.name } })); });
+      }).catch(function () {});
+    }
     function oneSession(input, init) {
-      var key = init.body;
+      var key = init.body, who = sessionFor(key);
+      var kept = who && w.Response ? keptSession(who) : null;
+      if (kept) { return w.Promise.resolve(new w.Response(JSON.stringify(kept), { status: 200, headers: { 'Content-Type': 'application/json' } })); }
       if (!asking[key]) {
         var done = function () { delete asking[key]; };
         asking[key] = orig.call(w, input, init);
         asking[key].then(done, done);
+        if (who) { asking[key].then(function (r) { keepSession(who, r); }, function () {}); }
       }
       return asking[key].then(function (r) { return r.clone(); });
     }
@@ -259,6 +287,9 @@
         return oneSession(out, init);
       }
       var p = orig.call(this, out, init);
+      if (typeof input === 'string' && input.indexOf(MSG_HOST) === 0 && p && p.then) {
+        p.then(function (r) { if (r && r.status === 401) { ls(function () { w.localStorage.removeItem(MSG_KEPT); }); } }, function () {});
+      }
       if (!carries || !p || !p.then) { return p; }
       var asked = '';
       try { asked = (typeof out === 'string') ? out : (out && out.url) || ''; } catch (e) {}
@@ -697,7 +728,16 @@
     var key = normalise(found);
     var token = ls(function () { return w.localStorage.getItem('cw-token') || ''; }, '');
     var exp = parseInt(token.split('.')[1], 10) || 0;
-    if (token && exp > Date.now()) { turnOnHere(found, token); turnOnAppearForGroups(found, token); }
+    if (token && exp > Date.now()) {
+      var hereName = { gather: 'Gather', appear: 'Appear', balance: 'Balance' }[site];
+      var onAlready = !!hereName && ls(function () { return w.localStorage.getItem('cw-conduct') === 'yes' && String(w.localStorage.getItem('cw-enabled') || '').split('|').map(function (x) { return x.trim(); }).indexOf(hereName) > -1; }, false);
+      if (onAlready) {
+        w.setTimeout(function () {
+          if (ls(function () { return w.localStorage.getItem('cw-token') === token; }, false) && !viewingAs()) { turnOnHere(found, token); }
+        }, 30000);
+      } else { turnOnHere(found, token); }
+      turnOnAppearForGroups(found, token);
+    }
     var enabled = ls(function () { return w.localStorage.getItem('cw-enabled') || ''; }, '');
     var mark = ls(function () { return JSON.parse(w.localStorage.getItem('cw-jump-mark') || 'null'); }, null);
     var told = Math.max(num('cw-jump-told'), num('cw-jump-arrived'));
