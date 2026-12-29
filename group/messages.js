@@ -92,6 +92,33 @@
     } catch (e) {}
     return kit;
   }
+  function openAtNewest(list, bar) {
+    var moved = false, ro = null;
+    var fit = function (scrollPage) {
+      if (!list.isConnected) { stop(); return; }
+      var top = list.getBoundingClientRect().top + window.pageYOffset;
+      var below = bar.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
+      var h = Math.max(200, Math.min(460, Math.floor(window.innerHeight - top - below - 12)));
+      if (list.style.maxHeight !== h + 'px') list.style.maxHeight = h + 'px';
+      list.scrollTop = list.scrollHeight;
+      if (!scrollPage) return;
+      var over = bar.getBoundingClientRect().bottom + 12 - window.innerHeight;
+      if (over > 0) window.scrollBy(0, Math.ceil(over));
+    };
+    var touched = function () { moved = true; stop(); };
+    var events = ['wheel', 'touchstart', 'mousedown', 'keydown'];
+    function stop() {
+      if (ro) { ro.disconnect(); ro = null; }
+      events.forEach(function (n) { window.removeEventListener(n, touched, true); });
+    }
+    events.forEach(function (n) { window.addEventListener(n, touched, true); });
+    setTimeout(function () {
+      if (moved) return;
+      fit(true);
+      if (window.ResizeObserver) { ro = new ResizeObserver(function () { if (!moved) fit(true); }); ro.observe(document.body); }
+      setTimeout(stop, 5000);
+    }, 0);
+  }
   function searchBar(host, anchor, listEl, hint) {
     var wrap = el('div', 'margin:0 0 10px;');
     var inp = el('input', 'width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;color:#1A2E42;background:#fff;-webkit-appearance:none;appearance:none;border:1.5px solid #DDE4EE;border-radius:20px;padding:8px 14px;');
@@ -639,7 +666,10 @@
         if (sk) {
           if (firstDraw || wasNear || lastMine) { sk.bottom(); msgs._stuck = true; }
           else { msgs.scrollTop = keepTop; msgs._stuck = false; sk.pill(); }
-        } else msgs.scrollTop = msgs.scrollHeight;
+        } else {
+          msgs.scrollTop = msgs.scrollHeight;
+          if (firstDraw) openAtNewest(msgs, bar);
+        }
         if (!first) return;
         tileRefresh();
       }).catch(function () { if (first) say(sub, 'This conversation did not load. Reload the page to try again.', true); });
