@@ -1891,7 +1891,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     line('Open to',open); line('Exchange',exch);
     var cats=[]; (skillNames||[]).forEach(function(n){ pvCats(n).forEach(function(c){ var k=String(c).toLowerCase(); if(!seen[k]){ seen[k]=1; cats.push(String(c).replace(/^[^A-Za-z0-9]+/,'').trim()); } }); });
     line('Services',cats);
-    if((skillNames||[]).length) out.push('<p class="pv-wt-line pv-wt-skills">'+skillNames.map(function(n){ return '<span class="pv-wt-sk" data-sk="'+esc(n)+'">'+esc(n)+'</span>'; }).join('|')+'</p>');
+    if((skillNames||[]).length) out.push('<p class="pv-wt-line pv-wt-skills">'+skillNames.map(function(n){ return '<span class="pv-wt-sk" data-sk="'+esc(n)+'">'+esc(n)+'</span>'; }).join(', ')+'</p>');
     return out.length?'<div class="pv-wt">'+out.join('')+'</div>':'';
   };
   function pvTag(name, opts){
