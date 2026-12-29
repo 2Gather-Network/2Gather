@@ -113,6 +113,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <script src="/nav/quick-save.js?v=4"></script>
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=17"></script>
+<script src="/nav/send-a-chat.js?v=1"></script>
 <title>My profile</title>
 <script>try{document.title='My profile \u00b7 '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');}catch(e){}</script>
 <style>
@@ -2263,6 +2264,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var _pm=document.getElementById('pv-manage'); if(_pm) _pm.onclick=function(){ window.location.href='https://creating.works/profile'; };
     var _pg=document.getElementById('pv-groups'); if(_pg) _pg.onclick=function(){ showManage('groups'); };
     try { if(window.cwLinks) cwLinks.draw({ own: !_viewingSomeoneElse && !_viewing, viewingAs: !!_viewing, code: _viewingSomeoneElse ? (_viewCode||_pubCodeFor(_id)) : '', shown: { get: _pubSwitchNow, set: _pubSwitchSet } }); } catch(e){}
+    try { if(window.cwSendChat&&_viewingSomeoneElse&&!_viewing) cwSendChat.draw({ code: _viewCode||_pubCodeFor(_id), name: _profileName }); } catch(e){}
   }
   function cwSeenOpen(from,code){
     if(document.getElementById('cw-seenwin')||!code) return;
@@ -2341,7 +2343,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   var _msgAsked = '', _msgLink = '';
   function pvMessagePaint(){
     var b = document.getElementById('pv-message'); if (!b || !_msgLink) { return; }
-    var u = _msgLink; b.hidden = false; b.onclick = function(){ window.location.href = u; };
+    var u = _msgLink; window._cwMsgLink = u; b.hidden = false; b.onclick = function(){ window.location.href = u; };
   }
   function pvMessageInit(){
     var btn = document.getElementById('pv-message'); if (!btn || !_viewingSomeoneElse) { return; }
@@ -3704,6 +3706,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     try { if(window.cwApprDraw){ window.cwApprDraw({ own: false, code: _pubCode }); } } catch(e){}
     try { if(window.cwV2Arrange) window.cwV2Arrange(); } catch(e){}
     try { if(window.cwLinks) cwLinks.draw({ pub: true, code: _pubCode, anyone: d.contactLinks||[] }); } catch(e){}
+    try { if(window.cwSendChat&&!_viewing) cwSendChat.draw({ code: _pubCode, name: (d&&d.name)||_profileName }); } catch(e){}
   }
 
   function drawShared(d){
@@ -3721,6 +3724,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       var _after=function(){
         try { [].forEach.call(document.querySelectorAll('#profile-view .pv-acts, #profile-view #pv-common-out, #profile-view .v2-foot'), function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); } catch(e){}
         try { if(window.cwLinks) cwLinks.draw({ pub: true, code: _pubCode, anyone: d.contactLinks||[] }); } catch(e){}
+    try { if(window.cwSendChat&&!_viewing) cwSendChat.draw({ code: _pubCode, name: (d&&d.name)||_profileName }); } catch(e){}
         try { if(window.cwApprDraw){ window.cwApprDraw({ own: false, code: _pubCode }); } } catch(e){}
         try { cwViewToggle(); } catch(e){}
       };

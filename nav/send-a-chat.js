@@ -1,0 +1,177 @@
+/* Copyright Creating.Works. All rights reserved. */
+(function (w, d) {
+  'use strict';
+  if (w.cwSendChat) { return; }
+  var MSG = 'https://cw-messages.jessieupp.workers.dev';
+  var BUBBLE = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>';
+  var S = { code: '', name: '', open: false, state: 'form', msg: '', email: '', err: '', busy: false };
+
+  function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
+  function token() {
+    return ls(function () {
+      var t = String(w.localStorage.getItem('cw-token') || '');
+      var x = parseInt(t.split('.')[1], 10);
+      return (t && x && x > Date.now()) ? t : '';
+    }, '');
+  }
+  function me() { return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, ''); }
+  function signedIn() { return !!(me() && token()); }
+  function el(tag, cls, text) { var n = d.createElement(tag); if (cls) { n.className = cls; } if (text != null) { n.textContent = text; } return n; }
+  function btn(label, cls, onClick) { var b = el('button', 'cwsc-pill' + (cls ? ' ' + cls : ''), label); b.type = 'button'; b.onclick = onClick; return b; }
+  function css() {
+    if (d.getElementById('cwsc-css')) { return; }
+    var s = d.createElement('style'); s.id = 'cwsc-css';
+    s.textContent = '.cwsc-bubble{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;cursor:pointer;}'
+      + '#cwsc-box{grid-column:1 / -1;min-width:0;}'
+      + '.cwsc-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:36px;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none;}'
+      + '.cwsc-pill.solid{background:#1F699E;color:#fff;}'
+      + '#cwsc-panel{margin-top:14px;text-align:left;color:#1A2E42;font-size:14px;line-height:1.5;max-width:460px;}'
+      + '#cwsc-panel h3{font-size:16px;margin:16px 0 6px;}'
+      + '#cwsc-panel label{display:block;font-weight:700;margin:10px 0 4px;}'
+      + '#cwsc-panel textarea,#cwsc-panel input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #DDE3EA;border-radius:12px;background:#fff;color:#1A2E42;}'
+      + '.cwsc-soft{color:#5A6878;font-size:13px;}'
+      + '.cwsc-count{text-align:right;color:#5A6878;font-size:12px;}'
+      + '.cwsc-err{color:#7A2410;font-size:13px;margin-top:8px;}'
+      + '.cwsc-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;}'
+      + '.cwsc-upd{color:#1F699E;animation:cwscB 1.6s ease-in-out infinite;}'
+      + '@keyframes cwscB{0%,100%{opacity:1}50%{opacity:.62}}';
+    d.head.appendChild(s);
+  }
+  function api(path, body, session) {
+    var h = {}; if (body) { h['Content-Type'] = 'application/json'; } if (session) { h['x-msg-session'] = session; }
+    return fetch(MSG + path, { method: body ? 'POST' : 'GET', headers: h, body: body ? JSON.stringify(body) : undefined }).then(function (r) { return r.json(); });
+  }
+  function session() {
+    var who = me(), sk = 'cw-msg-session-' + who;
+    var kept = ls(function () { return w.sessionStorage.getItem(sk) || ''; }, '');
+    if (kept && parseInt(kept.split('.')[1] || '0', 10) > Date.now() + 60000) { return Promise.resolve(kept); }
+    return api('/session', { id: who, token: token() }).then(function (x) {
+      if (!x || x.status !== 'ok' || !x.session) { throw new Error('session'); }
+      ls(function () { w.sessionStorage.setItem(sk, x.session); }); return x.session;
+    });
+  }
+  function here() { return w.location.pathname + w.location.search + (w.location.search ? '&' : '?') + 'chat=1'; }
+
+  function send() {
+    var inn = signedIn();
+    S.msg = String(S.msg || '').trim();
+    if (!S.msg) { S.err = 'Write your message first.'; return paint(); }
+    if (!inn && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(S.email).trim())) { S.err = 'Enter your email address.'; return paint(); }
+    S.err = ''; S.busy = true; paint();
+    var body = { to: S.code, msg: S.msg };
+    if (!inn) { body.email = String(S.email).trim(); }
+    (inn ? session().then(function (s) { return api('/ext/send', body, s); }) : api('/ext/send', body))
+      .then(function (x) {
+        S.busy = false;
+        if (!x || x.status !== 'ok') { S.err = (x && x.message) || 'That did not send. Try again.'; return paint(); }
+        S.state = x.state === 'confirm' ? 'check' : 'sent'; paint();
+      }).catch(function () { S.busy = false; S.err = 'That did not send. Try again.'; paint(); });
+  }
+  function signUp() {
+    ls(function () { w.localStorage.setItem('cw-sendchat-pending', JSON.stringify({ to: S.code, name: S.name, msg: String(S.msg || '').slice(0, 280), at: Date.now() })); });
+    w.location.href = '/signup/?next=' + encodeURIComponent('/messages/external/?send=1');
+  }
+  function messageField(panel) {
+    var id = 'cwsc-msg';
+    var lab = el('label', '', 'Your message'); lab.setAttribute('for', id);
+    var ta = el('textarea'); ta.id = id; ta.rows = 3; ta.maxLength = 280; ta.value = S.msg;
+    var count = el('div', 'cwsc-count', S.msg.length + ' / 280');
+    ta.oninput = function () { S.msg = ta.value; count.textContent = ta.value.length + ' / 280'; };
+    panel.appendChild(lab); panel.appendChild(ta); panel.appendChild(count);
+  }
+  function fill(panel) {
+    var n = S.name, inn = signedIn();
+    if (S.state === 'check') {
+      panel.appendChild(el('h3', '', 'Check your email'));
+      panel.appendChild(el('div', '', 'Press Confirm in the email we sent you, so ' + n + ' gets your message.'));
+      return;
+    }
+    if (S.state === 'sent') {
+      panel.appendChild(el('h3', '', 'Sent to ' + n));
+      panel.appendChild(el('div', 'cwsc-soft', 'Waiting for ' + n + ' to accept'));
+      var a = el('a', 'cwsc-pill', 'My messages'); a.href = '/messages/external/';
+      var row0 = el('div', 'cwsc-acts'); row0.appendChild(a); panel.appendChild(row0);
+      return;
+    }
+    if (!inn) {
+      panel.appendChild(el('div', '', 'To send a chat, you need to sign in and be one of ' + n + '’s people.'));
+      var si = el('a', 'cwsc-pill', 'Sign in'); si.href = '/signin/?next=' + encodeURIComponent(here());
+      var r1 = el('div', 'cwsc-acts'); r1.appendChild(si); panel.appendChild(r1);
+      panel.appendChild(el('h3', '', 'Not a member yet? Send ' + n + ' a message.'));
+    } else {
+      panel.appendChild(el('h3', '', 'Send ' + n + ' a message.'));
+    }
+    messageField(panel);
+    if (!inn) {
+      panel.appendChild(el('div', 'cwsc-soft', 'You’ll need to confirm your email before ' + n + ' gets your message.'));
+      var lab = el('label', '', 'Your email address'); lab.setAttribute('for', 'cwsc-email');
+      var em = el('input'); em.id = 'cwsc-email'; em.type = 'email'; em.autocomplete = 'email'; em.value = S.email;
+      em.oninput = function () { S.email = em.value; };
+      panel.appendChild(lab); panel.appendChild(em);
+    }
+    if (S.err) { var er = el('div', 'cwsc-err', S.err); er.setAttribute('role', 'alert'); panel.appendChild(er); }
+    var acts = el('div', 'cwsc-acts');
+    if (S.busy) { var u = el('span', 'cwsc-upd', 'Updating...'); u.setAttribute('role', 'status'); acts.appendChild(u); }
+    else {
+      acts.appendChild(btn('Send message', 'solid', send));
+      if (!inn) { acts.appendChild(el('span', 'cwsc-soft', 'or')); acts.appendChild(btn('Create an account', '', signUp)); }
+    }
+    panel.appendChild(acts);
+  }
+  function paint() {
+    var panel = d.getElementById('cwsc-panel'); if (!panel) { return; }
+    panel.textContent = '';
+    panel.hidden = !S.open;
+    if (S.open) { fill(panel); }
+  }
+  function open(scroll) {
+    if (w._cwMsgLink) { w.location.href = w._cwMsgLink; return; }
+    var tab = d.querySelector('#profile-view .v2-pill[data-w="d"]'); if (tab) { tab.click(); }
+    S.open = true; paint();
+    var box = d.getElementById('cwsc-box'); if (scroll && box && box.scrollIntoView) { box.scrollIntoView({ block: 'start' }); }
+  }
+  function place() {
+    var card = d.querySelector('#profile-view .v2card'); if (!card) { return false; }
+    var nm = card.querySelector('.v2-nm');
+    if (nm && !card.querySelector('.cwsc-bubble')) {
+      var b = el('button', 'cwsc-bubble'); b.type = 'button'; b.innerHTML = BUBBLE;
+      b.setAttribute('aria-label', 'Send a chat'); b.title = 'Send a chat';
+      b.onclick = function () { open(true); };
+      var row = nm.closest('.v2-nm-row');
+      if (!row) { row = el('div', 'v2-nm-row'); nm.parentNode.insertBefore(row, nm); row.appendChild(nm); }
+      row.insertBefore(b, nm.nextSibling);
+    }
+    var group = card.querySelector('.v2-g2[data-wp="d"]');
+    if (group && !d.getElementById('cwsc-box')) {
+      var box = el('div', 'v2-box'); box.id = 'cwsc-box';
+      box.appendChild(btn('Send a chat', 'solid', function () { open(false); }));
+      var panel = el('div'); panel.id = 'cwsc-panel'; panel.hidden = true; box.appendChild(panel);
+      group.insertBefore(box, group.firstChild);
+      paint();
+    }
+    var tab = card.querySelector('.v2-pill[data-w="d"]');
+    if (tab && tab.hidden) { tab.hidden = false; tab.parentNode.style.display = ''; }
+    return true;
+  }
+  var tries = null;
+  w.cwSendChat = {
+    draw: function (o) {
+      o = o || {};
+      var code = String(o.code || '').toLowerCase();
+      if (o.own || !/^[a-z0-9]{6}$/.test(code)) { return; }
+      css();
+      if (code !== S.code) { S = { code: code, name: '', open: false, state: 'form', msg: '', email: '', err: '', busy: false }; }
+      S.name = String(o.name || '').trim().split(/\s+/)[0] || 'them';
+      var wanted = /[?&]chat=1\b/.test(w.location.search);
+      var n = 0;
+      clearInterval(tries);
+      var go = function () {
+        if (place()) {
+          if (wanted && !S.open) { wanted = false; setTimeout(function () { if (!S.open) { open(true); } }, 1200); }
+        }
+        if (++n > 12) { clearInterval(tries); }
+      };
+      go(); tries = setInterval(go, 500);
+    }
+  };
+})(window, document);
