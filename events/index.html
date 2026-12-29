@@ -131,6 +131,8 @@
   }
 
   .form-cat-chips { display:flex; gap:8px; flex-wrap:wrap; }
+  #f-cat-chips:not(.cat-all) > :nth-child(n+9):not(.selected) { display:none; }
+  html.cw-soc #post-modal #efb-cat-req { display:none; }
   .form-cat-chip { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; color:var(--muted); transition:all .15s; white-space:nowrap; user-select:none; }
   .form-cat-chip:hover { border-color:var(--primary); color:var(--primary); }
   .form-cat-chip.selected { background:var(--cw-blue); border-color:var(--cw-blue); color:white; }
@@ -1157,6 +1159,17 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
       <div style="position:relative;margin:0 0 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="efb-cat-search" type="search" placeholder="Tag event with categories" aria-label="Tag event with categories" autocomplete="off" style="margin:0;padding-left:40px;padding-right:44px;"><button type="button" class="efb-i" data-help="efb-h-cat" aria-label="How do categories work?" style="position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;"><span>i</span></button></div>
       <div class="form-cat-chips" id="f-cat-chips"></div>
+      <button type="button" class="btn" id="efb-cat-more" aria-expanded="false" onclick="toggleCatAll()" style="background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:999px;padding:7px 16px;font-size:13px;margin-top:8px;">Show all</button>
+      <p class="field-help" id="efb-cat-req" style="font-size:12px;color:var(--muted);margin:8px 0 0;">Pick at least one.</p>
+    </div>
+    <div class="field" id="efb-pubpriv">
+      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
+      <div class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;"><p style="margin:0 0 8px;"><strong>Private events</strong> are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p><p style="margin:0 0 8px;"><strong>Closed events</strong> are not shared with everyone. Only members of your group(s) can see them.</p><p style="margin:0;"><strong>Public events</strong> are seen by all who are signed out or signed in.</p></div>
+      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="priv">Private</span></div>
+      <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
+      <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:0;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button></div>
+      <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Who is involved.</p>
     </div>
 
     </section>
@@ -1243,15 +1256,6 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <button type="button" class="format-chip" id="fmt-inperson" onclick="setFormat('inperson')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>In-person</button>
         <button type="button" class="format-chip" id="fmt-both" onclick="setFormat('both')"><svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 14H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M6 18h5"/><path d="M8 14v4"/><path d="M18 22s-4-3.4-4-6.2a4 4 0 0 1 8 0c0 2.8-4 6.2-4 6.2z"/><circle cx="18" cy="15.8" r="1.3"/></svg>Hybrid</button>
       </div>
-    </div>
-    <div class="field" id="efb-pubpriv">
-      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
-      <div class="field-help efb-help" id="i-vis" style="font-size:12px;color:var(--muted);margin:0 0 8px;"><p style="margin:0 0 8px;"><strong>Private events</strong> are not included in the main calendar of events. Only people you share the link with can find it. It is not discoverable by search engines.</p><p style="margin:0 0 8px;"><strong>Closed events</strong> are not shared with everyone. Only members of your group(s) can see them.</p><p style="margin:0;"><strong>Public events</strong> are seen by all who are signed out or signed in.</p></div>
-      <div class="pills" id="efb-vis"><span class="pill" data-vis="pub">Public</span><span class="pill" data-vis="priv">Private</span></div>
-      <p class="field-help" data-vis-say="pub" style="margin:8px 0 0;">Everyone, it’s public.</p>
-      <p class="field-help" data-vis-say="priv" style="margin:8px 0 0;">Only people I share the link with. You get the link once it is posted.</p>
-      <div style="display:flex;align-items:center;gap:6px;margin-top:10px;"><button type="button" class="fbar-switch efb-closed" id="efb-closed-tg" role="switch" aria-checked="false" style="margin-top:0;font-size:15px;font-weight:700;color:#1A2E42;"><span class="cancel-track"><span class="cancel-knob"></span></span><span>Closed to my groups</span></button></div>
-      <p class="field-help" id="efb-closed-say" style="display:none;margin:6px 0 0;">Select which groups below in Who is involved.</p>
     </div>
     <input type="hidden" id="f-group-assoc-id">
     <input type="hidden" id="f-group-assoc-name-val">
@@ -3727,6 +3731,13 @@ function _markMissing(ids, say) {
   }, true);
 });
 
+var _catAll = false, _catFew = 8;
+function toggleCatAll() {
+  _catAll = !_catAll;
+  var box = document.getElementById("f-cat-chips"), b = document.getElementById("efb-cat-more");
+  if (box) box.classList.toggle("cat-all", _catAll);
+  if (b) { b.textContent = _catAll ? "Show fewer" : "Show all"; b.setAttribute("aria-expanded", _catAll ? "true" : "false"); }
+}
 function buildFormChips() {
   const container = document.getElementById("f-cat-chips");
   container.innerHTML = "";
@@ -3738,6 +3749,8 @@ function buildFormChips() {
     chip.onclick = function() { toggleFormCat(cat.label, chip); };
     container.appendChild(chip);
   });
+  var more = document.getElementById("efb-cat-more");
+  if (more) more.style.display = CATEGORIES.length > _catFew ? "" : "none";
 }
 
 var _KW_STOP = (' the and for with from this that will your you our are was were have has had not '
@@ -5985,7 +5998,7 @@ function openModal(skipDraft = false) {
   } catch(e){}
   toggleLinkFields();
   selectedExchangeTypes = new Set(); ["spread","time","connections","feedback","skills","stuff","space","money","care","other","noask","free","testimonial","share"].forEach(t => { const b = document.getElementById("exch-"+t); if(b) b.classList.remove("selected"); });
-  { const _sp = document.getElementById("exch-spread"); if (_sp) { selectedExchangeTypes.add("spread"); _sp.classList.add("selected"); } }
+  { const _sp = document.getElementById("exch-spread"); if (_sp) { selectedExchangeTypes.add("spread"); _sp.classList.add("selected"); _spreadAuto = true; } }
   selectedExperiences = new Set(); ["connected","expressed","nourished","energized","playful","rested"].forEach(t => { const b = document.getElementById("exp-"+t); if(b) b.classList.remove("selected"); });
   const imgEl = document.getElementById("f-image-url"); if(imgEl) imgEl.value = ""; try { _coverPreview(imgEl.value); } catch (e) {}
   _evLoaded = null; _evTouched = {};
@@ -6401,6 +6414,7 @@ function loadEditForm(id) {
 }
 
 let selectedExchangeTypes = new Set();
+var _spreadAuto = false;
 let recurFreq = null;
 let interestedEnabled = "off";
 let sharedNotesEnabled = false;
@@ -6993,6 +7007,7 @@ function openMoreOptions() {
 
 function toggleExchange(type) {
   _evTouch('exchangeType');
+  if (type === "spread") _spreadAuto = false;
   if (selectedExchangeTypes.has(type)) {
     selectedExchangeTypes.delete(type);
   } else {
@@ -7013,6 +7028,11 @@ function toggleExchange(type) {
 let currentVisibility = "public";
 function setVisibility(v) {
   currentVisibility = v;
+  if (_spreadAuto && !editingId) {
+    var sp = document.getElementById("exch-spread");
+    if (v === "private") selectedExchangeTypes.delete("spread"); else selectedExchangeTypes.add("spread");
+    if (sp) sp.classList.toggle("selected", v !== "private");
+  }
   try { if (_lifePriv !== null) { _lifePriv = v === "private"; _lifePaint(); } } catch (e) {}
   const pub = document.getElementById("vis-public");
   const priv = document.getElementById("vis-private");
@@ -7064,6 +7084,7 @@ function setExperience(val) {
 }
 
 function setExchange(val) {
+  _spreadAuto = false;
   selectedExchangeTypes = new Set(val ? val.split(",").filter(Boolean) : []);
   ["spread","time","connections","feedback","food","skills","stuff","space","money","care","other"].forEach(t => {
     const btn = document.getElementById("exch-"+t);
@@ -7985,7 +8006,7 @@ function clearForm(confirmed) {
   });
   setLifeStages("");
   selectedCats = new Set(); renderPills();
-  selectedExchangeTypes = new Set();
+  selectedExchangeTypes = new Set(); _spreadAuto = false;
   ["spread","time","connections","feedback","food","skills","stuff","space","money","care","other","noask","free","testimonial","share"].forEach(t => {
     const b = document.getElementById("exch-"+t); if(b) b.classList.remove("selected");
   });
@@ -8201,8 +8222,8 @@ async function submitEvent() {
   var _soc = !!(window._isSharing && !_hcOnBehalf);
   if (_soc && !desc) { missing.push("description"); missIds.push("f-desc"); }
   if (!_soc && selectedCats.size === 0) { missing.push("at least one category"); missIds.push("f-cat-chips"); }
-  if (!_soc && !selectedFormat) { missing.push("virtual or in-person"); missIds.push("fmt-virtual"); }
   if (!_soc && window._efbPubAnswered && !window._efbPubAnswered()) { missing.push("whether it is public or private"); missIds.push("efb-vis"); }
+  if (!_soc && !selectedFormat) { missing.push("virtual or in-person"); missIds.push("fmt-virtual"); }
   if (!date) { missing.push("date"); missIds.push("f-date"); }
   if (!time && date !== "TBD") { missing.push("start time"); missIds.push("f-time"); }
   const _series = !!(recurFreq && document.getElementById("f-recurring")?.checked);
@@ -11975,7 +11996,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     try { host = has("f-host") || !!window._isSharing; } catch (e) {}
     var addr = String(($("f-location") || {}).value || "").trim();
     var desc = String(($("f-desc") || {}).value || "").trim();
-    var done = { basics: !!title && !!desc && cats > 0, when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
+    var done = { basics: !!title && !!desc && cats > 0 && pubAnswered(), when: tbd || !!d, where: fmt === "virtual" ? !!hopt : (!!fmt && !!addr), hosts: host, reg: true, find: cats > 0 };
     root.querySelectorAll("[data-done]").forEach(function (x) { tog(x, "done", !!done[x.getAttribute("data-done")]); });
     var pt = $("efb-pv-title"), wantT = title || "Your event title"; if (pt.textContent !== wantT) pt.textContent = wantT;
     var when = tbd ? "Date and time to be announced" : (d ? fmtDate(d) + (t ? ", " + fmtTime(t) : "") : "Pick a date");
