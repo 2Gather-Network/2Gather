@@ -410,7 +410,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function amPick(c, i) {
     var m = S.am, me = m.who === 'self', dir = m.dir, label = AMC[c][2][i];
     if (c === 0 && i === 1) { if (me) { location.href = '/work/'; return; } startFlow(dir, true, false, { lk: 'Experience', lop: true }); return; }
-    if (c === 0) { if (me && dir === 'offer') { location.href = '/me/?mine=1&tab=work'; return; } startFlow(dir, !me, false, { lk: 'Skill or service' }); return; }
+    if (c === 0) { if (me && dir === 'offer') { location.href = '/me/?mine=1&tab=work&bk=poss'; return; } startFlow(dir, !me, false, { lk: 'Skill or service' }); return; }
     if (c === 1 || c === 2) {
       var kind = c === 1 ? 'space' : 'thing';
       if (me) startFlow(dir, false, false, null, { need: dir === 'seek', kind: kind, type: label }); else startFlow(dir, true, false, { lk: c === 1 ? 'Place' : 'Thing', word: label });
@@ -593,7 +593,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function pm(code, name) {
     if (!window.cwPersonMenu || !code) return '';
-    try { return cwPersonMenu.attrs({ code: code, name: String(name || '').split(' ')[0], profile: /^[0-9a-z]{6}$/i.test(String(code)) ? '/hi/?v=' + encodeURIComponent(code) : '' }); } catch (e) { return ''; }
+    try { return cwPersonMenu.attrs({ code: code, name: String(name || '').split(' ')[0], profile: /^[0-9a-z]{6}$/i.test(String(code)) ? '/hi/?v=' + encodeURIComponent(code) + '&bk=poss' : '' }); } catch (e) { return ''; }
   }
   function photo(name, ph, blank, oc) {
     ph = String(ph || '').trim();
@@ -666,7 +666,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     h += ppl.map(function (k) {
       var name = String(k.name || '').trim() || 'Someone', via = (k.via || []).filter(Boolean);
       var viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + ((k.viaN || 0) > Math.min(via.length, 3) ? ' and ' + ((k.viaN || 0) - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '';
-      var nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '');
+      var nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '&bk=poss">' + esc(name) + '</a>' : esc(name)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '');
       return '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + viaHtml + sort6(k.reasons || [], '', k.name).html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>';
     }).join('');
     return h + back;
@@ -727,7 +727,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     (got.people || []).forEach(function (k) {
       var pk = String(k.person || '').toLowerCase(); if (!pk || have[pk]) return;
       var name = String(k.name || '').trim() || 'Someone';
-      out.push(row('people', photo(name, k.photo, false, k.person), '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a><span class="src">' + (STAGE_W[k.stage] || STAGE_W.connected) + '</span>', (k.reasons || []).map(line).join(''), '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>'));
+      out.push(row('people', photo(name, k.photo, false, k.person), '<a href="/hi/?v=' + encodeURIComponent(k.person) + '&bk=poss">' + esc(name) + '</a><span class="src">' + (STAGE_W[k.stage] || STAGE_W.connected) + '</span>', (k.reasons || []).map(line).join(''), '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>'));
     });
     (got.cards || []).forEach(function (c) {
       var ref = String(c.ref || ''); if (!ref) return;
@@ -763,7 +763,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var rs = (k.reasons || []).filter(keep);
       if (!rs.length) return;
       var name = String(k.name || '').trim() || 'Someone';
-      var g6 = sort6(rs, 'k:' + (pk || name), name), alsoG = !!(pk && viaOf[pk] && viaOf[pk].length), via = ((k.via && k.via.length ? k.via : alsoG ? viaOf[pk] : []) || []).filter(Boolean), viaN = k.viaN || (alsoG ? viaNOf[pk] : 0) || 0, viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + (viaN > Math.min(via.length, 3) ? ' and ' + (viaN - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (pk && mineP[pk]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '">' + esc(name) + '</a>' : esc(name)) + (ksrc === 'people' && STAGE_W[k.stage] ? '<span class="src">' + STAGE_W[k.stage] + '</span>' : srcChip(ksrc)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '');
+      var g6 = sort6(rs, 'k:' + (pk || name), name), alsoG = !!(pk && viaOf[pk] && viaOf[pk].length), via = ((k.via && k.via.length ? k.via : alsoG ? viaOf[pk] : []) || []).filter(Boolean), viaN = k.viaN || (alsoG ? viaNOf[pk] : 0) || 0, viaHtml = via.length ? '<span class="mp-via">' + (via.length > 1 ? 'Shared groups: ' : 'Shared group: ') + esc(via.slice(0, 3).join(', ')) + (viaN > Math.min(via.length, 3) ? ' and ' + (viaN - Math.min(via.length, 3)) + ' more' : '') + '</span>' : '', ksrc = ki < (d.known || []).length || (pk && mineP[pk]) ? 'people' : 'groups', nameHtml = (k.person ? '<a href="/hi/?v=' + encodeURIComponent(k.person) + '&bk=poss">' + esc(name) + '</a>' : esc(name)) + (ksrc === 'people' && STAGE_W[k.stage] ? '<span class="src">' + STAGE_W[k.stage] + '</span>' : srcChip(ksrc)) + (k.person && S.on && S.on[String(k.person).toLowerCase()] === true ? '<span class="src on">Online</span>' : '');
       rows.push({ pc: pk, src: ksrc, alsoG: ksrc === 'people' && alsoG, gr: (pk && viaOf[pk]) || (k.via || []).map(String), fk: 'common', n: rs.length, nm: name, cats: g6.cats, words: cardWords(rs), hay: (name + ' ' + via.join(' ') + ' ' + rs.join(' ')).toLowerCase(), html: '<div class="mp-row">' + photo(name, k.photo, false, k.person) + '<div class="mp-body"><div class="mp-name">' + nameHtml + '</div>' + viaHtml + g6.html + '</div><div class="mp-actions">' + (k.person ? '<button type="button" class="mp-btn dots" aria-label="More for ' + esc(name) + '"' + pm(k.person, name) + '>\u22EF</button>' : '') + '</div></div>' });
     });
     var AN = S.mma && S.mma.anon ? S.mma.anon : [];
@@ -775,7 +775,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var box = '';
       if (x.state !== 'waiting') boxShown = true;
       var a6 = sort6(ars, 'a:' + x.card, rv ? rv.name : '');
-      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Ready to appear', cats: a6.cats, words: cardWords(ars), hay: ('ready to appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span>Ready to appear</span><span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions mp-fp">' + acts + '</div></div>' });
+      rows.push({ src: 'new', fk: 'common', n: ars.length, nm: 'Ready to appear', cats: a6.cats, words: cardWords(ars), hay: ('ready to appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '&bk=poss" aria-label="Open profile" style="display:contents">' + photo(rv.name, rv.photo, false, rv.code) + '</a>' : photo(rv.name, rv.photo, false, rv.code)) : sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + (rv ? (rv.code ? '<a href="/hi/?v=' + encodeURIComponent(rv.code) + '&bk=poss">' + esc(rv.name) + '</a>' : esc(rv.name)) + ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '<span>Ready to appear</span><span class="srcrow">' + srcChip('new') + (sv ? (S.revBusy[x.card] ? ' <span class="cw-inload" style="font-size:12px;margin-left:4px">Updating...</span>' : ' <button type="button" class="mp-star" data-act="reveal" data-id="' + esc(x.card) + '" title="Show name and face" aria-label="Show name and face">\u2B50</button>') : '') + '</span>') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions mp-fp">' + acts + '</div></div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {

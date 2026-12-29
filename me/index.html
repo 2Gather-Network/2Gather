@@ -2766,6 +2766,18 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       a.onclick=onClick; bc.appendChild(a);
     };
     var sep = function(t){ bc.appendChild(document.createTextNode(t)); };
+    var fromPoss = false; try { fromPoss = new URLSearchParams(location.search).get('bk') === 'poss'; } catch (e) {}
+    var low = document.getElementById('poss-back'); if (low) low.remove();
+    if (fromPoss && mode !== 'edit') {
+      var toPoss = function(){ window.location.href = '/possibilities/'; };
+      crumb('Possibilities', toPoss); sep(' / ');
+      var here = document.createElement('span'); here.className = 'now'; here.textContent = (mode !== 'manage' && _viewingSomeoneElse && String(_profileName || '').trim()) || 'My profile'; bc.appendChild(here);
+      low = document.createElement('div'); low.id = 'poss-back'; low.style.cssText = 'margin-top:16px';
+      var lb = document.createElement('button'); lb.type = 'button'; lb.textContent = 'Back'; lb.onclick = toPoss;
+      lb.style.cssText = "display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;border-radius:24px;background:#fff;color:#1F699E;font:700 13px 'Nunito Sans',sans-serif;border:1.5px solid #fff;cursor:pointer;";
+      low.appendChild(lb); bc.parentNode.appendChild(low);
+      return;
+    }
     if(mode==='manage'){ return; }
     if(mode==='edit'){
       crumb('My ikigai', function(){ window.location.href = 'https://2gather.network/me/'; });
