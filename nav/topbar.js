@@ -735,14 +735,15 @@
     }
 
     var _home = onCreatingWorks() ? 'https://creating.works/' : onAppear() ? 'https://2appear.network/' : onBalance() ? 'https://2balance.network/' : link(EVENTS, 'memberCard');
+    var _word = onCreatingWorks() ? 'Because creating works.' : onAppear() ? 'Appear and be seen.' : onBalance() ? 'Meeting needs through balance.' : 'Gathering for the common good.';
     var el = document.createElement('div');
     el.id = 'cw-topbar';
     el.innerHTML =
       '<div class="cwtb-bar">' +
         '<a role="link" tabindex="0" class="cwtb-mark" href="' + _home + '" data-nav="' + _home +
-          '" onclick="return _safeNavGo(this)">' +
+          '" aria-label="' + _word + '" onclick="return _safeNavGo(this)">' +
           '<span class="cwtb-glyph"><img src="' + (onCreatingWorks() ? CW_LOGO : onEventsTestCopy() ? 'https://2appear.network/logo.png' : (onAppear() || onBalance()) ? '/logo.png' : LOGO) + '" alt=""></span>' +
-          '<span class="cwtb-word">' + (onCreatingWorks() ? 'Because creating works.' : onAppear() ? 'Appear and be seen.' : onBalance() ? 'Meeting needs through balance.' : 'Gathering for the common good.') + '</span></a>' +
+          '<span class="cwtb-word">' + _word + '</span></a>' +
         '<div class="cwtb-tabs">' + tabs + '</div>' +
         photo +
       '</div>' + rows;
