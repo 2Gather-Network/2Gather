@@ -52,6 +52,7 @@
   html:not(.io-ready) .card{visibility:hidden;}
   html.io-looking #gp-intro-qs,html.io-looking #gp-intro-lede,html.io-looking #gp-intro-go,html.io-looking #gp-intro-status{display:none;}
 </style>
+<script>function cwFoodWord(s){ return String(s == null ? '' : s).replace(/\bConsumables?\b/g, 'Food and drink'); }</script>
   <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
   <script src="/nav/identity.js?v=84"></script>
   <script src="/nav/care-mark.js?v=2"></script>
@@ -216,7 +217,7 @@
     function btn(word){
       var b = document.createElement('button');
       b.type = 'button';
-      b.textContent = label ? label(word) : word;
+      b.textContent = cwFoodWord(label ? label(word) : word);
       b.setAttribute('data-find', (word + ' ' + (label ? label(word) : '')).toLowerCase());
       if (label && label(word) !== word) b.title = word;
       var paint = function(){
@@ -1410,7 +1411,7 @@
             if (gpPk[k] && !gpDets[k]) {
               var d = document.createElement('div'); d.style.cssText = 'margin-top:14px;';
               d.innerHTML = '<div style="font-size:14px;font-weight:800;color:#1A2E42;margin-bottom:6px;"></div>';
-              d.firstChild.textContent = 'Details for ' + k + ': what exactly are you ' + (gpSeek ? 'seeking' : 'offering') + ' right now?';
+              d.firstChild.textContent = 'Details for ' + cwFoodWord(k) + ': what exactly are you ' + (gpSeek ? 'seeking' : 'offering') + ' right now?';
               var t = document.createElement('textarea'); t.rows = 2; t.className = 'gp-det-' + q.key; t.setAttribute('data-chip', k);
               t.value = _gpDetText[q.key][k] || '';
               (function(box, chip){ box.addEventListener('input', function(){ _gpDetText[q.key][chip] = box.value; }); })(t, k);

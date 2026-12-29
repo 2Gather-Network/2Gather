@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>function cwFoodWord(s){ return String(s == null ? '' : s).replace(/\bConsumables?\b/g, 'Food and drink'); }</script>
 <script>try{if(window.self!==window.top){var _so=false;try{_so=window.parent.location.origin===location.origin;}catch(e){}if(!_so){document.documentElement.style.display='none';try{window.top.location.href=location.href;}catch(e){}}else if(/[?&]embed=1(&|$)/.test(location.search)){document.documentElement.classList.add('gp-embed');if(/[?&]sk=1(&|$)/.test(location.search)){document.documentElement.classList.add('gp-sk');}}}}catch(e){}</script>
 <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
@@ -1462,7 +1463,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var card = document.createElement('div');
     card.className = 'gp-draft';
     card.style.cssText = 'flex:0 1 50%;width:50%;min-width:min(100%,340px);box-sizing:border-box;border:1.5px dashed #1F699E;border-radius:12px;padding:12px 14px 13px;background:#F7FBFF;margin:16px 0 8px;';
-    var ty = document.createElement('div'); ty.style.cssText = 'font-size:12.5px;color:#2F3D4F;margin:0 0 8px;'; ty.textContent = o.typeLabel || '';
+    var ty = document.createElement('div'); ty.style.cssText = 'font-size:12.5px;color:#2F3D4F;margin:0 0 8px;'; ty.textContent = cwFoodWord(o.typeLabel || '');
     var css = 'width:100%;box-sizing:border-box;border:1.5px solid #DDE3EA;background:#fff;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;color:#1A2E42;outline:none;margin-bottom:8px;';
     var t = document.createElement('input'); t.type = 'text'; t.placeholder = o.titlePh || 'Title (required)'; t.style.cssText = css;
     var d = document.createElement('textarea'); d.rows = 1; d.placeholder = o.detailPh || 'Details (optional)'; d.style.cssText = css + 'resize:none;line-height:1.45;';
@@ -1724,7 +1725,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           if (under.length) {
             var cat = document.createElement('div');
             cat.style.cssText = 'font-size:12.5px;color:#2F3D4F;margin-top:2px;';
-            cat.textContent = under.join(' \u00b7 ');
+            cat.textContent = cwFoodWord(under.join(' \u00b7 '));
             card.appendChild(cat);
           }
           if (b.detail) {
@@ -1779,7 +1780,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
               if (cur.cat && list.indexOf(cur.cat) === -1) { list.push(cur.cat); }
               list.sort().forEach(function(c){
                 var op = document.createElement('option');
-                op.value = c; op.textContent = c;
+                op.value = c; op.textContent = cwFoodWord(c);
                 if (c.toLowerCase() === String(cur.cat).toLowerCase()) { op.selected = true; }
                 fCat.appendChild(op);
               });
@@ -1889,7 +1890,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             if (_cat) { _under.push(_cat); }
             if (_kind) { _under.push(_kind); }
             var _sub = document.createElement('span');
-            _sub.textContent = _under.join(' · ');
+            _sub.textContent = cwFoodWord(_under.join(' · '));
             _sub.style.cssText = 'font-weight:600;opacity:.75;font-size:11px;';
             _col.appendChild(_sub);
             c.appendChild(_col);
@@ -1954,7 +1955,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         list.forEach(function(pair){
           var plain = String(pair[0]).replace(/^[^A-Za-z0-9]+/, '').trim();
           var asNeed = plain + ':' + kind + ':' + plain;
-          var b2 = gpPill(pair[0], cfg._draftFor === kind + '|' + plain);
+          var b2 = gpPill(cwFoodWord(pair[0]), cfg._draftFor === kind + '|' + plain);
             b2.onclick = function(){
               var me = kind + '|' + plain;
               cfg._draftFor = cfg._draftFor === me ? '' : me;
@@ -5149,7 +5150,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     sel.appendChild(none);
     cats.forEach(function(c){
       var op = document.createElement('option');
-      op.value = c; op.textContent = c;
+      op.value = c; op.textContent = cwFoodWord(c);
       if (c.toLowerCase() === have.toLowerCase()) { op.selected = true; }
       sel.appendChild(op);
     });
@@ -6663,7 +6664,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
         var plain = String(pair[0]).replace(/^[^A-Za-z0-9]+/, '').trim();
         var on = mine(kind).some(function(w){ return gpHaveBits(w).name.toLowerCase() === plain.toLowerCase(); });
          on = !!(window._gpOfferOpen && window._gpOfferOpen.kind === kind && window._gpOfferOpen.cat === plain); 
-        var b = gpPill(pair[0], on);
+        var b = gpPill(cwFoodWord(pair[0]), on);
         if (on) { window._gpOfferDraft = gpDraftCard({ typeLabel: pair[0], titlePh: 'What is it?', detailPh: 'Details: what exactly are you offering?',
           onSave: function(title, detail, local){ _gpHaves.push(gpHaveJoin({ name: title, cat: plain, kind: kind, local: local, detail: detail })); window._gpOfferEdit = String(title || '').trim().toLowerCase(); window._gpOfferOpen = null; gpTouchSave(); gpPaintOffers(ob); },
           onCancel: function(){ window._gpOfferOpen = null; gpPaintOffers(ob); } }); }
@@ -6737,7 +6738,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           nm.style.fontSize = '16.5px';
         var sub = document.createElement('div');
         sub.style.cssText = 'font-size:12.5px;color:#2F3D4F;margin-top:2px;';
-        sub.textContent = under.join(' · ');
+        sub.textContent = cwFoodWord(under.join(' · '));
         if (under.length) { card.appendChild(sub); }
         if (b.detail) {
           var d = document.createElement('div');
@@ -6771,7 +6772,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             var _one = function(x){ x = String(x || '').toLowerCase().trim(); return x.length > 3 && x.slice(-1) === 's' ? x.slice(0, -1) : x; };
             if (cur.cat && list.map(_one).indexOf(_one(cur.cat)) === -1) { list.push(cur.cat); }
             list.forEach(function(pl){
-              var op = document.createElement('option'); op.value = pl; op.textContent = pl;
+              var op = document.createElement('option'); op.value = pl; op.textContent = cwFoodWord(pl);
               if (_one(pl) === _one(cur.cat)) { op.selected = true; }
               fCat.appendChild(op);
             });
