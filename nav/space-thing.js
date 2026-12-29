@@ -1,7 +1,7 @@
 /* Copyright Creating.Works. All rights reserved. */
 (function () {
   if (window.CWSpaceThing) return;
-  var TYPES = { space: [['Home', '🏠'], ['Room', '🛏'], ['Meeting room', '🗣'], ['Venue', '🎪'], ['Studio', '🎨'], ['Workshop', '🔧'], ['Desk', '💻'], ['Other', '']], thing: [['Physical goods', '📦'], ['Consumables', '🍲'], ['Living things', '🪴'], ['Other', '']] };
+  var TYPES = { space: [['Residential', '🏠'], ['Work space', '💻']], thing: [['Goods', '📦'], ['Food and drink', '🍲'], ['Living', '🪴']] };
   var COSTS = ['Paid', 'Unpaid', 'Exchange'];
   var LEVELS = ['region', 'country', 'state', 'county', 'city', 'neighborhood'];
   var BIO = 'font:inherit;font-size:15px;padding:11px 12px;border:1.5px solid #C9DFF3;border-radius:12px;background:#fff;color:#1A2E42;';
@@ -30,7 +30,8 @@
     if (!document.getElementById('cwst-css')) { var st = document.createElement('style'); st.id = 'cwst-css'; st.textContent = CSS; document.head.appendChild(st); }
     var E = o.edit || null, P = E ? parse(E) : { need: o.need, kind: o.kind, type: '', details: '' };
     var names = TYPES[P.kind].map(function (t) { return t[0]; });
-    var S = { step: E ? 'form' : 'type', type: P.type, other: !!P.type && names.indexOf(P.type) < 0, cost: E ? String(E.ex || '') : '', details: P.details, busy: '', note: '', draft: false };
+    var pre = !E && o.type || '';
+    var S = { step: E ? 'form' : pre ? 'cost' : 'type', type: pre || P.type, other: !!P.type && names.indexOf(P.type) < 0, cost: E ? String(E.ex || '') : '', details: P.details, busy: '', note: '', draft: false };
     var saved = locOf(E), picker = null, placeNode = null, bioWrap = null, bio = saved && saved.bioregion || '';
     function fine(level) { return LEVELS.indexOf(level) >= 2; }
     function meId() { try { var m = CW.me(); return m && m.id ? String(m.id).trim() : ''; } catch (e) { return ''; } }
@@ -115,7 +116,7 @@
     draw();
     return {
       back: function () {
-        if (S.step === 'cost') go('type');
+        if (S.step === 'cost' && !pre) go('type');
         else if (S.step === 'form' && !E) go('cost');
         else if (o.onExit) o.onExit();
       }
