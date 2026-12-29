@@ -29,9 +29,11 @@
       + '.cwsc-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:36px;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none;}'
       + '.cwsc-pill.solid{background:#1F699E;color:#fff;}'
       + '#cwsc-panel{margin-top:14px;text-align:left;color:#1A2E42;font-size:14px;line-height:1.5;max-width:460px;}'
+      + '#cwsc-panel .cwsc-ask{margin:16px 0 0;}'
       + '#cwsc-panel h3{font-size:16px;margin:16px 0 6px;}'
       + '#cwsc-panel label{display:block;font-weight:700;margin:10px 0 4px;}'
       + '#cwsc-panel textarea,#cwsc-panel input{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid #DDE3EA;border-radius:12px;background:#fff;color:#1A2E42;}'
+      + '.v2card.cwsc-has .v2-who-t .v2-sub.cw-pub-place{margin-top:10px;}'
       + '.cwsc-soft{color:#5A6878;font-size:13px;}'
       + '.cwsc-count{text-align:right;color:#5A6878;font-size:12px;}'
       + '.cwsc-err{color:#7A2410;font-size:13px;margin-top:8px;}'
@@ -67,7 +69,12 @@
       .then(function (x) {
         S.busy = false;
         if (!x || x.status !== 'ok') { S.err = (x && x.message) || 'That did not send. Try again.'; return paint(); }
-        S.state = x.state === 'confirm' ? 'check' : 'sent'; paint();
+        if (x.state === 'confirm') {
+          ls(function () { w.sessionStorage.setItem('cw-sent-to', S.name); });
+          S.msg = ''; S.email = ''; S.open = false; paint();
+          w.location.href = '/messages/sent/'; return;
+        }
+        S.state = 'sent'; paint();
       }).catch(function () { S.busy = false; S.err = 'That did not send. Try again.'; paint(); });
   }
   function signUp() {
@@ -77,18 +84,13 @@
   function messageField(panel) {
     var id = 'cwsc-msg';
     var lab = el('label', '', 'Your message'); lab.setAttribute('for', id);
-    var ta = el('textarea'); ta.id = id; ta.rows = 3; ta.maxLength = 280; ta.value = S.msg;
+    var ta = el('textarea'); ta.id = id; ta.rows = signedIn() ? 3 : 1; ta.maxLength = 280; ta.value = S.msg;
     var count = el('div', 'cwsc-count', S.msg.length + ' / 280');
     ta.oninput = function () { S.msg = ta.value; count.textContent = ta.value.length + ' / 280'; };
     panel.appendChild(lab); panel.appendChild(ta); panel.appendChild(count);
   }
   function fill(panel) {
     var n = S.name, inn = signedIn();
-    if (S.state === 'check') {
-      panel.appendChild(el('h3', '', 'Check your email'));
-      panel.appendChild(el('div', '', 'Press "Yes, this is me" in the email we sent you, so ' + n + ' gets your message.'));
-      return;
-    }
     if (S.state === 'sent') {
       panel.appendChild(el('h3', '', 'Sent to ' + n));
       panel.appendChild(el('div', 'cwsc-soft', 'Waiting for ' + n + ' to accept'));
@@ -97,16 +99,18 @@
       return;
     }
     if (!inn) {
-      panel.appendChild(el('div', '', 'To send a chat, you need to sign in and be one of ' + n + '’s people.'));
+      panel.appendChild(el('div', '', 'To start a chat with ' + n + ', sign in.'));
       var si = el('a', 'cwsc-pill', 'Sign in'); si.href = '/signin/?next=' + encodeURIComponent(here());
       var r1 = el('div', 'cwsc-acts'); r1.appendChild(si); panel.appendChild(r1);
-      panel.appendChild(el('h3', '', 'Not a member yet? Send ' + n + ' a message.'));
+      var ask = el('p', 'cwsc-ask');
+      ask.appendChild(el('strong', '', 'Not a member yet?'));
+      ask.appendChild(d.createTextNode(' Request to connect by sending a message to ' + n + ' below. ' + n + ' will be notified about your message.'));
+      panel.appendChild(ask);
     } else {
       panel.appendChild(el('h3', '', 'Send ' + n + ' a message.'));
     }
     messageField(panel);
     if (!inn) {
-      panel.appendChild(el('div', 'cwsc-soft', 'You’ll need to confirm your email before ' + n + ' gets your message.'));
       var lab = el('label', '', 'Your email address'); lab.setAttribute('for', 'cwsc-email');
       var em = el('input'); em.id = 'cwsc-email'; em.type = 'email'; em.autocomplete = 'email'; em.value = S.email;
       em.oninput = function () { S.email = em.value; };
