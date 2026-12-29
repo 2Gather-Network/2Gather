@@ -601,7 +601,10 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
   .ic-gbox .ic-btn{margin-top:6px;}
   .ic-btn.ic-go{background:var(--brand);border-color:var(--brand);color:#fff;}
   .ic-h{font-size:15px;font-weight:800;color:var(--ink);margin:0 0 14px;}
-  .ic-list{display:flex;flex-direction:column;gap:8px;}
+  .ic-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px;}
+  .ic-item.ic-extra{display:none;}
+  .ic-card.ic-wide .ic-main{flex-basis:100%;}
+  .ic-more{margin-top:12px;}
   .ic-item{display:flex;align-items:flex-start;gap:8px;font-size:13px;color:var(--ink);}
   .ic-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;margin-top:6px;display:inline-block;}
   .ic-dot.share{background:#2E9E7A;}
@@ -2674,7 +2677,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var b = document.getElementById('pv-common');
     if (!b) return;
     var out = document.getElementById('pv-common-out');
-    if (out) out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('.ic-tab'); if (t) { icFilter(t); return; } if (e.target.closest && e.target.closest('.ic-close')) { icShut(b); } });
+    if (out) out.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('.ic-tab'); if (t) { icFilter(t); return; } if (e.target.closest && e.target.closest('.ic-close')) { icShut(b); return; } var mb = e.target.closest && e.target.closest('.ic-more'); if (mb) { out.querySelectorAll('.ic-extra').forEach(function(i){ i.classList.remove('ic-extra'); }); mb.remove(); } });
     b.onclick = function(){
       if (_icOpen) { icShut(b); return; }
       if (_icHtml) { icOpen(b); return; }
@@ -2718,8 +2721,10 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
             + '<div class="ic-none">Nothing the two of you have both written down yet. '
             + 'The more either of you fills in, the more there is to find.</div>');
         } else {
+          var items = rows.map(icItemHtml).map(function (h, i) { return i < 6 ? h : h.replace('class="ic-item"', 'class="ic-item ic-extra"'); });
           _icHtml = icCard('<div class="ic-h">What we have in common</div>'
-            + '<div class="ic-list">' + rows.map(icItemHtml).join('') + '</div>', icKey(rows));
+            + '<div class="ic-list">' + items.join('') + '</div>'
+            + (rows.length > 6 ? '<button type="button" class="ic-btn ic-more">More</button>' : ''), icKey(rows)).replace('class="ic-card"', 'class="ic-card ic-wide"');
         }
         icOpen(btn);
       })
