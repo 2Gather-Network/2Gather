@@ -16,6 +16,9 @@
   function outPending() {
     try { return localStorage.getItem('cw-out-pending') === '1'; } catch (e) { return false; }
   }
+  function signedOutHere() {
+    try { return !!localStorage.getItem('cw-out-here'); } catch (e) { return false; }
+  }
   function sameTab() {
     try { return window.matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 768; } catch (e) { return false; }
   }
@@ -109,7 +112,7 @@
         .then(function (r) { return r.json(); });
     }
     function handle(resp) {
-      if (outPending() && String((resp && resp.select_by) || '').indexOf('auto') === 0) { return; }
+      if ((outPending() || signedOutHere()) && String((resp && resp.select_by) || '').indexOf('auto') === 0) { return; }
       credential = String((resp && resp.credential) || '');
       if (!credential) { say('Google did not answer. Try again.'); return; }
       say('');
@@ -211,7 +214,7 @@
     s.async = true;
     s.onload = function () {
       try {
-        var setup = { client_id: CLIENT_ID, callback: handle, ux_mode: 'popup', auto_select: !outPending(), cancel_on_tap_outside: true };
+        var setup = { client_id: CLIENT_ID, callback: handle, ux_mode: 'popup', auto_select: !outPending() && !signedOutHere(), cancel_on_tap_outside: true };
         var nonce = sameTab() ? newNonce() : '';
         if (nonce) {
           try {
@@ -238,8 +241,8 @@
         draw();
         if (window.ResizeObserver) new ResizeObserver(later).observe(slot);
         else window.addEventListener('resize', later);
-        if (justOut || outPending()) { try { google.accounts.id.disableAutoSelect(); } catch (e) {} }
-        else if (opts.mode === 'signin') { try { google.accounts.id.prompt(); } catch (e) {} }
+        if (justOut || outPending() || signedOutHere()) { try { google.accounts.id.disableAutoSelect(); } catch (e) {} }
+        if (!justOut && !outPending() && opts.mode === 'signin') { try { google.accounts.id.prompt(); } catch (e) {} }
       } catch (e) { say('Google sign-in did not load. Use the emailed code.'); }
     };
     s.onerror = function () { say('Google sign-in did not load. Use the emailed code.'); };
