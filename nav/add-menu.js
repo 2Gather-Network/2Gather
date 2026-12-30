@@ -32,8 +32,7 @@
   }
   function pick(host, who, dir, c, i) {
     if (window.cwAddPick) { window.cwAddPick(who, dir, c, i); return; }
-    if (c === 0 && i === 1 && who === 'self') { location.href = HOME + '/work/'; return; }
-    if (c === 0 && i === 0 && who === 'self' && dir === 'offer') { location.href = HOME + '/me/?mine=1&tab=work'; return; }
+    if (c === 0) { location.href = HOME + '/work/'; return; }
     var from = host.getAttribute('data-from');
     location.href = HOME + '/possibilities/?am=' + [who, dir, c, i].join('.') + (from ? '&from=' + encodeURIComponent(from) : '');
   }
