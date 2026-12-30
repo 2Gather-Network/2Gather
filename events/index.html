@@ -5950,11 +5950,24 @@ function restoreDraft() {
     if (d.keywords) _kwLoad(d.keywords);
     if (d.visibility === "private") setVisibility("private");
     if (d.later) { try { _laterFill(d.later); } catch (e) {} }
+    if (d.pics) { ["cover", "detail"].forEach(function (k) { try { _picFill(k, d.pics[k]); } catch (e) {} }); }
     return true;
   } catch(e) { return false; }
 }
 
 function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+
+function _picFill(kind, p) {
+  if (!p || !p.data) { return; }
+  var det = kind === "detail", cut = p.data.indexOf(","), bin = atob(p.data.slice(cut + 1)), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+  var blob = new Blob([bytes], { type: p.data.slice(5, p.data.indexOf(";")) });
+  if (det) { _detailBlob = blob; } else { _coverBlob = blob; }
+  _picKept[kind] = p;
+  var lab = document.getElementById(det ? "detail-file-name" : "cover-file-name"), thumb = document.getElementById(det ? "detail-thumb" : "cover-thumb");
+  if (lab) { lab.textContent = p.name + " goes up when you post."; }
+  if (thumb) { thumb.innerHTML = '<img src="' + p.data + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; }
+}
 
 function _laterNow() {
   var val = function (id) { return (document.getElementById(id) || {}).value || ""; };
@@ -6061,7 +6074,7 @@ function openModal(skipDraft = false) {
   selectedExchangeTypes = new Set(); ["spread","time","connections","feedback","skills","stuff","space","money","care","other","noask","free","testimonial","share"].forEach(t => { const b = document.getElementById("exch-"+t); if(b) b.classList.remove("selected"); });
   { const _sp = document.getElementById("exch-spread"); if (_sp) { selectedExchangeTypes.add("spread"); _sp.classList.add("selected"); _spreadAuto = true; } }
   selectedExperiences = new Set(); ["connected","expressed","nourished","energized","playful","rested"].forEach(t => { const b = document.getElementById("exp-"+t); if(b) b.classList.remove("selected"); });
-  const imgEl = document.getElementById("f-image-url"); if(imgEl) imgEl.value = ""; try { _coverPreview(imgEl.value); } catch (e) {}
+  _coverBlob = null; var cFn = document.getElementById("cover-file-name"); if (cFn) cFn.textContent = ""; const imgEl = document.getElementById("f-image-url"); if(imgEl) imgEl.value = ""; try { _coverPreview(imgEl.value); } catch (e) {}
   _evLoaded = null; _evTouched = {};
   const dImgEl = document.getElementById("f-detail-image-url"); if(dImgEl) dImgEl.value = ""; _detailBlob = null; var dFn = document.getElementById("detail-file-name"); if (dFn) dFn.textContent = ""; _coverPreview("", "detail-thumb");
   const regPanel = document.getElementById("registrations-panel");
@@ -7749,6 +7762,7 @@ function _showLinksValue() {
 }
 
 var _coverBlob = null;
+var _picKept = { cover: null, detail: null };
 var _detailBlob = null;
 function _isPicture(url) {
   return new Promise(function (res) {
@@ -7801,7 +7815,7 @@ function _flyerAsk(file) {
 
 function _pickCover(input, kind) {
   var det = kind === "detail";
-  var keep = function (v) { if (det) _detailBlob = v; else _coverBlob = v; };
+  var keep = function (v) { if (det) _detailBlob = v; else _coverBlob = v; if (!v) { _picKept[det ? "detail" : "cover"] = null; } };
   var f = input && input.files && input.files[0];
   var label = document.getElementById(det ? "detail-file-name" : "cover-file-name");
   var thumb = document.getElementById(det ? "detail-thumb" : "cover-thumb");
@@ -7819,7 +7833,7 @@ function _pickCover(input, kind) {
     if (label) label.textContent = f.name + " goes up when you post.";
     try {
       var fr = new FileReader();
-      fr.onload = function () { if (thumb) { thumb.innerHTML = '<img src="' + fr.result + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; } };
+      fr.onload = function () { if ((det ? _detailBlob : _coverBlob) === pic) { _picKept[det ? "detail" : "cover"] = { data: fr.result, name: f.name }; } if (thumb) { thumb.innerHTML = '<img src="' + fr.result + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; } };
       fr.readAsDataURL(pic);
     } catch (e) {}
   });
@@ -7957,7 +7971,9 @@ function saveForLater() {
     d.imageUrl = document.getElementById("f-image-url")?.value || "";
     d.keywords = _kwOut();
     d.later = _laterNow();
-    localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+    d.pics = { cover: _coverBlob ? _picKept.cover : null, detail: _detailBlob ? _picKept.detail : null };
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); }
+    catch (e) { delete d.pics; try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch (e2) {} }
   }
   closeModal();
 }
