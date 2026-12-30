@@ -3593,7 +3593,12 @@ function gpRuleLine(gr){
               .catch(function(){ say('Could not reach the server. Try again in a moment.', true); });
           }
 
-          if (meId && (_accepting() || _inviteKeyHere()) && !window._gpInvTry) { window._gpInvTry = 1; box.innerHTML = ''; setTimeout(function(){ tryJoin('', { disabled: false }, ''); }, 0); }
+          if (meId && (_accepting() || _inviteKeyHere()) && !window._gpInvTry) {
+            window._gpInvTry = 1; box.innerHTML = '';
+            var _qg = (d && d.group) || {}, _qm = (d && d.me) || {};
+            var _askNow = _accepting() && !_lookingAs() && !!(_qg.joys || _qg.skills || _qg.cares) && !!(_qm.photo && _qm.location && _qm.languages);
+            setTimeout(function(){ if (_askNow) { askInterests('', _qg); } else { tryJoin('', { disabled: false }, ''); } }, 0);
+          }
 
         } else {
           var t = document.createElement('button');
