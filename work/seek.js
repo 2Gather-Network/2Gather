@@ -24,17 +24,19 @@
   function ref(k, d) { var v = S.ref && S.ref[k]; return Array.isArray(v) && v.length ? v.map(function (x) { return String(x).trim(); }).filter(Boolean) : d; }
   function exchangeList() { return ref('exchangeWay', ['Gift', 'Trade', 'Time banks', 'Care cooperatives', 'Repair cafés', 'Skill shares']); }
 
+  function amounts(v) { var out = {}; String(v || '').split('|').forEach(function (x) { var c = x.lastIndexOf(':'); if (c > 0) out[lc(x.slice(0, c).trim())] = x.slice(c + 1); }); return out; }
+
   function answers(d) {
     var a = d.answers || {}, k = d.seek || {}, ex = exchangeList(), norm = function (w) { return lc(w).replace(/s$/, ''); }, exNorm = ex.map(norm);
-    var un = words(a.unpaidHow), pay = words(a.paidHow), lo = String(k.salaryMin || '').split('|'), hi = String(k.salaryMax || '').split('|'), rates = {};
-    pay.forEach(function (f, i) { rates[f] = { min: lo[i] || '', max: hi[i] || '' }; });
+    var un = words(a.unpaidHow), pay = words(a.paidHow), lo = amounts(k.salaryMin), hi = amounts(k.salaryMax), rates = {};
+    pay.forEach(function (f) { rates[f] = { min: lo[lc(f)] || '', max: hi[lc(f)] || '' }; });
     var A = {
       types: words(a.jobTypes), where: words(a.jobWhere), pay: pay, rates: rates,
       unpaid: un.filter(function (w) { return exNorm.indexOf(norm(w)) < 0; }),
       exch: un.filter(function (w) { return exNorm.indexOf(norm(w)) > -1; }),
       other: words(a.exchangeOther), langs: words(a.languages), workKinds: words(a.workKinds),
-      shift: (k.workShift || []).slice(), hours: (k.workHours || []).slice(), travel: (k.workTravel || []).slice(),
-      education: k.education || '', benefits: (k.workBenefits || []).slice(), auth: k.workAuth || '', must: (k.mustHave || []).slice(), kinds: []
+      shift: (k.workShift || []).slice(), hours: (k.hours || []).slice(), travel: (k.workTravel || []).slice(),
+      education: k.education || '', benefits: (k.benefits || []).slice(), auth: k.workAuth || '', must: (k.mustHave || []).slice(), kinds: []
     };
     if (A.pay.length || A.types.length || has(A.workKinds, 'Jobs')) A.kinds.push('Paid');
     if (A.unpaid.length) A.kinds.push('Unpaid');
@@ -137,12 +139,12 @@
     if (S.busy || !S.fresh) return;
     var A = S.A, paid = A.kinds.indexOf('Paid') > -1, pay = paid ? A.pay : [];
     if (paid && (!pay.length || pay.some(function (f) { var r = A.rates[f] || {}; return !String(r.min || '').trim() || !String(r.max || '').trim(); }))) { S.note = 'Add how you are paid, with a minimum and a maximum.'; draw(); return; }
-    var num = function (end) { return pay.map(function (f) { return String((A.rates[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }).join('|'); };
+    var num = function (end) { return pay.map(function (f) { return f + ':' + String((A.rates[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }).join('|'); };
     var unpaid = (A.kinds.indexOf('Unpaid') > -1 ? A.unpaid : []).concat(A.kinds.indexOf('Exchange') > -1 ? A.exch : []);
     var kinds = A.workKinds.filter(function (k) { return k !== 'Jobs'; });
     if (paid) kinds.unshift('Jobs');
     var keys = musts().map(function (x) { return x[0]; });
-    var card = { salaryMin: num('min'), salaryMax: num('max'), workShift: A.shift, workHours: A.hours, workTravel: A.travel, education: A.education, workBenefits: A.benefits, workAuth: A.auth, mustHave: A.must.filter(function (t) { return keys.indexOf(t) > -1; }) };
+    var card = { salaryMin: num('min'), salaryMax: num('max'), workShift: A.shift, hours: A.hours, workTravel: A.travel, education: A.education, benefits: A.benefits, workAuth: A.auth, mustHave: A.must.filter(function (t) { return keys.indexOf(t) > -1; }) };
     var shared = { jobTypes: A.types.join('|'), jobWhere: A.where.join('|'), paidHow: pay.join('|'), unpaidHow: unpaid.join('|'), exchangeOther: A.kinds.indexOf('Exchange') > -1 ? A.other.join('|') : '', languages: A.langs.join('|'), workKinds: kinds.join('|') };
     var fail = function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); };
     S.busy = true; S.note = ''; draw();

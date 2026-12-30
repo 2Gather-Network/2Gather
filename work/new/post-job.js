@@ -142,7 +142,7 @@
     J.skillLevels = J.skillLevels || {};
     var ML = null;
     if (o.page) { try { ML = JSON.parse(localStorage.getItem(KEPT + '-' + o.meId) || 'null'); } catch (e) { ML = null; } }
-    var mustPicked = String((E && E.jobMustHave) || '').split('|').filter(Boolean);
+    var mustPicked = String((E && E.mustHave) || '').split('|').filter(Boolean);
     function loadMatch() {
       if (!o.page) return;
       Promise.resolve(o.send('getMyOpportunities', { seek: '1' })).then(function (r) {
