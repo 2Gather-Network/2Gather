@@ -33,8 +33,9 @@
       .filter(Boolean);
   }
   function buckets(row){
-    var out = { offer:{}, enjoy:{}, value:{}, need:{}, speak:{} };
+    var out = { offer:{}, enjoy:{}, value:{}, need:{}, speak:{}, have:{} };
     Object.keys(KIND).forEach(function(f){ words(row, f).forEach(function(w){ out[KIND[f]][w.toLowerCase()] = w; }); });
+    words(row, 'haves').forEach(function(w){ out.have[w.toLowerCase()] = w; });
     words(row, 'languages').forEach(function(w){ out.speak[w.toLowerCase()] = w; out.offer[w.toLowerCase()] = w; });
     return out;
   }
@@ -46,7 +47,7 @@
     cross(A.offer, B.need,  function(w){ add('comp',   w, 'you offer / they need'); });
     cross(A.need,  B.need,  function(w){ add('coseek', w, 'you are both looking for this'); });
     cross(A.enjoy, B.enjoy, function(w){ add('share',  w, 'you both enjoy this'); });
-    cross(A.offer, B.offer, function(w){ if (A.speak[String(w).toLowerCase()]) return; add('share', w, 'you both offer this'); });
+    cross(A.offer, B.offer, function(w){ if (A.speak[String(w).toLowerCase()]) return; add('share', w, (A.have[String(w).toLowerCase()] || B.have[String(w).toLowerCase()]) ? 'you both have this' : 'you are both good at this'); });
     cross(A.speak, B.speak, function(w){ add('share',  w, 'you both speak this'); });
     return r;
   }

@@ -2533,10 +2533,11 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       .filter(Boolean);
   }
   function icBuckets(row){
-    var out = { offer:{}, enjoy:{}, value:{}, need:{}, speak:{} };
+    var out = { offer:{}, enjoy:{}, value:{}, need:{}, speak:{}, have:{} };
     Object.keys(IC_KIND).forEach(function(f){
       icWords(row, f).forEach(function(w){ out[IC_KIND[f]][w.toLowerCase()] = w; });
     });
+    icWords(row, 'haves').forEach(function(w){ out.have[w.toLowerCase()] = w; });
     icWords(row, 'languages').forEach(function(w){
       out.speak[w.toLowerCase()] = w; out.offer[w.toLowerCase()] = w;
     });
@@ -2556,7 +2557,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     cross(A.enjoy, B.enjoy, function(w){ add('share',  w, 'you both enjoy this'); });
     cross(A.offer, B.offer, function(w){
       if (A.speak[String(w).toLowerCase()]) return;
-      add('share', w, 'you both offer this');
+      add('share', w, (A.have[String(w).toLowerCase()] || B.have[String(w).toLowerCase()]) ? 'you both have this' : 'you are both good at this');
     });
     cross(A.speak, B.speak, function(w){ add('share',  w, 'you both speak this'); });
     return rows;
