@@ -316,7 +316,7 @@
       var many = invitesNew() > 1, kind = many ? 'many' : 'one';
       if (line.getAttribute('data-n') === kind) return;
       line.setAttribute('data-n', kind);
-      line.innerHTML = 'You have ' + (many ? '' : 'a ') + 'new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>.';
+      line.innerHTML = 'You have ' + (many ? '' : 'a ') + 'new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>';
     } catch (e) {}
   }
   window.CW_paintInvites = paintInvites;
