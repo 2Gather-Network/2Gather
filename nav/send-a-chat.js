@@ -28,6 +28,7 @@
       + '#profile-view .v2card.cwsc-has #pv-message{display:none !important;}'
       + '#cwl-box #cwsc-panel{flex:1 0 100%;margin-top:0;}'
       + '#cwl-box #cwsc-panel[hidden]{display:none;}'
+      + '#cwl-box .cwl-list.cwsc-open>:not(#cwsc-btn):not(#cwsc-panel){display:none !important;}'
       + '.cwsc-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;min-height:36px;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer;text-decoration:none;}'
       + '.cwsc-pill.solid{background:#1F699E;color:#fff;}'
       + '#cwsc-panel{margin-top:14px;text-align:left;color:#1A2E42;font-size:14px;line-height:1.5;max-width:460px;}'
@@ -187,15 +188,18 @@
     if (S.busy) { var u = el('span', 'cwsc-upd', 'Updating...'); u.setAttribute('role', 'status'); acts.appendChild(u); }
     else {
       acts.appendChild(btn('Send message', 'solid', send));
+      acts.appendChild(btn('Cancel', '', cancel));
     }
     panel.appendChild(acts);
   }
+  function cancel() { var name = S.name; S = fresh(S.code); S.name = name; paint(); }
   function paint() {
     var panel = chatPanel; if (!panel) { return; }
     panel.textContent = '';
     panel.hidden = !S.open;
     if (chatBtn) { chatBtn.classList.toggle('cwsc-on', S.open); }
     if (S.open) { fill(panel); }
+    if (panel.parentNode) { panel.parentNode.classList.toggle('cwsc-open', S.open && S.state === 'form'); }
   }
   function open(scroll) {
     if (w._cwMsgLink) { w.location.href = w._cwMsgLink; return; }
