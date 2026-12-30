@@ -1223,6 +1223,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   function goMine() { setMine('1'); S.screen = 'mine'; S.note = ''; S.cardMenu = ''; window.scrollTo(0, 0); if (S.st.mine !== 'wait') fetchMine(); draw(); }
   function load() {
     S.list = null; S.err = ''; loadPeople();
+    setTimeout(function () { if (S.screen === 'list') findWarm(); }, 4000);
     if (S.mine === null) saved('mine', function () { return ask('getMyOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) { S.mine = j.posts || []; S.mailOff = !!j.mailOff; applyView(j); }, function () {});
     saved('posts', function () { return ask('getOpportunities', {}); }, function (j) { return !!(j && j.ok); }, function (j) { S.list = j.posts || []; S.home = j.home || S.home; }, function () { S.list = null; S.err = 'We could not load possibilities. Please try again later.'; });
     draw();
