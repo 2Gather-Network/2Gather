@@ -313,10 +313,10 @@
         line.className = 'cwtb-inv';
         tabs.parentNode.insertBefore(line, tabs);
       }
-      var many = invitesNew() > 1, kind = many ? 'many' : 'one';
-      if (line.getAttribute('data-n') === kind) return;
-      line.setAttribute('data-n', kind);
-      line.innerHTML = 'You have ' + (many ? '' : 'a ') + 'new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>';
+      var n = Math.floor(Number(invitesNew())) || 1, many = n > 1;
+      if (line.getAttribute('data-n') === String(n)) return;
+      line.setAttribute('data-n', String(n));
+      line.innerHTML = 'You have ' + (many ? n : 'a') + ' new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>';
     } catch (e) {}
   }
   window.CW_paintInvites = paintInvites;
