@@ -113,7 +113,6 @@
     var signed = !!(who() && tok()), code = String(o.code).toLowerCase();
     function a(u, ico, lab, ext) { return '<a class="cwl-link" href="' + esc(u) + '"' + (ext || '') + '>' + P + ico + '</svg><span>' + lab + '</span></a>'; }
     var ph = list.filter(function (l) { return l.kind === 'phone'; })[0], em = list.filter(function (l) { return l.kind === 'workemail'; })[0];
-    if (signed && S.chat) R.rest += a('https://2gather.network/messages?to=' + encodeURIComponent(code), XI.chat, 'Chat with me');
     if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = a('sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
     if (signed) R.rest += a('https://2gather.network/commons', XI.meet, 'Meet with me now');
     if (em && href('workemail', em.value)) R.copy = '<button type="button" class="cwl-link" data-do="copyemail" data-v="' + esc(em.value) + '">' + P + XI.copy + '</svg><span>Copy email</span></button>';

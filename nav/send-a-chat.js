@@ -22,6 +22,7 @@
     if (d.getElementById('cwsc-css')) { return; }
     var s = d.createElement('style'); s.id = 'cwsc-css';
     s.textContent = '.cwsc-bubble{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;padding:0;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;cursor:pointer;}'
+      + '.cwsc-bubble svg{position:relative;top:-1px;}'
       + '#cwsc-box{grid-column:1 / -1;min-width:0;}'
       + '#profile-view .v2card.cwsc-has #pv-message{display:none !important;}'
       + '#cwl-box #cwsc-panel{flex:1 0 100%;margin-top:0;}'
