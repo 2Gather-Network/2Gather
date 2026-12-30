@@ -1570,6 +1570,7 @@ function render(ev) {
       ${ev.experience ? `<div id="ev-experience" style="margin-top:20px;"><p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">What does this event intend to help attendees feel?</p><div style="display:flex;flex-wrap:wrap;gap:6px;">${ev.experience.split(",").filter(Boolean).map(t=>`<span style="font-size:12px;font-weight:400;padding:4px 10px;background:#fff;border:1.5px solid var(--border);border-radius:20px;color:var(--dark);white-space:nowrap;">${expMap[t]||t}</span>`).join("")}</div></div>` : ""}
       ${_servingHTML(ev)}
       ${_orgBlockHTML(ev)}
+      ${(!ev.host && ev.hostType === "socializer" && !_orgOwnsHostLine(ev) && _contactLinesHTML(ev)) ? `<div id="ev-contact" style="margin-top:24px;">${_contactLinesHTML(ev)}</div>` : ""}
       ${(ev.host && !_orgOwnsHostLine(ev)) ? `<div id="ev-host"${ev.hostType === "socializer" ? ' class="cw-host-soc"' : ""} style="margin-top:24px;"><p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">${ev.hostType === "socializer" ? "Socialized by" : "Hosted by"}</p><div style="font-size:14px;margin-bottom:4px;">${hostHtml}${(String(ev.org || "").trim() && ev.hostType !== "socializer") ? ` representing ${_orgNameHTML(ev)}` : ""}</div>${(ev.contactEmail&&sl.includes("contact")) ? `<div style="margin-bottom:4px;"><a href="mailto:${esc(ev.contactEmail)}" style="font-size:14px;color:var(--primary);">${esc(ev.contactEmail)}</a></div>` : ""}${(ev.contactPhone&&sl.includes("contact")) ? `<div style="font-size:14px;margin-bottom:4px;">${esc(ev.contactPhone)}</div>` : ""}</div>` : ""}
       ${_socByHTML(ev)}
       ${_pageHostQHTML(ev)}
@@ -2053,6 +2054,12 @@ function _orgNameHTML(ev) {
 function _orgOwnsHostLine(ev) {
   return !!(ev && String(ev.hostType || '') === 'socializer' && String(ev.org || '').trim());
 }
+function _contactLinesHTML(ev) {
+  if (String((ev && ev.showLinks) || '').split(',').map(function (x) { return x.trim(); }).indexOf('contact') < 0) return '';
+  var em = String(ev.contactEmail || '').trim(), ph = String(ev.contactPhone || '').trim();
+  return (em ? '<div style="margin:4px 0;"><a href="mailto:' + esc(em) + '" style="font-size:14px;color:var(--primary);">' + esc(em) + '</a></div>' : '')
+       + (ph ? '<div style="font-size:14px;margin-bottom:4px;">' + esc(ph) + '</div>' : '');
+}
 function _orgBlockHTML(ev) {
   if (!_orgOwnsHostLine(ev)) return '';
   var name = String(ev.org || '').trim();
@@ -2064,6 +2071,7 @@ function _orgBlockHTML(ev) {
   return '<div id="ev-org" style="margin-top:24px;">'
        + '<p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:8px;">Organization</p>'
        + '<div style="font-size:14px;">' + body + '</div>'
+       + _contactLinesHTML(ev)
        + (String(ev.host || '').trim() && String(ev.host).trim().toLowerCase() !== name.toLowerCase() ? '<p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin:14px 0 8px;">Hosted by</p><div style="font-size:14px;">' + esc(String(ev.host).trim()) + '</div>' : '')
        + _pageHostQHTML(ev, true)
        + '</div>';
