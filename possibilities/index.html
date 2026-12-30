@@ -879,12 +879,19 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     S.st[k] = 'wait'; S.had[k] = had !== null;
     if (had !== null) put(had);
     function fail() { if (S.seq[k] !== seq) return; S.st[k] = 'fail'; if (had === null) none(null); draw(); }
-    return run().then(function (d) {
-      if (S.seq[k] !== seq) return;
-      if (good(d)) { S.st[k] = 'ok'; pcWrite(k, d); put(d); draw(); }
-      else if (declined(d)) { S.st[k] = 'ok'; pcDrop(k); none(d); draw(); }
-      else fail();
-    }).catch(fail);
+    function attempt(left) {
+      function again() {
+        if (!left || S.seq[k] !== seq) return fail();
+        return new Promise(function (r) { setTimeout(r, 4000); }).then(function () { if (S.seq[k] === seq) return attempt(left - 1); });
+      }
+      return run().then(function (d) {
+        if (S.seq[k] !== seq) return;
+        if (good(d)) { S.st[k] = 'ok'; pcWrite(k, d); put(d); draw(); }
+        else if (declined(d)) { S.st[k] = 'ok'; pcDrop(k); none(d); draw(); }
+        else return again();
+      }).catch(again);
+    }
+    return attempt(2);
   }
   function updating(keys) { return keys.some(function (k) { return S.st[k] === 'wait' && S.had[k]; }); }
   function upd(keys) { return updating(keys) ? '<span class="cw-upd" role="status">Updating...</span>' : ''; }
