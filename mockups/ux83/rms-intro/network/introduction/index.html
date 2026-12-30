@@ -86,7 +86,7 @@
   function ls(k) { try { return String(localStorage.getItem(k) || ''); } catch (e) { return ''; } }
   var me = (ls('cw-id') || ls('appear-id')).trim(), tok = ls('cw-token');
   var WORDS = {
-    yes: 'Thank you. If they say yes too, you will both get an email introduction.',
+    yes: 'Thank you. If they agree, you both receive an email introduction.',
     no: 'Thank you. Nothing is shared.',
     stop: 'Thank you. You will not be sent introductions. Nothing is shared.',
     report: 'Thank you for telling us. Nothing is shared.',
