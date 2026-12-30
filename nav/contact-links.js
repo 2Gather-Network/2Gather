@@ -38,7 +38,8 @@
     var st = document.createElement('style'); st.id = 'cw-links-css';
     st.textContent = '#profile-view .v2card .v2-pill[hidden]{display:none !important;}'
       + '#profile-view .cwl-slot{grid-column:1 / -1;min-width:0;}'
-      + 'html.cw-pc-wait #cwl-box button{visibility:hidden !important;}'
+      + 'html.cw-pc-wait #cwl-box button:not([data-do="visitor"]){visibility:hidden !important;}'
+      + '#cwl-box .cwl-note{font-size:14px;line-height:1.5;color:#1A2E42;margin:12px 0 0;}#cwl-box .cwl-note:empty{display:none;}#cwl-box .cwl-list .cwl-note{margin:0;text-align:center;}'
       + '#cwl-box{text-align:left;color:#1A2E42;}'
       + '#cwl-box h3{font-size:16px;font-weight:700;margin:0 0 4px;}'
       + '#cwl-box .cwl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;}'
@@ -103,21 +104,26 @@
     intro: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
     appr: '<path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/>'
   };
+  function myCode() {
+    try { return String(CW.refCode(CW.realMe().id) || '').toLowerCase(); } catch (e) { return ''; }
+  }
   function isSelf(code) {
     try { var rm = String(CW.realMe().id || ''); return !!(rm && code && CW.refCode && String(CW.refCode(rm) || '').toLowerCase() === String(code).toLowerCase()); } catch (e) { return false; }
   }
   function extras(list) {
     var o = S.opts || {};
-    var R = { text: '', copy: '', rest: '' };
-    if (o.own || o.viewingAs || !o.code || isSelf(o.code)) return R;
-    var signed = !!(who() && tok()), code = String(o.code).toLowerCase();
+    var R = { chat: '', text: '', copy: '', rest: '' };
+    var signed = !!(who() && tok()), mine = !!(S.own && signed), code = mine ? myCode() : String(o.code || '').toLowerCase();
+    if (o.viewingAs || !code || (!mine && (o.own || isSelf(code)))) return R;
     function a(u, ico, lab, ext) { return '<a class="cwl-link" href="' + esc(u) + '"' + (ext || '') + '>' + P + ico + '</svg><span>' + lab + '</span></a>'; }
+    function v(u, ico, lab) { return mine ? '<button type="button" class="cwl-link" data-do="visitor">' + P + ico + '</svg><span>' + lab + '</span></button>' : a(u, ico, lab); }
+    if (mine) R.chat = v('', '<g stroke-width="2"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></g>', 'Send a chat');
     var ph = list.filter(function (l) { return l.kind === 'phone'; })[0], em = list.filter(function (l) { return l.kind === 'workemail'; })[0];
-    if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = a('sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
+    if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = v('sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
     if (signed) R.rest += a('https://2gather.network/commons', XI.meet, 'Meet with me now');
     if (em && href('workemail', em.value)) R.copy = '<button type="button" class="cwl-link" data-do="copyemail" data-v="' + esc(em.value) + '">' + P + XI.copy + '</svg><span>Copy email</span></button>';
     if (signed) R.rest += a('/events/' + encodeURIComponent(code) + '/hosting', XI.cal, 'See my events');
-    if (signed) { R.rest += a('/people/' + encodeURIComponent(code) + '/introduce', XI.intro, 'Make an intro'); R.rest += a('/people/' + encodeURIComponent(code) + '/appreciate', XI.appr, 'Show appreciation'); }
+    if (signed) { R.rest += v('/people/' + encodeURIComponent(code) + '/introduce', XI.intro, 'Make an intro'); R.rest += v('/people/' + encodeURIComponent(code) + '/appreciate', XI.appr, 'Show appreciation'); }
     return R;
   }
   function askChat() {
@@ -146,9 +152,9 @@
     var conn = list.filter(function (l) { return !WORK[l.kind]; });
     var h = '<div class="cwl-head"><h3>Ways to connect</h3>' + act + '</div>';
     if (S.failed && !list.length) h += '<p class="cwl-hint">This did not load. Reload the page to try again.</p>';
-    else if (!conn.length && !(ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
+    else if (!conn.length && !(ex.chat + ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
     else {
-      h += '<div class="cwl-list">';
+      h += '<div class="cwl-list">' + ex.chat;
       KINDS.forEach(function (K) {
         if (WORK[K.k]) return;
         var x = list.filter(function (l) { return l.kind === K.k; })[0]; if (!x) return;
@@ -160,6 +166,7 @@
       if (!list.some(function (l) { return l.kind === 'booking'; })) h += ex.text;
       if (!list.some(function (l) { return l.kind === 'workemail'; })) h += ex.copy;
       h += ex.rest + '</div>';
+      if (ex.chat) h += '<p class="cwl-note" role="status"></p>';
     }
     box.innerHTML = h;
     var wh = '';
@@ -194,6 +201,7 @@
     var act = b.getAttribute('data-do');
     if (act === 'edit') { S.editing = true; box.innerHTML = ''; paint(); }
     if (act === 'close') close();
+    if (act === 'visitor') { var nt = box.querySelector('.cwl-note'); if (nt) { (window.matchMedia('(max-width:640px)').matches ? b : b.parentNode).insertAdjacentElement('afterend', nt); nt.textContent = 'This button is for your visitors.'; } }
     if (act === 'copyemail') {
       var v = b.getAttribute('data-v') || '', sp = b.querySelector('span'), back = function () { setTimeout(function () { sp.textContent = 'Copy email'; }, 1800); };
       try { navigator.clipboard.writeText(v).then(function () { sp.textContent = 'Copied'; back(); }, function () { sp.textContent = v; back(); }); } catch (x) { sp.textContent = v; back(); }
