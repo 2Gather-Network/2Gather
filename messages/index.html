@@ -150,6 +150,7 @@
 (function(){
   var a = document.getElementById('ext-tab'), me = '', n = 0;
   if (!a) return;
+  if (/(^|\.)2gather\.network$/.test(String(location.hostname || ''))) { a.hidden = true; return; }
   try { me = (window.CW && CW.realMe && CW.realMe().id) || ''; } catch (e) {}
   try { var k = JSON.parse(sessionStorage.getItem('cw-ext-' + me) || 'null'); if (me && k && k.waiting) n = k.waiting.length; } catch (e) {}
   function put(x){ a.textContent = 'External messages' + (x > 0 ? ' (' + x + ')' : ''); if (x > 0) a.hidden = false; }

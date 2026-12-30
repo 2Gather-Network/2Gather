@@ -61,6 +61,7 @@
         if (!x || x.status !== 'ok') { return; }
         count = Math.max(0, parseInt(x.unread, 10) || 0);
         ext = Math.max(0, parseInt(x.ext, 10) || 0);
+        if (/(^|\.)2gather\.network$/.test(w.location.hostname)) { count = Math.max(0, count - ext); ext = 0; }
         w.CW_EXT_WAITING = ext;
         ls(function () { d.dispatchEvent(new CustomEvent('cw-ext-waiting', { detail: ext })); });
         paint();

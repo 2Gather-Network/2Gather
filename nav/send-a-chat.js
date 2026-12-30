@@ -159,7 +159,7 @@
     if (S.state === 'sent') {
       panel.appendChild(el('h3', '', 'Sent to ' + n));
       panel.appendChild(el('div', 'cwsc-soft', 'Waiting for ' + n + ' to accept'));
-      var a = el('a', 'cwsc-pill', 'My messages'); a.href = '/messages/external/';
+      var a = el('a', 'cwsc-pill', 'My messages'); a.href = (/(^|\.)2gather\.network$/.test(w.location.hostname) ? 'https://2appear.network' : '') + '/messages/external/';
       var row0 = el('div', 'cwsc-acts'); row0.appendChild(a); panel.appendChild(row0);
       return;
     }
@@ -208,8 +208,7 @@
     var box = d.getElementById('cwsc-btn'); if (scroll && box && box.scrollIntoView) { box.scrollIntoView({ block: 'start' }); }
   }
   var chatBtn = null, chatPanel = null, watch = null;
-  function home(card) {
-    var group = card.querySelector('.v2-g2[data-wp="d"]'); if (!group) { return; }
+  function build() {
     if (!chatBtn) {
       chatBtn = el('button'); chatBtn.type = 'button'; chatBtn.id = 'cwsc-btn';
       chatBtn.innerHTML = BUBBLE + '<span>Send a chat</span>';
@@ -218,6 +217,10 @@
       var keep = function (e) { e.stopPropagation(); };
       chatPanel.addEventListener('change', keep); chatPanel.addEventListener('input', keep);
     }
+  }
+  function home(card) {
+    var group = card.querySelector('.v2-g2[data-wp="d"]'); if (!group) { return; }
+    build();
     var head = group.querySelector('#cwl-box .cwl-head'), own = d.getElementById('cwsc-box');
     if (!head) {
       if (!own) { own = el('div', 'v2-box'); own.id = 'cwsc-box'; group.insertBefore(own, group.firstChild); }
@@ -269,6 +272,12 @@
       var wanted = /[?&]chat=1\b/.test(w.location.search);
       var n = 0;
       clearInterval(tries);
+      if (o.mount) {
+        build();
+        chatBtn.className = 'cwsc-pill solid'; o.mount.appendChild(chatBtn); o.mount.appendChild(chatPanel); paint();
+        if (wanted && !S.open) { open(false); }
+        return;
+      }
       var go = function () {
         if (place()) {
           if (wanted && !S.open) { wanted = false; setTimeout(function () { if (!S.open) { open(true); } }, 1200); }

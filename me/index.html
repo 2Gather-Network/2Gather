@@ -10,7 +10,7 @@
 html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 </style>
 <script>function cwFoodWord(s){ return String(s == null ? '' : s).replace(/\bConsumables?\b/g, 'Food and drink'); }</script>
-<script>try{(function(){var l=window.location;if(!/^(www\.)?2gather\.network$/i.test(l.hostname)||window.top!==window.self)return;var p=l.pathname,q=l.search;if(/^\/profile(\/|$)/i.test(p)){p='/me/';q=q||'?mine=1';}window.cwToAppear=1;l.replace('https://2appear.network'+p+q+l.hash);})();}catch(e){}</script>
+<script>try{(function(){var l=window.location;if(!/^(www\.)?2gather\.network$/i.test(l.hostname)||window.top!==window.self)return;var p=l.pathname,q=l.search;try{var k=new URLSearchParams(q),t=String(localStorage.getItem('cw-token')||'');if((localStorage.getItem('cw-id')||localStorage.getItem('appear-id'))&&parseInt(t.split('.')[1],10)>Date.now()&&!/^\/profile(\/|$)/i.test(p)&&!k.get('manage')&&!k.get('step')&&!k.get('tab')){window.cwG2Stay=1;return;}}catch(e){}if(/^\/profile(\/|$)/i.test(p)){p='/me/';q=q||'?mine=1';}window.cwToAppear=1;l.replace('https://2appear.network'+p+q+l.hash);})();}catch(e){}</script>
 <script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -113,7 +113,27 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <script src="/nav/quick-save.js?v=4"></script>
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=19"></script>
-<script src="/nav/send-a-chat.js?v=11"></script>
+<style>
+  .cw-g2card{background:#fff;border-radius:14px;padding:24px 16px;max-width:460px;margin:0 auto;text-align:center;color:#1A2E42;}
+  .cw-g2card .pv-face{width:110px;height:110px;margin:0 auto;border-radius:50%;overflow:hidden;background:#DDE4EE;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;}
+  .cw-g2card .pv-face img{width:100%;height:100%;object-fit:cover;display:block;}
+  .cw-g2card .cw-g2-nm{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:12px 0 16px;}
+  .cw-g2card .cw-g2-nm h2{margin:0;font-size:22px;color:#1A2E42;}
+  .cw-g2card #pv-message{display:none !important;}
+  .cw-g2card .cwsc-mount{display:flex;flex-direction:column;align-items:center;gap:10px;}
+  .cw-g2card #cwsc-panel{width:100%;margin-top:0;}
+  .cw-g2card .cwsc-mount:empty{display:none;}
+  .cw-g2card .cw-g2-appear{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:36px;margin-top:10px;padding:0 18px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font-size:14px;font-weight:700;text-decoration:none;}
+</style>
+<script>
+window.cwIsGather=/(^|\.)2gather\.network$/.test(String(location.hostname||''));
+window.cwGatherCard=function(pv,o){
+  var others=o.others?'<button class="pv-ico" id="pv-message" type="button" aria-label="Message" title="Message" hidden></button><button class="pv-ico" id="pv-bookmark" type="button" aria-label="Bookmark" title="Bookmark"></button><span class="pv-bm-say" id="pv-bm-say"></span>':'';
+  pv.innerHTML='<div class="cw-g2card">'+o.face+'<div class="cw-g2-nm"><h2 class="pv-title">'+o.name+'</h2>'+others+'</div><div class="cwsc-mount"></div>'+(o.link?'<a class="cw-g2-appear">View my profile on 2Appear</a>':'')+'</div>';
+  var a=pv.querySelector('.cw-g2-appear'); if(a){ a.href='https://2appear.network'+location.pathname+location.search; }
+};
+</script>
+<script src="/nav/send-a-chat.js?v=12"></script>
 <title>My profile</title>
 <script>try{document.title='My profile \u00b7 '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');}catch(e){}</script>
 <style>
@@ -2104,6 +2124,13 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     return ini?'<div class="pv-face">'+esc(ini)+'</div>':'';
   }
 
+  function pvGatherWire(){
+    var bm=document.getElementById('pv-bookmark');
+    if(bm){ _bmPaint(bm); bm.onclick=function(){ _bmToggle(bm); }; try { _bmLoad(); } catch(e){} }
+    try { pvMessageInit(); } catch(e){}
+    try { setBreadcrumb('view'); } catch(e){}
+  }
+
   function renderProfileView(){
     if(_pubCode && !window._guestGate && !window._pubShared){ return; }
     paintShellHeader();
@@ -2188,6 +2215,13 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
       +'</div></div>'
       +(_viewingSomeoneElse?'<div id="pv-common-out"></div>':'');
     var _firstBuild=!_viewingSomeoneElse && _HDR1 && !NEEDS_ADDED.length && !ENJOY_ADDED.length && !_ex.length && !SKILLS_ADDED.length && !SKILL_METHODS_ON.length && !WORK_SKILLS.length && !GIG_WORK.length && !OPPORTUNITIES.length && !VALUES_ADDED.length && !DOMAINS_ADDED.length && !(WAYS_OF_BEING||[]).length && !(WORK_VALUES_ADDED||[]).length && !SECTIONS[4].data.length && !_purpose;
+    if(window.cwIsGather){
+      var _g2Other=_viewingSomeoneElse && !_viewing;
+      window.cwGatherCard(pv, { name:_nmH, face:pvFace(), others:_viewingSomeoneElse, link:!_firstBuild });
+      pvGatherWire();
+      try { if(window.cwSendChat&&_g2Other) cwSendChat.draw({ code: _viewCode||_pubCodeFor(_id), name: _profileName, mount: pv.querySelector('.cwsc-mount') }); } catch(e){}
+      return;
+    }
     if(_firstBuild){
       pv.innerHTML='<div class="pv-card pv-first">'+_headNew+'</div>';
     } else
@@ -3673,6 +3707,11 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     var purpose=String(d.purpose||'').trim();
     var careInner=wrap(care+tags(d.advocating),'')+wrap(sectors,'Sectors')
       +(purpose?'<div class="pv-sub-h">My purpose</div><div class="pv-said" style="font-style:normal;">'+esc(_purposeShort(purpose)).split('\n').join('<br>')+'</div>':'');
+    if(window.cwIsGather){
+      window.cwGatherCard(pv, { name: nm?esc(nm):'A profile', face: face(d), others:false, link:true });
+      try { if(window.cwSendChat&&!_viewing) cwSendChat.draw({ code: _pubCode, name: (d&&d.name)||_profileName, mount: pv.querySelector('.cwsc-mount') }); } catch(e){}
+      return;
+    }
     var _PVQ=!/[?&]quad=0(&|$)/.test(String(location.search||''));
   var _HDR1=!/[?&]hdr=0(&|$)/.test(String(window.CW_Q0||location.search||''));
     var openTo=window._cwOppWrap((d.openToWork||[]).filter(Boolean).map(function(t){ return {w:t}; }),function(o){ return tag(o.w); });
