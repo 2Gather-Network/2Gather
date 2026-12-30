@@ -114,12 +114,14 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=19"></script>
 <style>
-  .cw-g2card{background:#fff;border-radius:14px;padding:24px 16px;max-width:460px;margin:0 auto;text-align:center;color:#1A2E42;}
+  .cw-g2card{position:relative;background:#fff;border-radius:14px;padding:24px 16px;max-width:460px;margin:0 auto;text-align:center;color:#1A2E42;}
   .cw-g2card .pv-face{width:110px;height:110px;margin:0 auto;border-radius:50%;overflow:hidden;background:#DDE4EE;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;}
   .cw-g2card .pv-face img{width:100%;height:100%;object-fit:cover;display:block;}
   .cw-g2card .cw-g2-nm{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin:12px 0 16px;}
   .cw-g2card .cw-g2-nm h2{margin:0;font-size:22px;color:#1A2E42;}
   .cw-g2card #pv-message{display:none !important;}
+  .cw-g2card .cw-g2-bm{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-width:calc(50% - 67px);}
+  .cw-g2card .cw-g2-bm .pv-bm-say{font-size:12px;text-align:right;}
   .cw-g2card .cwsc-mount{display:flex;flex-direction:column;align-items:center;gap:10px;}
   .cw-g2card #cwsc-panel{width:100%;margin-top:0;}
   .cw-g2card .cwsc-mount:empty{display:none;}
@@ -128,8 +130,8 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 <script>
 window.cwIsGather=/(^|\.)2gather\.network$/.test(String(location.hostname||''));
 window.cwGatherCard=function(pv,o){
-  var others=o.others?'<button class="pv-ico" id="pv-message" type="button" aria-label="Message" title="Message" hidden></button><button class="pv-ico" id="pv-bookmark" type="button" aria-label="Bookmark" title="Bookmark"></button><span class="pv-bm-say" id="pv-bm-say"></span>':'';
-  pv.innerHTML='<div class="cw-g2card">'+o.face+'<div class="cw-g2-nm"><h2 class="pv-title">'+o.name+'</h2>'+others+'</div><div class="cwsc-mount"></div>'+(o.link?'<a class="cw-g2-appear">View my profile on 2Appear</a>':'')+'</div>';
+  var others=o.others?'<div class="cw-g2-bm"><button class="pv-ico" id="pv-message" type="button" aria-label="Message" title="Message" hidden></button><button class="pv-ico" id="pv-bookmark" type="button" aria-label="Bookmark" title="Bookmark"></button><span class="pv-bm-say" id="pv-bm-say"></span></div>':'';
+  pv.innerHTML='<div class="cw-g2card">'+others+o.face+'<div class="cw-g2-nm"><h2 class="pv-title">'+o.name+'</h2></div><div class="cwsc-mount"></div>'+(o.link?'<a class="cw-g2-appear">View my profile on 2Appear</a>':'')+'</div>';
   var a=pv.querySelector('.cw-g2-appear'); if(a){ a.href='https://2appear.network'+location.pathname+location.search; }
 };
 </script>
