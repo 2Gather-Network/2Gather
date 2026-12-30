@@ -7,7 +7,7 @@
     thing: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>',
     exp: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
   };
-  var WHO = [['self', 'For yourself'], ['other', 'For someone else']];
+  var WHO = [['self', 'For myself'], ['other', 'For someone else']];
   var DIR = [['seek', 'Seeking'], ['offer', 'Offering']];
   var CATS = [['Person / service', 'person', ['Skills and services', 'Work']], ['Place', 'place', ['Residential', 'Work space']], ['Thing', 'thing', ['Goods', 'Food and drink', 'Living']], ['Experience', 'exp', ['Event', 'Adventure', 'Peer group']]];
   var CSS = '.cwam{display:block;text-align:left;padding:2px}.cwam-r{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:6px 12px;margin:0 0 4px;font:700 14px/1.3 \'Nunito Sans\',sans-serif;color:#1A2E42;text-align:left;cursor:pointer}.cwam-r span{flex:1}.cwam-r svg{flex:none}.cwam-n{margin:0 0 4px 8px;padding-left:10px;border-left:3px solid #DDE4EE}.cwam-n[hidden]{display:none}';
