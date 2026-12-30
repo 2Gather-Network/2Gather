@@ -3823,9 +3823,11 @@ window.cwGatherCard=function(pv,o){
   function notShared(){
     try { window._earlyOff(); } catch (e) {}
     document.title='Profile · '+(/(^|\.)2appear\.network$/.test(String(location.hostname||''))?'2Appear':'2Gather');
-    pv.innerHTML='<div class="cw-pub-empty"><strong>This profile is not being shared.</strong><br>'
-      +'The link works, but the person it belongs to has not turned their public profile on. '
-      +'If it is yours, open <a href="https://2appear.network/account/#permissions">your account</a>, and turn it on under permissions.</div>';
+    var _in=false;
+    try { _in=!!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out')!=='1'; } catch (e) {}
+    pv.innerHTML='<div class="cw-pub-empty" style="text-align:center;"><strong>This profile is either private or doesn\'t exist.</strong>'
+      +(_in?'':'<br><br>Sign in to engage with people in your network.<br><br><a class="cw-btn solid" href="/signin/?next='+encodeURIComponent(location.pathname+location.search)+'">Sign in</a>')
+      +'</div>';
   }
   function didNotLoad(){
     try { window._earlyOff(); } catch (e) {}
