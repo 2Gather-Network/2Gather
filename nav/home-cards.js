@@ -9,7 +9,7 @@
   var CARDS = [
     ['Be seen the way you want to be seen', 'Build my page', '/intro/start', PERSON, 'Describe what drives you and what you bring. You choose what shows and who sees it.', true],
     ['Find events that matter to you', 'Find events', '/events/', CAL, 'Explore and share interests and get matched to events.'],
-    ['Discover shared interests', 'Start a group', '/groups/create', PEOPLE, 'Discover shared interests - with people you know and don\'t know yet.', true]
+    ['Exchange skills, resources, and opportunities', 'Start a group', '/groups/create', PEOPLE, 'Discover shared interests - with people you know and don\'t know yet.', true]
   ];
   function css() {
     if (d.getElementById('cwhc-css')) { return; }
