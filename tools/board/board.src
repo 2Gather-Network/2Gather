@@ -532,8 +532,7 @@ html.look-counts .ps-cat .bp-pill{border-radius:999px;padding:6px 16px 6px 6px;g
  <div class="gr-pills" data-gr="showedUpAs"></div>
  <p class="gr-q">What came of it?</p>
  <div class="gr-pills" data-gr="resultsCreated"></div>
- <p style="margin:12px 0 0"><button class="gr-lk" type="button" id="gr-more">+ Add the role they played and what they shared</button></p>
- <div id="gr-moreb" hidden><p class="gr-q">How did they show up for you in this instance?</p><div class="gr-pills" data-gr="roleThisTime"></div><p class="gr-q">What expertise did they share, if any?</p><div class="gr-pills" id="gr-exp"></div><input type="search" id="gr-exp-q" placeholder="Search all expertise" aria-label="Search all expertise" style="margin-top:10px"><div class="gr-pills" id="gr-exp-hits" style="margin-top:8px"></div></div>
+ <div id="gr-moreb"><p class="gr-q">How did they show up for you in this instance?</p><div class="gr-pills" data-gr="roleThisTime"></div><p class="gr-q">What expertise did they share, if any?</p><div class="gr-pills" id="gr-exp"></div><input type="search" id="gr-exp-q" placeholder="Search all expertise" aria-label="Search all expertise" style="margin-top:10px"><div class="gr-pills" id="gr-exp-hits" style="margin-top:8px"></div></div>
  <p class="gr-q" id="gr-notelbl">Private message - visible only to them:</p><textarea id="gr-note" maxlength="1000" aria-labelledby="gr-notelbl"></textarea>
  <div class="gr-box">🌱 This recognition generates an email to both of you. Your message only goes to them. It is never shown on the board.</div>
  <div class="gr-foot"><button class="gr-btn solid" type="button" id="gr-send">Send thanks</button><button class="gr-lk" type="button" id="gr-cancel">Cancel</button></div>
@@ -1312,7 +1311,7 @@ function _grAddNow(name,vals){
 function _grReset(){
   _grTo=''; var _nl=document.getElementById('gr-notelbl'); if(_nl) _nl.textContent='Private message - visible only to them:'; document.getElementById('gr-who').value=''; document.getElementById('gr-who').hidden=false; document.getElementById('gr-people').hidden=false; document.getElementById('gr-chosen').hidden=true;
   document.querySelectorAll('#gr-form [data-gr] .gr-pill').forEach(function(b){ b.setAttribute('aria-pressed','false'); });
-  document.getElementById('gr-note').value=''; document.getElementById('gr-moreb').hidden=true; _grExp={}; var _xq=document.getElementById('gr-exp-q'); if(_xq) _xq.value=''; try{ _grExpPaint(); }catch(e){} _grPeoplePaint();
+  document.getElementById('gr-note').value=''; _grExp={}; var _xq=document.getElementById('gr-exp-q'); if(_xq) _xq.value=''; try{ _grExpPaint(); }catch(e){} _grPeoplePaint();
 }
 var _grExp={};
 function _grExpPaint(){
@@ -1344,7 +1343,6 @@ document.addEventListener('click',function(e){
   if(t.id==='gr-open'){ if(_grViewing()){ _grSyncOpen(); return; } f.hidden=!f.hidden; o.setAttribute('aria-expanded',String(!f.hidden)); _grSay(''); return; }
   if(t.id==='gr-cancel'){ f.hidden=true; if(o) o.setAttribute('aria-expanded','false'); _grReset(); _grSay(''); if(_apprMode && !document.getElementById('gr-grid').children.length){ try{ window.backToHub(); }catch(x){} } return; }
   if(t.id==='gr-send-open'){ var _gf=document.getElementById('gr-form'); if(_gf){ try{ _grReset(); }catch(e){} _gf.hidden=false; try{ _grLand(); }catch(e){} } return; }
-  if(t.id==='gr-more'){ document.getElementById('gr-moreb').hidden=false; return; }
   if(t.id==='gr-change'){ _grTo=''; document.getElementById('gr-chosen').hidden=true; document.getElementById('gr-who').hidden=false; document.getElementById('gr-people').hidden=false; return; }
   var _di=t.closest('[data-i]'); if(_di){ var p=_grPeople[+_di.getAttribute('data-i')]; if(!p) return; _grPick(p); return; }
   var _gp=t.closest('.gr-pill'); if(_gp&&_gp.closest('[data-gr]')){ t=_gp; t.setAttribute('aria-pressed',t.getAttribute('aria-pressed')==='true'?'false':'true'); return; }
