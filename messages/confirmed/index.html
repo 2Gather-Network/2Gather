@@ -73,11 +73,11 @@
   function thanks(name){
     box.textContent = '';
     box.appendChild(el('h1', '', 'Thank you for confirming!'));
-    if (name) box.appendChild(el('p', 'xsay-line', 'Your message is on its way to ' + name + '. We’ll email you if they add you to their people.'));
+    if (name != null) box.appendChild(el('p', 'xsay-line', 'Your message is on its way' + (name ? ' to ' + name : '') + '. We’ll email you if they add you to their people.'));
     window.cwHomeCards(box);
   }
-  var name = '';
-  try { name = String(sessionStorage.getItem('cw-confirmed-to') || '').slice(0, 40); } catch (e) {}
+  var name = null;
+  try { name = sessionStorage.getItem('cw-confirmed-to'); if (name != null) name = name.slice(0, 40); } catch (e) {}
   thanks(name);
 })();
 </script>

@@ -79,7 +79,7 @@
   function thanks(name){
     box.textContent = '';
     box.appendChild(el('h1', '', 'Thank you for confirming!'));
-    if (name) box.appendChild(el('p', 'xsay-line', 'Your message is on its way to ' + name + '. We’ll email you if they add you to their people.'));
+    if (name != null) box.appendChild(el('p', 'xsay-line', 'Your message is on its way' + (name ? ' to ' + name : '') + '. We’ll email you if they add you to their people.'));
     window.cwHomeCards(box);
   }
   if (!/^[0-9a-f]{64}$/.test(t)) { show('That link does not work any more.'); return; }
