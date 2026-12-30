@@ -5949,11 +5949,48 @@ function restoreDraft() {
     if (d.imageUrl) { document.getElementById("f-image-url").value = d.imageUrl; _coverPreview(d.imageUrl); }
     if (d.keywords) _kwLoad(d.keywords);
     if (d.visibility === "private") setVisibility("private");
+    if (d.later) { try { _laterFill(d.later); } catch (e) {} }
     return true;
   } catch(e) { return false; }
 }
 
 function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+
+function _laterNow() {
+  var val = function (id) { return (document.getElementById(id) || {}).value || ""; };
+  var on = function (id) { return !!(document.getElementById(id) || {}).checked; };
+  return {
+    endDate: val("f-end-date"), recurring: on("f-recurring"), recurFreq: recurFreq || "", recurEnd: val("f-recur-end"),
+    groupIds: val("f-group-ids"), groupOn: !!_vmGrpOn, hasBB: on("f-has-bb"), groupJoin: on("f-group-join"), venue: val("f-venue"),
+    contributions: on("f-contributions"), hostNote: val("f-host-note"), detailImageUrl: val("f-detail-image-url"),
+    experience: [...selectedExperiences].join(","), lifeStage: [...selectedLifeStages].join(","), lifePriv: _lifePriv,
+    efb: window._efbLaterNow ? window._efbLaterNow() : null
+  };
+}
+
+function _laterFill(x) {
+  var el = function (id) { return document.getElementById(id); };
+  var put = function (id, v) { if (el(id) && v) { el(id).value = v; } };
+  var tick = function (id, on) { var e = el(id); if (e && !!on !== e.checked) { e.checked = !!on; e.dispatchEvent(new Event("change", { bubbles: true })); } };
+  if (x.groupOn) { _vmGrpOn = true; if (el("vm-grp")) { el("vm-grp").checked = true; } }
+  if (x.groupIds) { el("f-group-ids").value = x.groupIds; _loadFormGroups(x.groupIds); }
+  put("f-end-date", x.endDate); _endPaint();
+  if (x.recurring) {
+    if (el("f-recurring")) { el("f-recurring").checked = true; }
+    recurFreq = x.recurFreq || null;
+    toggleRecurring();
+    put("f-recur-end", x.recurEnd);
+    if (recurFreq) { setRecurFreq(recurFreq); }
+  }
+  tick("f-has-bb", x.hasBB); tick("f-group-join", x.groupJoin); tick("f-contributions", x.contributions);
+  put("f-venue", x.venue);
+  put("f-host-note", x.hostNote); _hnSync();
+  if (x.detailImageUrl) { put("f-detail-image-url", x.detailImageUrl); _coverPreview(x.detailImageUrl, "detail-thumb"); }
+  if (x.experience) { setExperience(x.experience); }
+  if (x.lifeStage) { setLifeStages(x.lifeStage); }
+  if (x.lifePriv !== null && x.lifePriv !== undefined) { _lifePriv = x.lifePriv; _lifePaint(); }
+  if (x.efb && window._efbLaterFill) { window._efbLaterFill(x.efb); }
+}
 
 function openModal(skipDraft = false) {
   formDirty = false;
@@ -7919,6 +7956,7 @@ function saveForLater() {
     d._by = me; delete d.passcode;
     d.imageUrl = document.getElementById("f-image-url")?.value || "";
     d.keywords = _kwOut();
+    d.later = _laterNow();
     localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
   }
   closeModal();
@@ -11838,7 +11876,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   if (!root) return;
   var $ = function (id) { return document.getElementById(id); };
   var D = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "checked");
-  var ui = {}, extra = { lifeKind: "" }, lastLoaded = undefined;
+  var ui = {}, extra = { lifeKind: "" }, lastLoaded = undefined, later = null;
   var has = function (id) { var e = $(id); return !!(e && String(e.value || "").trim()); };
   var shown = function (e) { return !!e && getComputedStyle(e).display !== "none"; };
   var tog = function (e, c, on) { if (e && e.classList.contains(c) !== !!on) e.classList.toggle(c, !!on); };
@@ -11983,6 +12021,14 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       var lo = $("efb-life-other"); if (lo) lo.value = (L && _otherKind(L.lifeKind) && String(L.lifeKind) !== "Other") ? String(L.lifeKind) : "";
       var u = $("efb-life-until"); if (u) u.value = L ? String(L.lifeUntil || "").slice(0, 10) : "";
       var pl = $("efb-paylink"); if (pl) pl.value = L ? String(L.payLink || "") : "";
+      if (!L && later) {
+        ui = Object.assign({}, later.ui);
+        extra = { lifeKind: later.lifeKind || "", lifeOtherOn: !!later.lifeOtherOn };
+        if (lo) lo.value = later.lifeOther || "";
+        if (u) u.value = later.lifeUntil || "";
+        if (pl) pl.value = later.payLink || "";
+        later = null;
+      }
     }
     var editing = false; try { editing = !!editingId; } catch (e) {}
 
@@ -12074,9 +12120,14 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   }
   var pv = $("efb-pv-pic"); if (pv) pv._blank = pv.innerHTML;
 
+  window._efbLaterNow = function () {
+    return { ui: Object.assign({}, ui), lifeKind: extra.lifeKind, lifeOtherOn: !!extra.lifeOtherOn, lifeOther: ($("efb-life-other") || {}).value || "", lifeUntil: ($("efb-life-until") || {}).value || "", payLink: ($("efb-paylink") || {}).value || "" };
+  };
+  window._efbLaterFill = function (x) { later = x; lastLoaded = undefined; soon(); };
+
   if (typeof openModal === "function") {
     var _om = openModal;
-    openModal = function () { ui = {}; extra = { lifeKind: "", lifeOtherOn: false }; lastLoaded = undefined; var r = _om.apply(this, arguments); soon(); return r; };
+    openModal = function () { ui = {}; later = null; extra = { lifeKind: "", lifeOtherOn: false }; lastLoaded = undefined; var r = _om.apply(this, arguments); soon(); return r; };
   }
   window._efbExtra = function () {
     var life = uiState("life");
