@@ -2815,7 +2815,7 @@
   var ENG_ASK = {}, ENG_WAIT = false, ENG_FAILED = false;
   function engRows(list) { return (list || []).filter(function (r) { return r && r.kind === 'engage'; }); }
   function engCount(list) { return (ENG_WAIT || ENG_FAILED) && !engRows(list).length ? '' : ivPeople(list); }
-  function engAsk() { var a = { w: WRITES, busy: PENDING, p: ask('getContacts', {}) }; a.p.catch(function () {}); return a; }
+  function engAsk() { var a = { w: WRITES, busy: PENDING, p: ask('getContacts', { engageOnly: '1' }) }; a.p.catch(function () {}); return a; }
   function engLoad(tries, early) {
     var a = early || engAsk(), w = a.w, busy = a.busy;
     a.p.then(function (d) {
