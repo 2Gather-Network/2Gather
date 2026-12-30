@@ -21,8 +21,8 @@
     var s = d.createElement('style');
     s.id = 'cwtb-mp-css';
     s.textContent =
-      '.cwtb-mp{display:inline-flex;align-items:center;box-sizing:border-box;height:27px;padding:0 14px;border-radius:20px;background:#fff;color:#1F699E;font-size:14px;font-weight:600;line-height:1;font-family:inherit;white-space:nowrap;text-decoration:none;flex:0 0 auto;cursor:pointer;margin:0 10px;}' +
-      '@media(max-width:700px){.cwtb-mp{padding:0 10px;font-size:13px;margin:0 6px;}}';
+      '.cwtb-mp{display:inline-flex;align-items:center;box-sizing:border-box;height:38px;padding:0 15px;border-radius:26px;background:#fff;color:#1F699E;font-size:14px;font-weight:600;line-height:1;font-family:inherit;white-space:nowrap;text-decoration:none;flex:0 0 auto;cursor:pointer;margin:0 10px;}' +
+      '@media(max-width:700px){.cwtb-mp{height:36px;padding:0 10px;font-size:13px;margin:0 6px;}}';
     d.head.appendChild(s);
   }
   function paint() {
