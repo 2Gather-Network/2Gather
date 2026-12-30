@@ -50,7 +50,7 @@
           group(wn, d[1], '', path.who === w[0] && path.dir === d[0], function (on) { path.who = w[0]; path.dir = on ? d[0] : ''; path.cat = -1; }, function (dn) {
             CATS.forEach(function (c, ci) {
               group(dn, c[0], c[1], path.who === w[0] && path.dir === d[0] && path.cat === ci, function (on) { path.who = w[0]; path.dir = d[0]; path.cat = on ? ci : -1; }, function (cn) {
-                c[2].forEach(function (label, i) { var b = row(label, '', ci === 0 ? 'go' : ''); b.addEventListener('click', function () { pick(host, w[0], d[0], ci, i); }); cn.appendChild(b); });
+                c[2].forEach(function (label, i) { if (w[0] === 'other' && d[0] === 'offer' && label === 'Event') return; var b = row(label, '', ci === 0 ? 'go' : ''); b.addEventListener('click', function () { pick(host, w[0], d[0], ci, i); }); cn.appendChild(b); });
               });
             });
           });
