@@ -3,7 +3,7 @@
   'use strict';
   if (w.cwSendChat) { return; }
   var MSG = 'https://cw-messages.jessieupp.workers.dev';
-  var BUBBLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.9A8 8 0 1 1 21 12z"/></svg>';
+  var BUBBLE = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></svg>';
   var S = { code: '', name: '', open: false, state: 'form', msg: '', email: '', err: '', busy: false };
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
