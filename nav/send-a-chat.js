@@ -39,6 +39,7 @@
       + '.cwsc-count{text-align:right;color:#5A6878;font-size:12px;}'
       + '.cwsc-err{color:#7A2410;font-size:13px;margin-top:8px;}'
       + '.cwsc-acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;}'
+      + '@media(min-width:761px){#cwl-box #cwsc-panel{order:99;max-width:none;border-top:1.5px solid #DDE4EE;margin-top:6px;padding-top:12px;}#cwl-box #cwsc-panel>*{max-width:460px;}#cwl-box #cwsc-panel .cwsc-in{display:flex;flex-wrap:wrap;gap:12px;align-items:center;}#cwl-box #cwsc-panel .cwsc-in .cwsc-acts{margin:0;}#cwl-box #cwsc-btn.cwsc-on{background:#1F699E;color:#fff;}}'
       + '.cwsc-upd{color:#1F699E;animation:cwscB 1.6s ease-in-out infinite;}'
       + '@keyframes cwscB{0%,100%{opacity:1}50%{opacity:.62}}';
     d.head.appendChild(s);
@@ -96,9 +97,10 @@
       return;
     }
     if (!inn) {
-      panel.appendChild(el('div', '', 'To start a chat with ' + n + ', sign in.'));
+      var inRow = el('div', 'cwsc-in');
+      inRow.appendChild(el('div', '', 'To start a chat with ' + n + ', sign in.'));
       var si = el('a', 'cwsc-pill', 'Sign in'); si.href = '/signin/?next=' + encodeURIComponent(here());
-      var r1 = el('div', 'cwsc-acts'); r1.appendChild(si); panel.appendChild(r1);
+      var r1 = el('div', 'cwsc-acts'); r1.appendChild(si); inRow.appendChild(r1); panel.appendChild(inRow);
       var ask = el('p', 'cwsc-ask');
       ask.appendChild(el('strong', '', 'Not a member yet?'));
       ask.appendChild(d.createTextNode(' Request to connect by sending a message to ' + n + ' below. They’ll be notified about your message.'));
@@ -125,6 +127,7 @@
     var panel = chatPanel; if (!panel) { return; }
     panel.textContent = '';
     panel.hidden = !S.open;
+    if (chatBtn) { chatBtn.classList.toggle('cwsc-on', S.open); }
     if (S.open) { fill(panel); }
   }
   function open(scroll) {
