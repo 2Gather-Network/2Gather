@@ -71,7 +71,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/identity.js?v=85"></script>
   <script src="/nav/saved-copy.js?v=1"></script>
   <script src="/group/address.js?v=3"></script>
-  <script src="/group/share-invite.js?v=23"></script>
+  <script src="/group/share-invite.js?v=24"></script>
   <script src="/nav/share-panel.js?v=7"></script>
 </head>
 <body>
@@ -386,7 +386,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   }
   sendBtn.addEventListener('click', function(){
     var first = (document.getElementById('inv-first').value || '').trim();
-    var to = (document.getElementById('inv-email').value || '').trim();
+    var to = (document.getElementById('inv-email').value || '').trim().replace(/\.+$/, '');
     if (!to) { showStatus('err', 'Type their email address.'); return; }
     if (/[,;\s]/.test(to) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { showStatus('err', 'Type one email address, like name@example.com.'); return; }
     sendBtn.disabled = true;

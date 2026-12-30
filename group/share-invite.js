@@ -280,7 +280,7 @@
     var newSay = el('div', 'font-size:13px;color:#2F3D4F;margin-top:8px;'); newSay.setAttribute('role', 'status');
     secNew.appendChild(first); secNew.appendChild(last); secNew.appendChild(mail); secNew.appendChild(btns); secNew.appendChild(newSay);
     send.addEventListener('click', function(){
-      var to = String(mail.value || '').trim();
+      var to = String(mail.value || '').trim().replace(/\.+$/, '');
       if (!to) { newSay.textContent = 'Type their email address.'; return; }
       if (/[,;\s]/.test(to) || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)) { newSay.textContent = 'Type one email address, like name@example.com.'; return; }
       send.disabled = true; newSay.textContent = 'Sending…';
