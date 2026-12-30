@@ -2825,9 +2825,10 @@
   var ENG_ASK = {}, ENG_WAIT = false, ENG_FAILED = false;
   function engRows(list) { return (list || []).filter(function (r) { return r && r.kind === 'engage'; }); }
   function engCount(list) { return (ENG_WAIT || ENG_FAILED) && !engRows(list).length ? '' : ivPeople(list); }
-  function engLoad(tries) {
-    var w = WRITES, busy = PENDING;
-    ask('getContacts', {}).then(function (d) {
+  function engAsk() { var a = { w: WRITES, busy: PENDING, p: ask('getContacts', {}) }; a.p.catch(function () {}); return a; }
+  function engLoad(tries, early) {
+    var a = early || engAsk(), w = a.w, busy = a.busy;
+    a.p.then(function (d) {
       if (!ENG_WAIT) { return; }
       if (!d || d.status !== 'ok' || !d.tabs || !Array.isArray(d.tabs.engaged)) { throw new Error('no'); }
       if (busy || PENDING || WRITES !== w) { if (tries < 3) { setTimeout(function () { engLoad(tries + 1); }, 3000); return; } throw new Error('changed'); }
@@ -3633,7 +3634,8 @@
       $('pane').classList.remove('stale'); $('ct-refresh').hidden = true; $('body').hidden = true;
       if ($('ctabs')) { try { draw(); } catch (e) {} }
     };
-    ask('getContacts', {}, lean).then(function (d) {
+    var listAsk = ask('getContacts', {}, lean), engFirst = lean ? engAsk() : null;
+    listAsk.then(function (d) {
       if (CONTACTS_LOADED && (!d || (d.status !== 'ok' && d.code !== 'signin'))) { keepSaved(); return; }
       if (!d || d.status !== 'ok') { ctGone(); }
       else { $('pane').classList.remove('stale'); }
@@ -3649,7 +3651,7 @@
       draw(); syncDraw();
       introFromLink();
       actFromLink('early');
-      if (ENG_WAIT) { engLoad(0); }
+      if (ENG_WAIT) { engLoad(0, engFirst); }
       loadMessaged().then(function () { doneUpdating(); $('tools').hidden = !ALL.length; draw(); ctSave(); actFromLink(); }, function () { doneUpdating(); actFromLink(); });
       if (!BM_STARTED) { loadBookmarks(); }
     }).catch(function () { if (CONTACTS_LOADED) { keepSaved(); return; } ENG_WAIT = false; $('ct-refresh').hidden = true; say('Your contacts did not load. Reload the page and it will try again.'); });
