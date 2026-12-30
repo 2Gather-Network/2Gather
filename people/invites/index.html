@@ -2505,7 +2505,10 @@
       btn(w, 'No thanks', false);
       box.appendChild(w);
     };
-    if (INTRO_TO) { one(c.name, INTRO_TO.name, false); one(INTRO_TO.name, c.name, true); } else { one('', '', true); }
+    if (!INTRO_TO) { one('', '', true); return; }
+    var onA = !!c.person, onB = !!INTRO_TO.person;
+    if (onA !== onB) { one(onA ? c.name : INTRO_TO.name, onA ? INTRO_TO.name : c.name, true); return; }
+    one(c.name, INTRO_TO.name, false); one(INTRO_TO.name, c.name, true);
   }
   function introList() {
     var q = String($('in-who').value || '').trim().toLowerCase(), box = $('intro-list'), c = INTRO_FOR; box.innerHTML = '';
