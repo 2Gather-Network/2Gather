@@ -60,6 +60,18 @@
     say('We looked everywhere, even under the couch. This page isn\'t here.<br><br>' + (onAppear ? '<a href="https://2appear.network/">Go to 2Appear</a>' : '<a href="/events/">Go to 2Gather</a>'));
     return;
   }
+  if (/^(www\.)?2gather\.network$/i.test(location.hostname)) {
+    var inG = false;
+    try {
+      var tk = String(localStorage.getItem('cw-token') || '');
+      inG = !!(localStorage.getItem('cw-id') || localStorage.getItem('appear-id')) && parseInt(tk.split('.')[1], 10) > Date.now();
+    } catch (e) {}
+    var qs = new URLSearchParams(location.search);
+    if (!inG && !qs.get('manage') && !qs.get('step')) {
+      location.replace('/signin-needed/?next=' + encodeURIComponent(p + location.search + location.hash));
+      return;
+    }
+  }
   var name = '';
   try { name = decodeURIComponent(m[1]).trim().toLowerCase(); } catch (e) { name = m[1].toLowerCase(); }
   say('<span class="look">\uD83D\uDD0D ' + name.replace(/[&<>]/g, '') + '</span>');
