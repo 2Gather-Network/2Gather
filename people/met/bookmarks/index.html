@@ -2487,6 +2487,10 @@
     hs.onclick = function () { BMALL = !BMALL; bmApply(); };
     var _st = showTab; showTab = function (k) { _st(k); bmApply(); };
     if (BMSHOW) { BMSHOW = false; bmFirst.sw.onclick(); BMALL = true; bmSync(); }
+    var hsShow = function () { var has = CUR_TAB === 'connected' ? TABS.connected.length : CUR_TAB === 'invited' ? (TABS.invited.length || parseInt($('tn-invited').textContent, 10)) : CUR_TAB === 'requests' ? (TABS.requests || []).length : (ALL.length || (BMARKS || []).length); hs.style.display = has || BMALL ? '' : 'none'; };
+    var _dtH = drawTabs; drawTabs = function () { _dtH(); hsShow(); };
+    var _stH = showTab; showTab = function (k) { _stH(k); hsShow(); };
+    hsShow();
   }
   function showTab(k) {
     CUR_TAB = k;
@@ -2497,10 +2501,10 @@
   }
   var EMPTY = {
     bookmarks: ['Open somebody\u2019s profile and press Bookmark, and they will show up here.', 'Find people', 'https://2appear.network/people/met/'],
-    contacts: ['When you join an event with matching turned on, your contacts appear here.', 'Find an event', 'https://2appear.network/events/'],
+    contacts: ['When you share a group, event, or add a person, they appear here.', 'Find an event', 'https://2appear.network/events/'],
     requests: ['When someone asks to connect with you, their request appears here.', 'Find people', 'https://2appear.network/people/met/'],
-    connected: ['When you and someone both agree to connect, they appear here.', 'Find people', '/opportunities/'],
-    invited: ['When you invite someone to a group or an event, they appear here until they join.', [['Invite someone to your group', 'https://2appear.network/mygroups/'], ['Invite someone to your event', 'https://2appear.network/myevents/'], ['Socialize an event', 'https://2appear.network/events/']]],
+    connected: ['When you and someone both agree to connect to support each other, they appear here.', 'Find people', '/opportunities/'],
+    invited: ['When you engage with someone, they appear here.', [['Invite someone to your group', 'https://2appear.network/mygroups/'], ['Invite someone to your event', 'https://2appear.network/myevents/'], ['Socialize an event', 'https://2appear.network/events/']]],
     events: ['When you bring an event over to 2Appear, the people you met there appear here.', 'Find an event', 'https://2appear.network/events/']
   };
   function emptyBox(k) {
@@ -2708,7 +2712,7 @@
     CONNECTED = {}; TABS.connected.forEach(function (r) { if (r.person) { CONNECTED[String(r.person)] = 1; } });
     try { askOnline(); } catch (err) {}
     var live = ALL.filter(function (c) { return !c.archived && bmPass(c); });
-    $('tn-contacts').textContent = CONTACTS_LOADED ? live.length : '';
+    $('tn-contacts').textContent = (CONTACTS_LOADED && live.length) || '';
     var bk = $('bm-list'); bk.innerHTML = '';
     if (!BM_LOADED && (!BM_SAVED || $('ct-refresh').hidden)) { var lw = document.createElement('p'); lw.className = 'bm-wait'; lw.textContent = BM_SAVED ? 'Updating...' : 'Loading information...'; bk.appendChild(lw); }
     bk.classList.toggle('was', BM_SAVED && !BM_FRESH);
