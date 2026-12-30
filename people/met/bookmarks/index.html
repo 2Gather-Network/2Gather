@@ -2487,7 +2487,8 @@
     hs.onclick = function () { BMALL = !BMALL; bmApply(); };
     var _st = showTab; showTab = function (k) { _st(k); bmApply(); };
     if (BMSHOW) { BMSHOW = false; bmFirst.sw.onclick(); BMALL = true; bmSync(); }
-    var hsShow = function () { var has = CUR_TAB === 'connected' ? TABS.connected.length : CUR_TAB === 'invited' ? (TABS.invited.length || parseInt($('tn-invited').textContent, 10)) : CUR_TAB === 'requests' ? (TABS.requests || []).length : (ALL.length || (BMARKS || []).length); hs.style.display = has || BMALL ? '' : 'none'; };
+    var hsShow = function () { var has = CUR_TAB === 'connected' ? TABS.connected.length : CUR_TAB === 'invited' ? (TABS.invited.length || parseInt($('tn-invited').textContent, 10)) : CUR_TAB === 'requests' ? (TABS.requests || []).length : (ALL.length || (BMARKS || []).length); hs.style.display = has || BMALL ? '' : 'none';
+      [['in-tools', TABS.invited.length || parseInt($('tn-invited').textContent, 10)], ['co-tools', TABS.connected.length]].forEach(function (t) { var i = $(t[0]) && $(t[0]).querySelector('.ficon'); if (i) { i.style.display = t[1] ? '' : 'none'; } }); };
     var _dtH = drawTabs; drawTabs = function () { _dtH(); hsShow(); };
     var _stH = showTab; showTab = function (k) { _stH(k); hsShow(); };
     hsShow();
