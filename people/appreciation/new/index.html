@@ -133,8 +133,7 @@
     <div class="gr-pills" data-gr="showedUpAs"></div>
     <p class="gr-q">What came of it?</p>
     <div class="gr-pills" data-gr="resultsCreated"></div>
-    <p style="margin:12px 0 0"><button class="gr-lk" type="button" id="more2">+ Add the role they played</button></p>
-    <div id="moreb" hidden>
+    <div id="moreb">
       <p class="gr-q">How did they show up for you in this instance?</p>
       <div class="gr-pills" data-gr="roleThisTime"></div>
     </div>
@@ -264,7 +263,6 @@
   }
   $('more').onclick = function () { SHOWN += 10; draw(); };
   $('back').onclick = function () { var r = ''; try { r = new URL(document.referrer).origin; } catch (e) {} if (r === location.origin && history.length > 1) { history.back(); } else { location.href = '/people/appreciation/'; } };
-  $('more2').onclick = function () { $('moreb').hidden = false; $('more2').hidden = true; };
   $('cancel').onclick = unchoose;
   $('send').onclick = function () {
     if (!PICKED || BUSY || viewing()) { return; }
