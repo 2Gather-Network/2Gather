@@ -35,7 +35,7 @@
     var box = o.box, res = o.res || {}, mine = o.mine || {};
     var order = [], on = {}, chips = [], groups = [];
     box.appendChild(el('div', 'font-size:17px;font-weight:700;color:#1A2E42;margin:0 0 4px;line-height:1.4;', 'What are your interests for joining ' + o.name + '?'));
-    box.appendChild(el('div', 'font-size:14px;color:#2F3D4F;margin:0 0 12px;', 'Pick one or more.'));
+    box.appendChild(el('div', 'font-size:14px;color:#2F3D4F;margin:0 0 12px;', 'Pick one or more. You can also add your own interests.'));
     var find = el('input', FIELD + 'display:block;width:100%;margin:0 0 8px;');
     find.type = 'text'; find.maxLength = 60; find.placeholder = '🔍 Search'; find.setAttribute('aria-label', 'Search');
     box.appendChild(find);
@@ -89,35 +89,24 @@
       box.appendChild(g.wrap); groups.push(g);
     });
     var ownRow = newRow(); ownRow.style.marginTop = '6px'; box.appendChild(ownRow);
-    var other = el('button', LINE, '+ Other'); other.type = 'button'; ownRow.appendChild(other);
-    var entry = el('div', 'display:none;gap:8px;flex-wrap:wrap;margin:0 0 10px;');
-    var inp = el('input', FIELD + 'flex:1 1 200px;min-width:0;');
-    inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'Type one, then press Add'; inp.setAttribute('aria-label', 'Add your own idea');
-    var add = el('button', LINE, 'Add'); add.type = 'button';
-    entry.appendChild(inp); entry.appendChild(add); box.appendChild(entry);
     function own(w){
       var holder = newRow();
       chip(holder, w, w, w, null, true);
-      if (holder.firstChild) ownRow.insertBefore(holder.firstChild, other);
+      if (holder.firstChild) ownRow.appendChild(holder.firstChild);
     }
     function addOwn(){
       var dupe = false;
-      String(inp.value || '').split(',').forEach(function(w){
+      String(find.value || '').split(',').forEach(function(w){
         w = w.trim().replace(/[|;›]/g, '');
-        if (w && window.CW && CW.sentence) w = CW.sentence(w);
         if (!w) return;
+        var same = chips.filter(function(b){ return b.name === low(w); })[0];
+        if (same) { if (same.c.getAttribute('aria-pressed') !== 'true') same.c.click(); return; }
+        if (window.CW && CW.sentence) w = CW.sentence(w);
         if (mine[low(w)]) { dupe = true; return; }
         own(w);
       });
-      inp.value = ''; err.textContent = dupe ? 'That is already in your profile.' : '';
+      find.value = ''; filter(); err.textContent = dupe ? 'That is already in your profile.' : '';
     }
-    other.addEventListener('click', function(){
-      var open = entry.style.display === 'none';
-      entry.style.display = open ? 'flex' : 'none';
-      if (open) inp.focus();
-    });
-    add.addEventListener('click', addOwn);
-    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
     function filter(){
       var q = low(find.value);
       chips.forEach(function(b){ b.c.style.display = (!q || b.text.indexOf(q) > -1) ? 'inline-flex' : 'none'; });
@@ -136,20 +125,26 @@
         sug.innerHTML = '';
         var have = {};
         chips.forEach(function(b){ have[b.name] = 1; });
-        words.filter(function(w){ var l = low(w); return l.indexOf(q) > -1 && !have[l] && !mine[l]; }).slice(0, 8).forEach(function(w){
+        var hits = words.filter(function(w){ var l = low(w); return l.indexOf(q) > -1 && !have[l] && !mine[l]; }).slice(0, 8);
+        hits.forEach(function(w){
           var s = el('button', LINE, '+ ' + w); s.type = 'button';
           s.addEventListener('click', function(){ own(w); find.value = ''; err.textContent = ''; filter(); });
           sug.appendChild(s);
         });
+        if (!have[q] && !hits.some(function(w){ return low(w) === q; })) {
+          var t = el('button', LINE, '+ ' + find.value.trim()); t.type = 'button';
+          t.addEventListener('click', addOwn);
+          sug.appendChild(t);
+        }
       });
     }
     find.addEventListener('input', filter);
-    find.addEventListener('keydown', function(e){ if (e.key === 'Enter') e.preventDefault(); });
+    find.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); addOwn(); } });
     box.appendChild(err);
     var go = el('button', o.goCss || '', o.goText); go.type = 'button'; if (o.goClass) go.className = o.goClass;
     var foot = el('div', 'display:flex;margin:18px 0 0;'); foot.appendChild(go); box.appendChild(foot);
     go.addEventListener('click', function(){
-      if (inp.value.trim()) addOwn();
+      if (find.value.trim() && !order.some(function(k){ return on[k]; })) addOwn();
       var chosen = order.filter(function(k){ return on[k]; });
       if (!chosen.length) { err.textContent = 'Pick at least one.'; return; }
       o.send(chosen.join(';'), go, err);
