@@ -2185,7 +2185,7 @@ function openPostEvent() {
 }
 
 function openChoiceModal() {
-  if (!getRealMemberId()) { window.location.href = "/signin/?next=" + encodeURIComponent("/events/new/"); return; }
+  if (!getRealMemberId()) { window.location.href = "/signin/?next=" + encodeURIComponent("/events/new/" + (/^\/events\/new\/?$/i.test(location.pathname) ? location.search : "")); return; }
   document.getElementById("choice-modal").classList.add("open");
   try { document.documentElement.classList.add("cw-choice-open"); window.scrollTo(0, 0); } catch (e) {}
   try { if (/^\/events\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/new/" + location.search); } } catch (e) {}
@@ -2337,6 +2337,18 @@ function applySharingMode(sharing) {
   try { _hcShow(); } catch (e) {}
 }
 
+(function () {
+  if (!/^\/events\/new\/?$/i.test(location.pathname) || new URLSearchParams(location.search).get("bk") !== "poss") { return; }
+  var toPoss = function () { if (formDirty && !confirm("You have unsaved changes. Close anyway?")) { return false; } formDirty = false; location.href = "/possibilities/"; return false; };
+  var aim = function () {
+    ["#post-crumb a", "#form-crumb a", "#choice-modal .cw-pageback a"].forEach(function (q) {
+      var a = document.querySelector(q); if (!a) { return; }
+      a.href = "/possibilities/"; a.onclick = toPoss;
+      if (q.indexOf("crumb") > -1) { a.textContent = "Possibilities"; }
+    });
+  };
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", aim); } else { aim(); }
+})();
 function choiceSelectMethod(method) {
   _choiceMethod = method;
   _hcReset();
@@ -8090,7 +8102,7 @@ document.querySelector(".modal-scroll-body")?.addEventListener("change", () => {
 safeOn("notes-modal",   "click", e => { if (e.target.id === "notes-modal")   closeNotesModal(); });
 
 if (/^#(post|new)$/i.test(window.location.hash) || /^\/events\/new\/?$/i.test(window.location.pathname) || new URLSearchParams(window.location.search).get("action") === "post") {
-  setTimeout(function() { openChoiceModal(); }, 800);
+  setTimeout(function() { openChoiceModal(); if (/^\/events\/new\/?$/i.test(window.location.pathname) && new URLSearchParams(window.location.search).get("as") === "socialize" && getRealMemberId()) { choiceSelectMethod("share"); } }, 800);
 }
 (function () {
   (function () {
