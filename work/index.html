@@ -10752,8 +10752,10 @@ html.cw-railview #fbar-search::before{display:none !important}
 </style>
 <style>@media (max-width:768px){html.cw-railview #fbar.fbar-folded #cwf-host .cwf-box .fbar-panel{display:block !important}}</style>
 <script src="/nav/filter-panel.js?v=7"></script>
-<script src="/work/new/post-job.js?v=24" defer></script>
+<script src="/work/new/post-job.js?v=25" defer></script>
 <script src="/work/my-work.js?v=2" defer></script>
+<script src="/work/new/add-flow.js?v=2" defer></script>
+<script src="/work/seek.js?v=1" defer></script>
 <script>
 (function () {
   var mq = window.matchMedia('(max-width:768px)');
@@ -11767,7 +11769,7 @@ if(svc)ts=['services'];else if(p.dir==='Offered'&&p.kind==='Experience'){if(subs
 if(!ts.length)return null;
 var title=String(job.title||p.serviceOffer||p.title||'').replace(/^I['\u2019]m (offering|seeking):\s*/i,''),kinds=payKinds(p,job,svc);
 var seek=svc?String(p.serviceOffer||''):[].concat(job.skills||[]).join(', ')||parts(p.helpTypes).join(', ');
-return {org:String(job.org||''),orgList:p.orgShow!=='FALSE',id:String(p.postId||''),by:String((p.poster&&p.poster.name)||''),desc:String(job.desc||p.serviceDetail||''),ts:ts,pill:svc?'Service':ts[0]==='jobs'?'Job':'Project',title:title,who:String(job.org||(p.poster&&p.poster.name)||''),projkind:String(p.projectKind||''),seek:seek===title?'':seek,best:String((svc?p.serviceWho:p.helpWho)||''),roles:parts(p.roles).join(', '),help:parts(p.helpTypes),paynote:payLine(p,job,svc,kinds),open:kinds,where:places(p,job,svc),type:parts(job.type&&job.type.length?job.type:(p.workDuration||p.time)).map(function(x){return x==='Full-time'?'Full time':x==='Part-time'?'Part time':x}),more:ts.indexOf('jobs')>-1?jobRows(p,job):[],why:(p.reasons||[]).slice(0,2).map(function(r){return r.text}).join('. '),n:i}}
+return {org:String(job.org||''),orgList:p.orgShow!=='FALSE',id:String(p.postId||''),by:String((p.poster&&p.poster.name)||''),desc:String(job.desc||p.serviceDetail||''),ts:ts,pill:svc?'Service':ts[0]==='jobs'?'Job':'Project',title:title,who:String(job.org||(p.poster&&p.poster.name)||''),projkind:String(p.projectKind||''),seek:seek===title?'':seek,best:String((svc?p.serviceWho:p.helpWho)||''),roles:parts(p.roles).join(', '),help:parts(p.helpTypes),paynote:payLine(p,job,svc,kinds),open:kinds,where:places(p,job,svc),type:parts(job.type&&job.type.length?job.type:(p.workDuration||p.time)).map(function(x){return x==='Full-time'?'Full time':x==='Part-time'?'Part time':x}),more:ts.indexOf('jobs')>-1?jobRows(p,job):[],why:p.match&&p.match.words&&p.match.words.length?p.match.words.join(', '):(p.reasons||[]).slice(0,2).map(function(r){return r.text}).join('. '),match:p.match?p.match.score+1:0,n:i}}
 function vis(w){if(F.show!=='all'&&w.ts.indexOf(F.show)<0)return false;
 if(F.pay&&w.open.indexOf(F.pay)<0)return false;
 if(F.type&&w.ts[0]==='jobs'&&w.type.indexOf(F.type)<0)return false;
@@ -11776,7 +11778,7 @@ if(w.ts.indexOf('projects')>-1&&((F.kind&&w.projkind!==F.kind)||(F.help&&w.help.
 if(F.org&&F.show!=='services'&&!(w.orgList&&w.org.toLowerCase().indexOf(F.org.toLowerCase())>-1))return false;
 var s=q();if(s&&(w.title+' '+w.seek+' '+w.best+' '+w.who).toLowerCase().indexOf(s)<0)return false;return true}
 function line(label,v,cls){return v?'<div class="wk-line"><b'+(cls?' class="'+cls+'"':'')+'>'+label+':</b> '+esc(v)+'</div>':''}
-function card(w,open){return '<div class="event-card" data-c2="1" '+(open?'style="display:block;cursor:default"':'data-wk-open="'+esc(w.id)+'" role="link" tabindex="0" style="display:block;cursor:pointer"')+'><div class="wk-head" style="display:flex;gap:12px;align-items:flex-start;padding:0"><div style="min-width:0;flex:1"><div class="event-title" style="white-space:normal;display:block;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere">'+esc(w.title)+'</div>'+(w.who?'<div class="ev-where" style="padding:0;overflow-wrap:anywhere">'+esc(w.who)+'</div>':'')+'</div><div class="wk-pill">'+w.pill+'</div></div>'+
+function card(w,open){return '<div class="event-card" data-c2="1" '+(open?'style="display:block;cursor:default"':'data-wk-open="'+esc(w.id)+'" role="link" tabindex="0" style="display:block;cursor:pointer"')+'><div class="wk-head" style="display:flex;gap:12px;align-items:flex-start;padding:0"><div style="min-width:0;flex:1"><div class="event-title" style="white-space:normal;display:block;max-height:none;-webkit-line-clamp:unset;overflow-wrap:anywhere">'+esc(w.title)+'</div>'+(w.who?'<div class="ev-where" style="padding:0;overflow-wrap:anywhere">'+esc(w.who)+'</div>':'')+'</div>'+(w.match?'<div class="wk-pill wk-match">Match</div>':'')+'<div class="wk-pill">'+w.pill+'</div></div>'+
 '<div class="event-card-body" style="padding:4px 0 0">'+line('Kind',w.projkind)+line('Seeking',w.seek)+line(w.pill==='Service'?'Who it helps':'Who could best help',w.best)+line('Roles',w.roles)+line('Pay',w.paynote)+line('Open to',w.open.join(', '))+(open?(w.more||[]).map(function(x){return line(x[0],x[1])}).join(''):'')+line('Matches your profile',w.why,'wk-why')+'</div></div>'}
 var sortMode='new';
 var OPEN='',PS={},DRAWN='';
@@ -11806,7 +11808,7 @@ function msg(){if(ST==='out')return '<div class="wk-line">Sign up or sign in to 
 if(!HAD&&ST==='wait')return '<div class="wk-line"><span class="cw-sc-upd" role="status">Loading information...</span></div>';
 if(!HAD&&ST==='fail')return '<div class="wk-line">We could not load possibilities. Please try again later.</div>';return ''}
 function drawWork(){var list=WK.filter(vis),m=msg();
-list.sort(function(a,b){return sortMode==='az'?a.title.localeCompare(b.title):b.n-a.n});
+list.sort(function(a,b){return !a.match!==!b.match?(a.match?-1:1):(sortMode==='az'?a.title.localeCompare(b.title):b.n-a.n)});
 var g=document.getElementById('event-grid');if(g){var html=OPEN?'<div style="grid-column:1/-1;max-width:560px;min-width:0;width:100%">'+detail()+'</div>':m||list.map(function(w){return card(w)}).join('')||'<div class="wk-line">No work matches yet.</div>';if(html!==DRAWN||!g.firstChild){DRAWN=html;g.innerHTML=html}}
 var c=document.getElementById('upcoming-count');if(c)c.innerHTML=m||OPEN?'':'Showing '+list.length+' of '+WK.length+(HAD&&ST==='wait'?' <span class="cw-sc-upd" role="status">Updating...</span>':'');
 var ub=document.getElementById('upcoming-box');if(ub)ub.style.display='block';var gw=document.getElementById('group-events-wrap');if(gw)gw.style.display='none';
@@ -11815,7 +11817,7 @@ function load(){var me=who();if(!me||!tok()){ST='out';drawWork();return}
 var had=window.cwSaved?window.cwSaved.get(KEPT):null;if(had){WK=had;HAD=true}
 openPost();
 fetch(GS+'?action=getOpportunities&t='+Date.now(),{method:'POST',cache:'no-store',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'getOpportunities',appearId:me,meToken:tok()})}).then(function(r){return r.json()}).then(function(j){
-if(j&&j.ok){WK=(j.posts||[]).map(shape).filter(Boolean);ST='ok';HAD=true;if(window.cwSaved)window.cwSaved.put(KEPT,WK)}else if(j&&j.error==='signin'){WK=[];HAD=false;ST='out';if(window.cwSaved)window.cwSaved.drop(KEPT)}else ST='fail';drawWork()}).catch(function(){ST='fail';drawWork()})}
+if(j&&j.ok){WK=(j.posts||[]).map(shape).filter(Boolean);ST='ok';HAD=true;if(window.cwSaved)window.cwSaved.put(KEPT,WK);if(window.cwSeekOn)window.cwSeekOn(j.matchOn)}else if(j&&j.error==='signin'){WK=[];HAD=false;ST='out';if(window.cwSaved)window.cwSaved.drop(KEPT)}else ST='fail';drawWork()}).catch(function(){ST='fail';drawWork()})}
 function pills(){var pp=document.querySelector('.tw-pp');if(!pp)return;
 if(pp.getAttribute('data-wk')!==F.show){pp.setAttribute('data-wk',F.show);pp.setAttribute('aria-label','Show');
 pp.innerHTML=[['jobs','Jobs'],['projects','Projects'],['services','Services'],['all','All']].map(function(p){return '<button type="button" class="fbar-fp'+(F.show===p[0]?' on':'')+'" aria-pressed="'+(F.show===p[0])+'" data-wk-show="'+p[0]+'">'+p[1]+'</button>'}).join('')}}

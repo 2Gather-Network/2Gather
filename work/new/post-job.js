@@ -1,11 +1,28 @@
 (function () {
   if (window.CWPostJob) return;
-  var CSS = ".cwadd .pj .cw-fchip .cw-fi{stroke:#1F699E;flex:none;margin:0 6px 0 0;vertical-align:-4px}.cwadd .pj .cw-fchip:has(.cw-fi){gap:0;padding-left:16px;padding-right:16px;justify-content:flex-start;flex:none;min-width:0;width:auto}.cwadd .pj .cw-fchip.on .cw-fi{stroke:#fff}.cwadd .pj-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cwadd .pj-add input.field{flex:1 1 0;min-width:0;width:auto;margin-top:0!important;height:38px;min-height:38px;padding:0 12px;border-radius:12px;font-size:14px}.cwadd .pj-add .pj-addbtn{height:38px;min-height:38px;padding:0 18px;border-radius:12px;border:0;background:#1F699E;color:#fff;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-show{height:38px;padding:0 18px;border-radius:12px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px 'Nunito Sans',sans-serif;color:var(--ink)}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}";
+  var CSS = ".cwadd .pj .cw-fchip .cw-fi{stroke:#1F699E;flex:none;margin:0 6px 0 0;vertical-align:-4px}.cwadd .pj .cw-fchip:has(.cw-fi){gap:0;padding-left:16px;padding-right:16px;justify-content:flex-start;flex:none;min-width:0;width:auto}.cwadd .pj .cw-fchip.on .cw-fi{stroke:#fff}.cwadd .pj-add{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.cwadd .pj-add input.field{flex:1 1 0;min-width:0;width:auto;margin-top:0!important;height:38px;min-height:38px;padding:0 12px;border-radius:12px;font-size:14px}.cwadd .pj-add .pj-addbtn{height:38px;min-height:38px;padding:0 18px;border-radius:12px;border:0;background:#1F699E;color:#fff;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-show{height:38px;padding:0 18px;border-radius:12px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 13px/1 inherit;font-family:inherit;cursor:pointer}.cwadd .pj-l{display:block;font-weight:700;font-size:15px;margin:16px 0 6px}.cwadd .pj-l span{font-weight:400;color:var(--muted)}.cwadd .pj .field{box-sizing:border-box;width:100%}.cwadd .pj textarea.field{min-height:120px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:600 16px 'Nunito Sans',sans-serif;color:var(--ink)}.cwadd .pj .cw-fchips{margin-top:0}.cwadd .pj-row{display:flex;gap:10px;flex-wrap:wrap}.cwadd .pj-row>label{flex:1 1 140px}.cwadd .pj-sum p{margin:0 0 6px;white-space:pre-line}.cwadd .pj-lv{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.cwadd .pj-lv b{min-width:120px;font-size:14px}";
   var WHERE = ['Onsite full-time', 'Hybrid', 'Remote full-time'];
   var TRAVEL = ['Local only', 'Day trips', 'Occasional overnight trips', 'Frequent domestic travel', 'Frequent international travel', 'Location independent/anywhere', 'Based on project or season'];
   var TYPE = ['Full-time', 'Part-time', 'Temp'];
   var SHIFT = ['Mornings', 'Afternoons', 'Evenings', 'Fluctuating', 'Negotiable'];
   var OPENTO = ['Paid', 'Unpaid', 'Exchange'];
+  var LEVELS = ['Beginner', 'Experienced', 'Guide'];
+  var KEPT = 'cw-match-lists';
+  function musts(j) {
+    var out = [];
+    function add(t, l) { if (l) out.push([t, l]); }
+    add('where', j.where);
+    add('type', arr(j.type).join(', '));
+    add('shift', arr(j.shift).join(', '));
+    add('hours', arr(j.hours).length ? arr(j.hours).join(', ') + ' hours a week' : '');
+    add('travel', j.where !== 'Remote full-time' ? arr(j.travel).join(', ') : '');
+    add('place', j.where !== 'Remote full-time' && j.loc && j.loc.state ? 'Lives in ' + j.loc.state : '');
+    arr(j.langs).forEach(function (x) { add('lang:' + x, x); });
+    arr(j.skills).forEach(function (x) { add('skill:' + x, x + ((j.skillLevels || {})[x] ? ' (' + j.skillLevels[x] + ' or higher)' : '')); });
+    add('education', j.education ? j.education + ' or higher' : '');
+    add('workAuth', j.workAuth === 'Yes' ? 'Legal right to work in the US' : '');
+    return out;
+  }
   var LANGS = ['English', 'Mandarin', 'Cantonese', 'Hindi', 'Spanish', 'Arabic', 'Bengali', 'Portuguese', 'French', 'Urdu', 'Russian', 'Indonesian', 'German', 'Japanese', 'Swahili', 'Marathi', 'Telugu', 'Turkish', 'Tamil', 'Vietnamese', 'Korean', 'Italian', 'Thai', 'Persian (Farsi)', 'Polish', 'Pashto', 'Punjabi', 'Ukrainian', 'Malayalam', 'Kannada', 'Romanian', 'Dutch', 'Greek', 'Czech', 'Hungarian', 'Gujarati', 'Somali', 'Swedish', 'Norwegian', 'Hebrew', 'Danish', 'Finnish', 'Albanian', 'Croatian', 'Lithuanian', 'Nepali', 'Khmer (Cambodian)', 'Hmong', 'Estonian', 'Laotian', 'Sign Language'];
   var NAT = {"English": "English", "Mandarin": "普通话", "Cantonese": "廣東話", "Hindi": "हिन्दी", "Spanish": "Español", "Arabic": "العربية", "Bengali": "বাংলা", "Portuguese": "Português", "French": "Français", "Urdu": "اردو", "Russian": "Русский", "Indonesian": "Bahasa Indonesia", "German": "Deutsch", "Japanese": "日本語", "Swahili": "Kiswahili", "Marathi": "मराठी", "Telugu": "తెలుగు", "Turkish": "Türkçe", "Tamil": "தமிழ்", "Vietnamese": "Tiếng Việt", "Korean": "한국어", "Italian": "Italiano", "Thai": "ไทย", "Persian (Farsi)": "فارسی", "Polish": "Polski", "Pashto": "پښتو", "Punjabi": "ਪੰਜਾਬੀ", "Ukrainian": "Українська", "Malayalam": "മലയാളം", "Kannada": "ಕನ್ನಡ", "Romanian": "Română", "Dutch": "Nederlands", "Greek": "Ελληνικά", "Czech": "Čeština", "Hungarian": "Magyar", "Gujarati": "ગુજરાતી", "Somali": "Soomaali", "Swedish": "Svenska", "Norwegian": "Norsk", "Hebrew": "עברית", "Danish": "Dansk", "Finnish": "Suomi", "Albanian": "Shqip", "Croatian": "Hrvatski", "Lithuanian": "Lietuvių", "Nepali": "नेपाली", "Khmer (Cambodian)": "ខ្មែរ", "Hmong": "Hmoob", "Estonian": "Eesti", "Laotian": "ລາວ", "Sign Language": "Sign Language"};
   var SVGO = '<svg class="cw-fi" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
@@ -97,12 +114,16 @@
     add('Geographic preferences', j.geo);
     add('Type of work', arr(j.type).join(', '));
     add('Work shift', arr(j.shift).join(', '));
+    add('Hours per week', arr(j.hours).join(', '));
+    add('Education', j.education);
+    add('Benefits', arr(j.benefits).join(', '));
+    add('Right to work in the US', j.workAuth === 'Yes' ? 'Required' : '');
     add('Contract-to-hire', j.c2h ? 'Yes' : '');
     add('Open to', arr(j.kinds).join(', '));
     if (arr(j.kinds).indexOf('Paid') > -1) { add('How it pays', arr(j.paidHow).join(', ')); add('Pay', money(j)); }
     if (arr(j.kinds).indexOf('Exchange') > -1) add('Ways to exchange', arr(j.exWay).concat(arr(j.exOther)).join(', '));
     add('Description', j.desc);
-    add('Skills', arr(j.skills).join(', '));
+    add('Skills', arr(j.skills).map(function (x) { return x + ((j.skillLevels || {})[x] ? ' (' + j.skillLevels[x] + ')' : ''); }).join(', '));
     add('Languages', arr(j.langs).join(', '));
     add('Expertise', arr(j.areas).map(function (x) { return x.a + ' (' + x.l + ' level)'; }).join(', '));
     add('Sectors', arr(j.sectors).join(', '));
@@ -117,7 +138,34 @@
     if (E && o.page) fromColumns(J, E);
     var F = (!E && o.fill) || null;
     if (F) Object.keys(F.J || {}).forEach(function (k) { J[k] = F.J[k]; });
-    ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther', 'specialties'].forEach(function (k) { J[k] = arr(J[k]); });
+    ['travel', 'type', 'shift', 'skills', 'langs', 'areas', 'sectors', 'kinds', 'paidHow', 'exWay', 'exOther', 'specialties', 'hours', 'benefits'].forEach(function (k) { J[k] = arr(J[k]); });
+    J.skillLevels = J.skillLevels || {};
+    var ML = null;
+    if (o.page) { try { ML = JSON.parse(localStorage.getItem(KEPT + '-' + o.meId) || 'null'); } catch (e) { ML = null; } }
+    var mustPicked = String((E && E.jobMustHave) || '').split('|').filter(Boolean);
+    function loadMatch() {
+      if (!o.page) return;
+      Promise.resolve(o.send('getMyOpportunities', { seek: '1' })).then(function (r) {
+        if (!r || !r.ok) return;
+        var next = r.on ? r.lists : null, was = JSON.stringify(ML);
+        ML = next;
+        try { if (next) localStorage.setItem(KEPT + '-' + o.meId, JSON.stringify(next)); else localStorage.removeItem(KEPT + '-' + o.meId); } catch (e) {}
+        if (was === JSON.stringify(ML) || !box || S.done || S.must) return;
+        var a = document.activeElement, fk = a && box.contains(a) ? a.getAttribute('data-f') : null, at0 = fk ? a.selectionStart : null;
+        draw();
+        if (fk) { var el = box.querySelector('[data-f="' + fk + '"]'); if (el) { el.focus(); try { el.setSelectionRange(at0, at0); } catch (e) {} } }
+      }).catch(function () {});
+    }
+    function isJob() { return /(^|\|)Job(\||$)/.test(sub); }
+    function matching() { return !!ML && isJob(); }
+    function levelRows() {
+      if (!matching() || !J.skills.length) return '';
+      return head('What level do they need for each skill?') + J.skills.map(function (v, i) { return '<div class="pj-lv"><b>' + esc(v) + '</b><div class="cw-fchips">' + LEVELS.map(function (l) { var on = J.skillLevels[v] === l; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-pj="level" data-k="' + i + '" data-v="' + l + '">' + l + '</button>'; }).join('') + '</div></div>'; }).join('');
+    }
+    function extras() {
+      if (!matching()) return '';
+      return head('How many hours a week is it?') + chips('hours', ML.workHours) + head('What education does it need? <span>(optional)</span>') + chips('education', ML.education, true) + head('Which benefits come with it? <span>(optional)</span>') + chips('benefits', ML.workBenefits) + head('Must they have the legal right to work in the US?') + chips('workAuth', ML.workAuth, true);
+    }
     J.rates = J.rates || {};
     J.mgr = J.mgr || {};
     var bio = String((J.loc && J.loc.bioregion) || ''), bioWrap = null;
@@ -226,7 +274,7 @@
         if (S.payo) h += '<div class="pj-add" style="margin-top:12px"><input class="field" id="pj-payo" maxlength="40" placeholder="Other" aria-label="Other"><button type="button" class="pj-addbtn" data-pj="addpayo">Add</button></div>';
         J.paidHow.forEach(function (f) {
           var hr = f === 'Hourly', r = J.rates[f] || {};
-          var box1 = function (end, label) { return '<label class="pj-l">' + label + ' <span>(optional)</span><input class="field" data-f="rate" data-form="' + esc(f) + '" data-end="' + end + '" value="' + esc(r[end] || '') + '" type="text" inputmode="decimal" maxlength="12"></label>'; };
+          var box1 = function (end, label) { return '<label class="pj-l">' + label + (matching() ? '' : ' <span>(optional)</span>') + '<input class="field" data-f="rate" data-form="' + esc(f) + '" data-end="' + end + '" value="' + esc(r[end] || '') + '" type="text" inputmode="decimal" maxlength="12"></label>'; };
           h += (!hr && J.paidHow.length > 1 ? head(esc(f)) : '') + '<div class="pj-row">' + box1('min', hr ? 'Minimum per hour' : 'Minimum budget') + box1('max', hr ? 'Maximum per hour' : 'Maximum budget') + '</div>';
         });
       return h;
@@ -272,10 +320,10 @@
         if (J.geoOn === 'Yes') l += keptGeo() ? '<div class="cw-fchips" style="margin-top:12px"><button type="button" class="cw-fchip on" data-pj="dropgeo" aria-label="Remove ' + esc(J.geo) + '">' + esc(J.geo) + ' ×</button></div>' : '<div id="pj-geo" style="margin-top:12px"></div>';
         return l;
       }
-      if (s === 'details') return head('Is this full-time, part-time or temp?') + chips('type', TYPE) + head('Which shifts does this work cover?') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>';
+      if (s === 'details') return head('Is this full-time, part-time or temp?') + chips('type', TYPE) + head('Which shifts does this work cover?') + chips('shift', SHIFT) + '<label class="cw-lp" style="margin:16px 0 0"><input type="checkbox" class="cw-lp-in" role="switch" data-c2h="1"' + (J.c2h ? ' checked aria-checked="true"' : ' aria-checked="false"') + '><span class="cw-lp-trk" aria-hidden="true"><span></span></span><span class="cw-lp-w">Contract-to-hire</span></label>' + extras();
       if (s === 'budget') return payBlock();
       if (s === 'desc') loadSkills();
-      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Which skills should people bring?') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
+      if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Which skills should people bring?') + '<div class="pj-add"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill"><button type="button" class="pj-addbtn" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>' + levelRows();
       var lq = String(S.q.langs || '').toLowerCase().trim(), lpool = LANGS.concat(J.langs.filter(function (v) { return LANGS.indexOf(v) < 0; }));
       var x = head('Which languages should people speak?') + '<div class="pj-add"><input class="field" id="pj-lang" data-q="langs" placeholder="Search languages" autocomplete="off" maxlength="40" value="' + esc(S.q.langs || '') + '"><button type="button" class="pj-show" data-pj="langshow" aria-expanded="' + (S.langAll ? 'true' : 'false') + '">' + (S.langAll ? 'Hide' : 'Show') + '</button><button type="button" class="pj-addbtn" data-pj="addlang">Add</button></div><div class="cw-fchips" style="margin-top:12px">' + lpool.map(function (v) {
         var on = J.langs.indexOf(v) > -1, t = (v + ' ' + (NAT[v] || '')).toLowerCase();
@@ -287,9 +335,26 @@
       var ls = ['<b>' + esc(J.title || 'Your opportunity') + '</b>'].concat(full ? html(J) : [], full && catLine() ? [catLine()] : []);
       return '<div class="scard" style="margin:0 0 18px"><div class="pj-sum">' + ls.map(function (t) { return '<p>' + t + '</p>'; }).join('') + '</div></div>';
     }
+    function mustHtml() {
+      var list = musts(J);
+      return '<p class="cw-pq">Which of these are non-negotiable?</p><p class="cw-statement">Only people who meet every one you pick are matched. Pick none to match more people.</p><div class="cw-fchips">' + list.map(function (x) { var on = mustPicked.indexOf(x[0]) > -1; return '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-pj="must" data-v="' + esc(x[0]) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>' + (S.note ? '<div class="cw-status info" style="margin-top:14px">' + esc(S.note) + '</div>' : '') + '<div class="cw-foot" style="margin-top:24px;justify-content:flex-end"><a class="cw-btn solid form" data-pj="mustsave">' + (S.busy ? 'Saving...' : 'Save') + '</a></div>';
+    }
+    function saveMust() {
+      if (S.busy) return;
+      S.busy = true; S.note = ''; draw();
+      var keys = musts(J).map(function (x) { return x[0]; });
+      var fail = function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); };
+      Promise.resolve(o.send('saveOpportunity', { mustHaveFor: S.postId, mustHave: mustPicked.filter(function (t) { return keys.indexOf(t) > -1; }).join('|') })).then(function (r) {
+        if (!r || !r.ok) return fail();
+        S.busy = false; S.must = false;
+        if (E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; }
+        S.done = true; draw(); window.scrollTo(0, 0);
+      }).catch(fail);
+    }
     function draw() {
       if (!box) return;
       var h = '<div class="aof pj">';
+      if (S.must) { box.innerHTML = h + mustHtml() + '</div>'; return; }
       if (S.done) {
         h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My work. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my work</a>' : (S.match ? '<p class="cw-pq">Members who match can see your possibility.</p>' : (sub === 'Job' ? '<p class="cw-pq">Your job is posted.</p>' + (S.postId ? '<p><a class="cw-btn solid sm" href="/work/#post-' + encodeURIComponent(S.postId) + '">View job</a></p>' : '') : '<p class="cw-pq">Members can now see your possibility.</p>') + '<p class="cw-statement">Your name shows only to people you know, including those who share a group with you. In addition, people can still find your published post based on their criteria. It will show up as anonymous and you can choose which people to respond to.</p>') + '<p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
         box.innerHTML = h + '</div>'; return;
@@ -387,6 +452,7 @@
       if (o.orgChoice && at('who') && sub !== 'Service' && String(J.org || '').trim() && !J.orgShow) return 'Choose whether the organization name shows.';
       if (at('who') && CATS && CATS.length && !picked.length) return 'Pick a category.';
       if (at('budget') && !arr(J.kinds).length) return 'Pick what you are open to.';
+      if (at('budget') && matching() && J.kinds.indexOf('Paid') > -1 && (!J.paidHow.length || J.paidHow.some(function (f) { var r = J.rates[f] || {}; return !String(r.min || '').trim() || !String(r.max || '').trim(); }))) return 'Add how it pays, with a minimum and a maximum.';
       if (at('lead') && J.other && (!String(J.mgr.name || '').trim() || !/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(String(J.mgr.email || '').trim()))) return 'Add the manager’s name and email.';
       if (at('where')) { if (!J.where) return 'Pick where the work is.'; if (J.where !== 'Remote full-time' && !J.loc) return 'Confirm the location with Yes.'; }
       if (at('desc')) addSkill();
@@ -411,8 +477,9 @@
       if (E) body.editId = String(E.postId || '');
       Promise.resolve(o.send('saveOpportunity', body)).then(function (r) {
         S.busy = false;
-        if (r && r.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; }
-        if (r && r.ok) { S.postId = String(r.postId || ''); S.done = true; S.draft = draft || !!o.draftOnly; S.match = body.who === 'Only people who match'; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
+        var ask = !!(r && r.ok) && matching() && !draft && !o.draftOnly && !(E && E.status === 'draft' && draft) && musts(J).length > 0;
+        if (r && r.ok && E && o.onEdited && !ask) { try { o.onEdited(); } catch (e) {} return; }
+        if (r && r.ok) { S.postId = String(r.postId || (E && E.postId) || ''); S.must = ask; S.done = !ask; S.draft = draft || !!o.draftOnly; S.match = body.who === 'Only people who match'; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
         else S.note = r && r.error === 'bioregion' && r.note ? 'Not saved: ' + r.note + '.' : 'That did not save. Please try again.';
         draw();
       }).catch(function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); });
@@ -439,11 +506,14 @@
         var t = e.target.closest('[data-pj]'); if (!t || S.busy) return;
         e.preventDefault();
         var a = t.getAttribute('data-pj'), k = t.getAttribute('data-k'), v = t.getAttribute('data-v');
+        if (a === 'mustsave') { saveMust(); return; }
+        if (a === 'must') { var mi = mustPicked.indexOf(v); if (mi > -1) mustPicked.splice(mi, 1); else mustPicked.push(v); draw(); return; }
         if (a === 'mine') { if (o.onMine) o.onMine(); return; }
         if (a === 'list') { if (o.onList) o.onList(); return; }
         S.note = '';
         if (a === 'one') { J[k] = J[k] === v ? '' : v; if (k === 'where' && J.where === 'Remote full-time') { J.travel = []; J.travelNote = ''; } }
         else if (a === 'many') { var i = J[k].indexOf(v); if (i > -1) J[k].splice(i, 1); else J[k].push(v); }
+        else if (a === 'level') { var sk = J.skills[Number(k)]; if (sk) { if (J.skillLevels[sk] === v) delete J.skillLevels[sk]; else J.skillLevels[sk] = v; } }
         else if (a === 'person') J.mgr.name = v;
         else if (a === 'cat') { var ci = picked.indexOf(v); if (ci > -1) picked.splice(ci, 1); else if (picked.length < 6) picked.push(v); }
         else if (a === 'skill') { if (J.skills.length < 20 && J.skills.indexOf(v) < 0) J.skills.push(v); var si = box.querySelector('#pj-skill'); if (si) si.value = ''; draw(); var sf = box.querySelector('#pj-skill'); if (sf) sf.focus(); return; }
@@ -475,13 +545,14 @@
       box.addEventListener('input', function () { refreshRail(); });
       loadSkills();
       draw();
+      loadMatch();
     }
     return {
       mount: mount,
       post: postAll,
       draft: function () { if (!S.busy && J.title) save(true); },
-      back: function () { if (S.busy) return true; if (S.done) { if (o.onExit) o.onExit(); return true; } if (at('where')) readPlace(); if (S.step === 0) return false; S.step--; S.note = ''; draw(); return true; }
+      back: function () { if (S.busy) return true; if (S.must) { saveMust(); return true; } if (S.done) { if (o.onExit) o.onExit(); return true; } if (at('where')) readPlace(); if (S.step === 0) return false; S.step--; S.note = ''; draw(); return true; }
     };
   }
-  window.CWPostJob = { start: start, lines: lines, html: html };
+  window.CWPostJob = { start: start, lines: lines, html: html, langs: LANGS };
 })();
