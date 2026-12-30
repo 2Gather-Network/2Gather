@@ -146,6 +146,7 @@
         var u = new URLSearchParams(pubQ), ok = /^[0-9a-z]{6}$/i.test(String(u.get('p') || '').trim());
         u.forEach(function (v, k) {
           if (k === 'p' || k === 'cb') { return; }
+          if (/^(utm_[a-z_]{1,30}|fbclid|gclid|gbraid|wbraid|msclkid|ttclid|twclid|li_fat_id|igsh|igshid|mc_cid|mc_eid)$/i.test(k)) { return; }
           if (k === 'tab' && v === 'contact') { return; }
           if (k === 'chat' && v === '1') { return; }
           if (k === 'hi' && /^[a-z0-9._-]{1,60}$/i.test(v)) { return; }
