@@ -97,6 +97,13 @@
       try { _inNow = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out') !== '1'; } catch (e) {}
       say('<strong>This profile is either private or doesn\'t exist.</strong>'
         + (_inNow ? '' : '<br><br>Sign in to engage with people in your network.<br><br><a class="si" href="/signin/?next=' + encodeURIComponent('/hi/' + name) + '">Sign in</a>'));
+      var _bar = document.createElement('script');
+      _bar.src = '/nav/topbar.js?v=8.53';
+      document.body.style.display = 'block';
+      var _m = document.getElementById('say');
+      _m.style.margin = '0 auto';
+      _m.style.paddingTop = '120px';
+      document.body.appendChild(_bar);
     })
     .catch(function () {
       say('We could not reach the server just now.<br><br><a href="/hi/' + encodeURIComponent(name) + '">Try again</a>');
