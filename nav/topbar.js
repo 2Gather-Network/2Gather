@@ -308,11 +308,15 @@
       var tabs = document.querySelector('#cw-topbar .cwtb-tabs'), line = document.querySelector('#cw-topbar .cwtb-inv');
       var on = !!tabs && onAppear() && _tbProved() && !invitesViewing() && !!document.querySelector('#cw-topbar .cwtb-me') && invitesNew() > 0;
       if (!on) { if (line) { line.parentNode.removeChild(line); } return; }
-      if (line) return;
-      line = document.createElement('span');
-      line.className = 'cwtb-inv';
-      line.innerHTML = 'You have a new <a href="https://2appear.network/mygroups/?tab=invites">group invite</a>.';
-      tabs.parentNode.insertBefore(line, tabs);
+      if (!line) {
+        line = document.createElement('span');
+        line.className = 'cwtb-inv';
+        tabs.parentNode.insertBefore(line, tabs);
+      }
+      var many = invitesNew() > 1, kind = many ? 'many' : 'one';
+      if (line.getAttribute('data-n') === kind) return;
+      line.setAttribute('data-n', kind);
+      line.innerHTML = 'You have ' + (many ? '' : 'a ') + 'new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>.';
     } catch (e) {}
   }
   window.CW_paintInvites = paintInvites;
