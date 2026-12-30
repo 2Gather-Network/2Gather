@@ -348,7 +348,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/online-status.js?v=2"></script>
 <script src="/nav/add-flow.js?v=44"></script>
 <script src="/nav/space-thing.js?v=3"></script>
-<script src="https://2gather.network/nav/add-menu.js?v=4" defer></script>
+<script src="https://2gather.network/nav/add-menu.js?v=5" defer></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=7"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
@@ -412,7 +412,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var m = S.am, me = m.who === 'self', dir = m.dir, label = AMC[c][2][i];
     if (c === 0) { location.href = '/work/?bk=poss'; return; }
     if (c === 3 && i === 0 && dir === 'seek') { location.href = '/events/?bk=poss'; return; }
-    if (c === 3 && i === 0 && me) { location.href = '/events/new/?bk=poss'; return; }
+    if (c === 3 && i === 0) { location.href = '/events/new/?' + (me ? '' : 'as=socialize&') + 'bk=poss'; return; }
     if (c === 1 || c === 2) {
       var kind = c === 1 ? 'space' : 'thing';
       if (me) startFlow(dir, false, false, null, { need: dir === 'seek', kind: kind, type: label }); else startFlow(dir, true, false, { lk: c === 1 ? 'Place' : 'Thing', word: label });
