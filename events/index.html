@@ -81,6 +81,10 @@
   #post-crumb .sep { color:#fff; margin:0; white-space:pre; }
   #post-crumb span:last-child { font-weight:800; }
   html.cw-choice-open #post-crumb { display:block; }
+  #poss-crumb { display:none; margin:0 0 24px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
+  #poss-crumb a { color:#fff; text-decoration:none; }
+  #poss-crumb .now { font-weight:800; }
+  html.cw-from-poss #poss-crumb, html.cw-from-poss #poss-back { display:block; }
   #form-crumb { display:none; margin:0 0 24px; font-size:15px; font-weight:500; color:#fff; opacity:.92; }
   #form-crumb a { color:#fff; text-decoration:none; }
   #form-crumb .sep { color:#fff; margin:0; white-space:pre; }
@@ -710,6 +714,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 <script>(function(){var p=/^\/(mockups\/cal-person\/)?events\/[0-9a-z]{6}\/(hosting|attending|socialized)\/?$/i.test(location.pathname)||/[?&]person=/.test(location.search);if(!p)return;document.documentElement.className+=' cw-pv-boot';var t0=Date.now(),iv=setInterval(function(){var ready=false;try{ready=(!_pv||_pv.host!==null)&&!isLoadingData&&document.readyState!=='loading';}catch(e){}if(!ready&&Date.now()-t0<20000)return;clearInterval(iv);document.documentElement.className=document.documentElement.className.replace(/\s*cw-pv-boot/g,'');},150);})();</script>
 <script>(function(){if(!window.__cwEditPending)return;var l=document.querySelector("#cw-boot-pill .cw-loading");if(l)l.textContent="Updating...";document.addEventListener("DOMContentLoaded",function(){var m=document.getElementById("post-modal");if(!m)return;new MutationObserver(function(){if(m.classList.contains("open")){window.__cwEditPending=false;document.documentElement.className=document.documentElement.className.replace(/\s*cw-ev-boot/g,"");}}).observe(m,{attributes:true,attributeFilter:["class"]});});})();</script>
 <div class="page-body">
+  <div id="poss-crumb"><a href="/possibilities/">Possibilities</a> / <span class="now">Events</span></div>
+  <script>if(new URLSearchParams(location.search).get('bk')==='poss'){document.documentElement.classList.add('cw-from-poss');}</script>
   <div id="geo-btn-wrap" style="display:none;margin-bottom:12px;">
     <button onclick="useMyLocation()" id="geo-btn" style="font-size:12px;font-weight:700;padding:6px 14px;border-radius:20px;border:1.5px solid var(--primary);background:var(--white);color:var(--primary);cursor:pointer;">📍 Use my location</button>
   </div>
@@ -943,6 +949,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     <div class="event-grid" id="event-grid"></div>
     <div id="week-grid" class="week-grid" style="display:none;"></div>
   </div>
+  <div class="cw-pageback" id="poss-back"><a href="/possibilities/">Back</a></div>
 </div>
 
 <div class="modal-overlay" id="choice-modal">
@@ -10873,6 +10880,7 @@ function _railKeepInView(key) {
 
     wrap.appendChild(main); wrap.appendChild(rail);
     body.appendChild(wrap);
+    var possBack = document.getElementById('poss-back'); if (possBack) { body.appendChild(possBack); }
 
     (function () {
       var head = document.getElementById('rec-head');
