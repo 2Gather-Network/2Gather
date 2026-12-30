@@ -96,7 +96,7 @@
       var _inNow = false;
       try { _inNow = !!(localStorage.getItem('cw-token') && localStorage.getItem('cw-id')) && sessionStorage.getItem('cw-view-out') !== '1'; } catch (e) {}
       say('<strong>This profile is either private or doesn\'t exist.</strong>'
-        + (_inNow ? '' : '<br><br>Sign in to engage with people in your network.<br><br><a class="si" href="/signin/?next=' + encodeURIComponent('/hi/' + name) + '">Sign in</a>'));
+        + (_inNow ? '<br><br>Reach out to the person you\'re seeking to confirm.' : '<br><br>Sign in to engage with people in your network.<br><br><a class="si" href="/signin/?next=' + encodeURIComponent('/hi/' + name) + '">Sign in</a>'));
       var _bar = document.createElement('script');
       _bar.src = '/nav/topbar.js?v=8.53';
       document.body.style.display = 'block';
