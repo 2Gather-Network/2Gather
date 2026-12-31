@@ -792,14 +792,17 @@
   var FROM_DASH = false; try { var rf = new URL(document.referrer); FROM_DASH = rf.origin === location.origin && /^\/(index\.html)?$/.test(rf.pathname); } catch (e) {}
   document.getElementById('cv-bback').onclick = function () { if (!document.getElementById('cview').hidden) { VIEWING = null; onlyPanel(''); } else if (!document.getElementById('veil').hidden) { closeForm(); } else if (!document.getElementById('introveil').hidden) { document.getElementById('in-cancel').click(); } else { ADD_WAY = ''; ADD_FILE = null; aiDraw(); } };
   function syncBack() { var cb = document.getElementById('cv-bottom'); if (cb) { cb.hidden = !(!document.getElementById('cview').hidden || !document.getElementById('veil').hidden || !document.getElementById('introveil').hidden || (!document.getElementById('addveil').hidden && ADD_WAY === 'pic')); } }
+  var LIST_Y = 0;
   function onlyPanel(id) {
     if (id !== 'addveil') { manyReset(); if (ADD_WAY === 'many') { ADD_WAY = ''; aiDraw(); } }
+    var lb = document.getElementById('body'), back = !id && lb.hidden;
+    if (id && !lb.hidden) { LIST_Y = window.scrollY; }
     ['veil', 'addveil', 'cview', 'introveil'].forEach(function (x) { document.getElementById(x).hidden = x !== id; });
     document.getElementById('body').hidden = !!id;
     drawCrumb(id);
     syncBack();
     var pn = document.getElementById('pane'); if (pn) { pn.classList.toggle('inview', id === 'cview'); }
-    if (id) { window.scrollTo(0, 0); }
+    if (id) { window.scrollTo(0, 0); } else if (back) { window.scrollTo(0, LIST_Y); }
     if (EARLY_VIEW && id !== 'cview') { ACT_PATH = ''; EARLY_VIEW = false; }
     try {
       var np = String(location.pathname), onNew = /\/people\/new\/?$/.test(np);
