@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Copyright 2026 DayBalancer LLC. All rights reserved. -->
+<meta charset="utf-8">
+<script>if(/(^|\.)2gather\.network$/i.test(location.hostname)){location.replace("https://2appear.network"+location.pathname+location.search+location.hash);}</script>
+<meta http-equiv="Cache-Control" content="no-store, max-age=0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Test page: sharing answers</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#1F699E;color:#1A2E42;font:15px/1.5 'Nunito Sans',system-ui,sans-serif}
+  main{max-width:1232px;margin:0 auto;padding:24px 18px 60px}
+  [hidden]{display:none!important}
+  .breadcrumb{color:#fff;font-size:15px;font-weight:500;margin-bottom:22px;opacity:.92}
+  .breadcrumb a{color:#fff;text-decoration:none}
+  .breadcrumb a:hover{text-decoration:underline}
+  .breadcrumb .now{font-weight:800}
+  .wait{color:#fff;font-size:14px}
+  .pane{background:#fff;border-radius:16px;padding:30px}
+  @media(max-width:700px){.pane{padding:22px 18px}}
+  h1{font-size:22px;font-weight:800;line-height:1.25;margin:0 0 12px}
+  .note{margin:0}
+  .note a{color:#1F699E;font-weight:700}
+  .tools{display:flex;gap:10px;align-items:center;padding:0 0 12px}
+  .search{flex:1;min-width:0;padding:10px 14px;border:1px solid #DDE4EE;border-radius:20px;font:400 14px 'Nunito Sans',system-ui,sans-serif;background:#fff;color:#1A2E42}
+  .search:focus{outline:0;border-color:#1F699E}
+  @media(max-width:767px){.search{font-size:16px}}
+  .swrap{position:relative;display:inline-flex}
+  .ficon{width:38px;height:38px;padding:0;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .ficon svg,.uc-next svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .olist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px}
+  .oopt{display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff;font:600 14px 'Nunito Sans',system-ui,sans-serif;color:#1A2E42;cursor:pointer;white-space:nowrap}
+  .oopt[aria-selected=true]{background:#EEF2F7;color:#1F699E}
+  .kinds{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px}
+  .kind{padding:5px 12px;border:1.5px solid #DDE4EE;border-radius:20px;background:#fff;color:#1A2E42;font:700 13px 'Nunito Sans',system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+  .kind small{margin-left:6px;font-size:12px;font-weight:600}
+  .kind[aria-pressed=true]{background:#1F699E;border-color:#1F699E;color:#fff}
+  .cats{max-width:340px;margin:0 0 12px}
+  .cathead{display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 12px 6px 14px;border:1.5px solid #DDE4EE;border-radius:22px;background:#fff;color:#1A2E42;font:600 14px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+  .catn{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:24px;margin-left:auto;padding:0 8px;border-radius:12px;background:#1F699E;color:#fff;font-size:12px;font-weight:800}
+  .cathead svg{width:12px;height:8px;margin-left:8px;fill:none;stroke:#1F699E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cathead[aria-expanded=true] svg{transform:rotate(180deg)}
+  .catpanel{max-height:300px;overflow:auto;margin:6px 0 4px;padding:10px;border:1px solid #DCE3EA;border-radius:12px;background:#fff}
+  .catrow{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .catrow:last-child{margin-bottom:0}
+  .catrow small{flex:none;min-width:24px;font-size:12px;color:#4A5A6B;text-align:right}
+  .catpill{flex:1;min-width:0;padding:5px 14px;border:1.5px solid #DCE3EA;border-radius:20px;background:#fff;color:#4A5A6B;font:700 13px/1.35 'Nunito Sans',system-ui,sans-serif;text-align:left;cursor:pointer}
+  .catpill:hover{border-color:#1F699E;color:#1F699E}
+  .catpill[aria-pressed=true]{background:#1F699E;border-color:#1F699E;color:#fff}
+  .tags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 8px}
+  .tags span{border:1.5px solid #DDE4EE;border-radius:22px;padding:2px 10px;font-size:12.5px}
+  .count{font-size:13px;color:#1F699E;font-weight:700;margin:6px 0 10px}
+  .uc-next{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;vertical-align:middle;background:transparent;color:#1F699E;border:1.5px solid #1F699E;border-radius:24px;padding:0;cursor:pointer}
+  .uc-next svg{width:14px;height:14px}
+  .uc-next:hover{background:#1F699E;color:#fff}
+  .who{display:flex;align-items:center;gap:12px;margin:20px 0 10px}
+  .who h2{margin:0;font-size:16px;font-weight:800;min-width:0;overflow-wrap:anywhere}
+  .who a{color:#1F699E;text-decoration:none}
+  .who a:hover{text-decoration:underline}
+  .av{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:none;display:flex;align-items:center;justify-content:center;background:#1F699E;color:#fff;font-weight:800;font-size:18px}
+  .btn{display:inline-block;padding:10px 18px;border-radius:24px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:700 15px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+  .btn:hover{background:#EEF2F7}
+  .btn:focus-visible,.more:focus-visible{outline:3px solid #1F699E;outline-offset:2px}
+  .btn.sm{padding:7px 14px;font-size:13px}
+  .btn[aria-pressed=true],.btn[aria-pressed=true]:hover{background:#1F699E;color:#fff}
+  .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+  #share>p{margin:0 0 18px}
+  .blk{margin:0 0 26px}
+  .blk:last-child{margin-bottom:0}
+  .mail{max-width:420px;margin:0 0 12px;padding:12px 14px;border:1.5px solid #DDE4EE;border-radius:10px;font-size:13.5px;color:#1A2E42;overflow-wrap:anywhere}
+  .mail p{margin:0 0 8px}
+  .mail p:last-child{margin:0}
+  .q{font-size:16px;font-weight:700;margin:0 0 6px}
+  .lede{margin:0 0 10px;font-size:13.5px;color:#2F3D4F}
+  .fld{display:block;width:100%;max-width:300px;margin-bottom:8px;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:10px;background:#F7F9FC;font:400 14px 'Nunito Sans',system-ui,sans-serif;color:#1A2E42}
+  @media(max-width:767px){.fld{font-size:16px}}
+  #mount>div{margin-top:8px}
+  .btn.solid,.btn.solid:hover{background:#1F699E;color:#fff}
+  #said,#told,#gone,#asktold,#askmsg{margin:10px 0 0;font-size:13.5px;color:#2F3D4F}
+  .rd .btn.sm{flex:none}
+  #askpanel{margin-top:14px}
+  .onbal{max-width:420px;margin:0 0 18px;border:1px solid #DDE4EE;border-radius:16px;padding:16px 18px}
+  .onbal p{margin:0 0 12px}
+  .onbal h2{margin:0 0 8px;font-size:17px}
+  .onbal a{display:inline-block;text-decoration:none}
+  .tg{display:contents}
+  .rd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #EEF1F5}
+  .rd>div{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+  .rd small{display:block;font-size:13px;color:#2F3D4F}
+  .pill{font-size:13px;font-weight:700;padding:3px 12px;border-radius:20px;border:1.5px solid #DDE4EE}
+  .tl{background:none;border:0;padding:0;cursor:pointer;font:400 13px 'Nunito Sans',system-ui,sans-serif;color:#1F699E}
+  .cardlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+  @media(max-width:900px){.cardlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.cardlist{grid-template-columns:1fr}}
+  .card{display:flex;flex-direction:column;background:#fff;border:1.5px solid #C9DFF3;border-radius:14px;padding:14px 16px;min-width:0;overflow-wrap:anywhere}
+  .chead{display:flex;align-items:center;min-height:30px;margin-bottom:8px}
+  .chead small{font-size:13.5px;color:#6B7280}
+  .card p{margin:0;white-space:pre-wrap}
+  .card p.ttl{font-size:18px;font-weight:800;line-height:1.3;margin:0 0 12px}
+  .card p.pl{margin:0 0 8px}
+  .pl .pb{font-weight:700}
+  .card p.five{margin:0 0 14px;font-style:italic;color:#1F699E}
+  .it{margin-top:12px}
+  p.five+.it{margin-top:0}
+  .it strong{display:block}
+  .it div{margin-top:8px;border-left:3px solid #1F699E;padding-left:10px}
+  .it strong+div{margin-top:0}
+  .it div p+p{margin-top:2px;color:#4A5A6C;font-size:14px}
+  .it .k{font-weight:700}
+  .it div p+p .k{font-weight:400}
+  .more{align-self:flex-end;min-height:32px;margin-top:10px;padding:4px 2px;background:none;border:0;cursor:pointer;font:400 15px 'Nunito Sans',system-ui,sans-serif;color:#1F699E}
+  .backrow{margin:18px 0 0}
+  .cw-back{position:relative;display:inline-flex;align-items:center;height:34px;padding:0 16px;background:#fff;color:#1F699E;border:1.5px solid #fff;border-radius:24px;font:700 13px 'Nunito Sans',system-ui,sans-serif;cursor:pointer}
+  .cw-back::after{content:"";position:absolute;inset:-5px}
+  .cw-back:hover,.cw-back:focus{background:#EEF2F7}
+  .lede{margin:0 0 10px}
+  .rd .av{width:40px;height:40px;font-size:15px}
+  .rd .nm{flex:1 1 160px}
+  a.btn{text-decoration:none}
+  .sec{margin:22px 0 0;max-width:760px}
+  .sec h3{margin:0 0 6px;font-size:16px;font-weight:800}
+  .qa{padding:9px 0;border-top:1px solid #EEF1F5;overflow-wrap:anywhere}
+  .qa small{display:block;font-size:13px;color:#2F3D4F}
+  .qa p{margin:2px 0 0;white-space:pre-wrap}
+  .rt{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #EEF1F5}
+  .rt strong{font-size:13px;text-align:right}
+</style>
+<script>
+window.CW={me:function(){return{id:'test'};}};
+(function(){
+var people=[{person:'aaaaaa',name:'Sample Member',photo:''},{person:'bbbbbb',name:'Second Sample',photo:''}];
+var one={person:'aaaaaa',name:'Sample Member',photo:'',answers:{'1stStartWithAreas':'My body|My mind','1stBodyFeelsNow':'Getting there','1stBodyMoreOf':'Strength|Health|Comfort','1stBodyWhere':'My home|Nature near me','1stBodyNext5Minutes':'Stretch','1stMindFeelsNow':'Good','1stMindMoreOf':'Focus|Calm thoughts','1stConnectSolo':'Create|Rest','1stSkillWorkStyle':'It depends'},ratings:{bodyHydration:2,bodySleep:1,bodyRested:3,bodyFrustration:3,mindCurious:4,mindCritical:2}};
+var readers=[{share:'1',name:'Coach Sample',pending:false,email:'',sentAt:'2026-12-31T18:00:00Z'},{share:'2',name:'friend@example.test',pending:true,email:'friend@example.test',sentAt:'2026-12-31T18:00:00Z'}];
+window.fetch=function(u,o){var a=(u.match(/action=(\w+)/)||[])[1],b=JSON.parse((o&&o.body)||'{}'),d={status:'ok'};
+if(a==='getAnswerReaders')d.readers=readers;
+else if(a==='getAnswerAsks')d.asks=[{ask:'x',name:'Therapist Sample',at:'2026-12-30T18:00:00Z'}];
+else if(a==='getSharedAnswers'||a==='getTeamAnswers')d.people=b.person?[one]:people;
+else if(a==='stopAnswerShare'){readers=readers.filter(function(r){return r.share!==b.share;});}
+return Promise.resolve({json:function(){return Promise.resolve(d);}});};
+window.cwShareInvite=function(){var w=document.createElement('div');w.innerHTML='<input class="fld" placeholder="Search My people" aria-label="Search My people"><button type="button" class="btn sm solid">Submit</button>';return w;};
+})();
+</script>
+</head>
+<body>
+<main>
+  <div class="breadcrumb" id="crumb"></div>
+  <p class="wait" id="wait"><span class="cw-loading">Loading information...</span></p>
+  <div id="main" hidden>
+    <div class="pane">
+      <h1 id="title">Sharing answers</h1>
+      <div id="listview" hidden>
+        <div class="tabs"><button type="button" class="btn sm" id="mine" aria-expanded="false" aria-controls="onbal">My answers</button><div class="tg" role="group" aria-label="Sharing answers"><button type="button" class="btn sm" id="t-by" aria-pressed="true">Shared by me</button><button type="button" class="btn sm" id="t-with" aria-pressed="false">Shared with me</button><button type="button" class="btn sm" id="t-team" aria-pressed="false" hidden>Team</button></div></div>
+        <div class="onbal" id="onbal" hidden><h2>My answers</h2><p>Your answers are on 2Balance.</p><p>2Balance is our site supporting you and only you. Same login, so once you're logged in here, you don't have to log in there.</p><a class="btn sm solid" href="https://2balance.network/" target="_blank" rel="noopener">Continue</a></div>
+        <div id="share" hidden>
+          <div class="blk" id="asks" hidden><div class="q">Asking to read your answers</div><div id="asklist"></div><p id="askmsg" role="status" hidden></p></div>
+          <p>If you'd like, share your 2Balance answers with someone who supports you, such as a coach or therapist.</p>
+          <p class="lede">They can read all your answers, ratings included. They cannot change them.</p>
+          <div id="panel">
+            <div class="blk"><div class="q">Share their name</div><div id="mount"></div><p id="said" role="status" hidden></p>
+              <div id="none" role="status" hidden><p class="lede">Not found in My people. Did you want to send an invite to them?</p><button type="button" class="btn sm" id="yes">Yes</button> <button type="button" class="btn sm" id="no">No</button></div>
+            </div>
+            <div class="blk" id="inv" hidden><div class="q">Invite them</div>
+              <p class="lede">An invitation to read your answers.</p>
+              <input type="email" class="fld" id="to" placeholder="their email address" aria-label="their email address">
+              <p class="lede">What they will see:</p>
+              <div class="mail" id="mail"></div>
+              <button type="button" class="btn sm solid" id="send">Send the invitation</button>
+              <p id="told" role="status" hidden></p>
+            </div>
+            <div class="blk"><p id="rbusy"><span class="cw-loading">Updating...</span></p><div id="readers"></div></div>
+            <p id="gone" role="status" hidden></p>
+          </div>
+        </div>
+        <div id="with" hidden>
+          <div class="blk"><button type="button" class="btn sm" id="askopen" aria-expanded="false" hidden>Ask someone</button>
+            <div id="askpanel" hidden><p class="lede">Ask someone to let you read their answers. Nothing is shared unless they approve.</p>
+              <div class="q">Ask their name</div><div id="askmount"></div>
+              <div id="asknone" role="status" hidden><p class="lede">Not found in My people. Did you want to ask them by email?</p><button type="button" class="btn sm" id="askyes">Yes</button> <button type="button" class="btn sm" id="askno">No</button></div>
+              <div id="askinv" hidden><input type="email" class="fld" id="askto" placeholder="their email address" aria-label="their email address">
+                <p class="lede">What they will see:</p>
+                <div class="mail" id="askmail"></div>
+                <button type="button" class="btn sm solid" id="asksend">Send the request</button>
+              </div>
+              <p id="asktold" role="status" hidden></p>
+            </div>
+          </div>
+          <p id="wbusy"><span class="cw-loading">Updating...</span></p>
+          <div id="people"></div>
+        </div>
+        <div id="team" hidden><p class="lede">Members whose switch is on. Each opening is recorded.</p><p id="tbusy"><span class="cw-loading">Updating...</span></p><div id="members"></div></div>
+      </div>
+      <div id="person" hidden></div>
+      <p class="note" id="note" role="status" hidden></p>
+    </div>
+    <div class="backrow"><button type="button" class="cw-back" id="back">Back</button></div>
+  </div>
+</main>
+<script>
+(function () {
+  var NAMES={body:["bodyHydration", "bodySleep", "bodyHygiene", "bodySkin", "bodyNourished", "bodyDigest", "bodyPosture", "bodyAppearance", "bodyRested", "bodyEnergy", "bodyMove", "bodyStrength", "bodyFlex", "bodyAllHealth", "bodyVitality", "bodyAttract", "bodyRelationship", "bodyContentment", "bodyAppreciation"],feel:["feelingRecogEmo", "feelingAware", "feelingConnected", "feelingInTouch", "feelingSensitive", "feelingExpressive", "feelingResponsive", "feelingAccepting", "feelingEmpathetic", "feelingAppreciative"],energy:["energyQuick", "energyActive", "energyEnthusiastic", "energyRelational", "energySupportive", "energyGenerous", "energyPowerful", "energyConfident", "energyBold", "energyDecisive", "energyDriven"],mind:["mindPerceptive", "mindCurious", "mindDetail", "mindClearEyed", "mindDirect", "mindSuccinct", "mindArticulate", "mindIntelligent", "mindCapable", "mindAnalytical", "mindReasoned", "mindDiscerning", "mindDiscriminating", "mindBigPicture", "mindExpansive", "mindInsightful", "mindHumorous"],imag:["imagReceptive", "imagOpen", "imagInviting", "imagCurious", "imagPlayful", "imagExpansive", "imagCreative", "imagResponsive", "imagMotivated", "imagInspired", "imagUnlimited", "imagAppreciative", "imagWonder", "imagSpiritual"]};
+  var FNAMES={body:["bodyJudgment", "bodyFrustration", "bodyDissatisfy", "bodyDisappoint", "bodyDisconnect"],feel:["feelingUncomfortable", "feelingChallenged", "feelingAnnoyed", "feelingSad", "feelingReactive", "feelingFrightened", "feelingAngry", "feelingAntagonistic", "feelingDisconnected", "feelingDepressed", "feelingNumb"],energy:["energyCautious", "energySlow", "energySkeptical", "energyReactive", "energyApathetic", "energyRare"],mind:["mindStrict", "mindOpinionated", "mindRules", "mindStubborn", "mindInflexible", "mindResistant", "mindHumorless", "mindAggravated", "mindCritical", "mindSarcastic", "mindSardonic"],imag:["imagUninspired", "imagConfused", "imagConstrained", "imagLimited", "imagHopeless"]};
+  var LABELS={body:["Hydration", "Sleep", "Care for my hygiene", "The health of my skin", "Nourishing myself through food", "Digestion", "Posture", "Appearance", "Rest throughout day", "Energy", "Movement", "Strength", "Flexibility", "Overall physical health", "Vitality", "Attractiveness", "Relationship with my body", "Contentment with my body", "Appreciating my body"],feel:["Naming my emotions", "Aware of my emotions", "Connected to my emotions", "In touch with my emotions", "Sensitive to my emotions", "Expressing my emotions", "Responding to my emotions", "Accepting of my emotions", "Empathetic toward my emotions", "Appreciative of my emotions"],energy:["Responding quickly", "Taking an active part", "Enthusiasm for joining in", "Being relational with others", "Supporting others", "Giving generously", "Acting from my own power", "Trusting myself to act", "Taking the first step in what I want", "Making a call and following through", "Pursuing what matters to me"],mind:["Noticing what's around me", "Curious about the world", "Attention to detail", "Clarity in seeing things", "Directness in speaking", "Succinctness in saying things", "Clarity in expressing my thoughts", "Intelligence", "Capable of figuring things out", "Analyzing what I see", "Reasoning things through", "Discerning what matters", "Discriminating choices", "View of the big picture", "Expansive view", "Gaining insight", "Finding the humor in things"],imag:["Receiving new ideas", "Open to possibilities", "Inviting new ideas in", "Curious about what could be", "Playing with ideas", "Letting my imagination expand", "Creating new things", "Responding to what inspires me", "Capacity for discomfort", "Inspiration", "Unlimited imagination", "Appreciating what I imagine", "Sense of wonder", "Spiritual connection"]};
+  var FLABELS={body:["Judging my body", "Feeling frustrated with my body", "Feeling dissatisfied with my body", "Feeling let down by my body", "Feeling cut off from my body"],feel:["Feeling uncomfortable", "Feeling challenged", "Feeling annoyed", "Feeling sad", "Reacting before I think", "Feeling frightened", "Feeling angry", "Feeling antagonistic", "Feeling cut off from my emotions", "Feeling depressed", "Feeling numb"],energy:["Being cautious", "Being slow to respond", "Being skeptical before I join", "Being reactive", "Going through the motions", "Rarely joining in"],mind:["Being strict", "Being opinionated", "Putting rules before people", "Digging in my heels", "Refusing to bend", "Resisting new ideas", "Losing my sense of humor", "Feeling aggravated", "Finding fault", "Using sarcasm", "Being sardonic"],imag:["Feeling uninspired", "Feeling confused", "Feeling boxed in", "Seeing only limits", "Feeling hopeless"]};
+  var OFTEN=["I experience this hourly","I experience this daily","I experience this weekly","I rarely experience this"];
+  var HIGH=["It’s lower than I like","It’s almost there","Doing well","As good as it gets"];
+  var AREAS=[["Where I started", [["1stAskedBefore", "Asked before"], ["1stLookCloser", "What I wanted to look closer at"], ["1stStartWithFirst", "What I started with"], ["1stStartWithAreas", "Areas I started with"], ["1stExploreAreas", "Areas I chose to explore"], ["1stNext5MinutesPick", "What I picked for the next 5 minutes"], ["1stNext5MinutesStart", "How I start"]], null], ["My body", [["1stBodyFeelsNow", "How does your body feel right now?"], ["1stLastThoughtAboutBody", "When did you last focus on your body?"], ["1stBodyMoreOf", "How would you like to feel as a result of your surroundings?"], ["1stBodyWhere", "Where would you like to experience what you selected above?"], ["1stBodyVision", "Your vision for your body"], ["1stBodyNext5Minutes", "In the next 5 minutes"], ["1stBodyFeelsRightNow", "How my body feels right now"], ["1stBodyAboutBody", "About my body"], ["1stBodyAboutHealth", "About my health"], ["1stBodyStrength", "My strength"], ["1stBodyTimeSpent", "Time spent on my body"]], "body"], ["My surroundings", [["1stSurroundingsFeelsNow", "How do your surroundings work for you right now?"], ["1stLastThoughtAboutSurroundings", "When did you last focus on your surroundings?"], ["1stSurroundingsTimeSpent", "Time spent on my surroundings"]], null], ["My feelings", [["1stFeelingsFeelNow", "How do you feel right now?"], ["1stLastThoughtAboutFeelings", "When did you last focus on your feelings?"], ["1stFeelingsLately", "What have you been feeling lately?"], ["1stFeelingsMoreOf", "What would you like to experience more right now?"], ["1stFeelingsVision", "Your vision for your feelings"], ["1stFeelingsNext5Minutes", "In the next 5 minutes"], ["1stFeelingsTimeSpent", "Time spent on my feelings"]], "feel"], ["My energy", [["1stEnergyFeelsNow", "How does your energy feel right now?"], ["1stLastThoughtAboutEnergy", "When did you last focus on your energy?"], ["1stEnergyLightsMeUp", "What lights me up"], ["1stEnergyNotServing", "Where is your energy being depleted? What isn't serving you right now?"], ["1stEnergyUnderwhelmed", "Where I feel underwhelmed"], ["1stEnergyVision", "Your vision for your energy"], ["1stEnergyNext5Minutes", "In the next 5 minutes"], ["1stEnergyTimeSpent", "Time spent on my energy"]], "energy"], ["My mind", [["1stMindFeelsNow", "How does your mind feel right now?"], ["1stLastThoughtAboutMind", "When did you last focus on your mind?"], ["1stMindMoreOf", "What would you like to experience more?"], ["1stMindTrueForMe", "Which of these are true for you?"], ["1stCalmMindFeel", "Calm my mind: how it feels"], ["1stCalmMindHelp", "Calm my mind: what would help"], ["1stCalmMindDoing", "Calm my mind: what I am doing"], ["1stCalmMindWhen", "Calm my mind: when"], ["1stMindVision", "Your vision for your mind"], ["1stMindNext5Minutes", "In the next 5 minutes"], ["1stMindTimeSpent", "Time spent on my mind"]], "mind"], ["My imagination", [["1stImaginationFeelsNow", "How does your imagination feel right now?"], ["1stLastThoughtAboutImagination", "When did you last focus on your imagination?"], ["1stImaginationMoreOf", "What would you like to experience more?"], ["1stImaginationWhen", "Where it comes to me"], ["1stImaginationVision", "Your vision for your imagination"], ["1stImaginationNext5Minutes", "In the next 5 minutes"], ["1stImaginationTimeSpent", "Time spent on my imagination"]], "imag"], ["Connection", [["1stConnectedWithNow", "Connected with now"], ["1stDisconnectedWithNow", "Disconnected from now"], ["1stMoreConnectedWanted", "More connected?"], ["1stHowIConnect", "How I like to connect"], ["1stConnectSolo", "What do you like to do solo?"], ["1stConnectWithOthers", "What do you like to do with others?"], ["1stConnectPlaces", "Where do you feel most connected?"]], null], ["Food, movement and play", [["1stHowIEatAndDrink", "How I like to eat and drink"], ["1stMealsLandNow", "How meals land now"], ["1stMealsLandWant", "How I want meals to land"], ["1stEnergizesMeKinds", "What energizes me"], ["1stEnergizesMeEnjoy", "What I enjoy"]], null], ["My skills", [["1stSkillWorkStyle", "Work style"], ["1stSkillDecisionMaking", "Decision-making"], ["1stSkillAdaptability", "Adaptability"], ["1stSkillCommunication", "Communication"], ["1stSkillTaskRelationship", "Task vs relationship"]], null]];
+  var GATE = 'https://cw-api-gate.jessieupp.workers.dev';
+  function $(id) { return document.getElementById(id); }
+  var ME = '', VIEWING = false;
+  try { var m = CW.me(); ME = m && m.id ? String(m.id).trim() : ''; VIEWING = !!(m && m.viewing); } catch (e) { VIEWING = true; }
+  function token() { try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
+  var Q = new URLSearchParams(location.search);
+  var CODE = String(Q.get('c') || '').toLowerCase();
+  if (!/^[0-9a-z]{6}$/.test(CODE)) { CODE = ''; }
+  var FROM_TEAM = Q.get('from') === 'team', TAB = Q.get('tab') || '';
+  function el(tag, cls, text) { var n = document.createElement(tag); if (cls) { n.className = cls; } if (text) { n.textContent = text; } return n; }
+  function link(href, text) { var a = el('a', '', text); a.href = href; return a; }
+  function listHref() { return '/mockups/answers/' + (FROM_TEAM ? '?tab=team' : CODE ? '?tab=with' : ''); }
+  function crumb(name) {
+    var c = $('crumb'), bits = [link('/people/met/', 'My people')];
+    c.textContent = '';
+    if (CODE && name) { bits.push(link(listHref(), 'Answers')); bits.push(el('span', 'now', name)); }
+    else { bits.push(el('span', 'now', 'Answers')); }
+    bits.forEach(function (b, i) { if (i) { c.appendChild(document.createTextNode(' / ')); } c.appendChild(b); });
+  }
+  function open() { $('wait').hidden = true; $('main').hidden = false; }
+  function say(text, signin) {
+    var p = $('note'); p.textContent = text; p.hidden = !text;
+    if (signin) { p.appendChild(document.createTextNode(' ')); p.appendChild(link('/signin/?next=' + encodeURIComponent(location.pathname + location.search), 'Sign in')); }
+    open();
+  }
+  function call(action, body) {
+    var b = { appearId: ME, meToken: token() };
+    Object.keys(body).forEach(function (k) { b[k] = body[k]; });
+    return fetch(GATE + '?action=' + action, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(b), cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); });
+  }
+  function keep(k, v) { try { sessionStorage.setItem('cw-ans-' + k + '-' + ME, JSON.stringify(v)); } catch (e) {} }
+  function kept(k) { try { return JSON.parse(sessionStorage.getItem('cw-ans-' + k + '-' + ME) || 'null'); } catch (e) { return null; } }
+  function avatar(person) {
+    var first = el('span', 'av', String(person.name || '?').charAt(0).toUpperCase());
+    if (!/^https:\/\//i.test(String(person.photo || ''))) { return first; }
+    var im = el('img', 'av'); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = person.photo; im.onerror = function () { im.replaceWith(first); };
+    return im;
+  }
+  function day(v) { var d = new Date(v); return !v || isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: 'numeric' }); }
+
+  function humanize(col) { var t = col.replace(/^1st/, '').replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().replace(/\bi\b/g, 'I'); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function drawPerson(x) {
+    var host = $('person'), left = {}, ratings = x.ratings || {};
+    Object.keys(x.answers || {}).forEach(function (k) { left[k] = x.answers[k]; });
+    host.textContent = '';
+    var head = el('div', 'who'); head.appendChild(avatar(x)); head.appendChild(el('h2', '', x.name)); host.appendChild(head);
+    host.appendChild(el('p', 'lede', 'Read only. Only ' + x.name + ' can change these answers.'));
+    var any = false;
+    AREAS.forEach(function (area) {
+      var sec = el('div', 'sec'), n = 0;
+      sec.appendChild(el('h3', '', area[0]));
+      area[1].forEach(function (q) {
+        var v = left[q[0]];
+        if (!v) { return; }
+        delete left[q[0]];
+        var row = el('div', 'qa'); row.appendChild(el('small', '', q[1])); row.appendChild(el('p', '', String(v).split('|').join(', '))); sec.appendChild(row); n += 1;
+      });
+      var rk = area[2];
+      if (rk) {
+        [[NAMES[rk], LABELS[rk], HIGH], [FNAMES[rk], FLABELS[rk], OFTEN]].forEach(function (set) {
+          (set[0] || []).forEach(function (key, i) {
+            var v = ratings[key];
+            if (!v) { return; }
+            var row = el('div', 'rt'); row.appendChild(el('span', '', set[1][i])); row.appendChild(el('strong', '', set[2][v - 1])); sec.appendChild(row); n += 1;
+          });
+        });
+      }
+      if (n) { host.appendChild(sec); any = true; }
+    });
+    var rest = Object.keys(left);
+    if (rest.length) {
+      var more = el('div', 'sec'); more.appendChild(el('h3', '', 'More answers'));
+      rest.sort().forEach(function (k) { var row = el('div', 'qa'); row.appendChild(el('small', '', humanize(k))); row.appendChild(el('p', '', String(left[k]).split('|').join(', '))); more.appendChild(row); });
+      host.appendChild(more); any = true;
+    }
+    if (!any) { host.appendChild(el('p', '', 'No saved answers yet.')); }
+  }
+  function loadPerson() {
+    $('title').textContent = 'Answers'; crumb('');
+    var host = $('person'); host.hidden = false;
+    var wait = el('p'); wait.appendChild(el('span', 'cw-loading', 'Loading information...')); host.appendChild(wait);
+    open();
+    call(FROM_TEAM ? 'getTeamAnswers' : 'getSharedAnswers', { person: CODE }).then(function (d) {
+      if (d && d.status === 'ok' && d.people && d.people[0]) { crumb(d.people[0].name); drawPerson(d.people[0]); return; }
+      host.textContent = '';
+      if (d && d.code === 'signin') { say('Sign in again to see answers shared with you.', true); }
+      else if (d && d.status === 'ok') { say('Nothing is shared with you here.'); }
+      else { say('That did not load. Try again.'); }
+    }).catch(function () { host.textContent = ''; say('That did not load. Try again.'); });
+  }
+
+  function tab(which) {
+    ['by', 'with', 'team'].forEach(function (k) { $('t-' + k).setAttribute('aria-pressed', k === which); });
+    $('share').hidden = which !== 'by'; $('with').hidden = which !== 'with'; $('team').hidden = which !== 'team';
+  }
+  function peopleRows(host, people, fromTeam, empty) {
+    host.textContent = '';
+    if (!people.length) { host.appendChild(el('p', '', empty)); return; }
+    people.forEach(function (x) {
+      var row = el('div', 'rd'), who = el('div', 'nm');
+      row.appendChild(avatar(x)); who.appendChild(el('strong', '', x.name)); row.appendChild(who);
+      var a = el('a', 'btn sm', 'Read'); a.href = '/mockups/answers/?c=' + encodeURIComponent(x.person) + (fromTeam ? '&from=team' : '');
+      row.appendChild(a); host.appendChild(row);
+    });
+  }
+  function list(action, key, host, busy, fromTeam, empty, fail) {
+    var had = kept(key);
+    if (had) { peopleRows($(host), had, fromTeam, empty); }
+    return call(action, {}).then(function (d) {
+      $(busy).hidden = true;
+      if (!d || d.status !== 'ok') { throw new Error(d && d.code || 'read'); }
+      keep(key, d.people || []); peopleRows($(host), d.people || [], fromTeam, empty);
+    }).catch(function (err) { $(busy).hidden = true; if (!had) { $(host).textContent = err && err.message === 'notteam' ? 'This list is for the 2Balance team.' : fail; } });
+  }
+  function gone(text) { var p = $('gone'); p.textContent = text; p.hidden = !text; }
+  function said(text) { var p = $('said'); p.textContent = text; p.hidden = !text; if (text) { gone(''); } }
+  function drawReaders(all) {
+    var b = $('readers'); b.textContent = '';
+    if (!all.length) { b.appendChild(el('p', 'lede', 'You are not sharing with anyone yet.')); return; }
+    all.forEach(function (x) {
+      var row = el('div', 'rd'), who = el('div'), meta = [];
+      who.appendChild(el('strong', '', x.name));
+      if (x.email && x.email !== x.name) { meta.push(x.email); }
+      if (day(x.sentAt)) { meta.push((x.pending ? 'Sent ' : 'Shared ') + day(x.sentAt)); }
+      if (meta.length) { who.appendChild(el('small', '', meta.join(' \u00b7 '))); }
+      row.appendChild(who); row.appendChild(el('span', 'pill', x.pending ? 'Pending' : 'Can read'));
+      if (x.pending) {
+        var cp = el('button', 'tl', 'Copy invite link'); cp.type = 'button';
+        cp.onclick = function () {
+          var url = 'https://2appear.network/people/answers/';
+          var done = function () { cp.textContent = 'Link copied'; setTimeout(function () { cp.textContent = 'Copy invite link'; }, 2200); };
+          try { navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link', url); }); }
+          catch (e) { window.prompt('Copy this link', url); }
+        };
+        row.appendChild(cp);
+      }
+      var stop = el('button', 'tl', 'Remove'); stop.type = 'button';
+      stop.onclick = function () {
+        stop.disabled = true; stop.textContent = 'Removing\u2026';
+        call('stopAnswerShare', { share: x.share }).then(function (d) {
+          if (!d || d.status !== 'ok') { throw new Error('stop'); }
+          var rest = all.filter(function (y) { return y !== x; });
+          keep('readers', rest); drawReaders(rest);
+          $('mount').textContent = ''; mount();
+          gone(x.name + ' was removed. They will not receive a notification.');
+        }).catch(function () { stop.disabled = false; stop.textContent = 'Try again'; });
+      };
+      row.appendChild(stop); b.appendChild(row);
+    });
+  }
+  function readers() {
+    var had = kept('readers');
+    if (had) { drawReaders(had); }
+    call('getAnswerReaders', {}).then(function (r) {
+      $('rbusy').hidden = true;
+      if (!r || r.status !== 'ok') { throw new Error('read'); }
+      keep('readers', r.readers); drawReaders(r.readers);
+    }).catch(function () { $('rbusy').hidden = true; said('We could not load who you share with.'); });
+  }
+  var typed = '';
+  function myName() { try { return String(localStorage.getItem('cw-name') || '').trim() || 'Your name'; } catch (e) { return 'Your name'; } }
+  function preview(box, name, lines) {
+    var first = name.split(/\s+/)[0];
+    box.textContent = '';
+    ['From: 2Appear', 'Subject: ' + lines[0], 'Hi' + (first ? ' ' + first : '') + ','].concat(lines.slice(1)).forEach(function (line) { box.appendChild(el('p', '', line)); });
+  }
+  function told(text) { var p = $('told'); p.textContent = text; p.hidden = !text; if (text) { gone(''); } }
+  function unfound() { typed = ''; $('none').hidden = true; $('inv').hidden = true; told(''); }
+  $('yes').onclick = function () {
+    var me = myName();
+    $('none').hidden = true;
+    preview($('mail'), typed, [me + ' invites you to read their 2Balance answers', me + ' invites you to read their 2Balance answers on 2Appear.', 'Sign in or sign up with this email address to read them:', 'https://2appear.network/people/answers/', 'Only ' + me + ' can change them.']);
+    $('inv').hidden = false; $('to').focus();
+  };
+  $('no').onclick = unfound;
+  function mount() {
+    unfound();
+    $('mount').appendChild(window.cwShareInvite({
+      peopleOnly: true, searchButton: true, GS_URL: GATE, meId: ME, token: token,
+      onSeek: unfound,
+      onNone: function (name) { typed = name; $('none').hidden = false; },
+      words: { go: 'Submit', ask: function (n) { return 'Let ' + n + ' read all your answers, including new ones?'; }, loadFail: 'Could not reach My people just now. Reload the page and it will try again.' },
+      pick: function (p) {
+        return call('shareAnswers', { toCode: p.code }).then(function (r) {
+          var ok = !!r && r.status === 'ok';
+          if (ok) { gone(''); readers(); }
+          return { ok: ok, message: ok ? 'Saved. ' + p.name + ' can now read your answers.' + (r.mailed ? ' If they accept invitations, an email is on its way.' : '') : (r && r.message) || 'That did not go through. Try again.' };
+        });
+      }
+    }));
+  }
+  $('send').onclick = function () {
+    var to = $('to').value.trim(), btn = this;
+    if (!to) { told('Type their email address.'); return; }
+    btn.disabled = true; told('Sending\u2026');
+    var parts = typed.split(/\s+/);
+    call('shareAnswersByEmail', { email: to, first: parts[0], last: parts.slice(1).join(' ') }).then(function (r) {
+      btn.disabled = false;
+      if (!r || r.status !== 'ok') { told((r && r.message) || 'That did not go through. Try again.'); return; }
+      told('If they accept invitations, yours is on its way.');
+      $('to').value = ''; readers();
+    }).catch(function () { btn.disabled = false; told('That did not go through. Try again.'); });
+  };
+  function askSay(text) { var p = $('askmsg'); p.textContent = text; p.hidden = !text; if (text) { $('asks').hidden = false; } }
+  function drawAsks(all) {
+    var b = $('asklist'); b.textContent = '';
+    $('asks').hidden = !all.length && $('askmsg').hidden;
+    all.forEach(function (x) {
+      var row = el('div', 'rd'), who = el('div');
+      who.appendChild(el('strong', '', x.name));
+      if (day(x.at)) { who.appendChild(el('small', '', 'Asked ' + day(x.at))); }
+      var yes = el('button', 'btn sm solid', 'Approve'), no = el('button', 'btn sm', 'Not now');
+      yes.type = 'button'; no.type = 'button';
+      var go = function (answer) {
+        yes.disabled = true; no.disabled = true;
+        call('answerAnswerAsk', { ask: x.ask, answer: answer }).then(function (r) {
+          if (!r || r.status !== 'ok') { throw new Error('answer'); }
+          askSay(answer === 'yes' ? 'Saved. ' + x.name + ' can now read your answers.' : 'Done. ' + x.name + ' is shown nothing.');
+          drawAsks(all.filter(function (y) { return y !== x; }));
+          if (answer === 'yes') { readers(); }
+        }).catch(function () { yes.disabled = false; no.disabled = false; askSay('That did not go through. Try again.'); });
+      };
+      yes.onclick = function () { go('yes'); };
+      no.onclick = function () { go('no'); };
+      row.appendChild(who); row.appendChild(yes); row.appendChild(no); b.appendChild(row);
+    });
+  }
+  function asks() {
+    call('getAnswerAsks', {}).then(function (r) {
+      if (!r || r.status !== 'ok') { throw new Error('asks'); }
+      drawAsks(r.asks || []);
+    }).catch(function () { askSay('We could not load who is asking.'); });
+  }
+  var askTyped = '';
+  function askTold(text) { var p = $('asktold'); p.textContent = text; p.hidden = !text; }
+  function askUnfound() { askTyped = ''; $('asknone').hidden = true; $('askinv').hidden = true; askTold(''); }
+  function askMount() {
+    askUnfound(); $('askmount').textContent = '';
+    $('askmount').appendChild(window.cwShareInvite({
+      peopleOnly: true, searchButton: true, GS_URL: GATE, meId: ME, token: token,
+      onSeek: askUnfound,
+      onNone: function (name) { askTyped = name; $('asknone').hidden = false; },
+      words: { go: 'Submit', pickLabel: 'Ask', yes: 'Yes, ask', picked: 'Asked', ask: function (n) { return 'Ask ' + n + ' to let you read their answers?'; }, loadFail: 'Could not reach My people just now. Reload the page and it will try again.' },
+      pick: function (p) {
+        return call('askAnswers', { toCode: p.code }).then(function (r) {
+          var ok = !!r && r.status === 'ok';
+          return { ok: ok, message: ok ? 'Asked. If they accept invitations, an email is on its way.' : (r && r.message) || 'That did not go through. Try again.' };
+        });
+      }
+    }));
+  }
+  $('askopen').onclick = function () {
+    var on = $('askpanel').hidden;
+    $('askpanel').hidden = !on; this.setAttribute('aria-expanded', on);
+    if (on && !$('askmount').firstChild) { askMount(); }
+  };
+  $('askyes').onclick = function () {
+    var me = myName();
+    $('asknone').hidden = true;
+    preview($('askmail'), askTyped, [me + ' asks to read your 2Balance answers', me + ' asks to read your 2Balance answers on 2Appear.', 'Nothing is shared unless you approve. To approve or say not now, sign in with this email address:', 'https://2appear.network/people/answers/?tab=asks', 'If you approve, you can remove ' + me + ' at any time.']);
+    $('askinv').hidden = false; $('askto').focus();
+  };
+  $('askno').onclick = askUnfound;
+  $('asksend').onclick = function () {
+    var to = $('askto').value.trim(), btn = this;
+    if (!to) { askTold('Type their email address.'); return; }
+    btn.disabled = true; askTold('Sending\u2026');
+    var parts = askTyped.split(/\s+/);
+    call('askAnswers', { email: to, first: parts[0], last: parts.slice(1).join(' ') }).then(function (r) {
+      btn.disabled = false;
+      if (!r || r.status !== 'ok') { askTold((r && r.message) || 'That did not go through. Try again.'); return; }
+      askTold('If they accept invitations, your request is on its way.');
+      $('askto').value = '';
+    }).catch(function () { btn.disabled = false; askTold('That did not go through. Try again.'); });
+  };
+  function panel() { mount(); $('askopen').hidden = false; }
+  $('mine').onclick = function () { var shut = !$('onbal').hidden; $('onbal').hidden = shut; this.setAttribute('aria-expanded', !shut); };
+  $('t-by').onclick = function () { tab('by'); };
+  $('t-with').onclick = function () { tab('with'); };
+  $('t-team').onclick = function () { tab('team'); };
+  $('back').onclick = function () {
+    var from = '';
+    try { from = new URL(document.referrer).origin; } catch (e) {}
+    if (from === location.origin && history.length > 1) { history.back(); } else { location.href = CODE ? listHref() : '/people/met/'; }
+  };
+  crumb('');
+  if (!ME) { say('Sign in to see answers shared with you.', true); }
+  else if (VIEWING) { say('Answers can only be seen as yourself.'); }
+  else if (CODE) { loadPerson(); }
+  else {
+    open(); $('listview').hidden = false;
+    var teamTab = TAB === 'team';
+    $('t-team').hidden = !teamTab;
+    tab(teamTab ? 'team' : TAB === 'with' ? 'with' : 'by');
+    panel(); readers(); asks();
+    list('getSharedAnswers', 'with', 'people', 'wbusy', false, 'No one has shared their answers with you yet.', 'We could not load what is shared with you.');
+    if (teamTab) { list('getTeamAnswers', 'team', 'members', 'tbusy', true, 'No one has the switch on yet.', 'We could not load the list.'); }
+  }
+})();
+</script>
+<script>
+(function () {
+  if (new URLSearchParams(location.search).get('screen') !== 'permissions') { return; }
+  var main = document.getElementById('main'), pane = main.querySelector('.pane'), box = document.createElement('div');
+  box.className = 'pane';
+  box.innerHTML = '<h2 style="margin:0">Permissions</h2><div style="font-size:14.5px;line-height:1.55;max-width:60ch"><p>Your answers are about your life and wellness and how you feel. When you are signed in, we save your answers so you can come back to them.</p><p>Other members can\'t see them unless you share them. The 2Balance team can read your answers only while the switch below is on.</p><p>We do not sell your answers and you can delete them anytime. <span style="color:#1F699E">Privacy policy</span></p></div><button type="button" role="switch" aria-checked="false" id="sw" style="display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:60ch;font:inherit;font-size:14.5px;color:#1A2E42;background:#fff;border:0;padding:12px 2px 4px;cursor:pointer;text-align:left"><span>Let the 2Balance team read my answers to help me find solutions or fix a problem.</span><span id="track" style="position:relative;display:inline-block;width:38px;height:22px;border-radius:11px;background:#C9D3DE;flex:0 0 auto"><span id="knob" style="position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff"></span></span></button><div style="font-size:13px;color:#2F3D4F">You can turn this off at any time.</div><p style="font-size:14.5px;max-width:52ch">You can also share your answers with someone, such as a coach or therapist.</p><a class="btn sm" href="/mockups/answers/" style="text-decoration:none">Share my answers</a>';
+  pane.hidden = true; main.insertBefore(box, pane);
+  document.getElementById('crumb').textContent = '2Balance Account / Permissions';
+  document.getElementById('sw').onclick = function () {
+    var on = this.getAttribute('aria-checked') !== 'true';
+    this.setAttribute('aria-checked', on);
+    document.getElementById('track').style.background = on ? '#1F699E' : '#C9D3DE';
+    document.getElementById('knob').style.left = on ? '19px' : '3px';
+  };
+})();
+</script>
+</body>
+</html>
