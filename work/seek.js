@@ -38,7 +38,7 @@
       shift: (k.workShift || []).slice(), hours: (k.hours || []).slice(), travel: (k.workTravel || []).slice(),
       education: k.education || '', benefits: (k.benefits || []).slice(), auth: k.workAuth || '', must: (k.mustHave || []).slice(), kinds: []
     };
-    if (A.pay.length || A.types.length || has(A.workKinds, 'Jobs')) A.kinds.push('Paid');
+    if (A.pay.length || has(A.workKinds, 'Jobs') || (!d.seek && A.types.length)) A.kinds.push('Paid');
     if (A.unpaid.length) A.kinds.push('Unpaid');
     if (A.exch.length || A.other.length) A.kinds.push('Exchange');
     return A;
