@@ -2410,7 +2410,13 @@
     var m = ACT_PATH.match(/\/people\/([0-9a-z]{6})\/(note|view|edit|introduce|invite(?:\/(?:event|group|connect))?)\/?$/i);
     if (!m) { return; }
     if (mode === 'early') {
-      if (m[2].toLowerCase() !== 'introduce' || !/(^|[#&])with=/.test(ACT_HASH)) { return; }
+      if (m[2].toLowerCase() !== 'introduce') { return; }
+      if (!/(^|[#&])with=/.test(ACT_HASH)) {
+        var p0 = personByCode(m[1].toLowerCase());
+        if (!p0 || p0.matched || !INTRO_ON || bmViewing()) { return; }
+        ACT_PATH = ''; try { history.replaceState(null, '', m.input); } catch (e) {}
+        openIntro(p0); return;
+      }
       var wc0 = String(new URLSearchParams(ACT_HASH.replace(/^#/, '')).get('with') || '').toLowerCase().replace(/^c:/, '').trim();
       if (!personByCode(m[1].toLowerCase()) || !/^[0-9a-z]{6}$/.test(wc0) || !personByCode(wc0)) { return; }
     }
@@ -3632,6 +3638,7 @@
       $('body').hidden = panelOpen(); $('tools').hidden = !ALL.length; draw();
       var vm = ACT_PATH.match(/\/people\/([0-9a-z]{6})\/view\/?$/i), early = vm ? personByCode(vm[1].toLowerCase()) : null;
       if (early) { EARLY_VIEW = true; openView(early); }
+      actFromLink('early');
     }
     var doneUpdating = function () {
       $('pane').classList.remove('stale'); $('ct-refresh').hidden = true;
