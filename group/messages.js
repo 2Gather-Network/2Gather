@@ -460,7 +460,8 @@
     if (ppl.length && gF && !drawList._asked && /[?&]new=1/.test(location.search)) { drawList._asked = true; drawNew(); return; }
     var find = null;
     if (main) {
-      find = searchField('Search');
+      find = searchField('Search chats');
+      find.wrap.style.height = '32px'; find.wrap.style.borderRadius = '10px';
       find.inp.value = listQuery;
       head.appendChild(find.wrap);
       var chatB = newChatBtn();
