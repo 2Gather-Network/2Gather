@@ -1,0 +1,131 @@
+<!doctype html>
+<!--
+  Copyright 2026 DayBalancer LLC. All rights reserved.
+
+  The code and the content here power Creating.Works, DayBalancer, Appear Network,
+  and 2Gather. They are published so they can be read, audited, and dated.
+
+  Running either as a separate offering requires a license, whether you brand it as
+  ours or as your own, and whether or not money changes hands.
+
+  hello@creating.works
+-->
+<html>
+<head>
+<script>try{var S='cw-signed-out-2026-09-20';if(localStorage.getItem(S)!=='1'){localStorage.setItem(S,'1');['cw-id','appear-id','cw-token','cw-super','cw-view-as','cw-view-as-name','cw-first','cw-photo','cw-photo-for','cw-photo-at','cw-lastEmail'].forEach(function(k){localStorage.removeItem(k)})}}catch(e){}</script>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin">
+<meta property="og:site_name" content="2Appear">
+<meta property="og:title" content="The job poster · 2Appear">
+<title>The job poster · 2Appear</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌱</text></svg>"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{ --bg:#1F699E; --card:#fff; --ink:#1A2E42; --soft:#2F3D4F; --line:#DDE4EE; --brand:#1F699E; --info:#F3F4F6; }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);font-family:'Nunito Sans','DM Sans','Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:var(--ink);}
+  .wrap{max-width:620px;margin:0 auto;padding:24px 16px 60px;}
+  .card{background:var(--card);border-radius:16px;padding:24px 22px;}
+  h1{font-size:22px;font-weight:800;margin:0 0 6px;line-height:1.3;}
+  .lede{font-size:15px;color:var(--soft);margin:6px 0 16px;line-height:1.55;}
+  .info{background:var(--info);border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;color:var(--ink);margin:0 0 16px;}
+  .opt{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.45;margin:0 0 10px;cursor:pointer;}
+  .opt input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--brand);}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-top:18px;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;border-radius:22px;padding:11px 20px;font-size:15px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;border:1.5px solid var(--brand);}
+  .btn.primary{background:var(--brand);color:#fff;}
+  .btn.ghost{background:#fff;color:var(--brand);}
+  .btn[disabled]{opacity:.6;cursor:default;}
+  .status{margin-top:12px;padding:10px 14px;border-radius:10px;font-size:14px;line-height:1.5;display:none;}
+  .status.err{display:block;background:#FBE9E7;border:1px solid #E8B0A5;color:#7A2410;}
+</style>
+<script>if(/(^|\.)2gather\.network$/i.test(location.hostname)){try{location.replace('https://2appear.network'+location.pathname+location.search+location.hash);}catch(e){}}</script>
+<script>try{var q=new URLSearchParams(location.search),h=new URLSearchParams(String(location.hash||'').replace(/^#/,'')),k=String(h.get('k')||'').trim();if(k){sessionStorage.setItem('cw-job-key-'+(q.get('r')||q.get('p')||''),k);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}</script>
+<script src="/nav/identity.js?v=84"></script>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="card"><p class="lede">Looking up this job&hellip;</p></div>
+</div>
+<script>
+(function(){
+  var GS_URL = 'https://cw-api-gate.jessieupp.workers.dev';
+  var q = new URLSearchParams(location.search);
+  var pid = String(q.get('p') || '').trim(), rid = String(q.get('r') || '').trim();
+  var key = ''; try { key = sessionStorage.getItem('cw-job-key-' + (rid || pid)) || ''; } catch (e) {}
+  var card = document.getElementById('card');
+  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); };
+  var say = function(h, p, btns){ card.innerHTML = '<h1>' + h + '</h1>' + (p ? '<p class="lede">' + p + '</p>' : '') + (btns ? '<div class="actions">' + btns + '</div>' : ''); };
+  var here = location.pathname + location.search;
+  var admin = !!rid;
+  document.title = (admin ? 'Request to be the job poster' : 'Take on this job post') + ' \u00b7 2Appear';
+  if (!(rid || pid) || !key) { say('This link is missing a piece', 'Open the link from the email again, all of it.'); return; }
+  var me = (window.CW && CW.me) ? CW.me() : { id: '' };
+  var token = ''; try { token = localStorage.getItem('cw-token') || ''; } catch (e) {}
+  if (me.viewing) { say('You are viewing as someone else', 'Stop viewing as them first.'); return; }
+  var signin = '<a class="btn ghost" href="/signin/?next=' + encodeURIComponent(here) + '">Sign in</a>';
+  if (!me.id || !token) {
+    say(admin ? 'Request to be the job poster' : 'Would you like to take on this job post?', admin ? 'Sign in as a 2Appear super admin, then open the link in the email again.' : 'Sign in or sign up with the address we wrote to.', signin + (admin ? '' : '<a class="btn primary" href="/signup/?next=' + encodeURIComponent(here) + '">Sign up</a>'));
+    return;
+  }
+  function call(action, params) {
+    var body = { action: action, appearId: me.id, meToken: token };
+    Object.keys(params).forEach(function(k){ body[k] = params[k]; });
+    return fetch(GS_URL + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function(r){ return r.json(); });
+  }
+  var view = function(id){ return '<a class="btn primary" href="/work/#post-' + encodeURIComponent(id) + '">View job</a>'; };
+  var NEED_WORDS = { name: 'your full name', photo: 'a photo', languages: 'the languages you speak' };
+  var needText = function(n){ var w = (n || []).map(function(x){ return NEED_WORDS[x] || x; }); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + ' and ' + w[w.length - 1]; };
+  function profileStep(needs) {
+    say('One step before you take it on', 'Add ' + esc(needText(needs)) + ' first. Then come back and say yes.', '<button type="button" class="btn ghost" id="recheck">I\u2019ve added them</button><a class="btn primary" href="/me/?mine=1">Add them now</a>');
+    document.getElementById('recheck').onclick = load;
+  }
+  function fail(msg) { var st = document.getElementById('st'); if (st) { st.className = 'status err'; st.textContent = msg; } card.querySelectorAll('button').forEach(function(b){ b.disabled = false; }); }
+  function answer(params, btn, done) {
+    card.querySelectorAll('button').forEach(function(b){ b.disabled = true; });
+    btn.textContent = 'Saving...';
+    var was = btn.id === 'no' ? 'Not me' : (admin ? 'Accept' : 'I\u2019ll take it on');
+    call('saveOpportunity', params).then(function(a){
+      if (a && a.ok) { try { sessionStorage.removeItem('cw-job-key-' + (rid || pid)); } catch (e) {} done(); return; }
+      if (a && a.error === 'profile') { profileStep(a.needs); return; }
+      btn.textContent = was; fail((a && a.message) || 'That did not go through. Try again.');
+    }).catch(function(){ btn.textContent = was; fail('Could not reach the server. Try again in a moment.'); });
+  }
+  function load() {
+    say('Looking up this job\u2026');
+    call('getOpportunity', admin ? { jobRead: 'request', requestId: rid, linkKey: key } : { jobRead: 'invite', postId: pid, linkKey: key }).then(function(d){
+      if (!d || !d.ok) { say('Sign in again', 'Your sign-in ended. Sign in and you\u2019ll come straight back here.', signin); return; }
+      if (d.message) { say(admin ? 'Request to be the job poster' : 'Take on this job post', esc(d.message), d.code === 'otherAddress' ? signin : ''); return; }
+      if (admin) {
+        if (d.state !== 'pending') { say(d.state === 'accepted' ? 'This was already accepted' : 'This request was replaced or closed', '', view(d.postId)); return; }
+        card.innerHTML = '<h1>' + esc(d.name) + ' asked to be the job poster of ' + esc(d.title) + '</h1>' + (d.org ? '<p class="lede">' + esc(d.org) + '</p>' : '')
+          + '<p class="lede"><a href="' + esc(d.profile) + '" target="_blank" rel="noopener">' + esc(d.name) + '\u2019s profile</a> (opens a new tab)</p>'
+          + (d.note ? '<p class="info">' + esc(d.note) + '</p>' : '') + (d.sharedBy ? '<p class="lede">Shared by ' + esc(d.sharedBy) + '.</p>' : '')
+          + '<div class="actions">' + view(d.postId).replace('primary', 'ghost') + '<button type="button" class="btn primary" id="yes">Accept</button></div><div class="status" id="st" role="alert"></div>';
+        document.getElementById('yes').onclick = function(){ answer({ shareAct: 'accept', requestId: rid, linkKey: key }, this, function(){ say('Accepted', esc(d.name) + ' is now the job poster of ' + esc(d.title) + '.', view(d.postId)); }); };
+        return;
+      }
+      if (d.youSharedIt) { say('You shared this job', 'The person you named answers this link.', view(pid)); return; }
+      if (d.state !== 'pending') { say(d.state === 'confirmed' ? 'This was already answered' : 'This link was already answered or replaced', '', view(pid)); return; }
+      var who = esc(d.sharedBy);
+      card.innerHTML = '<h1>Would you like to take on this job post?</h1>'
+        + '<p class="lede">' + who + ' shared <strong>' + esc(d.title) + '</strong>' + (d.org ? ', ' + esc(d.org) : '') + ' on 2Appear and would like you to take on this job post officially.</p>'
+        + '<p class="info">If you say yes, the post becomes yours, your name will appear as the job poster, and ' + who + ' will no longer be able to edit it.</p>'
+        + '<div class="actions"><button type="button" class="btn ghost" id="no">Not me</button><button type="button" class="btn primary" id="yes">I\u2019ll take it on</button></div><div class="status" id="st" role="alert"></div>';
+      var send = function(ans){ return function(){
+        if (ans === 'yes' && d.needs && d.needs.length) { profileStep(d.needs); return; }
+        answer({ shareAct: 'answer', postId: pid, linkKey: key, answer: ans }, this, function(){
+          if (ans === 'yes') say('This job post is yours now', 'You can edit it from the job.', view(pid)); else say('Thanks for letting us know', 'The post stays with ' + who + '.');
+        });
+      }; };
+      document.getElementById('yes').onclick = send('yes');
+      document.getElementById('no').onclick = send('no');
+    }).catch(function(){ say('Could not reach the server', 'Try again in a moment.'); });
+  }
+  load();
+})();
+</script>
+<script src="/nav/topbar.js?v=8.58" defer></script>
+</body>
+</html>

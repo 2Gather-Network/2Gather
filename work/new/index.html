@@ -86,6 +86,7 @@
 <script src="/nav/word-search.js?v=1"></script>
 <script src="/work/new/post-job.js?v=25"></script>
 <script src="/work/new/fill.js?v=5"></script>
+<script src="/work/new/share-job.js?v=1"></script>
 <script>
 (function () {
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
@@ -117,7 +118,25 @@
     if (EDIT) { crumb.innerHTML = '<a href="/work/">Work</a> / <a href="/work/?mine=1">My work</a>' + (post ? ' / <span class="now">' + esc(plain(post.title)) + '</span>' : ''); return; }
     crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
   }
-  function go(s) { ST.screen = s; draw(); window.scrollTo(0, 0); }
+  function go(s) { if (window.CWShareJob) window.CWShareJob.leave(card); ST.screen = s; draw(); window.scrollTo(0, 0); }
+  function shareKept() { try { return localStorage.getItem('cw-share-on:' + myId()) === '1'; } catch (e) { return false; } }
+  function shareKeep(on) { try { localStorage.setItem('cw-share-on:' + myId(), on ? '1' : ''); } catch (e) {} }
+  function shareForm() {
+    window.CWShareJob.mount({ card: card, send: send, post: post || undefined,
+      onCancel: function () { if (EDIT) toShare(); else location.href = '/possibilities/'; },
+      onDone: function () { backEl.style.display = 'none'; } });
+  }
+  function notShared() { card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">You can\'t share someone else\'s opportunity here yet.</p>'; }
+  function drawShared() {
+    if (post || shareKept()) { shareForm(); return; }
+    card.innerHTML = '<h1>Post a work opportunity</h1><p class="cw-savestat cwa-wait">Updating...</p>';
+    window.CWAdd.css();
+    send('getMyOpportunities', { names: '0' }).then(function (j) {
+      shareKeep(!!(j && j.ok && j.shareOn));
+      if (ST.screen !== 'soc') return;
+      if (j && j.ok && j.shareOn) shareForm(); else notShared();
+    }).catch(function () { if (ST.screen === 'soc') card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">That did not work. Please try again.</p>'; });
+  }
   function draw() {
     backEl.style.display = ST.screen === 'role' ? 'none' : '';
     setCrumb(ST.kind === 'Service' && ['method', 'link', 'paste', 'upload', 'form'].indexOf(ST.screen) > -1 ? 'Request a service' : 'Post a work opportunity');
@@ -128,7 +147,7 @@
         '<button type="button" class="rc" data-role="Socializer">' + ICON.so + '<span><div class="t">Socializer</div><div class="d">Somebody else is hiring and I\'m socializing this.</div></span></button></div>' +
         '<a class="btn cancel" href="/possibilities/">Cancel</a>';
     } else if (ST.screen === 'soc') {
-      card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">You can\'t share someone else\'s opportunity here yet.</p>';
+      drawShared();
     } else if (ST.screen === 'kind') {
       card.innerHTML = '<h1>Post a work opportunity</h1><p class="q">Is this a job, a project or a service?</p><div class="kinds">' +
         '<div class="kl"><button type="button" class="kp" data-kind="Job">Job</button><span>This is ongoing work in a role with no set end date.</span></div>' +
@@ -188,7 +207,7 @@
   send('getMyOpportunities', { names: '0' }).then(function (j) {
     post = ((j && j.ok && j.posts) || []).filter(function (x) { return x.postId === EDIT && x.answers && x.answers.job && (x.status === 'open' || x.status === 'draft'); })[0];
     if (!post) { failed(); return; }
-    ST.kind = String(post.sub || 'Job'); ST.role = post.workPosterRole || ''; ST.screen = 'form'; draw();
+    ST.kind = String(post.sub || 'Job'); ST.role = post.workPosterRole || ''; ST.screen = post.shared ? 'soc' : 'form'; draw();
   }).catch(failed);
 })();
 </script>
