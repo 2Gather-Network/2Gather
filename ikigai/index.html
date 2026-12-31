@@ -6347,13 +6347,18 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     if (on && lines.length > 1) {
       h += '<div style="font-size:13px;color:#2F3D4F;margin:14px 0 4px;">Choose which one shows</div>';
       lines.forEach(function(l, i){
-        h += '<label style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid #EEF1F5;font-size:14.5px;color:#1A2E42;cursor:pointer;"><input type="radio" name="gp-pp-pick" data-gp-pp-pick="' + i + '"' + (l === pick ? ' checked' : '') + ' style="margin-top:3px;accent-color:#1F699E;"> <span>' + esc(l) + '</span></label>';
+        var mine = l === pick, shown = l.replace(/^.*?,\s*for\s+(.*?),\s*in service to\s+(.*)$/i, 'In service to $1, generating $2');
+        h += '<div style="display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;border-top:1px solid #EEF1F5;padding:9px 0;">'
+          + '<label style="display:flex;gap:10px;align-items:flex-start;flex:1 1 240px;font-size:14.5px;color:#1A2E42;cursor:pointer;"><input type="radio" name="gp-pp-pick" data-gp-pp-pick="' + i + '"' + (mine ? ' checked' : '') + ' style="margin-top:3px;accent-color:#1F699E;"> <span>' + esc(shown)
+          + (mine ? '<span style="display:block;font-size:12px;font-weight:700;color:#24795C;margin-top:2px;">Showing on profile</span>' : '') + '</span></label>'
+          + (mine ? '<a href="https://2appear.network/me/" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;height:32px;box-sizing:border-box;padding:0 14px;border-radius:22px;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;">View on profile</a>' : '')
+          + '</div>';
       });
     }
     host.innerHTML = h;
     var sw = host.querySelector('[data-gp-pp-switch]');
     if (sw) sw.onclick = function(){ window._gpPurposeOn = !window._gpPurposeOn; gpPaintPurposePub(); gpTouchSave(); };
-    Array.prototype.forEach.call(host.querySelectorAll('[data-gp-pp-pick]'), function(r){ r.onchange = function(){ window._gpPurposePick = lines[parseInt(r.getAttribute('data-gp-pp-pick'), 10)] || ''; gpTouchSave(); }; });
+    Array.prototype.forEach.call(host.querySelectorAll('[data-gp-pp-pick]'), function(r){ r.onchange = function(){ window._gpPurposePick = lines[parseInt(r.getAttribute('data-gp-pp-pick'), 10)] || ''; gpPaintPurposePub(); gpTouchSave(); }; });
   }
   function gpPaintPurposePicks(){
     try { gpPaintPurposePub(); } catch (e) {}
