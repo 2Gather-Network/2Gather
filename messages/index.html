@@ -38,11 +38,12 @@
   .cw-back::after{content:"";position:absolute;inset:-5px}
   .cw-back:hover,.cw-back:focus{background:#EEF2F7}
   .backrow{margin:18px 0 0;}
+  #msg-more[hidden]{display:none;}
   #sc-list{margin-bottom:16px;}
   #sc-list[hidden]{display:none;}
 </style>
 <script src="/nav/identity.js?v=84"></script>
-<script src="/group/messages.js?v=65"></script>
+<script src="/group/messages.js?v=66"></script>
 </head>
 <body>
 <div class="wrap">
@@ -51,7 +52,7 @@
   <nav aria-label="Messages" id="msg-tabs" style="display:flex;gap:18px;margin:0 0 12px;"><a id="all-tab" aria-current="page" href="/messages/" style="color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:4px 0;border-bottom:2.5px solid #fff;">All messages</a><a id="ext-tab" hidden href="/messages/external/" style="color:#fff;font-weight:700;font-size:15px;text-decoration:none;padding:4px 0;">External messages</a></nav>
   <div class="card" id="sc-list" hidden></div>
   <div class="card" id="gp-messages"><span class="cw-loading">Opening your messages…</span></div>
-  <div class="backrow"><button type="button" class="cw-back" id="msg-back">Back</button></div>
+  <div class="backrow" style="display:flex;gap:8px;"><button type="button" class="cw-back" id="msg-back">Back</button><button type="button" class="cw-back" id="msg-more" hidden>More</button></div>
 </div>
 <script>
 (function(){
@@ -165,11 +166,14 @@
   try { var u = new URL(document.referrer); if (u.origin === location.origin && !/^\/messages\b/.test(u.pathname)) { ref = u; } } catch (e) {}
   var back = document.getElementById('msg-back');
   var _from = ''; try { var _u = new URL(document.referrer); if (/^https?:$/.test(_u.protocol) && !(_u.origin === location.origin && /^\/messages\b/.test(_u.pathname))) _from = _u.href; } catch (e) {}
-  if (back && !_from) { var _br = back.parentNode; if (_br && _br.className === 'backrow') _br.style.display = 'none'; }
-  if (back && _from) {
+  if (back) {
     back.onclick = function () {
+      if (window.cwGroupMessages && window.cwGroupMessages.back()) return;
+      if (/[?&](chat|start)=/.test(location.search)) { window.location.href = '/messages/'; return; }
       if (ref) { window.location.href = ref.pathname + ref.search; }
-      else { window.location.href = _from; }
+      else if (_from) { window.location.href = _from; }
+      else if (history.length > 1) { history.back(); }
+      else { window.location.href = '/'; }
     };
   }
 })();
