@@ -2,7 +2,7 @@
 (function () {
   var GS = 'https://cw-api-gate.jessieupp.workers.dev';
   var KEEP = 'cw-eco-list', PAGE = 50;
-  var ME = '', PEOPLE = null, SHOWN = PAGE, OPEN = {}, ACT = {}, ON = false, BACK = 'contacts', ASKING = false;
+  var ME = '', PEOPLE = null, SHOWN = PAGE, OPEN = {}, ACT = {}, ON = false, BACK = 'contacts', ASKING = false, ONLINE_NOW = null;
 
   function ls(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function el(tag, text, css, cls) {
@@ -21,6 +21,21 @@
     var d = new Date(v);
     if (isNaN(d.getTime())) { return String(v); }
     return d.toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function day(v) {
+    if (!v) { return ''; }
+    var s = String(v), d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00' : s);
+    return isNaN(d.getTime()) ? s : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+  function seenWithin(v) {
+    var t = v ? new Date(v).getTime() : NaN;
+    if (isNaN(t)) { return ''; }
+    var days = (Date.now() - t) / 86400000;
+    if (days <= 1) { return 'Within the last day'; }
+    if (days <= 31) { return 'Within the last month'; }
+    if (days <= 92) { return 'Within the last quarter'; }
+    if (days <= 366) { return 'Within the last year'; }
+    return 'Within the last ' + Math.ceil(days / 365.25) + ' years';
   }
   function nameOf(p) { return p.name || p.emails[0] || 'No name'; }
   function initials(s) { return String(s).split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
@@ -91,13 +106,16 @@
     busy.hidden = true;
     var say = el('p', '', 'font-size:14px;margin:8px 0;');
     say.id = 'eco-say';
+    var now = el('p', '', 'font-size:14px;margin:8px 0;');
+    now.id = 'eco-now';
+    now.hidden = true;
     var list = el('div');
     list.id = 'eco-list';
     var more = el('button', 'Show more', 'margin-top:14px;', 'btn ghost');
     more.type = 'button';
     more.id = 'eco-more';
     more.hidden = true;
-    [find, busy, say, list, more].forEach(function (n) { panel.appendChild(n); });
+    [find, busy, now, say, list, more].forEach(function (n) { panel.appendChild(n); });
     seg.parentNode.appendChild(panel);
 
     find.oninput = function () { SHOWN = PAGE; draw(); };
@@ -143,7 +161,8 @@
       busy.hidden = true;
       if (!d || d.status !== 'ok') { say.textContent = 'The list did not load. Press the star twice to try again.'; return; }
       PEOPLE = d.people;
-      try { sessionStorage.setItem(KEEP, JSON.stringify({ me: ME, people: PEOPLE })); } catch (e) {}
+      ONLINE_NOW = typeof d.onlineNow === 'number' ? d.onlineNow : null;
+      try { sessionStorage.setItem(KEEP, JSON.stringify({ me: ME, people: PEOPLE.map(function (p) { var c = {}; for (var k in p) { if (k !== 'online') { c[k] = p[k]; } } return c; }) })); } catch (e) {}
       draw();
     }).catch(function () {
       ASKING = false;
@@ -158,6 +177,9 @@
     var q = document.getElementById('eco-find').value.trim().toLowerCase();
     var hits = !q ? PEOPLE : PEOPLE.filter(function (p) { return (p.name + ' ' + p.emails.join(' ')).toLowerCase().indexOf(q) > -1; });
     document.getElementById('tn-eco').textContent = PEOPLE.length;
+    var now = document.getElementById('eco-now');
+    now.hidden = ONLINE_NOW === null;
+    now.textContent = ONLINE_NOW === null ? '' : ONLINE_NOW + ' online now';
     list.textContent = '';
     hits.slice(0, SHOWN).forEach(function (p) { list.appendChild(row(p)); });
     document.getElementById('eco-more').hidden = hits.length <= SHOWN;
@@ -177,6 +199,15 @@
       img.src = p.photo;
       av.textContent = '';
       av.appendChild(img);
+    }
+    if (p.online) {
+      var dot = el('span', '', 'position:absolute;right:-2px;bottom:-2px;width:14px;height:14px;border-radius:50%;background:#12A150;border:2px solid #fff;box-sizing:border-box;', 'cw-online-dot');
+      dot.setAttribute('role', 'img');
+      dot.setAttribute('aria-label', 'Online');
+      dot.title = 'Online';
+      av.style.position = 'relative';
+      av.style.overflow = 'visible';
+      av.appendChild(dot);
     }
     var nm = el('div', nameOf(p), 'flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere;');
     var btn = el('button', OPEN[key] ? 'Hide card' : 'Show card', 'flex:none;', 'btn ghost');
@@ -202,19 +233,54 @@
     box.appendChild(f);
   }
 
+  function rule(box) { box.appendChild(el('hr', '', 'border:0;border-top:1px solid #DDE4EE;margin:12px 0;')); }
+  function head(box, text) { box.appendChild(el('div', text, 'font-size:15px;font-weight:700;margin:0 0 10px;')); }
+  function waiting() { return el('span', 'Updating...', 'font-size:13px;', 'cw-loading'); }
+  function count(box, label, d, name) {
+    var line = el('div', '', 'font-size:13px;line-height:1.7;');
+    line.appendChild(el('span', label + ': ', 'font-weight:700;color:#5A6878;'));
+    if (!d) { line.appendChild(waiting()); }
+    else { var v = d.counts ? d.counts[name] : null; line.appendChild(document.createTextNode(v === null || v === undefined ? 'Could not read' : String(v))); }
+    box.appendChild(line);
+  }
+  function events(box, label, d, which) {
+    if (!d) { field(box, label, ['Updating...']); box.lastChild.lastChild.className = 'cw-loading'; return; }
+    if (!d.events) { field(box, label, ['Could not read']); return; }
+    field(box, label, d.events[which].map(function (x) { return x.name + (x.at ? ', ' + day(x.at) : ''); }));
+  }
+
   function card(p, key) {
     var box = el('div', '', 'border:1.5px solid #C9DFF3;border-radius:12px;margin-top:10px;padding:12px 14px;');
-    field(box, 'Emails', p.emails);
-    field(box, 'ID', p.ids);
+    var got = p.id ? ACT[key] : { items: [], missing: [], counts: null, events: { hosted: [], joined: [] } };
+    var d = got && got.items ? got : null;
+
+    field(box, 'Last seen', [seenWithin(p.lastSeen)]);
     field(box, 'Stage', [p.stage]);
+    count(box, '# of people met', d, 'met');
+    count(box, '# of contacted', d, 'contacted');
+    count(box, '# of connections', d, 'connections');
+    count(box, '# of connections of 1st degree connections', d, 'second');
+    count(box, '# of introductions made', d, 'introsMade');
+    count(box, '# of introductions received', d, 'introsReceived');
+    count(box, '# of appreciations made', d, 'thanksMade');
+    count(box, '# of appreciations received', d, 'thanksReceived');
+    rule(box);
+
+    head(box, 'Activity');
+    field(box, 'Groups hosted', p.groups.filter(function (g) { return g.role !== 'member'; }).map(function (g) { return g.name + (g.role === 'cohost' ? ' (co-host)' : ''); }));
+    field(box, 'Groups joined', p.groups.filter(function (g) { return g.role === 'member'; }).map(function (g) { return g.name + (g.at ? ', ' + day(g.at) : ''); }));
+    events(box, 'Events hosted', d, 'hosted');
+    events(box, 'Events joined', d, 'joined');
+    rule(box);
+
+    field(box, 'Email', p.emails);
     field(box, 'Origin', [p.origin]);
-    field(box, 'Date joined', [when(p.joined)]);
-    field(box, 'Last signed in', [when(p.lastIn)]);
     field(box, 'First sign-in', [when(p.firstIn)]);
-    field(box, 'Last seen', [when(p.lastSeen)]);
+    field(box, 'Date joined', [when(p.joined)]);
+    field(box, 'ID', p.ids);
     if (p.test) { field(box, 'Account', ['Test account']); }
-    field(box, 'Groups they host', p.groups.filter(function (g) { return g.role !== 'member'; }).map(function (g) { return g.name + (g.role === 'cohost' ? ' (co-host)' : ''); }));
-    field(box, 'Groups they joined', p.groups.filter(function (g) { return g.role === 'member'; }).map(function (g) { return g.name + (g.at ? ', ' + when(g.at) : ''); }));
+    if (d && d.missing && d.missing.length) { box.appendChild(el('div', 'Could not read: ' + d.missing.join(', '), 'font-size:13px;color:#5A6878;')); }
+
     var act = el('div');
     box.appendChild(act);
     activity(p, key, act);
@@ -223,25 +289,30 @@
 
   function activity(p, key, into) {
     into.textContent = '';
-    if (!p.id) { field(into, 'Activity', []); return; }
+    if (!p.id) { return; }
     var d = ACT[key];
     if (d && d.items) {
-      field(into, 'Activity', d.items.map(function (i) { return (when(i.at) || 'No date') + ', ' + i.what + (i.about ? ': ' + i.about : ''); }));
+      rule(into);
+      field(into, 'History', d.items.map(function (i) { return (when(i.at) || 'No date') + ', ' + i.what + (i.about ? ': ' + i.about : ''); }));
       if (d.more) { into.appendChild(el('div', d.more + ' older ones are not shown.', 'font-size:13px;color:#5A6878;')); }
-      if (d.missing && d.missing.length) { into.appendChild(el('div', 'Could not read: ' + d.missing.join(', '), 'font-size:13px;color:#5A6878;')); }
       return;
     }
-    into.appendChild(el('p', 'Updating...', '', 'cw-loading'));
     if (d === 'asking') { return; }
     ACT[key] = 'asking';
     ask('ecoPerson', '&person=' + encodeURIComponent(p.id)).then(function (r) {
       ACT[key] = r && r.status === 'ok' ? r : null;
-      if (!ACT[key]) { into.textContent = 'Activity did not load. Hide the card and show it again.'; return; }
+      if (!ACT[key]) { failed(into); return; }
       draw();
     }).catch(function () {
       ACT[key] = null;
-      into.textContent = 'Activity did not load. Hide the card and show it again.';
+      failed(into);
     });
+  }
+
+  function failed(into) {
+    var box = into.parentNode;
+    if (box) { Array.prototype.forEach.call(box.querySelectorAll('.cw-loading'), function (n) { n.className = ''; n.textContent = 'Could not read'; }); }
+    into.textContent = 'Activity did not load. Hide the card and show it again.';
   }
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); } else { start(); }
