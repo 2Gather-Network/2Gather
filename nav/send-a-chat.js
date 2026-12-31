@@ -69,7 +69,11 @@
       ls(function () { w.sessionStorage.setItem(sk, x.session); }); return x.session;
     });
   }
-  function here() { return w.location.pathname + w.location.search + (w.location.search ? '&' : '?') + 'chat=1'; }
+  function here() {
+    var nm = /^\/hi\/([a-z0-9._-]{1,60})\/?$/i.exec(w.location.pathname);
+    if (nm && /^[a-z0-9]{6}$/.test(S.code) && /(^|\.)2appear\.network$/.test(w.location.hostname)) { return '/hi/?p=' + S.code + '&hi=' + encodeURIComponent(nm[1]) + '&chat=1'; }
+    return w.location.pathname + w.location.search + (w.location.search ? '&' : '?') + 'chat=1';
+  }
 
   function metValue() {
         var out = [];
