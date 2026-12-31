@@ -92,7 +92,9 @@
     pill.hidden = !(S.own ? (S.links !== null || S.failed) : !!(S.chat || document.querySelector('#profile-view .v2card.cwsc-has') || (S.links && S.links.filter(function (l) { return !WORK[l.kind]; }).length)));
     try { if (pill.hidden && (S.links !== null || S.failed)) { var _g = document.querySelector('#profile-view [data-wp="d"]'), _c = document.querySelector('#profile-view .v2-pill[data-w="c"]'); if (_g && !_g.hidden && _c) _c.click(); } } catch (e) {}
     var row = pill.parentNode;
-    row.style.display = row.querySelectorAll('.v2-pill:not([hidden])').length > 1 ? '' : 'none';
+    var seen = row.querySelectorAll('.v2-pill:not([hidden])');
+    row.style.display = seen.length > 1 ? '' : 'none';
+    if (S.opts.viewingAs && seen.length === 1 && seen[0].getAttribute('aria-pressed') !== 'true') seen[0].click();
   }
 
   var XI = {
