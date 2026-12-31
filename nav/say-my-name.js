@@ -4,7 +4,7 @@
   var SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
   var I = {
     play: SVG + '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg>',
-    pen: SVG + '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.500 19z"/></svg>',
+    pen: SVG.replace(/16/g, '14') + '<path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 3L8.500 19z"/></svg>',
     stop: SVG + '<rect x="6" y="6" width="12" height="12" rx="2"/></svg>',
     mic: SVG + '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg>'
   };
@@ -59,8 +59,8 @@
     else if (S.own && !S.url && !S.failed && !S.open) h = btn('open', I.mic, 'Record my name');
     else if (S.url) {
       h = btn('play', playing && !S.draft ? I.stop : I.play, 'Say my name', false, playing && !S.draft);
-      if (S.say) h += '<span class="smn-like">Sounds like: ' + esc(S.say) + '</span>';
       if (S.own && !S.open) h += '<button type="button" class="smn-pen" data-smn="open" aria-label="Edit my recording" title="Edit my recording">' + I.pen + '</button>';
+      if (S.say) h += '<span class="smn-like">Sounds like: ' + esc(S.say) + '</span>';
     }
     var at = document.activeElement && line.contains(document.activeElement) ? document.activeElement.getAttribute('data-smn') : '';
     line.innerHTML = h;
