@@ -532,6 +532,7 @@ body.calpage .cal table{min-width:900px}
   }
   function dayCard(d, canAdd) {
     if (d.cols.indexOf(S.day) < 0) S.day = d.cols[0];
+    var guest = !d.host && !d.owner; if (guest && !S.view) S.view = 'help';
     var view = S.view, menu = addMenu(canAdd), h, bt = '<div class="efb-bh"><h2>What can people bring for this event</h2></div>';
     var top = menu ? '<div class="addrow">' + menu + '</div>' : '';
     if (S.add && S.add.from === 'else') return '<div class="efb-box cw-card">' + bt + '<div class="addbox">' + addBody(d) + '</div></div>';
@@ -550,9 +551,12 @@ body.calpage .cal table{min-width:900px}
       });
     } else {
       var shown = 0, more = false;
-      KINDS.forEach(function (k) {
+      var shut = function (n) { if (Object.keys(n.mine || {}).some(function (cc) { return n.mine[cc]; })) return 0; return (isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (cc) { return taken(n, cc) >= n.spots || d.paused.indexOf(cc) > -1; })) ? 1 : 0; };
+      var noneOpen = function (k) { return d.needs.filter(function (n) { return kindOf(n) === k[0]; }).every(shut) ? 1 : 0; };
+      (guest ? KINDS.slice().sort(function (a, b) { return noneOpen(a) - noneOpen(b); }) : KINDS).forEach(function (k) {
         var list = d.needs.filter(function (n) { return kindOf(n) === k[0]; }).filter(function (n) { return isTh(n.kind) ? passF(d, n, '') : n.cols.some(function (cc) { return passF(d, n, cc); }); });
         if (!list.length) return;
+        if (guest) list.sort(function (a, b) { return shut(a) - shut(b); });
         var part = '';
         list.forEach(function (n) {
           if (shown >= S.lim) { more = true; return; }
