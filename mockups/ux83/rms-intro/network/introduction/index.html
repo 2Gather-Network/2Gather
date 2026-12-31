@@ -32,6 +32,9 @@
   .fld{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:14px;padding:0 14px;font:400 16px 'Nunito Sans',sans-serif;margin:0 0 6px;color:var(--ink);background:#fff;}
   .help{font-size:14px;color:var(--soft);margin:0 0 14px;}
   .err{font-size:14px;color:#B3261E;margin:0 0 12px;}
+  .upd{color:var(--brand);font-size:14px;margin:14px 0 0;animation:upd-breathe 1.6s ease-in-out infinite;}
+  @keyframes upd-breathe{0%,100%{opacity:1}50%{opacity:.62}}
+  #switch{margin:14px 0 0;}
   [hidden]{display:none !important;}
 </style>
 </head>
@@ -69,6 +72,8 @@
     <button class="btn ghost" type="button" id="pickback" style="margin-left:8px">Back</button>
   </div>
   <p class="say" id="done" hidden></p>
+  <p class="upd" id="switch-wait" role="status" hidden>Updating...</p>
+  <button class="btn" type="button" id="switch" hidden>Sign in</button>
 </div></div>
 <script>
 (function () {
@@ -101,13 +106,28 @@
   }
   function end(words, keep) { ['wait', 'ask', 'pick'].forEach(function (i) { $(i).hidden = true; }); $('done').textContent = words; $('done').hidden = false; if (keep) { return; } try { sessionStorage.removeItem(KEYSTORE); } catch (e) {} }
   function toSignIn() { location.replace('/signin/?next=' + encodeURIComponent(PATH)); }
+  function offerSignIn() {
+    if (!$('switch-wait').hidden || !$('switch').hidden) { return; }
+    $('switch-wait').hidden = false;
+    var ready = function () { $('switch-wait').hidden = true; $('switch').hidden = false; };
+    var s = document.createElement('script'); s.src = '/nav/identity.js?v=86'; s.onload = ready; s.onerror = ready;
+    document.head.appendChild(s);
+  }
+  $('switch').onclick = function () {
+    $('switch').disabled = true;
+    try { localStorage.setItem('cw-heading', JSON.stringify({ u: PATH, at: Date.now() })); } catch (e) {}
+    if (window.CW && CW.signOutAll && CW.signOutAll()) { return; }
+    if (window.CW && CW.forget) { CW.forget(); }
+    else { try { ['cw-id', 'appear-id', 'cw-token'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {} }
+    toSignIn();
+  };
   if (!key) { end(WORDS.gone); return; }
   if (!me || !tok) { toSignIn(); return; }
 
   var view = null, chosen = '', adding = false, pendingNew = '';
   function failed(d) {
     if (d && d.code === 'signin') { toSignIn(); return true; }
-    if (d && d.code === 'otheraccount') { end(WORDS.other, true); return true; }
+    if (d && d.code === 'otheraccount') { end(WORDS.other, true); offerSignIn(); return true; }
     if (d && d.code === 'gone') { end(WORDS.gone); return true; }
     return false;
   }
