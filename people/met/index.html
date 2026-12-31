@@ -546,6 +546,7 @@
 
 <div class="wrap">
   <div class="breadcrumb" id="breadcrumb"></div>
+  <script>(function(){var m=location.pathname.match(/\/people\/([0-9a-z]{6})\/view\/?$/i);if(!m||new URLSearchParams(location.search).get('bk')!=='chat')return;var b=document.createElement('a');b.id='chat-back';b.textContent='Back to chat';b.href='/messages/?to='+encodeURIComponent('c:'+m[1].toLowerCase());b.style.cssText="display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:0 14px;margin:0 0 16px;border-radius:24px;background:#fff;color:#1F699E;font:700 13px 'Nunito Sans',sans-serif;border:1.5px solid #fff;text-decoration:none;";document.getElementById('breadcrumb').insertAdjacentElement('afterend',b);})();</script>
   <div id="wait"><span class="cw-loading">Loading information...</span></div>
   <div id="pane" class="waiting">
     <div id="head" hidden>
