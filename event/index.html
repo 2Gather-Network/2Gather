@@ -3630,19 +3630,22 @@ function _askCancelRsvp() {
   if (!o) {
     o = document.createElement("div");
     o.id = "cw-cancel-ask";
-    o.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,0.35);display:none;align-items:center;justify-content:center;z-index:80;";
-    o.innerHTML = '<div role="dialog" aria-modal="true" aria-labelledby="cw-cancel-ask-q" style="background:#fff;border-radius:14px;padding:22px 22px 18px;width:calc(100% - 32px);max-width:340px;font-family:inherit;">'
-      + '<p id="cw-cancel-ask-q" style="font-size:16px;font-weight:700;color:var(--dark);margin:0 0 18px;">Do you want to cancel your RSVP?</p>'
-      + '<div style="display:flex;gap:10px;justify-content:flex-end;">'
+    o.style.cssText = "display:none;border:1.5px solid var(--border);border-radius:14px;background:#fff;padding:14px 16px;margin:10px 0 0;";
+    o.setAttribute("role", "group");
+    o.setAttribute("aria-labelledby", "cw-cancel-ask-q");
+    o.innerHTML = '<p id="cw-cancel-ask-q" style="font-size:16px;font-weight:700;color:var(--dark);margin:0 0 12px;">Do you want to cancel your RSVP?</p>'
+      + '<div style="display:flex;gap:10px;">'
       + '<button type="button" id="cw-cancel-no" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:14px;padding:9px 18px;border-radius:20px;cursor:pointer;font-family:inherit;">Cancel</button>'
       + '<button type="button" id="cw-cancel-yes" style="background:#c0392b;border:1.5px solid #c0392b;color:#fff;font-weight:700;font-size:14px;padding:9px 18px;border-radius:20px;cursor:pointer;font-family:inherit;">Yes</button>'
-      + '</div></div>';
+      + '</div>';
     document.body.appendChild(o);
-    o.addEventListener("click", function (e) { if (e.target === o) o.style.display = "none"; });
     document.getElementById("cw-cancel-no").onclick = function () { o.style.display = "none"; };
     document.getElementById("cw-cancel-yes").onclick = function () { o.style.display = "none"; cancelRsvp(true); };
   }
-  o.style.display = "flex";
+  var line = document.getElementById("cw-going-line");
+  if (line) line.appendChild(o);
+  o.style.display = "block";
+  try { o.scrollIntoView({ block: "nearest" }); } catch (e) {}
 }
 window._askCancelRsvp = _askCancelRsvp;
 function _cwCrumbMid() {
