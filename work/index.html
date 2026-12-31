@@ -714,6 +714,9 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-i { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-11px -11px -11px -6px; vertical-align:middle; background:none; border:0; padding:0; cursor:pointer; flex:0 0 auto; }
 #post-modal .efb-i span { display:inline-flex; align-items:center; justify-content:center; width:22px; height:22px; border-radius:50%; border:1.5px solid #1F699E; background:#fff; color:#1F699E; font:800 14px/1 'Nunito Sans',sans-serif; font-style:normal; }
 #post-modal .efb-i.on span { background:#1F699E; color:#fff; }
+#post-modal label:has(.efb-i) { display:block !important; }
+#post-modal .efb-nw { white-space:nowrap; }
+#post-modal .efb-bh > .efb-i { margin-left:-12px; }
 #post-modal .pills, #post-modal .efb-chips { display:flex; gap:8px; flex-wrap:wrap; }
 #post-modal .pill, #post-modal .format-chip, #post-modal .form-cat-chip { background:#fff; border:1.5px solid #DDE4EE; border-radius:22px; padding:8px 16px; font-size:14px; font-weight:600; color:#1A2E42; cursor:pointer; user-select:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; max-width:none; font-family:inherit; line-height:1.3; flex:none; }
 #post-modal .pill:hover, #post-modal .format-chip:hover, #post-modal .form-cat-chip:hover { border-color:#1F699E; }
@@ -1472,18 +1475,12 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div class="efb-sub" style="border:1.5px solid #DDE4EE;border-radius:14px;padding:14px 16px;margin:0 0 14px;">
     <div class="field">
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Who is this event serving?</label>
-        <button type="button" class="efb-i" data-help="serving-info" aria-label="What is this for?"><span>i</span></button>
-      </div>
+      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Who is this event serving? <button type="button" class="efb-i" data-help="serving-info" aria-label="What is this for?"><span>i</span></button></label>
       <p id="serving-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People filter the calendar by who an event is for, so this is how somebody looking for their own stage of life finds you. Community means open to everybody.</p>
       <div id="serving-form-chips" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;"></div>
     </div>
     <div class="field">
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="cw-q field-label efb-q" style="margin:0 0 6px;">What does this event intend to help attendees feel?</label>
-        <button type="button" class="efb-i" data-help="feeling-info" aria-label="What is this for?"><span>i</span></button>
-      </div>
+      <label class="cw-q field-label efb-q" style="margin:0 0 6px;">What does this event intend to help attendees feel? <button type="button" class="efb-i" data-help="feeling-info" aria-label="What is this for?"><span>i</span></button></label>
       <p id="feeling-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">People search the calendar by feeling as well as by subject, so this is how somebody looking for something restful or something playful finds you.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;" id="experience-chips">
         <button type="button" class="format-chip" id="exp-connected" onclick="toggleExperience('connected')">🌐 Connected</button>
@@ -1541,10 +1538,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div>
     <div id="efb-life-box">
     <div class="field">
-      <div style="display:flex;align-items:baseline;gap:6px;">
-        <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event?</label>
-        <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button>
-      </div>
+      <label class="field-label cw-q efb-q" style="margin:0 0 6px;">Turn on as a life event? <button type="button" class="efb-i" data-help="life-info" aria-label="What is a life event?"><span>i</span></button></label>
       <p id="life-info" class="efb-help" style="font-size:13.5px;color:#1A2E42;border-radius:10px;padding:10px 14px;margin:0 0 8px;line-height:1.5;">A moment in one’s life that brings people together. Examples include a graduation, housewarming, wedding, surgery, or a retirement.<br><br>Your event is tagged as a "Life event" and gives you the ability to create a customized sign up sheet with a group of people to plan, help, or celebrate over a specific amount of time.</p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="format-chip" id="life-yes" onclick="lifePick(true)">Yes</button>
@@ -11515,11 +11509,21 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   function lifeFind() { var box = $("efb-life-find"); if (!box) return; var q = box.value.trim().toLowerCase(); root.querySelectorAll('[data-pick="lifeKind"] .pill:not([data-other])').forEach(function (p) { p.style.display = !q || p.textContent.toLowerCase().indexOf(q) > -1 ? "" : "none"; }); }
   root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-find") lifeFind(); });
   root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-other") { extra.lifeKind = String(ev.target.value || "").trim() || "Other"; try { formDirty = true; } catch (e) {} } });
+  root.querySelectorAll("label > .efb-i").forEach(function (b) {
+    var t = b.previousSibling, m = t && t.nodeType === 3 && t.nodeValue.match(/(\S+)\s*$/);
+    if (!m) return;
+    var s = document.createElement("span");
+    s.className = "efb-nw";
+    s.textContent = m[1] + " ";
+    t.nodeValue = t.nodeValue.slice(0, m.index);
+    b.parentNode.insertBefore(s, b);
+    s.appendChild(b);
+  });
   root.addEventListener("click", function (ev) {
     var x = ev.target.closest(".efb-x");
     if (x) { var box = x.parentNode; box.classList.remove("open"); Array.prototype.forEach.call(root.querySelectorAll('.efb-i[data-help="' + box.id + '"]'), function (b) { b.classList.remove("on"); }); return; }
     var i = ev.target.closest(".efb-i[data-help]");
-    if (i) { var h = $(i.getAttribute("data-help")); if (h) { var o = h.classList.toggle("open"); i.classList.toggle("on", o); if (o && !h.querySelector(".efb-x")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="efb-x" aria-label="Close">&times;</button>'); } return; }
+    if (i) { var h = $(i.getAttribute("data-help")); if (h) { var o = h.classList.toggle("open"); i.classList.toggle("on", o); if (o) { var line = i.closest("label,.efb-bh") || i.parentElement; if (line.nextElementSibling !== h) line.insertAdjacentElement("afterend", h); } if (o && !h.querySelector(".efb-x")) h.insertAdjacentHTML("afterbegin", '<button type="button" class="efb-x" aria-label="Close">&times;</button>'); } return; }
     var ct = ev.target.closest("#efb-closed-tg");
     if (ct && root.contains(ct)) {
       try { formDirty = true; } catch (e) {}
