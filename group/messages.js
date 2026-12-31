@@ -435,6 +435,25 @@
       }).catch(function () { wait.remove(); box.appendChild(el('div', 'font-size:14px;color:#7A2410;', 'Your groups did not load. Reload the page to try again.')); });
   }
 
+  function chatName(pick) {
+    try {
+      var o = JSON.parse(sessionStorage.getItem('cw-chat-name') || 'null');
+      return o && pick && String(o.code || '').toLowerCase() === String(pick).toLowerCase() ? String(o.name || '').trim() : '';
+    } catch (e) { return ''; }
+  }
+  var askLoading = null;
+  function loadAsk() {
+    if (window.cwSendChat && window.cwSendChat.request) return Promise.resolve();
+    if (askLoading) return askLoading;
+    askLoading = new Promise(function (ok, no) {
+      var s = document.createElement('script'); s.src = '/nav/send-a-chat.js?v=14';
+      s.onload = function () { ok(); };
+      s.onerror = function () { askLoading = null; s.remove(); no(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    return askLoading;
+  }
+
   function drawNew(pick) {
     stopPoll();
     var head = frame('New message');
@@ -442,7 +461,7 @@
     var ppl = people();
     var lab = el('div', 'font-size:16px;font-weight:700;color:#1A2E42;margin:4px 0 6px;', 'To');
     box.appendChild(lab);
-    var chosen = null;
+    var chosen = null, asking = false;
     var field = el('div', 'position:relative;');
     var inp = el('input', 'width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:10px 14px;border:1.5px solid #DDE4EE;border-radius:12px;background:#fff;color:#1A2E42;');
     inp.type = 'text'; inp.id = 'msg-to'; inp.placeholder = 'Type a name'; inp.autocomplete = 'off';
@@ -453,18 +472,26 @@
     var reqLine = el('div', 'display:none;font-size:13px;color:#6B7A8D;margin-top:6px;line-height:1.45;');
     var gr = ctx.group() || {}, iHost = [].concat(gr.hostCodes || [], gr.coHostCodes || []).map(String).indexOf(String(me)) > -1;
     function fitLine() {
-      var t = !chosen ? '' : chosen.host ? 'A host sees it straight away.' : iHost ? '' : 'They see it as a request first and choose whether to reply.';
+      var t = !chosen ? '' : !asking && chosen.host ? 'A host sees it straight away.' : !asking && iHost ? '' : 'They see it as a request first and choose whether to reply.';
       reqLine.textContent = t; reqLine.style.display = t ? 'block' : 'none';
     }
-    function choose(p) {
-      chosen = p; fitLine(); inp.style.display = 'none'; list.style.display = 'none';
+    function askPaint() {
+      if (!send) return;
+      send.textContent = asking ? 'Send a request' : 'Send';
+      ta.maxLength = asking ? 300 : 2000;
+      count.style.display = asking ? '' : 'none';
+      count.textContent = ta.value.length + ' / 300';
+    }
+    function choose(p, ask) {
+      chosen = p; asking = !!ask; fitLine(); askPaint();
+      if (asking) loadAsk().catch(function () {}); inp.style.display = 'none'; list.style.display = 'none';
       chip.style.display = 'flex'; chip.innerHTML = '';
       chip.appendChild(el('span', 'flex:1;', p.name + (p.host ? ' (host)' : '')));
       var x = el('button', 'font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:#1F699E;cursor:pointer;', 'Change');
       x.type = 'button';
-      x.onclick = function () { chosen = null; fitLine(); chip.style.display = 'none'; inp.style.display = ''; inp.value = ''; inp.focus(); };
+      x.onclick = function () { chosen = null; asking = false; fitLine(); askPaint(); chip.style.display = 'none'; inp.style.display = ''; inp.value = ''; inp.focus(); };
       chip.appendChild(x);
-      try { api('/precheck', { body: { id: ctx.meId, token: token(), to: p.code } }).catch(function () {}); } catch (e) {}
+      if (!asking) { try { api('/precheck', { body: { id: ctx.meId, token: token(), to: p.code } }).catch(function () {}); } catch (e) {} }
       setTimeout(function () { if (ta) ta.focus(); }, 0);
     }
     function suggest() {
@@ -497,10 +524,11 @@
         if (again(d)) return start().then(function () { drawNew(pick); });
         wp.remove();
         if (d && d.status === 'ok' && d.allowed && d.threadId) { drawThread(d.threadId); return; }
-        field.style.display = ''; lab.style.display = '';
+        field.style.display = ''; lab.style.display = ''; send.style.display = '';
         if (d && d.status === 'ok' && d.allowed && d.name) { choose({ code: d.code || pick, name: d.name, host: d.role === 'host' || d.role === 'cohost' }); }
+        else if (d && d.status === 'ok' && !d.allowed && pick !== me && chatName(pick)) { choose({ code: pick, name: chatName(pick) }, true); }
         else say(note, 'You can message people you share a group with who are taking messages.', true);
-      }).catch(function () { wp.remove(); field.style.display = ''; lab.style.display = ''; say(note, 'That did not load. Reload the page to try again.', true); });
+      }).catch(function () { wp.remove(); field.style.display = ''; lab.style.display = ''; send.style.display = ''; say(note, 'That did not load. Reload the page to try again.', true); });
     }
     var ta = el('textarea', 'width:100%;box-sizing:border-box;margin-top:12px;font:inherit;font-size:15px;color:#1A2E42;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 12px;min-height:110px;resize:vertical;');
     ta.placeholder = 'Say hello, and what you would like to talk about';
@@ -509,6 +537,9 @@
     var pick2 = choiceCard();
     if (pick2) box.appendChild(pick2);
     box.appendChild(ta);
+    var count = el('div', 'display:none;text-align:right;font-size:12px;color:#5A6878;margin-top:4px;');
+    ta.addEventListener('input', function () { count.textContent = ta.value.length + ' / 300'; });
+    box.appendChild(count);
     box.appendChild(reqLine);
     var bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;');
     var send = btn('Send');
@@ -516,6 +547,19 @@
     var note = el('span', 'font-size:14px;font-weight:700;');
     bar.appendChild(note); bar.appendChild(send);
     box.appendChild(bar);
+    if (pick && !exact) send.style.display = 'none';
+    askPaint();
+    function sendRequest(text) {
+      if (text.length > 300) { ta.focus(); return; }
+      var to = chosen, wait = waitPill('Updating...');
+      send.style.display = 'none'; bar.appendChild(wait); say(note, '');
+      var back2 = function (msg) { wait.remove(); send.style.display = ''; say(note, msg, true); };
+      loadAsk().then(function () { return window.cwSendChat.request(to.code, text); }).then(function (x) {
+        if (!x || x.status !== 'ok') { back2((x && x.message) || 'That did not send. Try again.'); return; }
+        [lab, field, ta, count, reqLine, bar].forEach(function (n) { n.remove(); });
+        window.cwSendChat.sent(box, String(to.name).split(/\s+/)[0]);
+      }).catch(function () { back2('That did not send. Try again.'); });
+    }
     send.onclick = function () {
       var text = ta.value.trim();
       if (!chosen) {
@@ -524,6 +568,7 @@
         if (one.length === 1) choose(one[0]); else { say(note, 'Pick who it is for first.', true); inp.focus(); return; }
       }
       if (!text) { say(note, 'Write something first.', true); return; }
+      if (asking) { sendRequest(text); return; }
       send.disabled = true; say(note, '');
       var slow = setTimeout(function () { say(note, 'Still sending. The first message can take up to a minute.'); }, 12000);
       api('/start', { body: { id: ctx.meId, token: token(), to: chosen.code, body: text, event: (function(){ try { return String(new URLSearchParams(location.search).get('event') || '').slice(0, 64); } catch (e) { return ''; } })() } }).then(function (d) {
@@ -531,6 +576,7 @@
         send.disabled = false;
         if (again(d)) { return start().then(function () { send.onclick(); }); }
         if (!d || d.status !== 'ok') { say(note, (d && d.message) || 'That did not go through. Try again in a moment.', true); return; }
+        if (!d.sent && (d.reason === 'off' || d.reason === 'not-in-group' || d.reason === 'not-taking-messages')) { choose(chosen, true); return; }
         if (!d.sent) { say(note, d.message || 'That did not go through.', true); return; }
         drawThread(d.threadId);
       }).catch(function () { clearTimeout(slow); send.disabled = false; say(note, 'That did not reach the server. Try again in a moment.', true); });

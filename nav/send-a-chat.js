@@ -7,6 +7,7 @@
   var MET = [['Event', 'Event', 'Which event?'], ['Group', 'Group', 'Which group?'], ['Online', 'Online'], ['Referral', 'Referral'], ['Other', '+ Other', 'In my own words']];
   function fresh(code) { return { code: code, name: '', open: false, state: 'form', msg: '', email: '', you: '', addMsg: '', met: {}, metName: {}, err: '', busy: false }; }
   var S = fresh('');
+  var ASK = 'Send a request';
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function token() {
@@ -158,15 +159,15 @@
       }));
     });
   }
+  function sentInto(panel, n) {
+    panel.appendChild(el('h3', '', 'Sent to ' + n));
+    panel.appendChild(el('div', 'cwsc-soft', 'Waiting for ' + n + ' to accept'));
+    var a = el('a', 'cwsc-pill', 'My messages'); a.href = (/(^|\.)2gather\.network$/.test(w.location.hostname) ? 'https://2appear.network' : '') + '/messages/external/';
+    var row0 = el('div', 'cwsc-acts'); row0.appendChild(a); panel.appendChild(row0);
+  }
   function fill(panel) {
     var n = S.name, inn = signedIn();
-    if (S.state === 'sent') {
-      panel.appendChild(el('h3', '', 'Sent to ' + n));
-      panel.appendChild(el('div', 'cwsc-soft', 'Waiting for ' + n + ' to accept'));
-      var a = el('a', 'cwsc-pill', 'My messages'); a.href = (/(^|\.)2gather\.network$/.test(w.location.hostname) ? 'https://2appear.network' : '') + '/messages/external/';
-      var row0 = el('div', 'cwsc-acts'); row0.appendChild(a); panel.appendChild(row0);
-      return;
-    }
+    if (S.state === 'sent') { sentInto(panel, n); return; }
     if (!inn) {
       var inRow = el('div', 'cwsc-in');
       inRow.appendChild(el('div', '', 'To start a chat with ' + n + ', sign in.'));
@@ -191,7 +192,7 @@
     var acts = el('div', 'cwsc-acts');
     if (S.busy) { var u = el('span', 'cwsc-upd', 'Updating...'); u.setAttribute('role', 'status'); acts.appendChild(u); }
     else {
-      acts.appendChild(btn('Send message', 'solid', send));
+      acts.appendChild(btn(ASK, 'solid', send));
       acts.appendChild(btn('Cancel', '', cancel));
     }
     panel.appendChild(acts);
@@ -266,6 +267,9 @@
   }
   var tries = null;
   w.cwSendChat = {
+    label: ASK,
+    request: function (code, msg) { return session().then(function (s) { return api('/ext/send', { to: String(code || '').toLowerCase(), msg: msg }, s); }); },
+    sent: function (box, name) { css(); var p = el('div'); p.id = 'cwsc-panel'; sentInto(p, name); box.appendChild(p); },
     draw: function (o) {
       o = o || {};
       var code = String(o.code || '').toLowerCase();
