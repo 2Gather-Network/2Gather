@@ -1437,7 +1437,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <div id="cohost-list" style="display:flex;flex-direction:column;gap:6px;"></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
           <input class="input" id="f-cohost-email" type="email" placeholder="Example: sam@example.com" style="flex:1;min-width:180px;">
-          <button type="button" onclick="_addCoHost()" style="background:#fff;border:1.5px solid var(--cw-blue);color:var(--cw-blue);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Add co-host</button>
+          <button type="button" onclick="_addCoHost()" style="align-self:center;background:#fff;border:1.5px solid var(--cw-blue);color:var(--cw-blue);border-radius:20px;padding:8px 16px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;">Add co-host</button>
         </div>
         <p id="cohost-stat" style="display:none;font-size:12px;margin:6px 0 0;line-height:1.5;"></p>
       </div>
@@ -3673,7 +3673,7 @@ function _lifePaint() {
   if (y) y.classList.toggle('selected', _lifeEvent === true);
   if (n) n.classList.toggle('selected', _lifeEvent === false);
   var pv = document.getElementById('life-priv'), py = document.getElementById('life-priv-yes'), pn = document.getElementById('life-priv-no'), pr = _lifePrivNow();
-  if (pv) pv.style.display = _lifeEvent === true ? '' : 'none';
+  if (pv) pv.style.display = (_lifeEvent === true && document.documentElement.classList.contains('cw-soc')) ? '' : 'none';
   if (py) py.classList.toggle('selected', pr === true);
   if (pn) pn.classList.toggle('selected', pr === false);
   _evtplSavePaint();
