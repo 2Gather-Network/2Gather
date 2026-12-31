@@ -92,6 +92,7 @@ function buildOwn(q,box){
  }
  paint();
 }
+var PAY=null;
 function noSalary(q){if(q.field!=='paidHow'||!ANS)return false;var k=String(ANS.workKinds||'').split('|').map(function(w){return lc(label(w))});return k.indexOf('projects')>-1&&k.indexOf('jobs')<0}
 function mine(q,w){return q.field!=='workKinds'||(q.options||[]).some(function(o){return lc(o)===lc(label(w))})}
 function toSend(q,arr){var now=cur(q);
@@ -156,10 +157,12 @@ function build(q,box){
     if(!d.answers){msg.textContent='Saved, but it could not be read back just now.';return}
     ANS=d.answers;var back=cur(q),same=back.map(label).sort().join('|')===sent.map(label).sort().join('|');
     var left=back.filter(function(w){return mine(q,w)}).length;
+    if(q.field==='workKinds'&&PAY)PAY();
     if(same){arr=back.slice();orig=back.slice();msg.className='msg ok';msg.textContent=left?'Saved and read back from the test account.':'Cleared and read back from the test account.';
      if(!left)mark(q.id,'delete');else if(was)mark(q.id,'edit');else mark(q.id,'save');drawMarks(q)}
     else{msg.className='msg bad';msg.textContent='Saved, but the account shows something different: '+(back.map(label).join(', ')||'nothing')}})};
  }
+ if(q.field==='paidHow')PAY=paint;
  paint();
 }
 var OWN=['19','20','31'];
