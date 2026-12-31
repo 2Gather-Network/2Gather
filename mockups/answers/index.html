@@ -140,8 +140,12 @@ if(a==='getAnswerReaders')d.readers=readers;
 else if(a==='getAnswerAsks')d.asks=[{ask:'x',name:'Therapist Sample',at:'2026-12-30T18:00:00Z'}];
 else if(a==='getSharedAnswers'||a==='getTeamAnswers')d.people=b.person?[one]:people;
 else if(a==='stopAnswerShare'){readers=readers.filter(function(r){return r.share!==b.share;});}
+else if(a==='getContacts')d.people=contacts;
+else if(a==='answerAnswerAsk'&&b.answer==='yes'){readers=readers.concat([{share:b.ask,name:'Therapist Sample',pending:false,email:'',sentAt:new Date().toISOString()}]);}
+else if(a==='shareAnswers'){d.mailed=true;contacts.forEach(function(c){if(c.person===b.toCode)readers=readers.concat([{share:c.person,name:c.name,pending:false,email:'',sentAt:new Date().toISOString()}]);});}
+else if(a==='shareAnswersByEmail'){readers=readers.concat([{share:'e'+readers.length,name:[b.first,b.last].join(' ').trim()||b.email,pending:true,email:b.email,sentAt:new Date().toISOString()}]);}
 return Promise.resolve({json:function(){return Promise.resolve(d);}});};
-window.cwShareInvite=function(){var w=document.createElement('div');w.innerHTML='<input class="fld" placeholder="Search My people" aria-label="Search My people"><button type="button" class="btn sm solid">Submit</button>';return w;};
+var contacts=[{person:'cccccc',name:'Jordan Sample'},{person:'dddddd',name:'Taylor Sample'}];
 })();
 </script>
 </head>
@@ -483,7 +487,13 @@ window.cwShareInvite=function(){var w=document.createElement('div');w.innerHTML=
       $('askto').value = '';
     }).catch(function () { btn.disabled = false; askTold('That did not go through. Try again.'); });
   };
-  function panel() { mount(); $('askopen').hidden = false; }
+  function panel() {
+    var tag = document.createElement('script');
+    tag.src = 'https://2gather.network/group/share-invite.js?v=21';
+    tag.onload = function () { mount(); $('askopen').hidden = false; };
+    tag.onerror = function () { tag.parentNode.removeChild(tag); said('We could not load sharing. Try again.'); };
+    document.head.appendChild(tag);
+  }
   $('mine').onclick = function () { var shut = !$('onbal').hidden; $('onbal').hidden = shut; this.setAttribute('aria-expanded', !shut); };
   $('t-by').onclick = function () { tab('by'); };
   $('t-with').onclick = function () { tab('with'); };
