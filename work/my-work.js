@@ -19,18 +19,18 @@
   function btn(act, label, cls, id, v) { return '<button type="button" class="wk-btn mw-sm' + (cls ? ' ' + cls : '') + '" data-mw="' + act + '"' + (id ? ' data-id="' + esc(id) + '"' : '') + (v ? ' data-v="' + v + '"' : '') + '>' + label + '</button>'; }
   function item(act, label, id) { return '<button type="button" role="menuitem" data-mw="' + act + '" data-id="' + esc(id) + '">' + label + '</button>'; }
   function card(p, full) {
-    var j = job(p), id = p.postId, arch = isArch(p), opens = !full && num(p.responses) + num(p.questions) > 0;
+    var j = job(p), id = p.postId, arch = isArch(p), opens = !full && (p.shared ? p.status === 'open' : num(p.responses) + num(p.questions) > 0);
     var lines = window.CWPostJob ? window.CWPostJob.html(j).map(function (t) { return t.replace(/\n/g, '<br>'); }) : [];
     var cats = (p.categories && p.categories.length ? p.categories : [p.category]).filter(Boolean);
     if (cats.length) lines.push('<b>' + (cats.length > 1 ? 'Categories' : 'Category') + ':</b> ' + esc(cats.join(', ')));
     if (full && !isDraft(p) && p.createdAt) lines.push('<b>Published:</b> ' + esc(new Date(p.createdAt).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', year: '2-digit' })));
     var menu = S.menu === id ? '<div class="mw-menu" role="menu">' + (arch ? item('unarch', 'Put it back', id) : item('edit', 'Edit', id) + (p.status === 'draft' ? item('pub', 'Publish this', id) : p.status === 'open' ? item('unpub', 'Unpublish this', id) : '') + item('askarch', 'Archive this possibility', id)) + '</div>' : '';
-    var foot = p.status === 'draft' ? '<div class="mw-foot mw-dim">Not published. No one sees it until you publish it.</div>' : isDraft(p) ? '' : '<div class="mw-foot"><b>People interested:</b> ' + (num(p.responses) || 'None yet') + '<br><b>Questions:</b> ' + (num(p.questions) || 'None yet') + '</div>';
+    var foot = p.status === 'draft' ? '<div class="mw-foot mw-dim">Not published. No one sees it until you publish it.</div>' : isDraft(p) || p.shared ? '' : '<div class="mw-foot"><b>People interested:</b> ' + (num(p.responses) || 'None yet') + '<br><b>Questions:</b> ' + (num(p.questions) || 'None yet') + '</div>';
     var confirm = S.confirm === id ? '<div class="mw-row">' + btn('arch', 'Yes, archive it', '', id) + btn('keep', 'Keep it', 'ghost') + '</div>' : '';
     return '<div class="mw-card"' + (opens ? ' data-mw="open" data-id="' + esc(id) + '" role="link" tabindex="0" style="cursor:pointer"' : '') + '><div class="mw-top"><div class="mw-title">' + esc(title(p)) + '</div><button type="button" class="mw-dots" data-mw="menu" data-id="' + esc(id) + '" aria-label="More" aria-expanded="' + (menu ? 'true' : 'false') + '">\u22EF</button></div>' + menu + '<div class="mw-lines">' + lines.join('<br>') + '</div>' + (S.busy === id ? '<div class="mw-foot">' + UPD + '</div>' : foot) + confirm + '</div>';
   }
   function notif() {
-    if (!(S.posts || []).some(function (p) { return p.status === 'open'; })) return '';
+    if (!(S.posts || []).some(function (p) { return p.status === 'open' && !p.shared; })) return '';
     var on = !S.mailOff;
     return '<div class="mw-ntf"><button type="button" class="mw-tg' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="Notifications" data-mw="mail"></button><span>Notifications ' + (on ? 'on' : 'off') + '</span><button type="button" class="mw-i" data-mw="mailhelp" aria-label="What notifications do" aria-expanded="' + S.mailHelp + '">i</button></div>' + (S.mailHelp ? '<div class="mw-help">When someone is interested in a possibility you published, we email you.<br><b>On</b> sends at most one email every six hours for each possibility.<br><b>Off</b> stops these emails. Interest still shows on your card.</div>' : '');
   }
@@ -52,7 +52,7 @@
   function oneHtml(p) {
     if (!p) return S.posts === null || !S.fresh ? (S.fail ? '<p>We could not load your possibilities. Please try again later.</p>' : LOADING) : '<p>This possibility is not available.</p>';
     var h = '<div class="mw-grid mw-one">' + card(p, true) + '</div>' + note();
-    if (isDraft(p)) return h;
+    if (isDraft(p) || p.shared) return h;
     h += '<p class="mw-sec">People interested</p>';
     if (S.resp === null) h += LOADING;
     else if (!S.resp.length) h += '<p>None yet.</p>';
@@ -88,7 +88,7 @@
   }
   function thread(id) {
     var p = find(id);
-    if (p && isDraft(p)) return;
+    if (p && (isDraft(p) || p.shared)) return;
     send('getOpportunityResponses', { postId: id }).then(function (j) { if (S.id === id) { S.resp = j && j.ok ? j.responses : []; draw(); } }).catch(function () { if (S.id === id) { S.resp = []; draw(); } });
     send('getOpportunityQuestions', { postId: id }).then(function (j) { if (S.id === id) { S.qs = j && j.ok ? j.questions : []; draw(); } }).catch(function () { if (S.id === id) { S.qs = []; draw(); } });
   }
@@ -108,14 +108,14 @@
   function answer(a, t) {
     var id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
     if (a === 'menu') { S.menu = S.menu === id ? '' : id; S.confirm = ''; draw(); }
-    else if (a === 'open') go(url(id));
+    else if (a === 'open') { var o = find(id); if (o && o.shared) location.href = '/work/#post-' + encodeURIComponent(id); else go(url(id)); }
     else if (a === 'list') go(url(''));
     else if (a === 'mine') go(url(''));
     else if (a === 'edit') location.href = '/work/new/?edit=' + encodeURIComponent(id);
     else if (a === 'askarch') { S.menu = ''; S.confirm = id; draw(); }
     else if (a === 'keep') { S.confirm = ''; draw(); }
     else if (a === 'sharch') { S.arch = !S.arch; draw(); }
-    else if (a === 'pub') change(id, 'saveOpportunity', { postId: id }, function () { var p = find(id); if (p) p.status = 'open'; S.note = 'Published. Matching has started.'; });
+    else if (a === 'pub') change(id, 'saveOpportunity', { postId: id }, function () { var p = find(id); if (p) p.status = 'open'; S.note = p && p.shared ? 'Published.' : 'Published. Matching has started.'; });
     else if (a === 'unpub') change(id, 'archiveOpportunity', { postId: id, unpublish: '1' }, function () { var p = find(id); if (p) p.status = 'draft'; });
     else if (a === 'arch') change(id, 'archiveOpportunity', { postId: id, back: '' }, function () { var p = find(id); if (p) p.status = 'archived'; if (S.id) go(url('')); });
     else if (a === 'unarch') change(id, 'archiveOpportunity', { postId: id, back: '1' }, function (j) { var p = find(id); if (p) p.status = j.status || 'open'; });
