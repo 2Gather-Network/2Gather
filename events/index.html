@@ -670,6 +670,15 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 <style>input[type="date"],input[type="time"]{min-width:0;max-width:100%;box-sizing:border-box;-webkit-appearance:none;appearance:none}input[type="date"]::-webkit-date-and-time-value,input[type="time"]::-webkit-date-and-time-value{text-align:left;min-height:1.4em}.two-col > .field,.cw-dt-col{min-width:0}</style>
 <link rel="stylesheet" href="/nav/post-format.css?v=3">
 <style>
+#post-modal:not(.efb-quick) .efb-quickonly { display:none !important; }
+#post-modal.efb-quick .modal { max-width:640px !important; }
+#post-modal.efb-quick .modal-form { grid-template-columns:minmax(0,1fr) !important; }
+#post-modal.efb-quick :is(.efb-side,.efb-msteps,#s-reg,#s-hosts,#more-options-section,#s-after,#s-publish,#s-cancel,#save-later-btn) { display:none !important; }
+#post-modal.efb-quick #s-basics > .field:not(:has(#f-title)):not(:has(#f-cat-chips)):not(#efb-pubpriv) { display:none !important; }
+#post-modal.efb-quick :is(#efb-dateset,#f-end-date-wrap,#f-recur-end-wrap,#efb-multiday,#recurring-field,.efb-tbd-note) { display:none !important; }
+#post-modal.efb-quick #s-when .field:has(#f-endtime) { display:none !important; }
+</style>
+<style>
 #post-modal #f-desc { min-height:0 !important; }
 #post-modal #room-schedules-btn { box-sizing:border-box; height:32px; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 @media (max-width:520px) {
@@ -1308,6 +1317,10 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     </section>
+    <section class="efb-box efb-quickonly" id="s-quickhelp">
+      <div class="efb-bh"><h2 id="s-quickhelp-h">Need help with this event?</h2></div>
+      <div class="pills efb-yn" data-ui="signup"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+    </section>
     <section class="efb-box" id="s-reg">
       <div class="efb-bh"><h2 id="s-reg-h">How do people register?</h2> <button type="button" class="efb-i" data-help="i-reg" aria-label="What does this mean?"><span>i</span></button></div>
       <p class="field-help efb-help" id="i-reg" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Choose whether people sign up on this Appear page or on a registration link of your own.</p>
@@ -1737,6 +1750,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <button type="button" class="btn btn-outline" id="save-later-btn" onclick="saveForLater()">Save for now</button>
         <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button>
       </div>
+      <div class="efb-quickonly" style="margin-top:12px;text-align:right;"><button type="button" class="btn btn-outline" id="quick-more" onclick="quickMore()">Add more details</button></div>
       <div id="save-note" style="display:none;margin-top:10px;font-size:13.5px;line-height:1.5;color:#1F699E;font-weight:600;"></div>
     </div>
 
@@ -3725,6 +3739,7 @@ function _markMissing(ids, say) {
   (ids || []).forEach(function (id) {
     var el = document.getElementById(id); if (!el) return;
     var f = el.closest(".field") || el;
+    if (_isQuick() && !f.getClientRects().length) quickMore();
     f.classList.add("cw-miss-field");
     if (!first) first = f;
   });
@@ -5886,6 +5901,7 @@ function restoreEditDraft(id) {
 }
 
 function saveDraft() {
+  if (_isQuick()) return;
   if (editingId) return;
   const draft = {
     title: document.getElementById("f-title")?.value || "", date: getDateValue(),
@@ -5956,7 +5972,7 @@ function restoreDraft() {
   } catch(e) { return false; }
 }
 
-function clearDraft() { localStorage.removeItem(DRAFT_KEY); }
+function clearDraft() { if (_isQuick()) return; localStorage.removeItem(DRAFT_KEY); }
 
 function _picFill(kind, p) {
   if (!p || !p.data) { return; }
@@ -6006,7 +6022,26 @@ function _laterFill(x) {
   if (x.efb && window._efbLaterFill) { window._efbLaterFill(x.efb); }
 }
 
+function _isQuick() { var m = document.getElementById("post-modal"); return !!(m && m.classList.contains("efb-quick")); }
+function quickStart() {
+  if (!getRealMemberId()) { window.location.href = "/signin/?next=" + encodeURIComponent("/events/?post=quick"); return; }
+  window._isSharing = false; applySharingMode(false);
+  openModal(true);
+  document.getElementById("post-modal").classList.add("efb-quick");
+  document.getElementById("modal-title").textContent = "Quick add";
+  document.getElementById("f-endtime").value = "";
+  formDirty = false;
+  try { window._efbRepaint(); } catch (e) {}
+}
+function quickMore() {
+  document.getElementById("post-modal").classList.remove("efb-quick");
+  document.getElementById("modal-title").textContent = "Post an event";
+  try { window._efbRepaint(); } catch (e) {}
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+
 function openModal(skipDraft = false) {
+  document.getElementById("post-modal").classList.remove("efb-quick");
   formDirty = false;
   window._fromBulk = false; window._bulkListYes = false;
   try { _dupOff(); _rcSet(false); } catch (e) {}
@@ -6249,6 +6284,7 @@ function loadEditForm(id) {
   selectedCats = new Set((function () { var _m = CATEGORIES.length ? cwEventCats.map(rawCats, CATEGORIES) : []; return _m.length ? _m : rawCats; })());
   selectedRoom = ev.room || null;
   if (ev.format) setFormat(ev.format); else selectedFormat = null;
+  document.getElementById("post-modal").classList.remove("efb-quick");
   document.getElementById("post-modal").classList.add("open");
   try { _tidyHelp(); } catch (e) {}
   try { _fillPosterName(); } catch (e) {}
@@ -7998,7 +8034,7 @@ function cancelForm() {
   closeModal();
   if (id) { location.href = 'https://2gather.network/event/?id=' + encodeURIComponent(String(id)); }
 }
-function closeModal() { formDirty = false; document.documentElement.classList.remove("cw-editing"); try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "Make a copy"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
+function closeModal() { formDirty = false; if (_isQuick()) { document.getElementById("post-modal").classList.remove("efb-quick"); try { history.replaceState(history.state, "", "/events/"); } catch (e) {} } document.documentElement.classList.remove("cw-editing"); try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "Make a copy"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
 
 (function() {
   window.addEventListener("beforeunload", function (e) {
@@ -9573,6 +9609,7 @@ _evFirstLoad.then(function () { try { _cwEditFromUrl(); } catch (e) {} });
 _evFirstLoad.then(function () { return _evCalHad ? loadEvents() : null; }).then(() => {
   try {
     if (new URLSearchParams(window.location.search).get("post") === "1") { openModal(); }
+    if (new URLSearchParams(window.location.search).get("post") === "quick") { quickStart(); }
   } catch (e) {}
   try {
     if (new URLSearchParams(window.location.search).get("mygroups") === "1") { _pickAllMyGroups(); }
@@ -11974,6 +12011,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   function pubAnswered() { var L = null; try { L = _evLoaded; } catch (e) {} var v = visNow(); return !!ui.pubpriv || !!L || v !== "pub"; }
   window._efbGrpAsk = function () { ui.grp = true; };
   window._efbSignupOn = function () { return !!ui.signup; };
+  window._efbRepaint = function () { soon(); };
   window._efbNeedsOn = function () { return !!ui.needs; };
   window._efbPubAnswered = function () { try { return pubAnswered(); } catch (e) { return true; } };
   function uiState(k) {
@@ -12105,7 +12143,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       else if (g.id === "efb-cancel-yn") on = !!(($("f-cancelled") || {}).checked || ($("f-cancel-occurrence") || {}).checked || ui.cancel);
       g.querySelectorAll(".pill").forEach(function (p) { tog(p, "on", on !== null && (p.getAttribute("data-v") === "yes") === on); });
     });
-    var dateAsk = !editing && ui.dateask === undefined && !has("f-date") && !(($("f-date-tbd") || {}).checked);
+    var dateAsk = !editing && !_isQuick() && ui.dateask === undefined && !has("f-date") && !(($("f-date-tbd") || {}).checked);
     if (dateAsk) { root.querySelectorAll("#efb-dateset .pill").forEach(function (p) { tog(p, "on", false); }); }
     root.querySelectorAll(".pill[data-mirror]").forEach(function (p) { var t = $(p.getAttribute("data-mirror")); tog(p, "on", !!(t && t.classList.contains("selected"))); });
     root.querySelectorAll("[data-one-cb] .pill").forEach(function (p) { tog(p, "on", !!($(p.getAttribute("data-cb")) || {}).checked); });
