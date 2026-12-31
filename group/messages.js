@@ -143,7 +143,7 @@
   }
   function searchBar(host, anchor, listEl, hint) {
     var wrap = el('div', 'margin:0 0 10px;');
-    var inp = el('input', 'width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;color:#1A2E42;background:#fff;-webkit-appearance:none;appearance:none;border:1.5px solid #DDE4EE;border-radius:20px;padding:8px 14px;');
+    var inp = el('input', 'width:100%;box-sizing:border-box;font:inherit;font-size:14.5px;color:#1A2E42;background:#fff;-webkit-appearance:none;appearance:none;border:1.5px solid #DDE4EE;border-radius:8px;padding:8px 14px;');
     inp.type = 'search'; inp.placeholder = 'Search these messages'; inp.setAttribute('aria-label', 'Search these messages');
     inp.autocomplete = 'off';
     var cnt = el('div', 'font-size:12.5px;color:#2F3D4F;margin:5px 4px 0;min-height:16px;', '');
@@ -317,6 +317,7 @@
 
   function newChatBtn() {
     var b = smallPill(btn(''));
+    b.style.borderRadius = '8px';
     b.innerHTML = BUBBLE + '<span>New chat</span>';
     return b;
   }
@@ -325,7 +326,7 @@
     try { return !new URLSearchParams(location.search).get('group'); } catch (e) { return true; }
   }
   function searchField(words) {
-    var wrap = el('div', 'flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:6px;border:1.5px solid #DDE4EE;border-radius:22px;background:#fff;padding:0 10px 0 14px;height:38px;box-sizing:border-box;');
+    var wrap = el('div', 'flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:6px;border:1.5px solid #DDE4EE;border-radius:8px;background:#fff;padding:0 10px 0 14px;height:38px;box-sizing:border-box;');
     var inp = el('input', 'flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:16px;color:#1A2E42;');
     inp.type = 'search'; inp.placeholder = '\uD83D\uDD0D ' + words; inp.setAttribute('aria-label', words); inp.autocomplete = 'off';
     var mark = el('span', 'display:flex;');
@@ -463,7 +464,7 @@
     var find = null;
     if (main) {
       find = searchField('Search chats');
-      find.wrap.style.height = '32px'; find.wrap.style.borderRadius = '10px';
+      find.wrap.style.height = '32px'; find.wrap.style.borderRadius = '8px';
       find.inp.value = listQuery;
       head.appendChild(find.wrap);
       var chatB = newChatBtn();
