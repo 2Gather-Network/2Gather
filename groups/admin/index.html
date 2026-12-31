@@ -193,7 +193,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           </div>
           <div style="margin-top:26px;border-top:1px solid var(--line);"></div>
           <div id="mem-typing" style="display:none;"></div>
-          <div class="q" id="mem-blocks-label" style="display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">People I have muted</div>
+          <div class="q" id="mem-blocks-label" style="display:none;margin-top:26px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Messages I've stopped</div>
           <div id="mem-blocks" style="display:none;"></div>
           <div class="q" style="margin-top:26px;border-top:1px solid var(--line);padding-top:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Leaving</div>
           <div class="q" id="mem-leave-q" style="margin-top:6px;">Leave this group</div>
@@ -1407,7 +1407,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
         list.forEach(function(b){
           var row = document.createElement('div'); row.setAttribute('style', 'display:flex;align-items:center;gap:10px;padding:6px 0;flex-wrap:wrap;');
           var nm = document.createElement('span'); nm.style.cssText = 'flex:1;min-width:140px;font-weight:700;color:var(--ink);'; nm.textContent = b.name;
-          var ub = document.createElement('button'); ub.className = 'btn ghost sm'; ub.type = 'button'; ub.textContent = 'Unmute';
+          var ub = document.createElement('button'); ub.className = 'btn ghost sm'; ub.type = 'button'; ub.textContent = 'Allow messages';
           ub.addEventListener('click', function(){
             ub.disabled = true;
             call('/unblock', { code: b.code }).then(function(d){

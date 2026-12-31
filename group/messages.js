@@ -619,7 +619,7 @@
           var a = el('div', 'border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:14px;padding:12px 14px;margin-bottom:12px;');
           a.appendChild(el('div', 'font-size:14.5px;color:#1A2E42;margin-bottom:8px;', (t.other.name || 'Someone') + ' from ' + (t.groupName || 'this group') + ' wants to message you.'));
           var row = el('div', 'display:flex;gap:8px;flex-wrap:wrap;');
-          [['Accept', '', 'accept'], ['Decline', 'ghost', 'decline'], ['Mute', 'quiet', 'block']].forEach(function (x) {
+          [['Accept', '', 'accept'], ['Decline', 'ghost', 'decline'], ['Stop messages', 'quiet', 'block']].forEach(function (x) {
             var b = btn(x[0], x[1]);
             b.onclick = function () {
               b.disabled = true;
@@ -631,7 +631,7 @@
             row.appendChild(b);
           });
           a.appendChild(row);
-          a.appendChild(el('div', 'font-size:12.5px;color:#6B7A8D;margin-top:8px;line-height:1.45;', 'Decline is quiet: they are not told why. Mute stops them messaging you in any group. You can unmute them in your Settings.'));
+          a.appendChild(el('div', 'font-size:12.5px;color:#6B7A8D;margin-top:8px;line-height:1.45;', 'Decline is quiet: they are not told why. Stop messages means they can\'t message you in any group. You can undo this in your Settings.'));
           asks.appendChild(a);
         }
         var waiting = t.status === 'request' && t.iStarted;
