@@ -512,10 +512,10 @@
     #fbar-chips-wrap, #for-you-chips{order:3;flex:1 1 100% !important;flex-wrap:wrap !important;
       overflow-x:visible !important;}
   }
-  .fbar-i{background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:50%;
-    width:22px;height:22px;flex-shrink:0;line-height:1;font-size:12px;font-weight:700;
-    cursor:pointer;padding:0;font-family:inherit;}
-  .fbar-i:hover{border-color:var(--primary);color:var(--primary);}
+  .fbar-i{background:#fff;border:1.5px solid #1F699E;color:#1F699E;border-radius:50%;
+    width:22px;height:22px;flex-shrink:0;line-height:1;font-size:14px;font-weight:800;font-style:normal;
+    cursor:pointer;padding:0;font-family:'Nunito Sans',sans-serif;}
+  .fbar-i.on{background:#1F699E;color:#fff;}
 
   html.cw-visitor #post-event-btn, html.cw-visitor #post-event-top, html.cw-visitor #cw-rl-seg,
   html.cw-visitor #fbar-panel-interests, html.cw-visitor #interests-panel { display:none !important; }
@@ -10124,12 +10124,12 @@ function fbarDraw() {
 
 function toggleBarHelp() {
   var el = document.getElementById("fbar-help");
-  if (el) { el.style.display = (el.style.display === "block") ? "none" : "block"; }
+  if (el) { el.style.display = (el.style.display === "block") ? "none" : "block"; var b = document.getElementById("fbar-help-btn"); if (b) { b.classList.toggle("on", el.style.display === "block"); } var t = document.getElementById("cw-info-btn"); if (t) { var o = el.style.display === "block"; t.style.background = o ? "#1F699E" : "#fff"; t.style.color = o ? "#fff" : "#1F699E"; } }
 }
 
 function toggleRecWhy() {
   var el = document.getElementById("rec-why");
-  if (el) { el.style.display = (el.style.display === "block") ? "none" : "block"; }
+  if (el) { el.style.display = (el.style.display === "block") ? "none" : "block"; var b = document.querySelector("#rec-head .fbar-i"); if (b) { b.classList.toggle("on", el.style.display === "block"); } }
 }
 
 try { setTimeout(_paintShowCancelled, 0); } catch (e) {}
@@ -11151,6 +11151,7 @@ function _railKeepInView(key) {
     html.cw-sheet #cw-sheet-btn { background:#fff !important; border:0 !important; color:#1F699E !important; }
     html.cw-sheet #fbar-row #post-event-btn { background:#fff !important; color:#1F699E !important; border:0 !important; }
     html.cw-sheet #fbar-row #fbar-help-btn { background:transparent !important; border-color:#fff !important; color:#fff !important; }
+    html.cw-sheet #fbar-row #fbar-help-btn.on { background:#fff !important; color:#2F6FA3 !important; }
     html.cw-sheet #fbar-row #fbar-help-btn { width:22px !important; min-width:22px !important; height:22px; flex:0 0 22px !important; }
     html.cw-sheet #cw-sheet-btn { display:block; order:1; width:100%; background:#fff; border:2px solid #154F74; color:#1F699E;
       font:inherit; font-size:14px; font-weight:800; padding:9px 12px; border-radius:9px; cursor:pointer; text-align:center; line-height:1.3; }
@@ -11420,7 +11421,7 @@ html.cw-railview #fbar-search::before{display:none !important}
       var ib = document.createElement('button');
       ib.type = 'button'; ib.id = 'cw-info-btn'; ib.className = 'cwf-i'; ib.textContent = 'i';
       ib.setAttribute('aria-label', 'How searching and filtering works'); ib.title = 'How searching and filtering works';
-      ib.style.cssText = 'flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1.5px solid #DCE3EA;background:transparent;color:#4A5A6B;font:700 12px/19px "Nunito Sans",sans-serif;padding:0;cursor:pointer';
+      ib.style.cssText = 'flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:800 14px/1 "Nunito Sans",sans-serif;padding:0;cursor:pointer';
       ib.onclick = function () { toggleBarHelp(); };
       ls.parentNode.insertBefore(ib, ls.nextSibling);
     }
