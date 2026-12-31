@@ -250,6 +250,7 @@
       A0.words = String(E.words || '').split('|').filter(Boolean);
       if (E.localDepth) A0.depth = E.localDepth === 'any' ? 'Anywhere' : (DLEV.filter(function (l) { return l[0] === E.localDepth; })[0] || ['', ''])[1];
       Object.keys(ea || {}).forEach(function (k) { if (k === 'local') A0.local = ea.local === 'Local'; else if (k in A0 && k !== 'stay') A0[k] = ['paid', 'roles', 'type', 'where', 'pay', 'how'].indexOf(k) > -1 ? arr(ea[k]) : ea[k]; });
+      if (ea && ea.local === 'Local') A0.detailOn = 'Yes';
       var ex0 = String(E.ex || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       if (A0.kind === 'Skill or service' || A0.kind === 'Thing') { A0.exAsked = true; A0.ways = ex0; } else if (ex0.length) { A0.ex = ex0; A0.receive = A0.editEx = true; }
       A0.stay = String(E.stayAnonymous) === 'TRUE' ? 'Keep me anonymous until we both say yes' : 'Show my name to people who know me';
@@ -329,9 +330,10 @@
     function catKind(l) { l = catName(l); if (KIND_TOPS.Recreational.indexOf(l) > -1) return 'Recreational'; if (KIND_TOPS.Personal.indexOf(l) > -1) return 'Personal'; return 'Professional'; }
     function isTop(l) { return (P.cats || []).some(function (c) { return c.label === l; }); }
     function loadCats() {
-      if (P.cats) return; P.cats = [];
-      fetch(gs + '?action=getReferenceData', { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (j) { P.cats = ((j && j.topicCategories) || []).map(function (c) { return { label: catName(c && c.label), emoji: String((c && c.emoji) || '') }; }).filter(function (c) { return c.label; }); if (P.screen === 'post') draw(); }).catch(function () {});
+      if (P.catsBusy || (P.cats && P.cats.length)) return; P.catsBusy = true; P.cats = P.cats || [];
+      fetch(gs + '?action=getReferenceData', { referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (j) { P.cats = ((j && j.topicCategories) || []).map(function (c) { return { label: catName(c && c.label), emoji: String((c && c.emoji) || '') }; }).filter(function (c) { return c.label; }); if (!P.cats.length) return catsAgain(); P.catsBusy = false; if (P.screen === 'post') draw(); }).catch(catsAgain);
     }
+    function catsAgain() { P.catsBusy = false; P.catsTry = (P.catsTry || 0) + 1; if (P.catsTry < 4) setTimeout(loadCats, 3000); }
     function guessCat(words) {
       var A = P.ans, want = words.map(function (w) { return String(w).toLowerCase().trim(); }).filter(function (w) { return w.length > 2; });
       if (!want.length) return;
@@ -378,6 +380,7 @@
             h += '<div class="cw-fchips" style="margin:0 0 14px">' + CAT_KINDS.map(function (k) { var n = A.cats.filter(function (c) { return isTop(c) && catKind(c) === k; }).length; return '<button type="button" class="cw-fchip' + (P.catOpen === k ? ' on' : '') + '" data-cwa="catkind" data-v="' + k + '">' + k + (n ? ' (' + n + ')' : '') + '</button>'; }).join('') + '</div>';
             opts = A.cats.filter(function (c) { return !isTop(c); }).concat(opts);
           }
+          if (isC && !(P.cats || []).length) h += '<p class="cw-fhelp cwa-wait" style="margin:0 0 12px;color:#1F699E">Updating...</p>';
           h += '<div class="cw-fchips">'; opts.forEach(function (v) { var on = q.multi ? (A[q.key] || []).indexOf(v) > -1 : A[q.key] === v, em = q.emo ? catEmoji(v) : '', kd = isC && isTop(v) ? catKind(v) : ''; h += '<button type="button" class="cw-fchip' + (on ? ' on' : '') + '" data-cwa="' + (q.multi ? 'pickm' : 'pick') + '" data-k="' + q.key + '" data-v="' + esc(v) + '" data-txt="' + esc(v.toLowerCase()) + '"' + (kd ? ' data-kind="' + kd + '"' + (kd !== P.catOpen ? ' style="display:none"' : '') : '') + '>' + (em ? '<span aria-hidden="true">' + esc(em) + '</span>' : '') + esc(v) + '</button>'; }); h += '</div>';
           if (q.after) h += '<p class="cw-fhelp" style="margin:12px 0 0">' + esc(q.after) + '</p>';
         }
@@ -438,6 +441,7 @@
       else if (a === 'next') {
         var ST = steps(), q = ST[P.step] || {};
         var bad = P.step < ST.length ? (q.qs || [q]).filter(function (x) { return x.key === 'cats' ? !A.cats.length : x.opts && x.key !== 'ex' && (x.multi ? !(A[x.key] && A[x.key].length) : !A[x.key]); })[0] : q.key === 'cats' && !A.cats.length ? q : null;
+        if (bad && bad.key === 'cats' && !(P.cats || []).length) { P.catsTry = 0; loadCats(); }
         if (bad) { P.note = bad.key === 'cats' ? 'Pick a category.' : 'Pick one to continue.'; P.noteAt = bad.key; }
         else if (P.step < ST.length) { P.step++; P.note = ''; }
         else { save(false); return; }
