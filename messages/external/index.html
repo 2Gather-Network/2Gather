@@ -94,7 +94,7 @@
   }
   var session = '', data = null, KEY = 'cw-ext-' + me;
   try { data = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (data && !(data.waiting && data.history && data.sent)) data = null; } catch (e) {}
-  var updating = true, note = '', added = [], photos = {};
+  var updating = true, note = '', added = [], photos = {}, saving = {}, asked = 0;
   function avatar(a){
     var av = el('div', 'xav'); av.setAttribute('aria-hidden', 'true');
     var letter = function(){ av.textContent = String(a.from || '?').trim().charAt(0).toUpperCase(); };
@@ -136,7 +136,8 @@
         if (a.met) body.appendChild(el('div', 'xsoft', 'Where you met: ' + String(a.met).split('|').join(' · ')));
         if (a.text) body.appendChild(el('div', 'xtext', a.text));
         var acts = el('div', 'xacts'); acts.style.marginTop = '8px';
-        if (!updating) {
+        if (saving[a.id]) { acts.appendChild(el('span', 'xupd', 'Updating...')); }
+        else if (!updating) {
           [['Accept', 'accepted', 'btn'], ['Not now', 'notnow', 'btn ghost']].forEach(function(o){
             var b = el('button', o[2], o[0]); b.type = 'button';
             b.onclick = function(){ answer(a, o[1], acts); };
@@ -149,11 +150,14 @@
     if (!data.waiting.length && !updating && !data.sent.length && !added.length) { card().appendChild(el('div', 'xsoft', 'No external messages.')); }
     if (data.sent.length) {
       var m = card(); m.appendChild(el('h2', '', 'Sent'));
-      data.sent.forEach(function(x){
-        m.appendChild(el('b', '', x.name || 'Sent'));
-        if (x.text) m.appendChild(el('div', 'xsay', x.text));
-        m.appendChild(el('div', 'xsoft', x.accepted ? 'Accepted' : 'Waiting for ' + (x.name || 'them') + ' to accept'));
-        if (x.accepted && x.code) { var a = el('a', '', 'Send ' + (x.name || 'them') + ' a chat'); a.href = '/me/?p=' + encodeURIComponent(x.code) + '&chat=1'; a.style.cssText = 'color:#1F699E;font-weight:700;'; m.appendChild(a); }
+      data.sent.forEach(function(x, i){
+        var one = el('div');
+        if (i) one.style.marginTop = '14px';
+        one.appendChild(el('b', '', x.name || 'Sent'));
+        if (x.text) one.appendChild(el('div', 'xsay', x.text));
+        one.appendChild(el('div', 'xsoft', x.accepted ? 'Accepted' : 'Waiting for ' + (x.name || 'them') + ' to accept'));
+        if (x.accepted && x.code) { var a = el('a', '', 'Send ' + (x.name || 'them') + ' a chat'); a.href = '/me/?p=' + encodeURIComponent(x.code) + '&chat=1'; a.style.cssText = 'color:#1F699E;font-weight:700;'; one.appendChild(a); }
+        m.appendChild(one);
       });
     }
     if (data.history.length) {
@@ -166,23 +170,27 @@
     }
   }
   function answer(a, what, acts){
+    saving[a.id] = true;
     acts.textContent = ''; acts.appendChild(el('span', 'xupd', 'Updating...'));
     note = '';
     api('/ext/answer', { id: a.id, answer: what }, session).then(function(x){
+      delete saving[a.id];
       if (!x || x.status !== 'ok') { note = (x && x.message) || 'That did not save. Try again.'; }
       else if (what === 'accepted') { added.unshift(String(a.from).trim().split(/\s+/)[0]); }
       try { document.dispatchEvent(new CustomEvent('cw-messages-changed')); } catch (e) {}
       load();
-    }).catch(function(){ note = 'That did not save. Try again.'; load(); });
+    }).catch(function(){ delete saving[a.id]; note = 'That did not save. Try again.'; load(); });
   }
   function load(){
+    var mine = ++asked;
     updating = true; draw();
     Promise.all([api('/ext/list', null, session), api('/ext/mine', null, session)]).then(function(r){
+      if (mine !== asked) return;
       if (!r[0] || r[0].status !== 'ok' || !r[1] || r[1].status !== 'ok') throw new Error('bad');
       data = { waiting: r[0].waiting || [], history: r[0].history || [], sent: r[1].sent || [] };
       try { sessionStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
       updating = false; draw();
-    }).catch(fail);
+    }).catch(function(){ if (mine === asked) fail(); });
   }
   function fail(){ updating = false; data = null; note = 'Your messages did not load. Reload the page to try again.'; draw(); }
   function sendPending(){
