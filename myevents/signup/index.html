@@ -361,7 +361,7 @@ body.calpage .cal table{min-width:900px}
     if (d.needs.length && d.host) {
       var fullN = d.needs.filter(function (n) { return isTh(n.kind) ? takenAll(n) >= n.spots : n.cols.every(function (c) { return taken(n, c) >= n.spots; }); }).length, soon = 0;
       d.needs.forEach(function (n) { if (!isTh(n.kind)) d.cols.slice(0, 3).forEach(function (c) { if (n.cols.indexOf(c) > -1) soon += Math.max(0, n.spots - taken(n, c)); }); });
-      statsH = '<div class="stats" style="margin:0 !important"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div>' + (d.cols.length > 3 ? '<div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div>' : '') + '<div class="stat"><b>' + (total - done) + '</b><span>open spots in all</span></div></div>';
+      statsH = '<div class="stats" style="margin:0 !important"><div class="stat"><b>' + fullN + ' of ' + d.needs.length + '</b><span>items filled</span></div>' + (d.cols.length > 3 ? '<div class="stat"><b>' + soon + '</b><span>open in the first 3 days</span></div>' : '') + '<div class="stat"><b>' + (total - done) + '</b><span>open ' + (total - done === 1 ? 'spot' : 'spots') + ' in all</span></div></div>';
     }
     if (d.host && !empty && !d.set) h += '<div class="bx"><button type="button" class="cw-btn ghost sm" data-act="setup">' + (S.setup ? 'Close set up' : 'Set up') + '</button></div>';
     var said = d.peopleAdd ? '1' : (S.said === '0' || d.peopleSaid ? '0' : '');
