@@ -430,7 +430,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function back() { return '<div style="margin-top:16px"><a class="backb" data-act="list">Back</a></div>'; }
   function signedOut() {
-    return crumb('', 'Opportunities') + '<div class="cw-card cw-invite"><h3>Would you like to see possibilities that match you?</h3><p>Sign up or sign in to see possibilities near you.</p><div class="btns"><a class="cw-btn solid" href="/signup/?next=%2Fopportunities%2F">Sign up</a><a class="cw-btn ghost" href="/">No, thank you</a></div><div style="margin-top:8px"><a href="/signin/?next=%2Fopportunities%2F" style="display:flex;align-items:center;min-height:44px;font-size:15px;color:#1F699E;text-decoration:none">I already have an account</a></div></div>';
+    return crumb('', 'Opportunities') + '<div class="cw-card cw-invite"><h3>Would you like to see possibilities that match you?</h3><p>Sign up or sign in to see possibilities near you.</p><div class="btns"><a class="cw-btn solid" href="/signup/?next=' + encodeURIComponent('/opportunities/' + location.search) + '">Sign up</a><a class="cw-btn ghost" href="/">No, thank you</a></div><div style="margin-top:8px"><a href="/signin/?next=' + encodeURIComponent('/opportunities/' + location.search) + '" style="display:flex;align-items:center;min-height:44px;font-size:15px;color:#1F699E;text-decoration:none">I already have an account</a></div></div>';
   }
   function options(k) {
     if (k === 'cat') return (S.cats || []).map(function (c) { return c.label; });
