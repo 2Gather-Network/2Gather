@@ -136,7 +136,6 @@
 
   .form-cat-chips { display:flex; gap:8px; flex-wrap:wrap; }
   #f-cat-chips:not(.cat-all) > :nth-child(n+9):not(.selected) { display:none; }
-  html.cw-soc #post-modal #efb-cat-req { display:none; }
   .form-cat-chip { background:var(--white); border:1.5px solid var(--border); border-radius:20px; padding:6px 14px; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; color:var(--muted); transition:all .15s; white-space:nowrap; user-select:none; }
   .form-cat-chip:hover { border-color:var(--primary); color:var(--primary); }
   .form-cat-chip.selected { background:var(--cw-blue); border-color:var(--cw-blue); color:white; }
@@ -1161,18 +1160,19 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       <button type="button" class="efb-i" data-help="efb-h-desc" aria-label="What is the description used for?" style="position:absolute;right:0;top:0;margin:0;"><span>i</span></button></div>
       <p class="field-help efb-help" id="efb-h-desc" style="font-size:11px;color:var(--muted);margin:6px 0 0;">This description is used to find keywords for your event.</p>
     </div>
+    <div class="field">
+      <div style="position:relative;margin:0 0 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="efb-cat-search" type="search" placeholder="Tag at least one category" aria-label="Tag event with categories" autocomplete="off" style="margin:0;padding-left:40px;padding-right:44px;"><button type="button" class="efb-i" data-help="efb-h-cat" aria-label="How do categories work?" style="position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;"><span>i</span></button></div>
+      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select any category that applies or search keywords to receive a recommended category. People are matched to their categories of interest.</p>
+      <div id="efb-cat-row" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+      <div class="form-cat-chips" id="f-cat-chips" style="display:contents;"></div>
+      <button type="button" class="btn" id="efb-cat-more" aria-expanded="false" onclick="toggleCatAll()" style="background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:999px;padding:7px 16px;font-size:13px;">Show all</button>
+      </div>
+    </div>
     <div class="field" style="position:relative;">
       <label class="field-label efb-sr">Keywords</label>
-      <textarea rows="1" id="f-keywords" class="input" style="width:100%;" oninput="try{_evTouch('keywords');_kwSuggest();}catch(e){}" placeholder="Keywords" aria-label="Keywords (optional)"></textarea>
+      <textarea rows="1" id="f-keywords" class="input" style="width:100%;" oninput="try{_evTouch('keywords');_kwSuggest();}catch(e){}" placeholder="Add additional keywords" aria-label="Add additional keywords (optional)"></textarea>
       <div id="efb-kw-list" class="efb-kw-list" style="display:none;"></div>
       <div id="kw-suggest" style="display:none;"></div>
-    </div>
-    <div class="field">
-      <div style="position:relative;margin:0 0 8px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5A6878" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="position:absolute;left:14px;top:50%;transform:translateY(-50%);pointer-events:none;"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input class="input" id="efb-cat-search" type="search" placeholder="Tag event with categories" aria-label="Tag event with categories" autocomplete="off" style="margin:0;padding-left:40px;padding-right:44px;"><button type="button" class="efb-i" data-help="efb-h-cat" aria-label="How do categories work?" style="position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0;"><span>i</span></button></div>
-      <p class="field-help efb-help" id="efb-h-cat" style="font-size:12px;color:var(--muted);margin:0 0 8px;">Select all that apply. People are matched to their topics of interest.</p>
-      <div class="form-cat-chips" id="f-cat-chips"></div>
-      <button type="button" class="btn" id="efb-cat-more" aria-expanded="false" onclick="toggleCatAll()" style="background:#fff;color:#1F699E;border:1.5px solid #1F699E;border-radius:999px;padding:7px 16px;font-size:13px;margin-top:8px;">Show all</button>
-      <p class="field-help" id="efb-cat-req" style="font-size:12px;color:var(--muted);margin:8px 0 0;">Pick at least one.</p>
     </div>
     <div class="field" id="efb-pubpriv">
       <label class="cw-q field-label efb-q" style="margin:0 0 6px;">Is this a public or private event? <button type="button" class="efb-i" data-help="i-vis" aria-label="What does this mean?"><span>i</span></button></label>
