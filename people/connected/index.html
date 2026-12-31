@@ -213,7 +213,7 @@
   @media(max-width:600px){#introveil .sheet *:not(.btn):not(.btn-o){font-size:16px;}}
   .sheet{background:#fff;width:100%;}
   .sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px;}
-  .sh h2{margin:0;}
+  .sh h2{margin:0;}.sh[hidden]{display:none;}
   .x{background:none;border:0;font-size:20px;line-height:1;color:var(--soft);cursor:pointer;padding:6px;}
   .field{margin:14px 0 0;}
   .field label,.field .q{display:block;font-size:15px;font-weight:700;margin:0 0 6px;color:var(--ink);}
@@ -1936,7 +1936,7 @@
       var emm = menuFor({ pm: epm, menu: em, dots: eb, row: erow, name: c.name, code: c.person || '', cc: c, who: document.createElement('div') });
       ENG = { btn: eb, menu: em, box2: emm && emm.box2, row: erow };
     }
-    $('edit-h').textContent = c ? 'Edit person' : 'Add person';
+    $('edit-h').textContent = c ? '' : 'Add person'; $('edit-h').parentNode.hidden = !!c;
     var aw = c ? added(c.addedAt) : ''; $('edit-added').textContent = aw ? 'Added ' + (c.name || 'them') + ' on ' + aw : ''; $('edit-added').hidden = !aw; var fa0 = c ? firstAppeared(c) : ''; FA0 = fa0; $('edit-first').textContent = fa0; $('edit-first').hidden = !fa0; $('edit-first-q').hidden = true;
     $('f-name').value = c ? (c.name || '') : '';
     $('f-name').disabled = !!(c && c.person);
