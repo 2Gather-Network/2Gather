@@ -301,7 +301,13 @@
     return out;
   }
 
+  function allTab(on) {
+    var a = document.getElementById('all-tab');
+    if (a) a.hidden = !on;
+  }
+
   function frame(title) {
+    allTab(true);
     box.innerHTML = '';
     var head = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;');
     if (title === 'Messages') {
@@ -309,6 +315,14 @@
     } else head.appendChild(el('div', 'font-size:17px;font-weight:800;color:#1A2E42;', title));
     box.appendChild(head);
     return head;
+  }
+
+  function allPill(head, go) {
+    if (document.getElementById('msg-tabs')) return;
+    var b = smallPill(btn('All messages', 'quiet'));
+    b.onclick = go;
+    head.appendChild(b);
+    return b;
   }
 
   function drawList() {
@@ -319,9 +333,7 @@
     var head = frame(gF ? 'Direct messages' : 'Messages');
     var ppl = people();
     if (gF) {
-      var allB = smallPill(btn('All messages', 'quiet'));
-      allB.onclick = function () { window.location.href = 'https://2appear.network/messages/'; };
-      head.appendChild(allB);
+      allPill(head, function () { window.location.href = 'https://2appear.network/messages/'; });
     }
     if (ppl.length && gF && !drawList._asked && /[?&]new=1/.test(location.search)) { drawList._asked = true; drawNew(); return; }
     if (!ppl.length && !gF && !ctx.groupId) {
@@ -393,9 +405,7 @@
   function drawGroupChoose() {
     stopPoll();
     var head = frame('Which group?');
-    var back = smallPill(btn('All messages', 'quiet'));
-    back.onclick = drawList;
-    head.appendChild(back);
+    allPill(head, drawList);
     var wait = el('div', 'font-size:14px;color:#2F3D4F;', 'Looking for your groups\u2026');
     box.appendChild(wait);
     var find = el('input', 'width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#1A2E42;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 14px;margin:2px 0 10px;');
@@ -428,9 +438,7 @@
   function drawNew(pick) {
     stopPoll();
     var head = frame('New message');
-    var back = smallPill(btn('All messages', 'quiet'));
-    back.onclick = drawList;
-    head.appendChild(back);
+    allPill(head, drawList);
     var ppl = people();
     var lab = el('div', 'font-size:16px;font-weight:700;color:#1A2E42;margin:4px 0 6px;', 'To');
     box.appendChild(lab);
@@ -544,9 +552,8 @@
     openId = id;
     try { api('/warm', { body: { threadId: id, id: ctx.meId, token: token() } }).catch(function () {}); } catch (e) {}
     var head = frame('Messages');
-    var back = smallPill(btn('All messages', 'quiet'));
-    back.onclick = drawList;
-    head.appendChild(back);
+    allTab(false);
+    var back = allPill(head, drawList);
     var curName = '', curDrawn = '', sharedLoaded = false;
     var sub = el('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:#1A2E42;margin:0;', '');
     if (head.firstChild) head.removeChild(head.firstChild);
@@ -554,7 +561,7 @@
     var rightSide = el('div', 'display:flex;align-items:center;gap:10px;flex:none;');
     var gl = null;
     Array.prototype.slice.call(head.children).forEach(function (c) { if (c !== sub && c !== back) gl = c; });
-    rightSide.appendChild(back);
+    if (back) rightSide.appendChild(back);
     if (gl) { gl.style.marginLeft = '0'; gl.style.order = '0'; rightSide.appendChild(gl); }
     head.appendChild(rightSide);
     var groupsList = el('div', 'display:none;border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:12px;padding:10px 14px;margin-bottom:12px;');
@@ -593,7 +600,7 @@
         };
         sub.appendChild(gp);
       }
-      if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) sub.appendChild(back);
+      if (back && window.matchMedia && window.matchMedia('(max-width:600px)').matches) sub.appendChild(back);
     }
     var asks = el('div', '');
     box.appendChild(asks);
@@ -1483,6 +1490,8 @@
 
   function scRoom(host, id, o) {
     scStop();
+    var at = document.getElementById('all-tab');
+    if (at) at.hidden = true;
     box = host;
     box.innerHTML = '';
     box.appendChild(waitPill('Opening the chat…'));
