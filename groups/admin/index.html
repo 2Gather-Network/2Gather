@@ -2114,7 +2114,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     var card = document.createElement('div'); card.className = 'req-card';
     var row = document.createElement('div'); row.className = 'row'; row.setAttribute('style','padding:0;border:0;');
     var av = document.createElement('span'); av.className = 'av';
-    if (rq.photo) av.innerHTML = '<img src="' + rq.photo + '" alt="">';
+    if (rq.photo) av.innerHTML = '<img src="' + String(rq.photo).replace(/"/g, '&quot;') + '" alt="">';
     else av.textContent = String(rq.first || rq.name || '?').charAt(0).toUpperCase();
     var who = document.createElement('div'); who.className = 'who';
     var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = rq.first || rq.name || rq.appearId;
@@ -2443,7 +2443,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       var p = _coName(id);
       var chip = document.createElement('div'); chip.className = 'cohost';
       var av = document.createElement('span'); av.className = 'av';
-      if (p.photo) av.innerHTML = '<img src="' + p.photo + '" alt="">';
+      if (p.photo) av.innerHTML = '<img src="' + String(p.photo).replace(/"/g, '&quot;') + '" alt="">';
       else av.textContent = String(p.name || p.first || '?').charAt(0).toUpperCase();
       var nm = document.createElement('span'); nm.className = 'nm';
       nm.textContent = p.name || p.first || id;
@@ -2566,7 +2566,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     shown.forEach(function(m){
       var row = document.createElement('div'); row.className = 'row';
       var av = document.createElement('span'); av.className = 'av';
-      if (m.photo) av.innerHTML = '<img src="' + m.photo + '" alt="">';
+      if (m.photo) av.innerHTML = '<img src="' + String(m.photo).replace(/"/g, '&quot;') + '" alt="">';
       else av.textContent = String(m.first || m.name || '?').charAt(0).toUpperCase();
       var who = document.createElement('div'); who.className = 'who';
       var nm = document.createElement('div'); nm.className = 'name';

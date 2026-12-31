@@ -278,6 +278,8 @@
 </div>
 <div class="toast" id="toast"></div>
 <script>
+function _jsq(x){ return String(x==null?'':x).replace(/[^A-Za-z0-9 ]/g,function(c){ return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4); }); }
+
 
 var CATEGORIES = [];
 var ROOMS = {};
@@ -742,7 +744,7 @@ window.plHostFilterOfferings=function(q){
   if(!res.length){ container.innerHTML=''; return; }
   container.innerHTML='<div style="border:1.5px solid var(--border);border-radius:8px;margin-top:4px;overflow:hidden;">'
     +res.map(function(r){
-      return '<div onclick="plHostPickOffering(\''+esc(r.item)+'\')" style="padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);">'+esc(r.item)+(r.category?'<div style="font-size:11px;color:var(--muted);margin-top:1px;">'+esc(r.category)+'</div>':'')+'</div>';
+      return '<div onclick="plHostPickOffering(\''+_jsq(r.item)+'\')" style="padding:8px 12px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);">'+esc(r.item)+(r.category?'<div style="font-size:11px;color:var(--muted);margin-top:1px;">'+esc(r.category)+'</div>':'')+'</div>';
     }).join('')+'</div>';
 };
 window.plHostPickOffering=function(item){

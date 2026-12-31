@@ -1800,6 +1800,8 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
 
 
 <script>
+function _jsq(x){ return String(x==null?'':x).replace(/[^A-Za-z0-9 ]/g,function(c){ return '\\u'+('000'+c.charCodeAt(0).toString(16)).slice(-4); }); }
+
 try { if (!getMemberId()) document.documentElement.classList.add("cw-visitor"); } catch (e) {}
 var CATEGORIES = [];
 var ROOMS = [];
@@ -3971,7 +3973,7 @@ function _kwSuggest() {
   host.innerHTML = '<div style="font-size:12px;color:var(--muted);margin:6px 0 6px;">From this event, tap to add:</div>'
     + '<div style="display:flex;flex-wrap:wrap;gap:6px;">'
     + out.map(function (w) {
-        return '<button type="button" onclick="_kwAdd(\'' + String(w).replace(/'/g, "\\'") + '\')" '
+        return '<button type="button" onclick="_kwAdd(\'' + _jsq(w) + '\')" '
           + 'style="background:#fff;border:1.5px solid #AED6F1;border-radius:20px;padding:4px 11px;font-size:13px;'
           + 'font-weight:600;color:#1B6896;cursor:pointer;font-family:inherit;">+ ' + esc(w) + '</button>';
       }).join('')
@@ -4530,7 +4532,7 @@ function locPathDraw() {
     var q = _locQ.toLowerCase();
     var opts = _locOptions(_locEdit).filter(function (o) { return !q || o.toLowerCase().indexOf(q) !== -1; });
     html += '<div class="lp-edit"><input id="locpath-q" class="lp-q" type="search" autocomplete="off" placeholder="Type a ' + _LOC_NAMES[_locEdit] + '" aria-label="Type a ' + _LOC_NAMES[_locEdit] + '" value="' + esc(_locQ) + '" oninput="locFilter(this.value)">'
-          + '<div class="lp-list">' + (opts.length ? opts.slice(0, 60).map(function (o) { return '<button type="button" onclick="locPick(\'' + _locEdit + '\',\'' + String(o).replace(/'/g, "\\'") + '\')">' + esc(o) + '</button>'; }).join("") : '<div class="lp-none">Nothing matches.</div>') + '</div>'
+          + '<div class="lp-list">' + (opts.length ? opts.slice(0, 60).map(function (o) { return '<button type="button" onclick="locPick(\'' + _locEdit + '\',\'' + _jsq(o) + '\')">' + esc(o) + '</button>'; }).join("") : '<div class="lp-none">Nothing matches.</div>') + '</div>'
           + '<button type="button" class="lp-cancel" onclick="locCancel()">Cancel</button></div>';
   }
   box.innerHTML = html;
@@ -5736,7 +5738,7 @@ function renderEvents() {
       ? `<span style="flex-shrink:0;font-size:11px;font-weight:700;background:#FFF7ED;color:#9a3412;padding:3px 9px;border-radius:20px;white-space:nowrap;">🔀 Hybrid</span>`
       : "";
     const cityState = (ev.format === "inperson" || ev.format === "both") ? parseCityState(ev.location) : "";
-    const venueLine = ev.venue ? `<div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;cursor:pointer;" onclick="setVenueFilter('${esc(ev.venue)}')">${esc(ev.venue)}</div>` : "";
+    const venueLine = ev.venue ? `<div style="font-size:11px;color:var(--primary);font-weight:600;margin-top:3px;cursor:pointer;" onclick="setVenueFilter('${_jsq(ev.venue)}')">${esc(ev.venue)}</div>` : "";
     const locationLine = (cityState || formatBadge || ev.venue) ? `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;"><span style="font-size:12px;color:var(--muted);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${cityState ? '<span class="cw-ic cw-ic-pin" aria-hidden="true"></span>'+esc(cityState) : ""}${venueLine}</span>${formatBadge}</div>` : "";
     const recurringBadge = ev.recurring
       ? `<span style="display:inline-flex;align-items:center;font-size:11px;font-weight:700;background:#E8F2F9;color:var(--primary);padding:3px 9px;border-radius:20px;white-space:nowrap;">🔁 ${_freqLabel(ev.recurFreq)}</span>`
@@ -10409,7 +10411,7 @@ function _fyInvite(on) {
           + mine.map(function (v) {
               return '<span style="display:inline-flex;align-items:center;gap:6px;background:var(--primary-light);'
                 + 'color:var(--primary);border-radius:20px;padding:4px 10px;font-size:13px;font-weight:600;">'
-                + esc(v) + '<button type="button" onclick="removeInterest(\'' + String(v).replace(/'/g, "\\'") + '\')" '
+                + esc(v) + '<button type="button" onclick="removeInterest(\'' + _jsq(v) + '\')" '
                 + 'title="Remove" style="background:none;border:0;color:var(--primary);cursor:pointer;font-size:14px;'
                 + 'line-height:1;padding:0;">&times;</button></span>';
             }).join('')
@@ -10419,7 +10421,7 @@ function _fyInvite(on) {
         ? '<div style="font-size:12px;color:var(--muted);margin:12px 0 6px;">From your profile, tap to add:</div>'
           + '<div style="display:flex;flex-wrap:wrap;gap:8px;">'
           + fresh.slice(0, 8).map(function (v) {
-              return '<button type="button" onclick="addEnjoy(\'' + String(v).replace(/'/g, "\\'") + '\')" '
+              return '<button type="button" onclick="addEnjoy(\'' + _jsq(v) + '\')" '
                 + 'style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #AED6F1;'
                 + 'border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;color:#1B6896;cursor:pointer;'
                 + 'font-family:inherit;">+ ' + esc(v) + '</button>';
@@ -10820,7 +10822,7 @@ function onInterestsInput(e) {
   const filtered = Object.keys(seen).sort().map(function (k) { return seen[k]; }).slice(0, 8);
   if (!filtered.length) { ac.style.display = "none"; return; }
   ac.innerHTML = filtered.map(s =>
-    `<div onclick="selectInterestSuggestion('${s.replace(/'/g,"\\'")}') " style="padding:9px 14px;font-size:13px;cursor:pointer;color:var(--dark);border-bottom:1px solid var(--border);">${s}</div>`
+    `<div onclick="selectInterestSuggestion('${_jsq(s)}') " style="padding:9px 14px;font-size:13px;cursor:pointer;color:var(--dark);border-bottom:1px solid var(--border);">${String(s).replace(/</g,'&lt;')}</div>`
   ).join("");
   ac.style.display = "block";
 }

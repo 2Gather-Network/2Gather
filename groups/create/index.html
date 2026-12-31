@@ -492,7 +492,7 @@ We translate self-promotion to collaboration.</textarea>
       var nm = document.getElementById('cohost-me-name');
       if (nm) { nm.textContent = first + ' (you) '; var hb = document.createElement('span'); hb.className = 'cw-badge host'; hb.textContent = 'Host'; nm.appendChild(hb); }
       if (av) {
-        if (photo) { av.innerHTML = '<img src="' + photo + '" alt="">'; }
+        if (photo) { av.innerHTML = '<img src="' + String(photo).replace(/"/g, '&quot;') + '" alt="">'; }
         else { av.textContent = String(first).charAt(0).toUpperCase(); }
       }
     })
@@ -707,7 +707,7 @@ We translate self-promotion to collaboration.</textarea>
     chip.className = 'cohost';
     var av = document.createElement('span');
     av.className = 'av';
-    if (person.photo) { av.innerHTML = '<img src="' + person.photo + '" alt="">'; }
+    if (person.photo) { av.innerHTML = '<img src="' + String(person.photo).replace(/"/g, '&quot;') + '" alt="">'; }
     else { av.textContent = String(person.first || person.name || '?').charAt(0).toUpperCase(); }
     var nm = document.createElement('span');
     nm.className = 'name';
@@ -738,7 +738,7 @@ We translate self-promotion to collaboration.</textarea>
               var item = document.createElement('div');
               item.className = 'lookup-item';
               var av = document.createElement('span'); av.className = 'av';
-              if (p.photo) { av.innerHTML = '<img src="' + p.photo + '" alt="">'; }
+              if (p.photo) { av.innerHTML = '<img src="' + String(p.photo).replace(/"/g, '&quot;') + '" alt="">'; }
               else { av.textContent = String(p.first || p.name || '?').charAt(0).toUpperCase(); }
               var who = document.createElement('span'); who.className = 'who';
               who.textContent = (p.first || p.name || p.appearId) + (p.role ? ' · ' + p.role : '');
