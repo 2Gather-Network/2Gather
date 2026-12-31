@@ -3463,7 +3463,11 @@ function gpRuleLine(gr){
           function _accepting(){
             try { return !!groupId && sessionStorage.getItem('cw-accept') === String(groupId); } catch (e) { return false; }
           }
+          function _savedPicks(){
+            try { return /[?&]joining=1/.test(location.search) ? String(sessionStorage.getItem('cw-join-interests-' + groupId) || '') : ''; } catch (e) { return ''; }
+          }
           function tryJoin(code, go, interests){
+            interests = interests || _savedPicks();
             if (_lookingAs()) {
               say('You are looking at this as somebody else, so nothing can be saved - joining included. They have to join from their own sign-in.', true);
               if (go) go.disabled = false;
@@ -3489,6 +3493,7 @@ function gpRuleLine(gr){
                 if (acc && res && res.code !== 'interests-needed' && res.code !== 'profile-incomplete') { try { sessionStorage.removeItem('cw-accept'); } catch (e) {} }
                 if (res && res.status === 'ok') {
                   try { localStorage.removeItem('cw-invite'); localStorage.removeItem('cw-invites-new'); } catch (e) {}
+                  try { sessionStorage.removeItem('cw-join-interests-' + groupId); } catch (e) {}
                   try { localStorage.setItem(_gpSentKey(groupId), JSON.stringify({ t: Date.now(), joined: !!res.joined })); } catch (e) {}
                   say(res.joined ? 'You\u2019re in\u2026 walking you in.' : 'Request sent. The host will get back to you.', false, !!res.joined);
                   if (res.joined) {
@@ -3596,7 +3601,7 @@ function gpRuleLine(gr){
           if (meId && (_accepting() || _inviteKeyHere()) && !window._gpInvTry) {
             window._gpInvTry = 1; box.innerHTML = '';
             var _qg = (d && d.group) || {}, _qm = (d && d.me) || {};
-            var _askNow = _accepting() && !_lookingAs() && !!(_qg.joys || _qg.skills || _qg.cares) && !!(_qm.photo && _qm.location && _qm.languages);
+            var _askNow = _accepting() && !_lookingAs() && !!(_qg.joys || _qg.skills || _qg.cares) && !!(_qm.photo && _qm.location && _qm.languages) && !_savedPicks();
             setTimeout(function(){ if (_askNow) { askInterests('', _qg); } else { tryJoin('', { disabled: false }, ''); } }, 0);
           }
 
