@@ -460,7 +460,7 @@
     }
     function addSkill() { var i = box.querySelector('#pj-skill'), v = i ? i.value.trim() : ''; if (v && J.skills.length < 20 && J.skills.indexOf(v) < 0) J.skills.push(v); if (i) i.value = ''; }
     function save(draft) {
-      addSpec(); addExo(); addPayo();
+      addSkill(); addSpec(); addExo(); addPayo();
       if (o.page) readPlace();
       S.busy = draft ? 'draft' : true; S.note = ''; draw();
       var j = JSON.parse(JSON.stringify(J));
@@ -501,7 +501,8 @@
       box.addEventListener('change', function (e) { var t = e.target; if (t.getAttribute && t.getAttribute('data-c2h')) { J.c2h = !!t.checked; t.setAttribute('aria-checked', t.checked ? 'true' : 'false'); return; } var w = t.getAttribute && t.getAttribute('data-boss'); if (w) { J.within = w === 'within'; J.other = w === 'other'; J.mgr = {}; S.note = ''; draw(); } });
       box.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'pj-skill') { e.preventDefault(); addSkill(); draw(); var i = box.querySelector('#pj-skill'); if (i) i.focus(); }
         if (e.key === 'Enter' && e.target.id === 'pj-spec') { e.preventDefault(); addSpec(); draw(); specFocus(); }
-        if (e.key === 'Enter' && e.target.id === 'pj-exo') { e.preventDefault(); addExo(); draw(); var ie = box.querySelector('#pj-exo'); if (ie) ie.focus(); } });
+        if (e.key === 'Enter' && e.target.id === 'pj-exo') { e.preventDefault(); addExo(); draw(); var ie = box.querySelector('#pj-exo'); if (ie) ie.focus(); }
+        if (e.key === 'Enter' && e.target.id === 'pj-payo') { e.preventDefault(); addPayo(); draw(); var ip = box.querySelector('#pj-payo'); if (ip) ip.focus(); } });
       box.addEventListener('click', function (e) {
         var t = e.target.closest('[data-pj]'); if (!t || S.busy) return;
         e.preventDefault();

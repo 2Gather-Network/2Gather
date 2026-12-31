@@ -10772,7 +10772,7 @@ html.cw-railview #fbar-search::before{display:none !important}
 </style>
 <style>@media (max-width:768px){html.cw-railview #fbar.fbar-folded #cwf-host .cwf-box .fbar-panel{display:block !important}}</style>
 <script src="/nav/filter-panel.js?v=8"></script>
-<script src="/work/new/post-job.js?v=25" defer></script>
+<script src="/work/new/post-job.js?v=26" defer></script>
 <script src="/work/my-work.js?v=6" defer></script>
 <script src="/work/new/add-flow.js?v=3" defer></script>
 <script src="/work/seek.js?v=3" defer></script>
@@ -11815,7 +11815,7 @@ post(a,d).then(function(j){if(!j||!j.ok){fail();return}st.busy=false;done(st,j);
 function detail(){var st=PS[OPEN]||{},w=WK.filter(function(x){return x.id===OPEN})[0]||st.w;
 var back='<div style="margin-top:18px"><button type="button" class="wk-btn ghost" data-wk-back="1">Back</button></div>';
 if(st.gone)return '<div class="wk-line">This possibility is not available.</div>'+back;
-if(!w)return '<div class="wk-line">'+(HAD&&ST==='ok'?'This possibility is not available.':'<span class="cw-sc-upd" role="status">Loading information...</span>')+'</div>'+back;
+if(!w)return '<div class="wk-line">'+(st.note?esc(st.note):HAD&&ST==='ok'?'This possibility is not available.':'<span class="cw-sc-upd" role="status">Loading information...</span>')+'</div>'+back;
 var h='<nav class="wk-crumb" aria-label="Breadcrumb"><a href="#" data-wk-back="1">Work</a> / <b>'+esc(w.title)+'</b></nav>'+card(w,true);
 if(w.desc)h+='<div class="wk-line" style="white-space:pre-line">'+esc(w.desc)+'</div>';
 if(w.by&&w.by!==w.who)h+='<div class="wk-line">Shared by '+esc(w.by)+'</div>';

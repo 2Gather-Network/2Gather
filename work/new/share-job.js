@@ -83,7 +83,7 @@
     }
     function done(j) {
       card.innerHTML = '<div class="cwadd sj"><p class="cw-pq">' + (post ? 'Saved.' : 'Your job is posted.') + '</p>'
-        + '<p><a class="cw-btn solid sm" href="/work/#post-' + encodeURIComponent(j.postId) + '">View job</a></p>'
+        + '<p><a class="cw-btn solid sm" href="' + (post && post.status === 'draft' ? '/work/?mine=' : '/work/#post-') + encodeURIComponent(j.postId) + '">View job</a></p>'
         + '<p class="cw-statement">Your name shows only to people you know, including those who share a group with you.</p>'
         + (j.invited ? '<p class="cw-statement">' + esc(v.first) + ' gets an email asking them to confirm.</p>' : '')
         + (j.inviteError ? '<p class="sj-err">' + esc(j.inviteError) + '</p>' : '') + '</div>';
