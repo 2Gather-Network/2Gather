@@ -45,7 +45,8 @@
 :is(#post-modal,.cwpf) .efb-hide { display:none !important; }
 :is(#post-modal,.cwpf) .field-help { font-size:13.5px !important; line-height:1.5; color:#4B5A6D !important; }
 :is(#post-modal,.cwpf) .efb-help { display:none !important; }
-:is(#post-modal,.cwpf) .efb-help.open { display:block !important; color:#1A2E42 !important; background:#F7F9FC; border:1px solid #DDE4EE; border-radius:10px; padding:10px 14px; margin:0 0 8px !important; }
+:is(#post-modal,.cwpf) .efb-help.open { display:block !important; color:#1A2E42 !important; background:#E8F2F9; border:0; border-radius:10px; padding:10px 36px 10px 14px !important; margin:0 0 8px !important; position:relative; }
+:is(#post-modal,.cwpf) .efb-x { position:absolute; top:4px; right:4px; width:28px; height:28px; padding:0; background:none; border:0; cursor:pointer; color:#1A2E42; font:400 20px/1 sans-serif; }
 :is(#post-modal,.cwpf) .efb-sr { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 :is(#post-modal,.cwpf) .btn, :is(#post-modal,.cwpf) .pill, :is(#post-modal,.cwpf) .format-chip, :is(#post-modal,.cwpf) .form-cat-chip, :is(#post-modal,.cwpf) label:has(> input[type=file]) { box-sizing:border-box; height:32px !important; min-height:32px !important; font-size:13px !important; padding-top:0 !important; padding-bottom:0 !important; display:inline-flex; align-items:center; justify-content:center; line-height:1; }
 :is(#post-modal,.cwpf) .efb-i { display:inline-flex; align-items:center; justify-content:center; width:44px; height:44px; margin:-11px -11px -11px -6px; vertical-align:middle; background:none; border:0; padding:0; cursor:pointer; flex:0 0 auto; }
