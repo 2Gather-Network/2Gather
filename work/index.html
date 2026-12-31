@@ -629,7 +629,7 @@ a,a:hover,a:focus,a:visited{text-decoration:none !important}
 a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-cancel,.tw-create,.ev-gmore,.uc-hid-link,.ch-more,.ev-recur-link{text-decoration:none !important}
 </style>
   <script src="/nav/identity.js?v=84"></script>
-<script>(function(){var ok=false;try{var m=window.CW.me();ok=!!(m&&m.id&&localStorage.getItem('cw-token'))}catch(e){}if(!ok){location.replace('/signin/?next=%2Fwork%2F')}})();</script>
+<script>(function(){var ok=false;try{var m=window.CW.me();ok=!!(m&&m.id&&localStorage.getItem('cw-token'))}catch(e){}if(!ok){location.replace('/signin/?next='+encodeURIComponent('/work/'+location.search+location.hash))}})();</script>
 <script src="/nav/saved-copy.js?v=1"></script>
 <script src="/nav/hi-links.js?v=2" defer></script>
 <script src="/nav/event-match.js?v=1"></script>
