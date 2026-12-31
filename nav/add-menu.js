@@ -65,6 +65,13 @@
     scan();
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
   }
+  function shut() {
+    path.who = ''; path.dir = ''; path.cat = -1;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-cw-addmenu][data-on]'), function (h) { h.textContent = ''; h.removeAttribute('data-on'); mount(h); });
+    document.dispatchEvent(new CustomEvent('cwam:shut'));
+  }
+  window.addEventListener('pagehide', shut);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') shut(); });
   window.CWAddMenu = { mount: mount };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

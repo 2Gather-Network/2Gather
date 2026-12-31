@@ -52,7 +52,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
     } catch (e) {}
   })();
 </script>
-<script src="https://2gather.network/nav/add-menu.js?v=5" defer></script>
+<script src="https://2gather.network/nav/add-menu.js?v=6" defer></script>
 <script src="https://2gather.network/nav/identity.js?v=96"></script>
 <script src="/nav/firststop.js?v=13"></script>
 <script>try{if(window.CW&&CW.seenFrame&&CW.seenFrame()){document.documentElement.classList.add('cw-seen');var _sb=document.createElement('base');_sb.target='_blank';document.head.appendChild(_sb);}}catch(e){}</script>
@@ -4911,7 +4911,7 @@ window.cwGatherCard=function(pv,o){
           var am=document.createElement('div'); am.setAttribute('data-cw-addmenu',''); am.setAttribute('data-from','profile'); am.style.width='300px'; am.style.maxWidth='100%'; mn.appendChild(am);
           ab.onclick=function(e){ e.stopPropagation(); var o=mn.hidden; mn.hidden=!o; ab.setAttribute('aria-expanded',o?'true':'false'); if(o){ mn.style.left=''; mn.style.right=''; if(mn.getBoundingClientRect().left<8){ mn.style.left='0px'; mn.style.right='auto'; var over=mn.getBoundingClientRect().right-(document.documentElement.clientWidth-8); if(over>0) mn.style.left=(-over)+'px'; } } };
           document.addEventListener('click',function(e){ if(!aw.contains(e.target)){ mn.hidden=true; ab.setAttribute('aria-expanded','false'); } });
-          aw.appendChild(ab); aw.appendChild(mn); raEl.insertBefore(aw,raEl.firstChild);
+          document.addEventListener('cwam:shut',function(){ mn.hidden=true; ab.setAttribute('aria-expanded','false'); }); aw.appendChild(ab); aw.appendChild(mn); raEl.insertBefore(aw,raEl.firstChild);
         }
         var nmEl=card.querySelector('.v2-nm'); if(nmEl&&nmEl.parentNode){ nmEl.parentNode.insertBefore(pen('/account/','Edit your name, in a new tab'),nmEl.nextSibling); }
       }
