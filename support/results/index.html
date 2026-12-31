@@ -41,7 +41,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><a class="back" href="https://2gather.network/faqs/">Back to FAQs</a></div>
+  <div class="top"><a class="back" href="/faqs/">Back to FAQs</a></div>
   <div class="card">
     <h1 id="h">Help results</h1>
     <p class="lede" id="lede"><span class="upd">Updating...</span></p>
@@ -50,12 +50,14 @@
 </div>
 <script>
 (function () {
-  var raw = decodeURIComponent((location.search || '').replace(/^\?/, '').split('&')[0] || '').replace(/^term=/, '');
+  var raw = (location.search || '').replace(/^\?/, '').split('&')[0] || '';
+  try { raw = decodeURIComponent(raw); } catch (e) {}
+  raw = raw.replace(/^term=/, '');
   var words = raw.replace(/[_+\-]+/g, ' ').replace(/\s+/g, ' ').trim();
   var key = words.toLowerCase();
   var lede = document.getElementById('lede'), list = document.getElementById('list');
-  var none = 'Nothing in the FAQs uses that term yet. <a href="https://2gather.network/support/">Ask us on the Support page.</a>';
-  if (!key) { document.getElementById('h').textContent = 'Help results'; lede.innerHTML = 'Choose a term in an FAQ answer to see everything that uses it. <a href="https://2gather.network/faqs/">Open the FAQs.</a>'; return; }
+  var none = 'Nothing in the FAQs uses that term yet. <a href="/support/">Ask us on the Support page.</a>';
+  if (!key) { document.getElementById('h').textContent = 'Help results'; lede.innerHTML = 'Choose a term in an FAQ answer to see everything that uses it. <a href="/faqs/">Open the FAQs.</a>'; return; }
   document.getElementById('h').textContent = words.charAt(0).toUpperCase() + words.slice(1);
   document.title = words + ' · Help results';
   fetch('/faqs/?r=' + Date.now()).then(function (r) { return r.text(); }).then(function (t) {
@@ -90,10 +92,10 @@
       if (!body.firstChild && ps[0]) { var p0 = document.createElement('p'); p0.textContent = ps[0].textContent.trim(); body.appendChild(p0); }
       box.appendChild(body);
       var ln = document.createElement('p'); ln.style.margin = '8px 0 0';
-      var a2 = document.createElement('a'); a2.href = 'https://2gather.network/faqs/'; a2.textContent = 'Open in the FAQs'; ln.appendChild(a2);
+      var a2 = document.createElement('a'); a2.href = '/faqs/'; a2.textContent = 'Open in the FAQs'; ln.appendChild(a2);
       box.appendChild(ln); list.appendChild(box);
     });
-  }).catch(function () { lede.innerHTML = 'The FAQs did not load. <a href="https://2gather.network/support/">Ask us on the Support page.</a>'; });
+  }).catch(function () { lede.innerHTML = 'The FAQs did not load. <a href="/support/">Ask us on the Support page.</a>'; });
 })();
 </script>
 </body>
