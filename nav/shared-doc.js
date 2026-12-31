@@ -97,7 +97,7 @@
       if (BLOCK.test(tag)) { out = out.replace(/ +$/, ''); nl(); }
     }
     walk(doc.body, false, false);
-    return out.replace(/\*\*\*\*/g, '').replace(/__/g, '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
+    return out.replace(/\*\*\*\*/g, '').replace(/(^|[^_])__(?!_)/g, '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+|\n+$/g, '');
   }
   function draw(into, text){
     into.textContent = '';
