@@ -10,6 +10,7 @@
     return fetch(GS + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
   }
   function job(p) { var a = p.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } } return !p.via && a && a.job ? a.job : null; }
+  function matches(p) { var on = false; try { on = localStorage.getItem('cw-match-on-' + me()) === '1'; } catch (e) {} return on && !p.shared && !p.inGroup && /(^|\|)Job(\||$)/.test(String(p.sub || '')) && p.dir !== 'Needed'; }
   function isArch(p) { return /^archived/.test(String(p.status || '')); }
   function isDraft(p) { return p.status === 'draft' || p.status === 'archived-draft'; }
   function num(v) { return parseInt(v, 10) || 0; }
@@ -115,7 +116,7 @@
     else if (a === 'askarch') { S.menu = ''; S.confirm = id; draw(); }
     else if (a === 'keep') { S.confirm = ''; draw(); }
     else if (a === 'sharch') { S.arch = !S.arch; draw(); }
-    else if (a === 'pub') change(id, 'saveOpportunity', { postId: id }, function () { var p = find(id); if (p) p.status = 'open'; S.note = p && p.shared ? 'Published.' : 'Published. Matching has started.'; });
+    else if (a === 'pub') change(id, 'saveOpportunity', { postId: id }, function () { var p = find(id); if (p) p.status = 'open'; S.note = p && matches(p) ? 'Published. Matching has started.' : 'Published.'; });
     else if (a === 'unpub') change(id, 'archiveOpportunity', { postId: id, unpublish: '1' }, function () { var p = find(id); if (p) p.status = 'draft'; });
     else if (a === 'arch') change(id, 'archiveOpportunity', { postId: id, back: '' }, function () { var p = find(id); if (p) p.status = 'archived'; if (S.id) go(url('')); });
     else if (a === 'unarch') change(id, 'archiveOpportunity', { postId: id, back: '1' }, function (j) { var p = find(id); if (p) p.status = j.status || 'open'; });
