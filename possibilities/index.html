@@ -1297,27 +1297,27 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'reveal') { reveal([t.getAttribute('data-id')]); }
     else if (a === 'revall') { S.revAll = !S.revAll; if (S.revAll) revealAll(); else { S.rev = {}; S.revBusy = {}; } }
     else if (a === 'reach' || a === 'notnow') {
-      var cid = t.getAttribute('data-id'); S.busy = true; S.pend = S.pend || {}; S.pend[cid] = 1; draw();
+      var cid = t.getAttribute('data-id'); S.pend = S.pend || {}; S.pend[cid] = 1; draw();
       send(a === 'reach' ? 'reachOut57b' : 'fpNotNow57b', { card: cid }).then(function (y) {
-        S.busy = false; delete S.pend[cid];
+        delete S.pend[cid];
         var A = (S.mma && S.mma.anon) || [];
         if (a === 'notnow' && S.mma) S.mma.anon = A.filter(function (x) { return x.card !== cid; });
         else if (y && y.state === 'waiting') A.forEach(function (x) { if (x.card === cid) x.state = 'waiting'; });
         draw();
-      }).catch(function () { S.busy = false; delete S.pend[cid]; draw(); });
+      }).catch(function () { delete S.pend[cid]; draw(); });
       return;
     }
     else if (a === 'sreach') {
-      var ref = t.getAttribute('data-id'); S.busy = true; S.pend[ref] = 1; draw();
+      var ref = t.getAttribute('data-id'); S.pend[ref] = 1; draw();
       var moved = function () {
         var key = findQ(), box = S.found[key]; S.found = {};
         if (box && key === v) { box.cards = (box.cards || []).filter(function (c) { return c.ref !== ref; }); S.found[key] = box; } else findSoon();
       };
       send('possReach57b', { q: v, ref: ref }).then(function (y) {
-        S.busy = false; delete S.pend[ref];
+        delete S.pend[ref];
         if (y && y.state === 'waiting') { S.sent[ref] = 1; loadAnon(moved); }
         draw();
-      }).catch(function () { S.busy = false; delete S.pend[ref]; draw(); });
+      }).catch(function () { delete S.pend[ref]; draw(); });
       return;
     }
     else if (a === 'add') { amStart(); return; }
