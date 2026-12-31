@@ -5965,7 +5965,7 @@ function _picFill(kind, p) {
   if (det) { _detailBlob = blob; } else { _coverBlob = blob; }
   _picKept[kind] = p;
   var lab = document.getElementById(det ? "detail-file-name" : "cover-file-name"), thumb = document.getElementById(det ? "detail-thumb" : "cover-thumb");
-  if (lab) { lab.textContent = p.name + " goes up when you post."; }
+  if (lab) { lab.textContent = p.name + (editingId ? " goes up when you save." : " goes up when you post."); }
   if (thumb) { thumb.innerHTML = '<img src="' + p.data + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; }
 }
 
@@ -7830,7 +7830,7 @@ function _pickCover(input, kind) {
       return;
     }
     keep(pic);
-    if (label) label.textContent = f.name + " goes up when you post.";
+    if (label) label.textContent = f.name + (editingId ? " goes up when you save." : " goes up when you post.");
     try {
       var fr = new FileReader();
       fr.onload = function () { if ((det ? _detailBlob : _coverBlob) === pic) { _picKept[det ? "detail" : "cover"] = { data: fr.result, name: f.name }; } if (thumb) { thumb.innerHTML = '<img src="' + fr.result + '" style="width:100%;height:100%;object-fit:cover;display:block;">'; } };
