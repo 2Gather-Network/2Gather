@@ -66,6 +66,9 @@
   .statuslink a{color:var(--brand);font-weight:700;text-decoration:none;}
   .statuslink a:hover{text-decoration:underline;}
   .hide{display:none !important;}
+  .upd{color:var(--brand);font-size:14px;margin:0;padding:12px 0;animation:upd-breathe 1.6s ease-in-out infinite;}
+  @keyframes upd-breathe{0%,100%{opacity:.35;}50%{opacity:1;}}
+  @media(prefers-reduced-motion:reduce){.upd{animation:none;}}
   h2{font-size:19px;font-weight:800;margin:0 0 8px;line-height:1.3;}
   
   .faq-btn{background:#fff;color:var(--brand);border:0;padding:10px 18px;border-radius:24px;font-family:inherit;
@@ -171,7 +174,7 @@
 
     <div class="dev-row"><label class="dev" for="dev"><input type="checkbox" id="dev"><span>Include my browser and computer type, so you can see what I see. Nothing else is shared.</span></label></div>
 
-    <div class="actions"><button id="send">Send it</button><button type="button" id="claim-cancel" hidden>Cancel</button></div>
+    <div class="actions"><p class="upd hide" id="send-wait" role="status">Updating...</p><button id="send">Send it</button><button type="button" id="claim-cancel" hidden>Cancel</button></div>
     <div class="say" id="say"></div>
     <p class="statuslink hide" id="statuslink">Already reported something?
       <a href="https://2gather.network/status/">See what we are working on.</a></p>
@@ -209,16 +212,24 @@ window._safeNavGo = window._safeNavGo || function (el) {
       known.style.display = 'none';
       ask.style.display = '';
     });
+    var send = document.getElementById('send');
+    var wait = document.getElementById('send-wait');
+    function ready() { send.classList.remove('hide'); wait.classList.add('hide'); }
+    send.classList.add('hide'); wait.classList.remove('hide');
+    var cap = setTimeout(ready, 40000);
+    ask.addEventListener('input', function () { if (nameEl.value && mailEl.value) { ready(); } });
+    var asks = [];
     function settle() {
       if (!nameEl.value || !mailEl.value) { return; }
+      ready();
       knownSay.textContent = 'We will reply to ' + nameEl.value + ' at ' + mailEl.value + '.';
       known.style.display = '';
       ask.style.display = 'none';
     }
-    fetch(GS_URL + '?action=lookupProfile&appearId=' + encodeURIComponent(who))
+    asks.push(fetch(GS_URL + '?action=lookupProfile&appearId=' + encodeURIComponent(who))
       .then(function (r) { return r.json(); })
       .then(function (d) { if (d && d.name) { nameEl.value = d.name; settle(); } })
-      .catch(function () {});
+      .catch(function () {}));
     var tok = '';
     try {
       var key = 'cw-edit-' + String(who).split('.').join('').toLowerCase();
@@ -227,12 +238,13 @@ window._safeNavGo = window._safeNavGo || function (el) {
       if (!tok) { tok = localStorage.getItem('cw-token') || ''; }
     } catch (e) {}
     if (tok) {
-      fetch(GS_URL + '?action=getAccount&appearId=' + encodeURIComponent(who)
+      asks.push(fetch(GS_URL + '?action=getAccount&appearId=' + encodeURIComponent(who)
             + '&editToken=' + encodeURIComponent(tok))
         .then(function (r) { return r.json(); })
         .then(function (d) { if (d && d.status === 'ok' && d.email) { mailEl.value = d.email; settle(); } })
-        .catch(function () {});
+        .catch(function () {}));
     }
+    Promise.all(asks).then(function () { clearTimeout(cap); ready(); });
   })();
 
   var SENT_UI = params.get('sent') === '1';
@@ -288,6 +300,10 @@ window._safeNavGo = window._safeNavGo || function (el) {
   }
 
   var say = document.getElementById('say');
+  document.getElementById('msg').addEventListener('input', function () {
+    var b = document.getElementById('send');
+    if (b.textContent === 'Sent!') { b.textContent = 'Send it'; b.disabled = false; say.style.display = 'none'; }
+  });
   function tell(msg, good) {
     say.style.display = 'block';
     say.className = 'say ' + (good ? 'ok' : 'bad');
@@ -450,12 +466,11 @@ window._safeNavGo = window._safeNavGo || function (el) {
       if (parsed && parsed.status === 'ok') {
         document.getElementById('msg').value = '';
         PIC.clear();
+        btn.textContent = 'Sent!';
+        btn.disabled = true;
         if (SENT_UI) {
-          btn.textContent = 'Sent!';
-          btn.disabled = true;
           tell('Sent and thank you. Somebody will respond to your message to ' + email + '.', true);
         } else {
-          btn.disabled = false;
           tell('Sent and thank you. Somebody will read this and answer you.', true);
         }
       } else {
@@ -476,23 +491,23 @@ window._safeNavGo = window._safeNavGo || function (el) {
 <script>
 (function () {
   var ref = ''; try { ref = String(document.referrer || ''); } catch (e) {}
-  if (!/^https:\/\/2gather\.network\//.test(ref)) {
+  var here = location.origin + '/';
+  if (ref.indexOf(here) !== 0) {
     try {
       var kept = JSON.parse(sessionStorage.getItem('cw-prev-page') || 'null');
       if (kept && kept.href && Date.now() - Number(kept.at || 0) < 120000) { ref = String(kept.href); }
     } catch (e) {}
   }
-  if (!/^https:\/\/2gather\.network\//.test(ref)) {
+  if (ref.indexOf(here) !== 0) {
     try {
       var ev0 = new URLSearchParams(location.search).get('event');
-      if (ev0) { ref = 'https://2gather.network/event/?id=' + encodeURIComponent(ev0); }
+      if (ev0) { ref = here + 'event/?id=' + encodeURIComponent(ev0); }
     } catch (e) {}
   }
-  var m = ref.match(/^https:\/\/2gather\.network(\/[^?#]*)/);
-  if (!m) return;
-  var path = m[1], label = '';
+  if (ref.indexOf(here) !== 0) return;
+  var path = ref.slice(here.length - 1).split(/[?#]/)[0], label = '';
   [['/events', 'Calendar'], ['/event/', 'Event'], ['/myevents', 'My events'], ['/mygroups', 'My groups'],
-   ['/group/', 'Group'], ['/support', 'Support'], ['/faq', 'FAQ'], ['/ikigai', 'My profile'], ['/profile', 'My profile']]
+   ['/group/', 'Group'], ['/support', 'Support'], ['/faq', 'FAQ'], ['/me/', 'My profile'], ['/ikigai', 'My profile'], ['/profile', 'My profile']]
     .forEach(function (n) { if (!label && path.indexOf(n[0]) === 0) { label = n[1]; } });
   if (!label || label === 'Support') return;
   var t = document.getElementById('cw-trail');
