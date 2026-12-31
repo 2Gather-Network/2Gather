@@ -425,13 +425,19 @@
     var list = el('div', 'display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;box-shadow:0 6px 18px rgba(26,46,66,.12);max-height:240px;overflow:auto;z-index:5;');
     field.appendChild(inp); field.appendChild(chip); field.appendChild(list);
     box.appendChild(field);
+    var reqLine = el('div', 'display:none;font-size:13px;color:#6B7A8D;margin-top:6px;line-height:1.45;');
+    var gr = ctx.group() || {}, iHost = [].concat(gr.hostCodes || [], gr.coHostCodes || []).map(String).indexOf(String(me)) > -1;
+    function fitLine() {
+      var t = !chosen ? '' : chosen.host ? 'A host sees it straight away.' : iHost ? '' : 'They see it as a request first and choose whether to reply.';
+      reqLine.textContent = t; reqLine.style.display = t ? 'block' : 'none';
+    }
     function choose(p) {
-      chosen = p; inp.style.display = 'none'; list.style.display = 'none';
+      chosen = p; fitLine(); inp.style.display = 'none'; list.style.display = 'none';
       chip.style.display = 'flex'; chip.innerHTML = '';
       chip.appendChild(el('span', 'flex:1;', p.name + (p.host ? ' (host)' : '')));
       var x = el('button', 'font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:#1F699E;cursor:pointer;', 'Change');
       x.type = 'button';
-      x.onclick = function () { chosen = null; chip.style.display = 'none'; inp.style.display = ''; inp.value = ''; inp.focus(); };
+      x.onclick = function () { chosen = null; fitLine(); chip.style.display = 'none'; inp.style.display = ''; inp.value = ''; inp.focus(); };
       chip.appendChild(x);
       try { api('/precheck', { body: { id: ctx.meId, token: token(), to: p.code } }).catch(function () {}); } catch (e) {}
       setTimeout(function () { if (ta) ta.focus(); }, 0);
@@ -478,7 +484,7 @@
     var pick2 = choiceCard();
     if (pick2) box.appendChild(pick2);
     box.appendChild(ta);
-    box.appendChild(el('div', 'font-size:13px;color:#6B7A8D;margin-top:6px;line-height:1.45;', 'They see it as a request first and choose whether to reply. A host sees it straight away.'));
+    box.appendChild(reqLine);
     var bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-top:10px;');
     var send = btn('Send');
     typing(ta, send);
