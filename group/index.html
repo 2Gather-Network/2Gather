@@ -3478,9 +3478,9 @@ function gpRuleLine(gr){
             if (!code && !acc && !_inviteKeyHere()) { say('Type the group password, or say you do not know it.', true); return; }
             go.disabled = true;
             var _lp2 = document.getElementById('gp-lost-pass'); if (_lp2) _lp2.style.display = 'none';
-            say('Checking...', false, true);
+            say('Joining...', false, true);
             setTimeout(function(){
-              if (stat && stat.textContent === 'Checking...') say('Still checking. The server is slow right now - please keep this page open.', false, true);
+              if (stat && stat.textContent === 'Joining...') say('Still checking. The server is slow right now - please keep this page open.', false, true);
             }, 15000);
             fetch(GS_URL + '?action=' + (acc ? 'acceptInvite&nocache=1' : 'saveJoinRequest') + '&groupId=' + encodeURIComponent(groupId)
                   + '&appearId=' + encodeURIComponent(meId) + '&pcv=2'
