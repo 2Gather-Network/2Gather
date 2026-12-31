@@ -53,13 +53,9 @@
     b.style.height = '32px'; b.style.boxSizing = 'border-box'; b.style.display = 'inline-flex'; b.style.alignItems = 'center'; b.style.justifyContent = 'center';
     return b;
   }
-  var SCROLL_TEST = false;
-  try { SCROLL_TEST = new URLSearchParams(location.search).get('scroll') === '1'; } catch (e) {}
   function scrollKit(box) {
-    if (!SCROLL_TEST || !box.parentNode) return null;
     box.style.maxHeight = 'none';
-    box.style.height = 'calc(100dvh - 340px)';
-    box.style.minHeight = '240px';
+    box.style.minHeight = '0';
     box.style.overscrollBehavior = 'contain';
     box.style.overflowAnchor = 'none';
     box.style.webkitOverflowScrolling = 'touch';
@@ -82,32 +78,66 @@
     } catch (e) {}
     return kit;
   }
-  function openAtNewest(list, bar) {
-    var moved = false, ro = null;
-    var fit = function (scrollPage) {
-      if (!list.isConnected) { stop(); return; }
-      var top = list.getBoundingClientRect().top + window.pageYOffset;
-      var below = bar.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
-      var h = Math.max(200, Math.min(460, Math.floor(window.innerHeight - top - below - 12)));
-      if (list.style.maxHeight !== h + 'px') list.style.maxHeight = h + 'px';
-      list.scrollTop = list.scrollHeight;
-      if (!scrollPage) return;
-      var over = bar.getBoundingClientRect().bottom + 12 - window.innerHeight;
-      if (over > 0) window.scrollBy(0, Math.ceil(over));
-    };
-    var touched = function () { moved = true; stop(); };
+  function fitChat(host, list) {
+    if (!document.getElementById('cw-chatlist-style')) {
+      var css = el('style', null, '.cw-chatlist>:first-child{margin-top:auto;}');
+      css.id = 'cw-chatlist-style';
+      document.head.appendChild(css);
+    }
+    list.classList.add('cw-chatlist');
+    var moved = false, opened = false, ro = null, plain = 0;
     var events = ['wheel', 'touchstart', 'mousedown', 'keydown'];
+    var touched = function () { moved = true; };
+    var page = function () { return host.closest ? host.closest('.wrap') : null; };
+    var topBar = function () {
+      var t = document.getElementById('cw-topbar');
+      return t && window.getComputedStyle(t).display !== 'none' ? t.getBoundingClientRect().height : 0;
+    };
+    function fit() {
+      if (!list.isConnected) { stop(); return; }
+      if (!list.offsetParent) return;
+      var wrap = page();
+      if (wrap && wrap.style.paddingBottom !== '8px') wrap.style.paddingBottom = '8px';
+      var vv = window.visualViewport;
+      var vh = vv ? vv.height : window.innerHeight;
+      var hr = host.getBoundingClientRect(), lr = list.getBoundingClientRect();
+      var inside = hr.bottom - lr.bottom, below = inside;
+      var back = host.nextElementSibling;
+      if (back && back.classList.contains('backrow')) below += back.getBoundingClientRect().bottom - hr.bottom;
+      var above = lr.top - hr.top;
+      plain = vh - (hr.top + window.pageYOffset) - above - below - 8;
+      var room = vh - topBar() - above - 16;
+      var h = Math.max(120, Math.floor(plain >= 360 ? plain : (room - below >= 200 ? room - below : room - inside))) + 'px';
+      if (list.style.height === h) return;
+      var near = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+      list.style.height = h;
+      if (near) list.scrollTop = list.scrollHeight;
+    }
     function stop() {
       if (ro) { ro.disconnect(); ro = null; }
+      window.removeEventListener('resize', fit);
+      if (window.visualViewport) window.visualViewport.removeEventListener('resize', fit);
       events.forEach(function (n) { window.removeEventListener(n, touched, true); });
+      var wrap = page();
+      if (wrap && !document.querySelector('.cw-chatlist')) wrap.style.paddingBottom = '';
     }
+    window.addEventListener('resize', fit);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
     events.forEach(function (n) { window.addEventListener(n, touched, true); });
-    setTimeout(function () {
-      if (moved) return;
-      fit(true);
-      if (window.ResizeObserver) { ro = new ResizeObserver(function () { if (!moved) fit(true); }); ro.observe(document.body); }
-      setTimeout(stop, 5000);
-    }, 0);
+    if (window.ResizeObserver) { ro = new ResizeObserver(function () { fit(); }); ro.observe(host); ro.observe(document.body); }
+    return {
+      open: function () {
+        if (opened) return;
+        opened = true;
+        setTimeout(function () {
+          fit();
+          list.scrollTop = list.scrollHeight;
+          if (moved || !list.offsetParent || plain >= 360) return;
+          var r = host.getBoundingClientRect(), vv = window.visualViewport;
+          window.scrollTo(0, Math.max(0, r.top + window.pageYOffset - topBar() - 8, r.bottom + window.pageYOffset - (vv ? vv.height : window.innerHeight) + 4));
+        }, 0);
+      }
+    };
   }
   function searchBar(host, anchor, listEl, hint) {
     var wrap = el('div', 'margin:0 0 10px;');
@@ -767,6 +797,7 @@
     var msgs = el('div', 'display:flex;flex-direction:column;max-height:460px;overflow:auto;padding-right:4px;min-height:80px;');
     box.appendChild(msgs);
     var sk = scrollKit(msgs);
+    var fitter = fitChat(box, msgs);
     var srch = searchBar(box, msgs.parentNode === box ? msgs : msgs.parentNode, msgs, '');
     var bar = el('div', 'display:flex;gap:8px;margin-top:14px;align-items:flex-end;');
     var ta = el('textarea', 'flex:1;min-width:0;font:inherit;font-size:15px;color:#1A2E42;border:1.5px solid #DDE4EE;border-radius:18px;padding:9px 14px;min-height:42px;resize:vertical;');
@@ -779,11 +810,6 @@
     box.appendChild(ask);
     bar.appendChild(ta); bar.appendChild(send);
     if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) { bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch'; ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.fontSize = '16px'; send.style.alignSelf = 'flex-end'; }
-    if (SCROLL_TEST) {
-      bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch';
-      ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.minHeight = '112px'; ta.style.fontSize = '16px';
-      send.style.alignSelf = 'flex-end';
-    }
     box.appendChild(bar);
     var note = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
     box.appendChild(note);
@@ -909,7 +935,7 @@
         if (photoKey === seen) { if (fresh) paintReceipts(); return; }
         seen = photoKey;
         var firstDraw = !msgs.firstChild;
-        var wasNear = sk ? sk.near() : true;
+        var wasNear = sk.near();
         var lastMine = d.messages.length && d.messages[d.messages.length - 1].mine;
         var keepTop = msgs.scrollTop;
         msgs.innerHTML = '';
@@ -933,13 +959,9 @@
         });
         paintReceipts();
         srch.apply();
-        if (sk) {
-          if (firstDraw || wasNear || lastMine) { sk.bottom(); msgs._stuck = true; }
-          else { msgs.scrollTop = keepTop; msgs._stuck = false; sk.pill(); }
-        } else {
-          msgs.scrollTop = msgs.scrollHeight;
-          if (firstDraw) openAtNewest(msgs, bar);
-        }
+        if (firstDraw || wasNear || lastMine) { sk.bottom(); msgs._stuck = true; }
+        else { msgs.scrollTop = keepTop; msgs._stuck = false; sk.pill(); }
+        fitter.open();
         if (!first) return;
         tileRefresh();
       }).catch(function () { if (first) say(sub, 'This conversation did not load. Reload the page to try again.', true); });
@@ -1160,6 +1182,7 @@
     var feed = el('div', 'display:flex;flex-direction:column;max-height:460px;overflow:auto;padding-right:4px;');
     box.appendChild(feed);
     var fk = scrollKit(feed);
+    var fitter = fitChat(box, feed);
     var fsrch = searchBar(box, feed.parentNode === box ? feed : feed.parentNode, feed, 'Show earlier messages to search further back');
     var empty = el('div', 'font-size:14px;color:#2F3D4F;padding:8px 0;', '');
     empty.appendChild(waitPill('Opening the chat…'));
@@ -1171,11 +1194,6 @@
     typing(ta, send);
     bar.appendChild(ta); bar.appendChild(send);
     if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) { bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch'; ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.fontSize = '16px'; send.style.alignSelf = 'flex-end'; }
-    if (SCROLL_TEST) {
-      bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch';
-      ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.minHeight = '112px'; ta.style.fontSize = '16px';
-      send.style.alignSelf = 'flex-end';
-    }
     box.appendChild(bar);
     var note = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
     box.appendChild(note);
@@ -1329,6 +1347,7 @@
       else add(d.messages);
       feed.scrollTop = feed.scrollHeight;
       older.style.display = d.more ? '' : 'none';
+      fitter.open();
       return true;
     }
     if (_cSaved) {
@@ -1852,6 +1871,7 @@
       var feed = el('div', 'display:flex;flex-direction:column;max-height:460px;overflow:auto;padding-right:4px;');
       box.appendChild(feed);
       var fk = scrollKit(feed);
+      var fitter = fitChat(box, feed);
       var fsrch = searchBar(box, feed.parentNode === box ? feed : feed.parentNode, feed, '');
       var empty = el('div', 'font-size:14px;color:#2F3D4F;padding:8px 0;', 'No messages yet. Say hello.');
       var bar = el('div', 'display:flex;gap:8px;margin-top:12px;align-items:flex-end;');
@@ -1900,6 +1920,7 @@
       };
       paintLines(d.lines || []);
       feed.scrollTop = feed.scrollHeight;
+      fitter.open();
       var refresh = function () {
         if (document.hidden) return;
         scCall('/small/chat', { chatId: id }).then(function (r) {
