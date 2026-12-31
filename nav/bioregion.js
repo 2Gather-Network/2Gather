@@ -112,6 +112,7 @@
       if (open && open.panel === panel) { close(); return; }
       close();
       find.value = '';
+      showHelp(false);
       panel.style.display = 'block';
       btn.setAttribute('aria-expanded', 'true');
       open = { wrap: wrap, panel: panel, btn: btn };
@@ -130,6 +131,46 @@
 
     panel.appendChild(find);
     panel.appendChild(list);
+    var foot = document.createElement('div');
+    foot.style.cssText = 'border-top:1px solid #DDE3EA;margin-top:6px;padding:8px 2px 2px;';
+    var info = document.createElement('button');
+    info.type = 'button';
+    info.textContent = 'i';
+    info.setAttribute('aria-label', 'Information');
+    var help = document.createElement('div');
+    var said2 = document.createElement('span');
+    said2.style.cssText = 'flex:1;';
+    function out(text, href) {
+      var a = document.createElement('a');
+      a.textContent = text;
+      a.href = href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.style.cssText = 'color:#1F699E;text-decoration:underline;';
+      return a;
+    }
+    said2.appendChild(document.createTextNode('Bioregions: '));
+    said2.appendChild(out('RESOLVE Ecoregions 2017', 'https://ecoregions.appspot.com/'));
+    said2.appendChild(document.createTextNode(', '));
+    said2.appendChild(out('CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'));
+    var shut = document.createElement('button');
+    shut.type = 'button';
+    shut.textContent = '×';
+    shut.setAttribute('aria-label', 'Close');
+    shut.style.cssText = 'flex:none;width:auto;min-width:0;min-height:0;background:none;border:0;color:#1F699E;font-size:18px;line-height:1;padding:0;margin:0;cursor:pointer;';
+    function showHelp(on) {
+      info.style.cssText = 'width:22px;height:22px;min-width:22px;min-height:0;box-sizing:border-box;border-radius:50%;border:1.5px solid #1F699E;font:800 14px/1 "Nunito Sans",sans-serif;padding:0;margin:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;' + (on ? 'background:#1F699E;color:#fff;' : 'background:#fff;color:#1F699E;');
+      info.setAttribute('aria-expanded', on ? 'true' : 'false');
+      help.style.cssText = 'display:' + (on ? 'flex' : 'none') + ';gap:10px;align-items:flex-start;margin-top:8px;background:#E8F2F9;border-radius:10px;padding:10px 14px;font-size:13.5px;line-height:1.5;color:#1A2E42;';
+    }
+    info.addEventListener('click', function (e) { e.preventDefault(); showHelp(info.getAttribute('aria-expanded') !== 'true'); if (help.style.display !== 'none' && help.scrollIntoView) { help.scrollIntoView({ block: 'nearest' }); } });
+    shut.addEventListener('click', function (e) { e.preventDefault(); showHelp(false); });
+    showHelp(false);
+    help.appendChild(said2);
+    help.appendChild(shut);
+    foot.appendChild(info);
+    foot.appendChild(help);
+    panel.appendChild(foot);
     wrap.appendChild(btn);
     wrap.appendChild(panel);
     host.appendChild(wrap);
