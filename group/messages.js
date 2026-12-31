@@ -9,7 +9,24 @@
   var ctx = null, box = null, session = '', me = '', poll = null, openId = '';
   var enterSends = true;
 
+  function grows(ta) {
+    ta.style.resize = 'none';
+    var fit = function () {
+      if (!ta.offsetParent) return;
+      var x = window.pageXOffset, y = window.pageYOffset;
+      ta.style.height = 'auto';
+      var cs = window.getComputedStyle(ta);
+      var extra = cs.boxSizing === 'border-box' ? ta.offsetHeight - ta.clientHeight : -(parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom));
+      ta.style.height = Math.min(ta.scrollHeight + extra, Math.round(window.innerHeight * 0.5)) + 'px';
+      ta.style.overflowY = ta.scrollHeight > ta.clientHeight + 1 ? 'auto' : 'hidden';
+      window.scrollTo(x, y);
+    };
+    ta.addEventListener('input', fit);
+    ta.cwGrow = fit;
+    setTimeout(fit, 0);
+  }
   function typing(ta, send) {
+    grows(ta);
     ta.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || enterSends !== true) return;
       ev.preventDefault();
@@ -710,7 +727,7 @@
         send.disabled = false;
         if (!d || d.status !== 'ok') { say(note, (d && d.message) || 'That did not go through.', true); return; }
         if (!d.sent) { say(note, d.message || 'That did not go through.', true); return; }
-        ta.value = ''; say(note, '');
+        ta.value = ''; ta.cwGrow(); say(note, '');
         load(false);
       }).catch(function () { clearTimeout(slow); ta.readOnly = false; send.disabled = false; say(note, 'That did not reach the server. Try again in a moment.', true); });
     };
@@ -1043,7 +1060,7 @@
       api('/chat/send', { body: { groupId: chatGroupId(), body: text, id: chat.ctx.meId, token: token() } }).then(function (d) {
         send.disabled = false; ta.readOnly = false;
         if (!d || d.status !== 'ok' || !d.sent) { say(note, (d && d.message) || 'That did not go through.', true); return; }
-        ta.value = ''; say(note, ''); add([d.message]); ta.focus();
+        ta.value = ''; ta.cwGrow(); say(note, ''); add([d.message]); ta.focus();
       }).catch(function () { send.disabled = false; ta.readOnly = false; say(note, 'That did not reach the server. Try again in a moment.', true); });
     };
     var _cName = 'gp-chat-' + chatGroupId();
@@ -1443,6 +1460,7 @@
       var ta = el('textarea', 'width:100%;box-sizing:border-box;font:inherit;font-size:15px;color:#1A2E42;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 12px;min-height:110px;resize:vertical;');
       ta.placeholder = 'Write a first message'; ta.setAttribute('aria-label', 'First message'); ta.maxLength = 2000;
       box.appendChild(ta);
+      grows(ta);
       var bar = el('div', 'display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;');
       var go = btn('Start chat'), cancel = btn('Cancel', 'quiet');
       var note = el('span', 'font-size:14px;font-weight:700;');
@@ -1643,7 +1661,7 @@
         send.disabled = true; ta.readOnly = true; say(note, '');
         scCall('/small/send', { chatId: c.id, body: t }).then(function (r) {
           send.disabled = false; ta.readOnly = false;
-          if (r && r.sent) { ta.value = ''; ta.focus(); refresh(); return; }
+          if (r && r.sent) { ta.value = ''; ta.cwGrow(); ta.focus(); refresh(); return; }
           say(note, (r && r.message) || 'That did not go through.', true);
         }).catch(function () { send.disabled = false; ta.readOnly = false; say(note, 'That did not reach the server. Try again in a moment.', true); });
       };
