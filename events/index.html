@@ -692,7 +692,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal #post-top-btn { padding-left:22px !important; padding-right:22px !important; }
 html.cw-soc #post-modal #save-later-btn { display:none !important; }
 @media (min-width:861px) { #post-modal .efb-steps { margin-top:18px; } }
-@media (max-width:480px) { #post-modal #f-contact-email, #post-modal #f-contact-phone { padding-left:10px !important; padding-right:10px !important; } #post-modal #f-contact-email::placeholder, #post-modal #f-contact-phone::placeholder, #post-modal #f-cohost-email::placeholder, #post-modal #f-host-email::placeholder, #post-modal #f-host-find::placeholder, #post-modal #hc-first::placeholder, #post-modal #hc-email::placeholder { font-size:13px; } #post-modal #hc-ob, #post-modal #hi-fields { margin-left:0 !important; } #post-modal #f-contact-phone::placeholder { font-size:12px; } }
+@media (max-width:480px) { #post-modal #f-contact-email, #post-modal #f-contact-phone { padding-left:10px !important; padding-right:10px !important; } #post-modal #f-contact-email::placeholder, #post-modal #f-contact-phone::placeholder, #post-modal #f-cohost-email::placeholder, #post-modal #f-host-email::placeholder, #post-modal #f-host-find::placeholder, #post-modal #hc-first::placeholder, #post-modal #hc-email::placeholder { font-size:13px; } #post-modal #hc-ob, #post-modal #hi-fields { margin-left:0 !important; } #post-modal #f-contact-phone::placeholder { font-size:12px; } #post-modal #f-image-url::placeholder { font-size:12px; } }
 @media (max-width:420px) { #post-modal .modal { padding-left:8px !important; padding-right:8px !important; } #post-modal .modal-scroll-body { padding-left:6px !important; padding-right:6px !important; } #post-modal .two-col.time-row { grid-template-columns:minmax(0,1fr) !important; } #post-modal #efb-cat-search { padding-left:14px !important; padding-right:40px !important; } #post-modal #efb-cat-search::placeholder { font-size:13.5px; } #post-modal div:has(> #efb-cat-search) > svg { display:none; } #post-modal div:has(> #f-image-url) { flex-wrap:wrap !important; } #post-modal input#f-image-url { flex:1 1 130px !important; min-width:130px !important; } }
 #post-modal .efb-topbtns { margin-left:auto; margin-right:0 !important; }
 #post-modal #post-top-btn:disabled { opacity:.6; cursor:default; }
@@ -8681,7 +8681,21 @@ async function submitEvent() {
         window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(newId);
       };
       _saying.stop();
-      if (_wasSharing) { formDirty = false; _cwPostedBox(_goToNew); return; }
+      if (_wasSharing) {
+        formDirty = false;
+        editingId = newId;
+        if (!_cwPostedBox(function () { window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(newId); })) return;
+        var _again = setInterval(function () {
+          var pm = document.getElementById("post-modal");
+          if (!pm || !pm.classList.contains("open") || editingId !== newId) { clearInterval(_again); window._isSharing = false; return; }
+          if (!formDirty) return;
+          clearInterval(_again);
+          window._isSharing = true;
+          submitBtn.disabled = false; submitBtn.textContent = "Save changes";
+          submitBtn.style.display = ""; submitBtn.parentNode.style.display = "";
+        }, 300);
+        return;
+      }
       formDirty = false;
       if (_cwGoSaved(newId)) { _cwPosted(); return; }
       _cwPostAsk();
