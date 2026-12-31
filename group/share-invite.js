@@ -209,7 +209,7 @@
       if (!list.firstChild) netSay.textContent = (ALL.length || o.peopleOnly || o.pick) ? '' : 'You have not bookmarked anyone yet. Open somebody’s profile and press Bookmark, and they will show up here.';
       if (none) {
         var missed = q.length >= 2 && !matches.length;
-        if (missed) netSay.textContent = 'Enter their email address below.';
+        if (missed) netSay.textContent = o.oneLine ? '' : 'Enter their email address below.';
         none(missed ? String(find.value || '').trim() : '');
       }
     }

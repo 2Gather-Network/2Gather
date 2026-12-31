@@ -470,7 +470,7 @@
       drawReaders(r.readers);
     }).catch(function () { said('We could not load who you share with.'); });
   }
-  var typed = '';
+  var typed = '', typedMail = '';
   function drawMail() {
     var me = '';
     try { me = String(localStorage.getItem('cw-name') || '').trim(); } catch (e) {}
@@ -479,15 +479,15 @@
     box.textContent = '';
     ['From: 2Appear', 'Subject: ' + me + ' invites you to read their intentions', 'Hi' + (first ? ' ' + first : '') + ',', me + ' invites you to read their intentions on 2Appear.', 'Sign in or sign up with this email address to read them:', 'https://2appear.network/people/intentions/', 'Only ' + me + ' can change them.'].forEach(function (line) { box.appendChild(el('p', '', line)); });
   }
-  function unfound() { typed = ''; $('none').hidden = true; $('inv').hidden = true; told(''); }
-  $('yes').onclick = function () { $('none').hidden = true; drawMail(); $('inv').hidden = false; $('to').focus(); };
+  function unfound() { typed = ''; typedMail = ''; $('to').value = ''; $('none').hidden = true; $('inv').hidden = true; told(''); }
+  $('yes').onclick = function () { $('none').hidden = true; drawMail(); $('to').value = typedMail; $('inv').hidden = false; $('to').focus(); };
   $('no').onclick = unfound;
   function mount() {
     unfound();
     $('mount').appendChild(window.cwShareInvite({
-      peopleOnly: true, searchButton: true, GS_URL: GATE, meId: ME, token: token,
+      peopleOnly: true, searchButton: true, oneLine: true, GS_URL: GATE, meId: ME, token: token,
       onSeek: unfound,
-      onNone: function (name) { typed = name; $('none').hidden = false; },
+      onNone: function (name) { var at = name.indexOf('@') > -1; typed = at ? '' : name; typedMail = at ? name : ''; $('none').hidden = !name; },
       words: { go: 'Submit', ask: function (n) { return 'Let ' + n + ' read all your intentions, including new ones?'; }, loadFail: 'Could not reach My people just now. Reload the page and it will try again.' },
       pick: function (p) {
         return call('shareIntentions', { toCode: p.code }).then(function (r) {
@@ -502,7 +502,7 @@
     if (asked) { return; }
     asked = true;
     var tag = document.createElement('script');
-    tag.src = 'https://2gather.network/group/share-invite.js?v=21';
+    tag.src = 'https://2gather.network/group/share-invite.js?v=22';
     tag.onload = function () { mount(); if (ASK_WAIT) { askMount(); } };
     tag.onerror = function () { asked = false; tag.parentNode.removeChild(tag); said('We could not load sharing. Try again.'); };
     document.head.appendChild(tag);
@@ -551,9 +551,9 @@
       drawAsks(r.asks || []);
     }).catch(function () { ASKS = 0; askSay('We could not load who is asking.'); });
   }
-  var askTyped = '', askBuilt = false;
+  var askTyped = '', askedMail = '', askBuilt = false;
   function askTold(text) { var p = $('asktold'); p.textContent = text; p.hidden = !text; }
-  function askUnfound() { askTyped = ''; $('asknone').hidden = true; $('askinv').hidden = true; askTold(''); }
+  function askUnfound() { askTyped = ''; askedMail = ''; $('askto').value = ''; $('asknone').hidden = true; $('askinv').hidden = true; askTold(''); }
   function askMail() {
     var me = '';
     try { me = String(localStorage.getItem('cw-name') || '').trim(); } catch (e) {}
@@ -566,9 +566,9 @@
     if (askBuilt) { return; }
     askBuilt = true; askUnfound();
     $('askmount').appendChild(window.cwShareInvite({
-      peopleOnly: true, searchButton: true, GS_URL: GATE, meId: ME, token: token,
+      peopleOnly: true, searchButton: true, oneLine: true, GS_URL: GATE, meId: ME, token: token,
       onSeek: askUnfound,
-      onNone: function (name) { askTyped = name; $('asknone').hidden = false; },
+      onNone: function (name) { var at = name.indexOf('@') > -1; askTyped = at ? '' : name; askedMail = at ? name : ''; $('asknone').hidden = !name; },
       words: { go: 'Submit', pickLabel: 'Ask', yes: 'Yes, ask', picked: 'Asked', ask: function (n) { return 'Ask ' + n + ' to let you read their intentions?'; }, loadFail: 'Could not reach My people just now. Reload the page and it will try again.' },
       pick: function (p) {
         return call('askIntentions', { toCode: p.code, page: TEST ? 'test' : '' }).then(function (r) {
@@ -583,7 +583,7 @@
     $('askpanel').hidden = !on; this.setAttribute('aria-expanded', on);
     if (on) { if (window.cwShareInvite) { askMount(); } else { ASK_WAIT = true; } }
   };
-  $('askyes').onclick = function () { $('asknone').hidden = true; askMail(); $('askinv').hidden = false; $('askto').focus(); };
+  $('askyes').onclick = function () { $('asknone').hidden = true; askMail(); $('askto').value = askedMail; $('askinv').hidden = false; $('askto').focus(); };
   $('askno').onclick = askUnfound;
   $('asksend').onclick = function () {
     var to = $('askto').value.trim(), btn = this;
