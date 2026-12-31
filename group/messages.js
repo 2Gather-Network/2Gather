@@ -107,7 +107,9 @@
       var above = lr.top - hr.top;
       plain = vh - (hr.top + window.pageYOffset) - above - below - 8;
       var room = vh - topBar() - above - 16;
-      var h = Math.max(120, Math.floor(plain >= 360 ? plain : (room - below >= 200 ? room - below : room - inside))) + 'px';
+      var tall = plain >= 360 ? plain : (room - below >= 200 ? room - below : room - inside);
+      if (window.innerWidth >= 900) tall -= 0.25 * (above + tall + inside);
+      var h = Math.max(120, Math.floor(tall)) + 'px';
       if (list.style.height === h) return;
       var near = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
       list.style.height = h;
