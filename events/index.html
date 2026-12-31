@@ -671,6 +671,10 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 <link rel="stylesheet" href="/nav/post-format.css?v=3">
 <style>
 #post-modal:not(.efb-quick) .efb-quickonly { display:none !important; }
+#post-modal .efb-waitsay { display:none; }
+#post-modal #s-quickhelp .pills { margin-top:10px; }
+#post-modal.efb-quick.efb-waitname :is(#submit-btn,#post-top-btn) { display:none !important; }
+#post-modal.efb-quick.efb-waitname .efb-waitsay { display:inline-block; }
 #post-modal.efb-quick .modal { max-width:640px !important; }
 #post-modal.efb-quick .modal-form { grid-template-columns:minmax(0,1fr) !important; }
 #post-modal.efb-quick :is(.efb-side,.efb-msteps,#s-reg,#s-hosts,#more-options-section,#s-after,#s-publish,#s-cancel,#save-later-btn) { display:none !important; }
@@ -1095,7 +1099,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <div class="modal-title" id="modal-title" style="margin-bottom:0;flex:1 1 220px;min-width:0;overflow-wrap:anywhere;">Post an event</div>
         <div class="efb-topbtns" style="display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;">
           <button type="button" id="cancel-top-btn" onclick="cancelForm()" style="background:#fff;border:1.5px solid var(--border);color:var(--dark);font-weight:700;font-size:13px;padding:0 22px;cursor:pointer;white-space:nowrap;font-family:inherit;">Cancel</button>
-          <button type="button" id="post-top-btn" onclick="document.getElementById('submit-btn').click()">Post event</button>
+          <button type="button" id="post-top-btn" onclick="document.getElementById('submit-btn').click()">Post event</button><span class="cw-pv-upd efb-waitsay" role="status">Updating...</span>
         </div>
       </div>
       <div id="draft-notice" style="display:none; background:#e8f5e9; color:#2e7d32; border-radius:8px; padding:8px 12px; font-size:13px;">✏️ Your draft was restored - pick up where you left off!</div>
@@ -1748,7 +1752,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         </span>
         <span style="flex:1 1 0;"></span>
         <button type="button" class="btn btn-outline" id="save-later-btn" onclick="saveForLater()">Save for now</button>
-        <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button>
+        <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button><span class="cw-pv-upd efb-waitsay" role="status">Updating...</span>
       </div>
       <div class="efb-quickonly" style="margin-top:12px;text-align:right;"><button type="button" class="btn btn-outline" id="quick-more" onclick="quickMore()">Add more details</button></div>
       <div id="save-note" style="display:none;margin-top:10px;font-size:13.5px;line-height:1.5;color:#1F699E;font-weight:600;"></div>
@@ -6027,7 +6031,14 @@ function quickStart() {
   if (!getRealMemberId()) { window.location.href = "/signin/?next=" + encodeURIComponent("/events/?post=quick"); return; }
   window._isSharing = false; applySharingMode(false);
   openModal(true);
-  document.getElementById("post-modal").classList.add("efb-quick");
+  var m = document.getElementById("post-modal");
+  m.classList.add("efb-quick");
+  if (!document.getElementById("f-host").value.trim()) {
+    m.classList.add("efb-waitname");
+    var ready = function () { m.classList.remove("efb-waitname"); };
+    setTimeout(ready, 30000);
+    _resolveMyAppearLink().then(ready, ready);
+  }
   document.getElementById("modal-title").textContent = "Quick add";
   document.getElementById("f-endtime").value = "";
   formDirty = false;
