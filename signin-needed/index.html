@@ -19,7 +19,7 @@
 <script>
 (function () {
   var next = String(new URLSearchParams(location.search).get('next') || '');
-  if (next.charAt(0) !== '/' || next.charAt(1) === '/' || next.charAt(1) === '\\' || next.indexOf('/signin') === 0) { next = ''; }
+  if (next.charAt(0) !== '/' || next.charAt(1) === '/' || /[\\\u0000-\u001f\u007f]/.test(next) || next.indexOf('/signin') === 0) { next = ''; }
   if (next) {
     document.getElementById('si').href = '/signin/?next=' + encodeURIComponent(next);
     try {
