@@ -5,7 +5,10 @@
     person: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6"/>',
     place: '<path d="M4 11l8-7 8 7"/><path d="M6 10v10h12V10"/>',
     thing: '<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/>',
-    exp: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>'
+    exp: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+    goods: '<path d="M3 4h8l9 9-7 7-9-9z"/><circle cx="7.5" cy="8.5" r="1.2"/>',
+    food: '<path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1.5 1.5-1.5 1.5-3"/><path d="M13 8c0-1.5 1.5-1.5 1.5-3"/>',
+    living: '<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 16c0-3-2-5-6-5 0 3 2 5 6 5z"/>'
   };
   var WHO = [['self', 'For myself'], ['other', 'For someone else']];
   var DIR = [['seek', 'Seeking'], ['offer', 'Offering']];
@@ -50,7 +53,7 @@
           group(wn, d[1], '', path.who === w[0] && path.dir === d[0], function (on) { path.who = w[0]; path.dir = on ? d[0] : ''; path.cat = -1; }, function (dn) {
             CATS.forEach(function (c, ci) {
               group(dn, c[0], c[1], path.who === w[0] && path.dir === d[0] && path.cat === ci, function (on) { path.who = w[0]; path.dir = d[0]; path.cat = on ? ci : -1; }, function (cn) {
-                c[2].forEach(function (label, i) { var b = row(label, '', ci === 0 ? 'go' : ''); b.addEventListener('click', function () { pick(host, w[0], d[0], ci, i); }); cn.appendChild(b); });
+                c[2].forEach(function (label, i) { var b = row(label, ci === 2 ? ['goods', 'food', 'living'][i] : '', ci === 0 ? 'go' : ''); b.addEventListener('click', function () { pick(host, w[0], d[0], ci, i); }); cn.appendChild(b); });
               });
             });
           });
