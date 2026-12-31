@@ -998,7 +998,7 @@
         '.cwtb-tab{padding:8px 12px;font-size:13.5px;letter-spacing:.4px;}' +
       '}' +
       '@media(max-width:760px){.cwtb-bar:has(.cwtb-inv){flex-wrap:wrap;height:auto;min-height:54px;padding-top:8px;padding-bottom:8px;row-gap:4px;}' +
-        '.cwtb-inv{order:4;flex:0 0 100%;margin:0;text-align:center;}.cwtb-bar:has(.cwtb-inv) .cwtb-mark{margin-right:auto;}}' +
+        '.cwtb-inv{order:4;flex:0 0 100%;margin:0;text-align:right;}.cwtb-bar:has(.cwtb-inv) .cwtb-mark{margin-right:auto;}}' +
       'body{overflow-x:clip;overflow-wrap:break-word;}' +
       'a,a:hover,a:focus,a:active{text-decoration:none !important;}' +
       '@media(max-width:768px){' +
