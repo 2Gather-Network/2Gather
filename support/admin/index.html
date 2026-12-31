@@ -125,6 +125,7 @@
   function token() { try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
 
   function picture(box, id) {
+    if (id === 'removed') { box.textContent = 'Picture removed after 90 days.'; return; }
     box.textContent = 'Opening the picture.';
     fetch(PHOTOS + '/s/' + encodeURIComponent(id), { headers: { 'x-cw-id': me, 'x-cw-token': token() } })
       .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.blob(); })
