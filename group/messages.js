@@ -426,6 +426,7 @@
     if (gF) {
       allPill(head, function () { window.location.href = 'https://2appear.network/messages/'; });
     }
+    allTab(!!gF);
     if (ppl.length && gF && !drawList._asked && /[?&]new=1/.test(location.search)) { drawList._asked = true; drawNew(); return; }
     var find = null;
     if (main) {
