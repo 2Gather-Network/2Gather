@@ -429,8 +429,11 @@
       Promise.resolve(o.send('saveOpportunity', body)).then(function (j) { P.autoBusy = false; if (j && j.ok) { P.autoSig = sig; if (j.postId) P.draftId = String(j.postId); else if (!P.draftId) P.autoOff = true; } }).catch(function () { P.autoBusy = false; });
     }
     function save(draft) {
-      if (P.autoBusy) { setTimeout(function () { save(draft); }, 300); return; }
       P.busy = draft ? 'draft' : true; draw();
+      sendSave(draft);
+    }
+    function sendSave(draft) {
+      if (P.autoBusy) { setTimeout(function () { sendSave(draft); }, 300); return; }
       var body = saveBody(draft);
       Promise.resolve(o.send('saveOpportunity', body)).then(function (j) { P.busy = false; if (j && j.ok && E && o.onEdited) { try { o.onEdited(); } catch (e) {} return; } if (j && j.ok) { P.savedDraft = draft; P.screen = 'done'; P.note = ''; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } top(); } else P.note = j && j.error === 'word' ? 'That word can\'t be used on a post about someone else. Pick a word from the list.' : 'That did not save. Please try again.'; draw(); }).catch(function () { P.busy = false; P.note = 'That did not save. Please try again.'; draw(); });
     }
