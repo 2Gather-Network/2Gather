@@ -352,11 +352,13 @@
         var rb = boxIn(pb);
         d = step(rb, function () { return any(W.projectHow); });
         ask(d, 'How would you work?', true);
-        pickRow(d, withSaved(['Solo work', 'Collaborative work', 'Both'], W.projectHow), W.projectHow, true, plain);
+        pickRow(d, withSaved(['Solo work', 'Collaborative work'], W.projectHow), W.projectHow, true, plain);
       }
+      var noSal = wk.Projects && !wk.Jobs;
+      if (noSal) { delete W.paidHow.Salary; }
       d = step(pb, function () { return any(W.paidHow); });
       ask(d, 'How do you prefer being paid?', true);
-      pickRow(d, withSaved(['Hourly', 'Salary', 'Per project'], W.paidHow), W.paidHow, true, plain);
+      pickRow(d, withSaved(['Hourly', 'Salary', 'Per project'], W.paidHow).filter(function (v) { return !(noSal && v === 'Salary'); }), W.paidHow, true, plain);
     }
     if (_gpWqPay.Unpaid) {
       var ub = boxIn(g);

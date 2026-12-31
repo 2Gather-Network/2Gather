@@ -1918,7 +1918,7 @@ window.cwGatherCard=function(pv,o){
     line('Open to',open); line('Exchange',exch);
     var cats=[]; (skillNames||[]).forEach(function(n){ pvCats(n).forEach(function(c){ var k=String(c).toLowerCase(); if(!seen[k]){ seen[k]=1; cats.push(String(c).replace(/^[^A-Za-z0-9]+/,'').trim()); } }); });
     line('Services',cats);
-    if((skillNames||[]).length) out.push('<p class="pv-wt-line pv-wt-skills">'+skillNames.map(function(n){ return '<span class="pv-wt-sk" data-sk="'+esc(n)+'">'+esc(n)+'</span>'; }).join(', ')+'</p>');
+    if((skillNames||[]).length) out.push('<p class="pv-wt-line pv-wt-skills"><span class="pv-wt-k">Skills:</span> '+skillNames.map(function(n){ return '<span class="pv-wt-sk" data-sk="'+esc(n)+'">'+esc(n)+'</span>'; }).join(', ')+'</p>');
     return out.length?'<div class="pv-wt">'+out.join('')+'</div>':'';
   };
   function pvTag(name, opts){
@@ -4121,7 +4121,7 @@ window.cwGatherCard=function(pv,o){
           N('Enjoying with me',[ST("I'm open to:",['Accountability buddy','Recreation buddy','Practice together','Perform together'])]),
           N('Learning with me',[ST("I'm open to:",['Advice','Mentoring','Coaching','Tutoring','Feedback','Apprenticeship','Job shadow',N('Internship',[ST('Select anything that applies to this internship:',['Paid','Unpaid','Stipend'])])])]),
           N('Working with me',[ST("I'm open to:",[
-            N('Projects',[ST('Paid:',['Building','Speaking','Fundraising','Other']),ST('Unpaid:',['Volunteering','Building','Board seat','Speaking','Other']),ST('Time:',['One-time','Part-time','Full-time']),ST('How you work:',['Solo work','Collaborative work','Both'])]),
+            N('Projects',[ST('Paid:',['Building','Speaking','Fundraising','Other']),ST('Unpaid:',['Volunteering','Building','Board seat','Speaking','Other']),ST('Time:',['One-time','Part-time','Full-time']),ST('How you work:',['Solo work','Collaborative work'])]),
             N('Jobs',[ST('Type:',['Full-time employment','Part-time employment','Temp work']),ST('Location:',['Onsite full-time','Hybrid','Remote full-time']),ST('Pay:',['Paid work','Unpaid work','Both']),ST('How you work:',['Freelance/gig work','Subcontractor work','Through my own entity','Other'])]),
             N('Teaming up',[ST("I'm open to:",['Building','Partnering','Cofounding'])])])])])]);
         var regs=[];
