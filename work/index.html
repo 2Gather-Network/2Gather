@@ -692,6 +692,7 @@ a[style*="underline"],button[style*="underline"],.cw-dt-cancel,#locpath .lp-canc
 #post-modal .efb-follow { border-left:3px solid #C9DFF3; padding:0 0 2px 14px; margin:8px 0 0 4px; }
 #post-modal #efb-life-box.on { border:1.5px solid #DDE4EE; border-radius:14px; padding:16px; margin:0 0 14px; }
 #post-modal #efb-grp-slot.efb-follow { border-left:0; padding:0; margin:8px 0 0 0; }
+#post-modal #efb-life-more .pill[data-other] { border-color:#5A6878; }
 #post-modal #efb-life-box.on .efb-follow { border-left:0; padding-left:0; margin-left:0; }
 #post-modal .cw-q, #post-modal label.cw-q, #post-modal .efb-q { font-family:inherit !important; font-size:16px !important; font-weight:700 !important; color:#1A2E42 !important; line-height:1.4 !important; letter-spacing:0 !important; text-transform:none !important; }
 #post-modal #efb-grp-slot:empty, #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display: none"]), #post-modal #efb-grp-slot:has(> #share-opt-group[style*="display:none"]) { display:none; }
@@ -1551,9 +1552,13 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
       </div>
     </div>
     <div class="field efb-follow" id="efb-life-more" data-ui-show="life">
-      <label class="cw-q field-label efb-q">What kind of life event?</label>
+      <label class="cw-q field-label efb-q">Would you like to share what kind of life event?</label>
+      <div class="pills efb-yn" data-ui="lifekind"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+      <div data-ui-show="lifekind" style="display:none;">
+      <input class="input" type="search" id="efb-life-find" placeholder="Search kinds of life event" aria-label="Search kinds of life event" style="margin:0 0 8px;">
       <div class="pills" data-pick="lifeKind"><span class="pill">Retirement</span><span class="pill">Serious illness or recovery</span><span class="pill">Grief and loss</span><span class="pill">Moving</span><span class="pill">Graduation</span><span class="pill">First place of my own</span><span class="pill">Housewarming</span><span class="pill">Wedding</span><span class="pill" data-other="1">+ Other</span></div>
       <div id="efb-life-other-wrap" data-ui-show="lifeother" style="display:none;margin-top:8px;"><input class="input" id="efb-life-other" maxlength="60" placeholder="What kind of life event is it?"></div>
+      </div>
       <label class="cw-q field-label efb-q">Does it run for a stretch of time?</label>
       <div class="pills efb-yn" data-ui="lifelen"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
       <div data-ui-show="lifelen"><label class="cw-q field-label efb-q">Until when?</label><input class="input" id="efb-life-until" type="date" style="max-width:220px;"><p class="field-help" style="margin:6px 0 0;">Example: 60 days of recovery after a surgery.</p>
@@ -11500,12 +11505,15 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       case "contact": return !!ui.contact || has("f-contact-email") || has("f-contact-phone");
       case "detail": return !!ui.detail || has("f-detail-image-url") || !!String(($("detail-file-name") || {}).textContent || "").trim();
       case "life": try { return _lifeEvent === true; } catch (e) { return false; }
+      case "lifekind": return !!ui.lifekind || !!extra.lifeKind || !!extra.lifeOtherOn;
       case "lifelen": return !!ui.lifelen || has("efb-life-until");
       case "onprof": return ui.onprof === undefined ? null : ui.onprof;
     }
     return false;
   }
 
+  function lifeFind() { var box = $("efb-life-find"); if (!box) return; var q = box.value.trim().toLowerCase(); root.querySelectorAll('[data-pick="lifeKind"] .pill:not([data-other])').forEach(function (p) { p.style.display = !q || p.textContent.toLowerCase().indexOf(q) > -1 ? "" : "none"; }); }
+  root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-find") lifeFind(); });
   root.addEventListener("input", function (ev) { if (ev.target && ev.target.id === "efb-life-other") { extra.lifeKind = String(ev.target.value || "").trim() || "Other"; try { formDirty = true; } catch (e) {} } });
   root.addEventListener("click", function (ev) {
     var x = ev.target.closest(".efb-x");
@@ -11538,7 +11546,8 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
         if (k === "pay") clear(["efb-paylink"]);
         if (k === "contact") clear(["f-contact-email", "f-contact-phone"]);
         if (k === "detail") { clear(["f-detail-image-url"]); try { _detailBlob = null; } catch (e) {} var fn = $("detail-file-name"); if (fn) fn.textContent = ""; try { _coverPreview("", "detail-thumb"); } catch (e) {} }
-        if (k === "life") { ui.lifelen = false; ui.signup = false; extra.lifeKind = ""; extra.lifeOtherOn = false; clear(["efb-life-until", "efb-life-other"]); }
+        if (k === "lifekind") { clear(["efb-life-other"]); extra.lifeKind = ""; extra.lifeOtherOn = false; }
+        if (k === "life") { ui.lifekind = false; ui.lifelen = false; ui.signup = false; extra.lifeKind = ""; extra.lifeOtherOn = false; clear(["efb-life-until", "efb-life-other"]); }
         if (k === "lifelen") { ui.signup = false; clear(["efb-life-until"]); }
       }
     }
@@ -11575,6 +11584,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       if (L) { if (String(L.shareOnProfile || "").trim()) ui.onprof = yesv(L.shareOnProfile); }
       if (L && (L.groupId || L.sharedNotesEnabled || L.hasHub || String(L.cooplink || L.payLink || L.contactEmail || L.contactPhone || L.detailImageUrl || L.lifeKind || L.lifeEvent || "").trim() || /(^|,\s*)Life event(\s*,|$)/i.test(String(L.keywords || "")))) ui.extras = true;
       var lo = $("efb-life-other"); if (lo) lo.value = (L && _otherKind(L.lifeKind) && String(L.lifeKind) !== "Other") ? String(L.lifeKind) : "";
+      var lf = $("efb-life-find"); if (lf) lf.value = ""; lifeFind();
       var u = $("efb-life-until"); if (u) u.value = L ? String(L.lifeUntil || "").slice(0, 10) : "";
       var pl = $("efb-paylink"); if (pl) pl.value = L ? String(L.payLink || "") : "";
     }
