@@ -32,6 +32,7 @@
   input[type=text],input[type=email],input[type=tel],input[type=url],input[type=search],textarea{width:100%;padding:10px 14px;border:1.5px solid var(--line);border-radius:10px;font-family:inherit;font-size:14px;background:#F7F9FC;color:var(--ink);}
   textarea{resize:vertical;min-height:80px;line-height:1.5;}
   input:focus,textarea:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(31,105,158,.18);}
+  input[type=search],input[type=text][id$="-find"]{box-sizing:border-box;height:38px;padding-top:0;padding-bottom:0;border-radius:8px;-webkit-appearance:none;}
   select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%231F699E' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border:1.5px solid var(--line);border-radius:10px;padding:9px 34px 9px 12px;font-family:inherit;font-size:14px;color:var(--ink);cursor:pointer;}
   select:focus{outline:0;border-color:#1F699E;box-shadow:0 0 0 3px rgba(31,105,158,.18);}
   @media(max-width:600px){select,input,textarea{font-size:16px;}}
