@@ -1728,7 +1728,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
     </div><div class="modal-footer">
       <div class="modal-actions">
         <button class="btn" id="delete-btn" style="display:none;background:#c0392b;" onclick="deleteEvent()">Delete</button>
-        <button class="btn btn-outline" id="clone-btn" style="display:none;" onclick="onCloneBtnClick()" title="Clone this event">Clone</button>
+        <button class="btn btn-outline" id="clone-btn" style="display:none;" onclick="onCloneBtnClick()" title="Make a copy of this event">Make a copy</button>
         <span id="clone-count-wrap" style="display:none;align-items:center;gap:6px;font-size:13px;color:var(--muted);">
           <label for="clone-count" style="white-space:nowrap;">× how many?</label>
           <select id="clone-count" class="input" style="width:60px;padding:6px 8px;font-size:13px;">
@@ -1738,6 +1738,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
             <option value="4">4</option>
           </select>
         </span>
+        <span style="flex:1 1 0;"></span>
         <button type="button" class="btn btn-outline" id="save-later-btn" onclick="saveForLater()">Save for now</button>
         <button class="btn btn-green" id="submit-btn" onclick="submitEvent()">Post event</button>
       </div>
@@ -2106,6 +2107,7 @@ function _makeDuplicate() {
   _potluckEditList = [];
   document.getElementById("modal-title").textContent = "Duplicate event";
   document.getElementById("submit-btn").textContent = "Post duplicate event";
+  document.getElementById("cancel-top-btn").textContent = "Cancel";
   var note = document.getElementById("dup-note");
   if (note) { note.textContent = "Making your new event. Everything is filled in from " + (src || "your past event") + ". Check the title, then pick the new date."; note.style.display = "block"; }
   _dupOrder(true);
@@ -6041,6 +6043,7 @@ function openModal(skipDraft = false) {
   { const _ns = document.getElementById("cw-next-steps"); if (_ns) _ns.hidden = true; }
   try { document.getElementById("view-event-btn").style.display = "none"; } catch (e) {}
   document.getElementById("submit-btn").textContent = _postLabel();
+  document.getElementById("cancel-top-btn").textContent = "Cancel";
   document.getElementById("delete-btn").style.display = "none";
   try { document.getElementById("evaddr-field").style.display = "none"; var _q = document.getElementById("evaddr-qr"); if (_q) _q.innerHTML = ""; } catch (e) {}
   document.getElementById("clone-btn").style.display = "none";
@@ -6320,6 +6323,7 @@ function loadEditForm(id) {
   document.getElementById("modal-title").textContent = "Edit " + (_t || "event");
   try { document.getElementById("view-event-btn").style.display = ""; } catch (e) {}
   document.getElementById("submit-btn").textContent  = "Save changes";
+  document.getElementById("cancel-top-btn").textContent = "View event";
   document.getElementById("delete-btn").style.display = "block";
   try { document.getElementById("evaddr").value = location.origin + "/event/?id=" + encodeURIComponent(editingId); document.getElementById("evaddr-field").style.display = "block"; } catch (e) {}
   document.getElementById("clone-btn").style.display  = "block";
@@ -7999,7 +8003,7 @@ function cancelForm() {
   closeModal();
   if (id) { location.href = 'https://2gather.network/event/?id=' + encodeURIComponent(String(id)); }
 }
-function closeModal() { formDirty = false; document.documentElement.classList.remove("cw-editing"); try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "⧉ Clone"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
+function closeModal() { formDirty = false; document.documentElement.classList.remove("cw-editing"); try { _dupOff(); _rcSet(false); var _ra = document.getElementById("rc-ask"); if (_ra) _ra.style.display = "none"; } catch (e) {} document.getElementById("post-modal").classList.remove("open"); try { if (/^\/events\/new\/?$/i.test(location.pathname)) { history.replaceState(history.state, "", "/events/"); } } catch (e) {} try { if (/[?&]edit=/.test(location.search)) { history.replaceState(history.state, "", location.pathname); } } catch (e) {} _seriesFreqOnLoad = null; selectedExchangeTypes = new Set(); recurFreq = null; clearEditDraft(); const rc = document.getElementById("f-recurring"); if (rc) rc.checked = false; const rw = document.getElementById("recurring-freq-wrap"); if (rw) rw.style.display = "none"; const cb = document.getElementById("clone-btn"); if (cb) cb.textContent = "Make a copy"; const cw = document.getElementById("clone-count-wrap"); if (cw) cw.style.display = "none"; }
 
 (function() {
   window.addEventListener("beforeunload", function (e) {
@@ -9107,7 +9111,7 @@ function onCloneBtnClick() {
       if (btn) btn.textContent = "Go";
       return;
     }
-    if (btn) btn.textContent = "Clone";
+    if (btn) btn.textContent = "Make a copy";
     if (wrap) wrap.style.display = "none";
   }
   cloneEvent();
@@ -12092,8 +12096,6 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       g.querySelectorAll(".pill").forEach(function (p) { tog(p, "on", on !== null && (p.getAttribute("data-v") === "yes") === on); });
     });
     var dateAsk = !editing && ui.dateask === undefined && !has("f-date") && !(($("f-date-tbd") || {}).checked);
-    var repAsk = !editing && ui.repeatask === undefined && !(($("f-recurring") || {}).checked);
-    if (repAsk) { root.querySelectorAll('.efb-yn[data-cb="f-recurring"] .pill').forEach(function (p) { tog(p, "on", false); }); }
     if (dateAsk) { root.querySelectorAll("#efb-dateset .pill").forEach(function (p) { tog(p, "on", false); }); }
     root.querySelectorAll(".pill[data-mirror]").forEach(function (p) { var t = $(p.getAttribute("data-mirror")); tog(p, "on", !!(t && t.classList.contains("selected"))); });
     root.querySelectorAll("[data-one-cb] .pill").forEach(function (p) { tog(p, "on", !!($(p.getAttribute("data-cb")) || {}).checked); });
@@ -12121,10 +12123,13 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     var vn = visNow(), vAns = pubAnswered();
     root.querySelectorAll("#efb-vis .pill").forEach(function (p) { tog(p, "on", vAns && (p.getAttribute("data-vis") === vn || (vn === "grp" && p.getAttribute("data-vis") === "priv"))); });
     var _ct = $("efb-closed-tg");
-    if (_ct) { disp(_ct, !noGroups || vn === "grp"); tog(_ct, "on", vn === "grp"); _ct.setAttribute("aria-checked", vn === "grp" ? "true" : "false"); }
-    disp($("efb-closed-say"), vn === "grp");
+    var _anyGrp = String(($("f-group-ids") || {}).value || "").replace(/\|/g, "").trim() !== "";
+    if (_ct) { disp(_ct, vAns && vn !== "pub" && _anyGrp); tog(_ct, "on", vn === "grp"); _ct.setAttribute("aria-checked", vn === "grp" ? "true" : "false"); }
+    disp($("efb-closed-say"), vn === "grp" && _anyGrp);
     root.querySelectorAll("[data-vis-say]").forEach(function (e) { disp(e, vAns && e.getAttribute("data-vis-say") === vn); });
     disp($("efb-onprof"), vn === "pub");
+    var _isPriv = vAns && vn !== "pub";
+    ["serving-form-chips", "experience-chips"].forEach(function (id) { var el = $(id); if (el) disp(el.closest(".field"), !_isPriv); });
     var cyes = !!(($("f-cancelled") || {}).checked || ($("f-cancel-occurrence") || {}).checked || ui.cancel);
     var many = shown($("cancel-occurrence-field"));
     disp($("efb-cancel-which"), cyes && many);

@@ -79,7 +79,7 @@
       .then(function(a){
         if (a && a.status === 'ok') {
           try { sessionStorage.setItem('cw-wrote-at', String(Date.now())); } catch (e) {}
-          if (a.state === 'accepted') { d.state = 'accepted'; showAccepted(); return; }
+          if (a.state === 'accepted') { d.state = 'accepted'; showAccepted(true); return; }
           if (a.state === 'declined') { say('Thanks for letting us know', 'Nothing changed on your account.', '<a class="btn primary" href="' + myEvents + '">See my events</a>'); return; }
           if (a.state === 'stepped-down') { say('You stepped down', 'You are no longer a co-host of ' + esc(d.title) + '.', '<a class="btn primary" href="' + myEvents + '">See my events</a>'); return; }
         }
@@ -99,17 +99,22 @@
     document.getElementById('acc').onclick = function(){ answer('accept', ['dec', 'acc'], 'Accept'); };
     document.getElementById('dec').onclick = function(){ answer('decline', ['acc', 'dec'], 'Decline'); };
   };
-  var showAccepted = function(){
+  var showAccepted = function(justNow){
+    var ev = String(d.eventId || '');
+    var go = ev
+      ? '<a class="btn ghost" href="https://2appear.network/event/?id=' + encodeURIComponent(ev) + '">View event</a><a class="btn primary" href="https://2appear.network/events/?edit=' + encodeURIComponent(ev) + '">Edit event</a>'
+      : '<a class="btn primary" href="' + myEvents + '">See my events</a>';
     card.innerHTML = '<h1>You are a co-host of ' + esc(d.title) + '</h1>'
       + '<p class="lede">You can edit it from My events.</p>'
-      + '<div class="actions"><button type="button" class="btn ghost" id="down">Step down</button><a class="btn primary" href="' + myEvents + '">See my events</a></div>'
+      + '<div class="actions">' + (justNow ? '' : '<button type="button" class="btn ghost" id="down">Step down</button>') + go + '</div>'
       + '<div class="status" id="st"></div>';
-    document.getElementById('down').onclick = function(){
+    var down = document.getElementById('down');
+    if (down) down.onclick = function(){
       card.innerHTML = '<h1>Step down from co-hosting ' + esc(d.title) + '?</h1>'
         + '<p class="lede">You will no longer be able to edit it or see the emails of the people who register.</p>'
         + '<div class="actions"><button type="button" class="btn ghost" id="keep">Keep co-hosting</button><button type="button" class="btn primary" id="sure">Step down</button></div>'
         + '<div class="status" id="st"></div>';
-      document.getElementById('keep').onclick = showAccepted;
+      document.getElementById('keep').onclick = function(){ showAccepted(false); };
       document.getElementById('sure').onclick = function(){ answer('stepdown', ['keep', 'sure'], 'Step down'); };
     };
   };
@@ -122,7 +127,7 @@
         say('This link does not work', esc((d && d.message) || 'Open the link from your email again.')); return;
       }
       if (d.state === 'pending') { showPending(); return; }
-      if (d.state === 'accepted') { showAccepted(); return; }
+      if (d.state === 'accepted') { showAccepted(false); return; }
       ended();
     })
     .catch(function(){ say('Could not reach the server', 'Try again in a moment.'); });
