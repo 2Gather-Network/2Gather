@@ -98,7 +98,6 @@
   var XI = {
     chat: '<path d="M4 5h16v11H9l-5 4z"/>',
     text: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
-    meet: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.5 2.5-6 6-6s6 2.5 6 6M15 14.5c3 0 6 1.5 6 5"/>',
     cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     intro: '<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8l7.6-3.6M8.2 13.2l7.6 3.6"/>',
@@ -113,14 +112,14 @@
   function extras(list) {
     var o = S.opts || {};
     var R = { chat: '', text: '', copy: '', rest: '' };
-    var signed = !!(who() && tok()), mine = !!(S.own && signed), code = mine ? myCode() : String(o.code || '').toLowerCase();
+    var signed = !!(who() && parseInt(tok().split('.')[1], 10) > Date.now()), mine = !!(S.own && signed), code = mine ? myCode() : String(o.code || '').toLowerCase();
     if (o.viewingAs || !code || (!mine && (o.own || isSelf(code)))) return R;
     function a(u, ico, lab, ext) { return '<a class="cwl-link" href="' + esc(u) + '"' + (ext || '') + '>' + P + ico + '</svg><span>' + lab + '</span></a>'; }
     function v(u, ico, lab) { return mine ? '<button type="button" class="cwl-link" data-do="visitor">' + P + ico + '</svg><span>' + lab + '</span></button>' : a(u, ico, lab); }
     if (mine) R.chat = v('', '<g stroke-width="2"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></g>', 'Send a chat');
     var ph = list.filter(function (l) { return l.kind === 'phone'; })[0], em = list.filter(function (l) { return l.kind === 'workemail'; })[0];
     if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = v('sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
-    if (signed) R.rest += a('https://2gather.network/commons', XI.meet, 'Meet with me now');
+    if (signed) R.rest += '<a class="cwl-link" href="https://2gather.network/commons"><span aria-hidden="true" style="font-size:20px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather</span></a>';
     if (em && href('workemail', em.value)) R.copy = '<button type="button" class="cwl-link" data-do="copyemail" data-v="' + esc(em.value) + '">' + P + XI.copy + '</svg><span>Copy email</span></button>';
     if (signed) R.rest += a('/events/' + encodeURIComponent(code) + '/hosting', XI.cal, 'See my events');
     if (signed) { R.rest += v('/people/' + encodeURIComponent(code) + '/introduce', XI.intro, 'Make an intro'); R.rest += v('/people/' + encodeURIComponent(code) + '/appreciate', XI.appr, 'Show appreciation'); }
