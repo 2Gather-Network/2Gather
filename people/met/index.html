@@ -3015,7 +3015,7 @@
     var bmCur = function () { return BMSW.filter(function (x) { return x.panel.getAttribute('data-cp') === CUR_TAB; })[0]; };
     var bmSync = function () { hs.setAttribute('aria-checked', BMALL ? 'true' : 'false'); hs.querySelector('.sw').setAttribute('aria-checked', BMALL ? 'true' : 'false'); };
     var bmApply = function () { var o = bmCur(); if (o && (o.sw.getAttribute('aria-checked') === 'true') !== BMALL) { o.sw.onclick(); } bmSync(); };
-    hs.onclick = function () { BMALL = !BMALL; bmApply(); };
+    hs.onclick = function () { BMALL = !BMALL; bmApply(); try { tabFilterUi(); } catch (e) {} };
     BM_TOGGLE = function () { hs.onclick(); }; BM_ON = function () { return BMALL; };
     filterIcon(bt);
     BMSW.forEach(function (o) { if (o.panel === cp) { return; } var own = $(o.panel.getAttribute('data-cp') === 'invited' ? 'in-tools' : 'co-tools'); if (own) { own.classList.add('ftools'); filterIcon(own); return; } var fr = document.createElement('div'); fr.className = 'tools ftools'; fr.style.justifyContent = 'flex-end'; filterIcon(fr); o.panel.insertBefore(fr, o.tg.nextSibling); });
