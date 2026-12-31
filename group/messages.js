@@ -7,7 +7,6 @@
   } catch (e) {}
 
   var ctx = null, box = null, session = '', me = '', poll = null, openId = '';
-  var enterSends = true;
 
   function grows(ta) {
     ta.style.resize = 'none';
@@ -27,38 +26,12 @@
   }
   function typing(ta, send) {
     grows(ta);
-    ta.addEventListener('keydown', function (ev) {
-      if (ev.key !== 'Enter' || ev.shiftKey || ev.isComposing || enterSends !== true) return;
-      ev.preventDefault();
-      send.click();
-    });
+    if (window.cwMessageKeys) window.cwMessageKeys.attach(ta, send);
   }
-  function choiceCard() {
-    return null;
-    var c = el('div', 'border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:14px;padding:12px 14px;margin:0 0 12px;');
-    c.appendChild(el('div', 'font-size:15px;font-weight:800;color:#1A2E42;margin-bottom:4px;', 'What should Enter do when you write a message?'));
-    var row = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;');
-    var done = el('div', 'font-size:13px;color:#2F3D4F;line-height:1.45;');
-    [[true, 'Enter sends', 'Shift and Enter start a new line'], [false, 'Enter starts a new line', 'use the Send button to send']].forEach(function (o) {
-      var b = btn(o[1], o[0] ? '' : 'ghost');
-      b.title = o[2];
-      b.onclick = function () {
-        b.disabled = true;
-        api('/prefs', { body: { enterSends: o[0] } }).then(function (d) {
-          if (!d || d.status !== 'ok') { b.disabled = false; done.textContent = 'That did not save. Try again.'; return; }
-          enterSends = o[0];
-          c.innerHTML = '';
-          c.appendChild(el('div', 'font-size:14px;color:#1E6B3A;font-weight:700;', 'Saved. You can change this any time in your Group settings.'));
-          setTimeout(function () { if (c.parentNode) c.remove(); }, 6000);
-        }).catch(function () { b.disabled = false; done.textContent = 'That did not reach the server. Try again.'; });
-      };
-      row.appendChild(b);
-    });
-    done.textContent = 'Enter sends: Shift and Enter start a new line. Enter starts a new line: you use the Send button. You can change it later in Group settings.';
-    c.appendChild(row); c.appendChild(done);
-    return c;
+  function enterGear(first) {
+    return window.cwMessageKeys ? window.cwMessageKeys.setting(first) : null;
   }
-
+  function firstName(n) { return String(n || '').trim().split(/\s+/)[0] || 'them'; }
   function el(tag, style, text) {
     var n = document.createElement(tag);
     if (style) n.setAttribute('style', style);
@@ -664,8 +637,6 @@
     ta.placeholder = 'Say hello, and what you would like to talk about';
     ta.maxLength = 2000;
     var _ol1 = takeOfferLine(); if (_ol1) ta.value = _ol1;
-    var pick2 = choiceCard();
-    if (pick2) box.appendChild(pick2);
     box.appendChild(ta);
     var count = el('div', 'display:none;text-align:right;font-size:12px;color:#5A6878;margin-top:4px;');
     ta.addEventListener('input', function () { count.textContent = ta.value.length + ' / 300'; });
@@ -740,6 +711,18 @@
     if (back) rightSide.appendChild(back);
     if (gl) { gl.style.marginLeft = '0'; gl.style.order = '0'; rightSide.appendChild(gl); }
     head.appendChild(rightSide);
+    sub.style.flex = '1'; sub.style.minWidth = '0';
+    rightSide.style.marginLeft = 'auto'; rightSide.style.alignSelf = 'flex-start';
+    var keys = window.cwMessageKeys;
+    var rc = null, rcRow = null, gearBox = null, rcVer = 0, rcBusy = false, rcName = 'them', rcStatus = '', askDrawn = false;
+    if (keys) {
+      rcRow = keys.row();
+      rcRow.node.style.display = 'none';
+      gearBox = enterGear(rcRow.node);
+      gearBox.showFirst(false);
+      rightSide.appendChild(gearBox);
+      rcRow.sw.onclick = function () { if (rc) setReceipts(!rc.on, false); };
+    }
     var groupsList = el('div', 'display:none;border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:12px;padding:10px 14px;margin-bottom:12px;');
     box.appendChild(groupsList);
     function drawSub(t) {
@@ -791,8 +774,8 @@
     var _ol2 = window._cwPrefill || takeOfferLine(); if (_ol2) { ta.value = String(_ol2).slice(0, 2000); window._cwPrefill = ''; }
     var send = btn('Send');
     typing(ta, send);
-    var pick1 = choiceCard();
-    if (pick1) box.appendChild(pick1);
+    var ask = el('div', 'display:none;');
+    box.appendChild(ask);
     bar.appendChild(ta); bar.appendChild(send);
     if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) { bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch'; ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.fontSize = '16px'; send.style.alignSelf = 'flex-end'; }
     if (SCROLL_TEST) {
@@ -804,7 +787,80 @@
     var note = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
     box.appendChild(note);
     var seen = '';
+    function paintReceipts() {
+      if (!rc) return;
+      if (rcRow) {
+        gearBox.showFirst(rc.open || rc.on);
+        rcRow.title.textContent = rc.on ? 'Read receipts on' : 'Read receipts off';
+        rcRow.line.textContent = (rcName === 'them' ? 'They' : rcName) + (rc.on ? ' can see' : ' can\u2019t see') + ' when you\u2019ve read their messages.';
+        rcRow.sw.set(rc.on, 'Read receipts');
+      }
+      paintAsk();
+      paintRead();
+    }
+    function paintRead() {
+      var old = msgs.querySelector('.gp-read');
+      var want = rc && rc.readId ? msgs.querySelector('[data-mid="' + Number(rc.readId) + '"] .gp-who') : null;
+      if (old && old.parentNode === want) return;
+      if (old) old.remove();
+      if (!want) return;
+      var mark = el('span', 'font-weight:700;color:#5A6878;margin-left:6px;font-size:12.5px;', 'Read');
+      mark.className = 'gp-read';
+      want.appendChild(mark);
+    }
+    function paintAsk() {
+      var on = !!(rcRow && rc && rc.ask && rcStatus === 'open');
+      if (!on) { ask.style.display = 'none'; return; }
+      ask.style.display = '';
+      if (askDrawn) return;
+      askDrawn = true;
+      ask.innerHTML = '';
+      var card = el('div', 'border:1.5px solid #DDE4EE;background:#fff;border-radius:14px;padding:12px 14px;margin-top:12px;color:#1A2E42;');
+      card.appendChild(el('div', 'font-size:15px;font-weight:800;margin-bottom:4px;', 'Turn on read receipts for ' + rcName + '?'));
+      card.appendChild(el('div', 'font-size:14px;line-height:1.45;', (rcName === 'them' ? 'They' : rcName) + ' will see when you\u2019ve read their messages.'));
+      var row = el('div', 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;');
+      var yes = btn('Turn on'), no = btn('Keep off', 'quiet');
+      yes.onclick = function () { setReceipts(true, row); };
+      no.onclick = function () { setReceipts(false, row); };
+      row.appendChild(yes); row.appendChild(no);
+      card.appendChild(row);
+      var foot = el('div', 'font-size:12.5px;color:#5A6878;margin-top:8px;line-height:1.6;', 'Change this any time with the ');
+      foot.appendChild(keys.gearIcon(16));
+      foot.appendChild(document.createTextNode(' at the top of this chat.'));
+      card.appendChild(foot);
+      ask.appendChild(card);
+    }
+    function setReceipts(want, row, retried) {
+      if (rcBusy) return;
+      rcBusy = true; rcVer++;
+      var was = { on: rc.on, ask: rc.ask };
+      var wait = null;
+      var btns = row ? Array.prototype.slice.call(row.querySelectorAll('button')) : [];
+      var old = row && row.querySelector('.gp-rc-bad');
+      if (old) old.remove();
+      btns.forEach(function (b) { b.style.display = 'none'; });
+      if (row) { wait = waitPill('Updating...'); row.appendChild(wait); }
+      else { rc.on = want; paintReceipts(); }
+      if (rcRow) { rcRow.sw.disabled = true; rcRow.say('Updating...'); }
+      var done = function (text) {
+        rcBusy = false; rcVer++;
+        if (wait) wait.remove();
+        btns.forEach(function (b) { b.style.display = ''; });
+        if (rcRow) { rcRow.sw.disabled = false; rcRow.say(row ? '' : text); }
+        if (row && text) { var bad = el('span', 'font-size:14px;font-weight:700;color:#7A2410;', text); bad.className = 'gp-rc-bad'; row.appendChild(bad); }
+      };
+      var fail = function () { rc.on = was.on; rc.ask = was.ask; done('That did not save. Try again.'); paintReceipts(); };
+      api('/thread/receipts', { body: { threadId: id, on: want } }).then(function (d) {
+        if (openId !== id) return;
+        if (again(d) && !retried) return start().then(function () { rcBusy = false; if (wait) wait.remove(); btns.forEach(function (b) { b.style.display = ''; }); setReceipts(want, row, true); });
+        if (!d || d.status !== 'ok') { fail(); return; }
+        rc.on = !!d.on; rc.ask = false;
+        done('');
+        paintReceipts();
+      }).catch(fail);
+    }
     function load(first) {
+      var ver = rcVer;
       return api('/thread?id=' + encodeURIComponent(id)).then(function (d) {
         if (openId !== id) return;
         if (again(d)) return start().then(function () { return load(first); });
@@ -844,8 +900,12 @@
         else if (refused) say(note, 'This did not go through. Not taking messages through this group right now.', true);
         else if (closed) say(note, 'This conversation is closed.', true);
         else if (note.textContent.indexOf('Waiting') === 0) say(note, '');
+        rcName = firstName(t.other && t.other.name);
+        rcStatus = t.status;
+        var fresh = d.receipts && ver === rcVer && !rcBusy;
+        if (fresh) rc = d.receipts;
         var photoKey = d.messages.length + '|' + (t.myPhoto || '') + '|' + ((t.other && t.other.photo) || '');
-        if (photoKey === seen) return;
+        if (photoKey === seen) { if (fresh) paintReceipts(); return; }
         seen = photoKey;
         var firstDraw = !msgs.firstChild;
         var wasNear = sk ? sk.near() : true;
@@ -860,14 +920,17 @@
           var mb = el('div', 'min-width:0;flex:1;');
           var who = el('div', 'font-size:13.5px;font-weight:800;color:#1A2E42;', nameShown);
           who.appendChild(el('span', 'font-weight:600;color:#6B7A8D;margin-left:6px;font-size:12.5px;', when(m.at)));
+          who.className = 'gp-who';
           mb.appendChild(who);
           mb.appendChild(linkify(el('div', 'font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px;color:#1A2E42;'), m.body));
           row.appendChild(mb);
+          if (m.id) row.setAttribute('data-mid', String(m.id));
           if (m.mine && m.id) row.appendChild(deleteX(function () { askDelete(m, mb, t); }));
           row.title = new Date(m.at).toLocaleString();
           row.setAttribute('data-q', (nameShown + ' ' + (m.body || '')).toLowerCase());
           msgs.appendChild(row);
         });
+        paintReceipts();
         srch.apply();
         if (sk) {
           if (firstDraw || wasNear || lastMine) { sk.bottom(); msgs._stuck = true; }
@@ -1084,6 +1147,8 @@
     penBtn.onclick = function () { editWelcome(); };
     headBtns.appendChild(penBtn);
     headBtns.appendChild(muteBtn);
+    var gear = enterGear();
+    if (gear) headBtns.appendChild(gear);
     var welcomeBox = el('div', 'display:none;background:#E6F1FB;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;color:#1A2E42;margin-bottom:10px;');
     box.appendChild(welcomeBox);
     var pinBox = el('div', 'display:none;background:#FFF8E1;border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.45;color:#1A2E42;margin-bottom:10px;');
@@ -1103,8 +1168,6 @@
     ta.placeholder = 'Write to members of ' + gname; ta.maxLength = 1500;
     var send = btn('Send');
     typing(ta, send);
-    var pick = choiceCard();
-    if (pick) box.appendChild(pick);
     bar.appendChild(ta); bar.appendChild(send);
     if (window.matchMedia && window.matchMedia('(max-width:600px)').matches) { bar.style.flexDirection = 'column'; bar.style.alignItems = 'stretch'; ta.style.flex = 'none'; ta.style.width = '100%'; ta.style.boxSizing = 'border-box'; ta.style.fontSize = '16px'; send.style.alignSelf = 'flex-end'; }
     if (SCROLL_TEST) {
@@ -1462,7 +1525,7 @@
       chat.box.innerHTML = '';
       var ready = start().then(function (ok) {
         if (!ok) return false;
-        return api('/prefs').then(function (d) { if (d && d.status === 'ok') enterSends = d.enterSends === false ? false : true; }).catch(function () {}).then(function () { return true; });
+        return true;
       });
       if (window.cwSaved && cwSaved.get('gp-chat-' + chatGroupId())) { chatDraw(ready); return; }
       var w = el('div', 'font-size:14px;color:#2F3D4F;', '');
@@ -1501,9 +1564,7 @@
       box.appendChild(w);
       start().then(function (ok) {
         if (!ok) { say(w, 'Sign in again to see your messages.', true); return; }
-        return api('/prefs').then(function (d) { if (d && d.status === 'ok') enterSends = d.enterSends === false ? false : true; }).catch(function () {}).then(function () {
-          if (to) drawNew(to); else drawList();
-        });
+        if (to) drawNew(to); else drawList();
       }).catch(function () { say(w, 'Your messages did not load. Reload the page to try again.', true); });
     },
     openThread: function (id) {
@@ -1513,7 +1574,7 @@
       var self = this;
       start().then(function (ok) {
         if (!ok) { self.open(''); return; }
-        return api('/prefs').then(function (d) { if (d && d.status === 'ok') enterSends = d.enterSends === false ? false : true; }).catch(function () {}).then(function () { drawThread(id); });
+        drawThread(id);
       }).catch(function () { self.open(''); });
     },
     close: stopPoll
@@ -1676,9 +1737,7 @@
     box = host;
     box.innerHTML = '';
     box.appendChild(waitPill('Opening the chat…'));
-    Promise.all([scCall('/small/chat', { chatId: id }), api('/prefs').catch(function () { return null; })]).then(function (res) {
-      var d = res[0], pf = res[1];
-      if (pf && pf.status === 'ok') enterSends = pf.enterSends === false ? false : true;
+    scCall('/small/chat', { chatId: id }).then(function (d) {
       if (!d || d.status !== 'ok') { box.innerHTML = ''; box.appendChild(el('div', 'font-size:14px;color:#2F3D4F;', (d && d.message) || 'That chat could not be found.')); return; }
       var c = d.chat, title = scTitle(c);
       scCrumbs([{ text: 'My messages', href: '/messages/' }, { text: title }]);
@@ -1730,6 +1789,8 @@
       moon.paint(c.muted);
       var leaveB = roundBtn('Leave this chat'); leaveB.innerHTML = SVG_LEAVE;
       headBtns.appendChild(addB); headBtns.appendChild(moon.btn); headBtns.appendChild(leaveB);
+      var scGear = enterGear();
+      if (scGear) headBtns.appendChild(scGear);
       leaveB.onclick = function () {
         addBox.style.display = 'none';
         ask.ask('Leave this chat?', 'You will stop seeing its messages and getting its emails. The others keep the chat.', 'Yes, leave', 'Stay', function (done) {
