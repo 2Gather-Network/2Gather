@@ -1888,3 +1888,4 @@
     })
     .catch(function () {});
 })(window, document);
+;(function(){if(window.__cwBackBox||document.querySelector('script[data-cw-backbox]'))return;var s=document.createElement('script');s.src='https://2gather.network/nav/back-box.js?v=1';s.setAttribute('data-cw-backbox','1');(document.head||document.documentElement).appendChild(s);})();
