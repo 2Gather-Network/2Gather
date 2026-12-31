@@ -133,12 +133,13 @@
         row.appendChild(avatar(a));
         top.appendChild(el('b', '', a.from)); top.appendChild(el('span', 'xsoft', day(a.at)));
         body.appendChild(top);
+        if (a.emailMember) body.appendChild(el('div', 'xsoft', 'Already a member of 2Appear.'));
         if (a.met) body.appendChild(el('div', 'xsoft', 'Where you met: ' + String(a.met).split('|').join(' · ')));
         if (a.text) body.appendChild(el('div', 'xtext', a.text));
         var acts = el('div', 'xacts'); acts.style.marginTop = '8px';
         if (saving[a.id]) { acts.appendChild(el('span', 'xupd', 'Updating...')); }
         else if (!updating) {
-          [['Accept', 'accepted', 'btn'], ['Not now', 'notnow', 'btn ghost']].forEach(function(o){
+          [[a.emailMember ? 'Move to chat' : 'Accept', 'accepted', 'btn'], ['Not now', 'notnow', 'btn ghost']].forEach(function(o){
             var b = el('button', o[2], o[0]); b.type = 'button';
             b.onclick = function(){ answer(a, o[1], acts); };
             acts.appendChild(b);
@@ -176,6 +177,7 @@
     api('/ext/answer', { id: a.id, answer: what }, session).then(function(x){
       delete saving[a.id];
       if (!x || x.status !== 'ok') { note = (x && x.message) || 'That did not save. Try again.'; }
+      else if (what === 'accepted' && a.emailMember && a.code) { window.location.href = '/messages/?ext=' + encodeURIComponent(a.code); return; }
       else if (what === 'accepted') { added.unshift(String(a.from).trim().split(/\s+/)[0]); }
       try { document.dispatchEvent(new CustomEvent('cw-messages-changed')); } catch (e) {}
       load();
