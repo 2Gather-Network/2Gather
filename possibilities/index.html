@@ -1315,8 +1315,8 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       };
       send('possReach57b', { q: v, ref: ref }).then(function (y) {
         S.busy = false; delete S.pend[ref];
-        if (y && y.state === 'waiting') S.sent[ref] = 1;
-        loadAnon(moved); draw();
+        if (y && y.state === 'waiting') { S.sent[ref] = 1; loadAnon(moved); }
+        draw();
       }).catch(function () { S.busy = false; delete S.pend[ref]; draw(); });
       return;
     }
