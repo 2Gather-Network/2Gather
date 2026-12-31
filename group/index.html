@@ -3333,7 +3333,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
             } else if (_gpSentMark(groupId)) {
               _gpSentShow(box, groupId, askPasscode);
             } else {
-              setTimeout(askPasscode, 0);
+              setTimeout(function(){ if (!(meId && (_accepting() || _inviteKeyHere()))) askPasscode(); }, 0);
             }
           } else if (_gpSentMark(groupId)) {
             _gpSentShow(box, groupId, askPasscode);
