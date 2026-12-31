@@ -123,7 +123,7 @@
   function shareKeep(on) { try { localStorage.setItem('cw-share-on:' + myId(), on ? '1' : ''); } catch (e) {} }
   function shareForm() {
     window.CWShareJob.mount({ card: card, send: send, post: post || undefined,
-      onCancel: function () { if (EDIT) toShare(); else location.href = '/possibilities/'; },
+      onCancel: function () { if (EDIT) toShare(); else location.href = '/work/'; },
       onDone: function () { backEl.style.display = 'none'; } });
   }
   function notShared() { card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">You can\'t share someone else\'s opportunity here yet.</p>'; }
@@ -145,7 +145,7 @@
         '<button type="button" class="rc" data-role="Hiring manager">' + ICON.hm + '<span><div class="t">Hiring manager</div><div class="d">I\'m hiring someone for this role.</div></span></button>' +
         '<button type="button" class="rc" data-role="Recruiter">' + ICON.rc + '<span><div class="t">Recruiter</div><div class="d">I\'m hiring on behalf of someone else.</div></span></button>' +
         '<button type="button" class="rc" data-role="Socializer">' + ICON.so + '<span><div class="t">Socializer</div><div class="d">Somebody else is hiring and I\'m socializing this.</div></span></button></div>' +
-        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+        '<a class="btn cancel" href="/work/">Cancel</a>';
     } else if (ST.screen === 'soc') {
       drawShared();
     } else if (ST.screen === 'kind') {
@@ -161,7 +161,7 @@
         '<button type="button" class="tile" data-m="link">' + TL + IC.lk + '</span><span class="l">Give a link</span></button>' +
         '<button type="button" class="tile" data-m="paste">' + TL + IC.pa + '</span><span class="l">Paste work info</span></button>' +
         '<button type="button" class="tile" data-m="upload">' + TL + IC.up + '</span><span class="l">Upload a flyer or image</span></button></div>' +
-        '<a class="btn cancel" href="/possibilities/">Cancel</a>';
+        '<a class="btn cancel" href="/work/">Cancel</a>';
     } else if (ST.screen === 'link' || ST.screen === 'paste' || ST.screen === 'upload') {
       var me = ''; try { me = String(CW.me().realId || '').trim(); } catch (e) {}
       window.CWWorkFill.mount({ card: card, mode: ST.screen, word: word(), heading: heading(), sub: ST.kind, gs: GS_URL, me: me,
@@ -190,7 +190,7 @@
     else if (t.getAttribute('data-m') === 'type') { ST.fill = null; go('form'); }
     else if (t.getAttribute('data-m')) go(t.getAttribute('data-m'));
     else if (t.id === 'posttop') { if (job) job.post(); }
-    else if (t.id === 'cancelform') { if (EDIT) toShare(); else location.href = '/possibilities/'; }
+    else if (t.id === 'cancelform') { if (EDIT) toShare(); else location.href = '/work/'; }
   });
   document.getElementById('backlink').addEventListener('click', function () {
     var prev = { soc: 'role', kind: 'role', method: 'kind', form: 'method', link: 'method', paste: 'method', upload: 'method' }[ST.screen];
