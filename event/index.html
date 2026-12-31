@@ -1028,7 +1028,7 @@ function cwExtraItems(ic) {
   var d = _sheetKnown[cwSheetId()], html = '';
   var item = function (k, icon, words) { return '<button type="button" role="menuitem" data-k="' + k + '">' + icon + words + '</button>'; };
   if (d) html += (!d.off && (d.set || (d.needs && d.needs.length))) ? item('sheetoff', hand, 'Turn off How can I help?') : item('sheeton', hand, 'Add How can I help?');
-  html += item('needs', list, 'Manage needs');
+  html += item('needs', list, 'Post a need');
   html += _currentEv.sharedNotesEnabled ? item('docoff', doc, 'Turn off shared doc') : item('docask', doc, 'Add shared doc');
   return html;
 }
