@@ -140,8 +140,8 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .ntf-i{width:32px;height:32px;padding:0;margin:0 0 0 -4px;border:0;background:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
 .ntf-i span{width:22px;height:22px;border-radius:50%;border:1.5px solid #1F699E;color:#1F699E;display:inline-flex;align-items:center;justify-content:center;font:800 14px/1 'Nunito Sans',sans-serif}
 .ntf-i[aria-expanded="true"] span{background:#1F699E;color:#fff}
-.ntf-help{font-size:13px;color:var(--muted);background:#F7FBFF;border:1px solid #C9DFF3;border-radius:8px;padding:10px 12px;margin-top:6px;line-height:1.6}
-.ntf-x{display:block;margin-left:auto;background:none;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:0 2px;line-height:1}
+.ntf-help{position:relative;font-size:13.5px;color:var(--ink,#1A2E42);background:#E8F2F9;border-radius:10px;padding:10px 40px 10px 14px;margin-top:6px;line-height:1.5}
+.ntf-x{position:absolute;top:10px;right:14px;background:none;border:0;color:#1F699E;font-size:18px;cursor:pointer;padding:0;line-height:1}
 .mainhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
 .mainhead h2{margin:0;font-size:22px;font-weight:800}
 .mp-tools{display:flex;gap:10px;align-items:center;padding:0 0 12px}.mp-tools .mp-search{flex:1;min-width:0}
@@ -218,7 +218,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .mp-photo.blank{background:#DDE4EE}
 .cw-loadmid{display:flex;align-items:center;justify-content:center;min-height:70vh}
-.uc-i{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;vertical-align:middle;border-radius:50%;border:1.5px solid #1F699E;background:transparent;color:#1F699E;font:800 13px/1 'Nunito Sans',sans-serif;padding:0;cursor:pointer}.uc-i[aria-expanded="true"]{background:#1F699E;color:#fff}
+.uc-i{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;position:relative;margin-left:6px;vertical-align:middle;border-radius:50%;border:1.5px solid #1F699E;background:#fff;color:#1F699E;font:800 14px/1 'Nunito Sans',sans-serif;padding:0;cursor:pointer}.uc-i::after{content:"";position:absolute;inset:-8.5px}.fp-help{display:flex;gap:10px;align-items:flex-start;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin:0 0 10px;font-size:13.5px;line-height:1.5}.fp-help span{flex:1}.fp-help button{flex:none;background:none;border:0;color:#1F699E;font-size:18px;line-height:1;padding:0;cursor:pointer}.uc-i[aria-expanded="true"]{background:#1F699E;color:#fff}
 .mp-star{background:none;border:0;padding:0 2px;margin-left:4px;font-size:12px;cursor:pointer;line-height:1}
 .mm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
 @media(max-width:900px){.mm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -349,7 +349,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/add-flow.js?v=47"></script>
 <script src="/nav/space-thing.js?v=4"></script>
 <script src="https://2gather.network/nav/add-menu.js?v=5" defer></script>
-<script src="https://2gather.network/nav/filter-panel.js?v=7"></script>
+<script src="https://2gather.network/nav/filter-panel.js?v=8"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
 (function () {
@@ -842,7 +842,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     var fpI = (boxShown || list.some(function (r) { return r.fp; })) && (TB === 'new' || TB === 'all');
     var ucl = '<div class="uc-line">Showing ' + shownN + ' of ' + list.length + (fpI ? ' <button type="button" class="uc-i" data-act="fphelp" aria-label="What this means" aria-expanded="' + (S.fpHelp ? 'true' : 'false') + '">i</button>' : '') + (hidN ? ' <span class="uc-hid">\u00b7 Hiding ' + hidN + '</span>' : '') + (list.length > shownN ? ' <button type="button" class="uc-next" data-act="nextpage" aria-label="Show the next possibilities" title="Show the next possibilities"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>' : '') + '</div>';
     var count = list.length || (!looking && !none);
-    out += (count ? ucl : '') + (fpI && S.fpHelp ? '<div class="cw-status info" style="margin:0 0 10px">' + esc(FP_BOX) + '</div>' : '');
+    out += (count ? ucl : '') + (fpI && S.fpHelp ? '<div class="fp-help"><span>' + esc(FP_BOX) + '</span><button type="button" data-act="fphelp" aria-label="Close">\u00D7</button></div>' : '');
     out += list.length ? '<div class="mm-grid">' + list.slice(0, shownN).map(function (r) { return r.html; }).join('') + '</div>' : looking ? '' : got === false ? '<div class="cw-status info" style="margin:0 0 12px">That did not load. Try again in a moment.</div>' : q ? '<p class="mp-sub" style="padding:20px 0">No matches for "' + esc(q) + '".</p>' : '<p class="mp-sub" style="padding:20px 0">No one matches these filters.</p>';
     if (looking) out += '<p style="margin:12px 0 0"><span class="cw-inload">Updating...</span></p>';
     if (list.length) out += ucl;
