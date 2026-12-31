@@ -613,17 +613,17 @@
 <script>
 (function () {
   var ref = ''; try { ref = String(document.referrer || ''); } catch (e) {}
-  if (!/^https:\/\/2gather\.network\//.test(ref)) {
+  var here = location.origin + '/';
+  if (ref.indexOf(here) !== 0) {
     try {
       var kept = JSON.parse(sessionStorage.getItem('cw-prev-page') || 'null');
       if (kept && kept.href && Date.now() - Number(kept.at || 0) < 120000) { ref = String(kept.href); }
     } catch (e) {}
   }
-  var m = ref.match(/^https:\/\/2gather\.network(\/[^?#]*)/);
-  if (!m) return;
-  var path = m[1], label = '';
+  if (ref.indexOf(here) !== 0) return;
+  var path = ref.slice(here.length - 1).split(/[?#]/)[0], label = '';
   [['/events', 'Calendar'], ['/event/', 'Event'], ['/myevents', 'My events'], ['/mygroups', 'My groups'],
-   ['/group/', 'Group'], ['/support', 'Support'], ['/faq', 'FAQ'], ['/ikigai', 'My profile'], ['/profile', 'My profile']]
+   ['/group/', 'Group'], ['/support', 'Support'], ['/faq', 'FAQ'], ['/me/', 'My profile'], ['/ikigai', 'My profile'], ['/profile', 'My profile']]
     .forEach(function (n) { if (!label && path.indexOf(n[0]) === 0) { label = n[1]; } });
   if (!label || label === 'FAQ') return;
   var t = document.getElementById('cw-trail');
