@@ -343,7 +343,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   var DOT = { need: '#D2822F', seek: '#7B6BD6', common: '#4F9F7A' };
-  var S = { nosend: {}, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
+  var S = { nosend: {}, pend: {}, gPick: [], st: {}, had: {}, seq: {}, screen: 'list', dir: 'All', myOnly: false, fSel: [], ps: '', fOpen: false, open: {}, fs: { region: [], country: [], state: [], cat: [], exg: [], exp: [], exx: [], kind: [], sub: [], paid: [], roles: [], type: [], where: [], pay: [], how: [], ex: [], time: [] }, cats: null, want: '', showOf: 'all', kindOf: 'all', statOf: '', mm: null, list: null, err: '', post: null, step: 0, asking: false, ans: { dir: 'Offering it', kind: 'Experience', sub: 'Job', paid: 'Paid', roles: [], type: '', where: '', pay: '', how: '', time: 'One-time', cat: '', ex: 'Volunteer', needs: '', who: 'Anyone', stay: 'Show my name to people who know me' }, busy: false, note: '', mine: null, mailOff: false, group: new URLSearchParams(location.search).get('group') || '', gposts: null, mp: null, resp: null, qs: null, confirmDel: false };
   var STATES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming","Washington D.C."];
   var REGIONS = ['North America', 'South America', 'Europe', 'Asia', 'Africa', 'Oceania', 'Antarctica'];
   var COUNTRIES = ['United States', 'Canada', 'Mexico'];
@@ -627,11 +627,11 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
       var ars = (x.reasons || []).filter(keep);
       if (!ars.length) return;
       var sv = x.staff && x.staff.initials ? String(x.staff.initials).replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() : '';
-      var acts = x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
+      var acts = S.pend[x.card] ? '<span class="cw-upd" role="status">Updating...</span>' : x.state === 'waiting' ? '<span class="mp-sub"><b>Waiting</b></span>' : '<a class="mp-btn primary" data-act="reach" data-id="' + esc(x.card) + '">Reach out</a><a class="mp-btn" data-act="notnow" data-id="' + esc(x.card) + '">Not now</a>';
       var box = '';
       if (x.state !== 'waiting' && !boxShown) { box = '<div class="cw-status info" style="margin:6px 0 0">' + esc(FP_BOX) + '</div>'; boxShown = true; }
       var a6 = sort6(ars);
-      rows.push({ fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + 'Someone on 2Appear' + (sv ? ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div>' + (S.nosend[x.card] && x.state !== 'waiting' ? '<div style="grid-column:1/-1;text-align:right;font-size:13px">That did not send. Please try again later.</div>' : '') + '</div>' });
+      rows.push({ fk: 'common', n: ars.length, nm: 'Someone on 2Appear', cats: a6.cats, words: cardWords(ars), hay: ('someone on 2appear ' + ' ' + (x.city || '') + ' ' + ars.join(' ')).toLowerCase(), html: '<div class="mp-row">' + (sv ? '<span class="mp-photo">' + esc(sv) + '</span>' : photo('', '', true)) + '<div class="mp-body"><div class="mp-name">' + 'Someone on 2Appear' + (sv ? ' <span title="Shown to you as support" aria-label="Shown to you as support" style="font-size:12px;margin-left:4px">\u2B50</span>' : '') + '</div>' + (x.city ? '<div class="mp-where">' + esc(x.city) + '</div>' : '') + a6.html + box + '</div><div class="mp-actions">' + acts + '</div>' + (S.nosend[x.card] && x.state !== 'waiting' && !S.pend[x.card] ? '<div style="grid-column:1/-1;text-align:right;font-size:13px">That did not send. Please try again later.</div>' : '') + '</div>' });
     });
     var hidN = 0;
     (S.list || []).forEach(function (p) {
@@ -755,7 +755,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     h += updRow(['posts', 'mm:mine', 'mm:anon', 'mm:groups']) + '<div class="mainhead"><h2>Possibilities</h2>' + shareBtn() + '</div>';
     h += '<p class="cw-fhelp" style="margin:0 0 12px">Where you can find the people, work opportunities, and resources you want.</p>';
     if (S.list === null) return h + (S.err ? '<div class="cw-status info">' + esc(S.err) + '</div>' : '<span class="cw-inload">Loading information...</span>') + '</div></div>' + rail() + '</div>';
-    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="cap">' + [['all', 'All'], ['known', 'My people'], ['anon', 'Anonymous']].map(function (o) { return '<a data-act="showof" data-v="' + o[0] + '" class="' + (S.showOf === o[0] ? 'on' : '') + '">' + o[1] + '</a>'; }).join('') + '</div></div>' + (S.showOf === 'anon' && S.mm && S.mm.findMe ? '<div class="sw" style="margin:0 0 14px"><span class="tg' + (S.mm.findMe === 'on' ? '' : ' on') + '" role="switch" aria-checked="' + (S.mm.findMe === 'on' ? 'false' : 'true') + '" tabindex="0" data-act="findme"></span><span>Hide me from anonymous matches</span></div>' : '') + people();
+    h += '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div class="cap">' + [['all', 'All'], ['known', 'My people'], ['anon', 'Anonymous']].map(function (o) { return '<a data-act="showof" data-v="' + o[0] + '" class="' + (S.showOf === o[0] ? 'on' : '') + '">' + o[1] + '</a>'; }).join('') + '</div></div>' + (S.showOf === 'anon' && S.mm && S.mm.findMe ? '<div class="sw" style="margin:0 0 14px"><span class="tg' + (S.mm.findMe === 'on' ? '' : ' on') + '" role="switch" aria-checked="' + (S.mm.findMe === 'on' ? 'false' : 'true') + '" tabindex="0" data-act="findme"></span><span>' + (S.fmBusy ? '<span class="cw-upd" role="status">Updating...</span>' : 'Hide me from anonymous matches') + '</span></div>' : '') + people();
     return h + '</div></div>' + rail() + '</div>';
   }
   function post() {
@@ -1102,7 +1102,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'menu') { S.menu = !S.menu; }
     else if (a === 'want') { S.want = v; }
     else if (a === 'showof') { S.showOf = v; }
-    else if (a === 'findme') { var fmOn = !(S.mm && S.mm.findMe === 'on'); S.busy = true; send('setFindMe57b', { on: fmOn ? '1' : '0' }).then(function (j) { S.busy = false; if (j && j.status === 'ok') { S.mm.findMe = j.findMe; loadPeople(); } draw(); }).catch(function () { S.busy = false; draw(); }); return; }
+    else if (a === 'findme') { if (S.fmBusy) return; var fmOn = !(S.mm && S.mm.findMe === 'on'); S.fmBusy = true; draw(); send('setFindMe57b', { on: fmOn ? '1' : '0' }).then(function (j) { S.fmBusy = false; if (j && j.status === 'ok') { if (S.mm) S.mm.findMe = j.findMe; loadPeople(); } draw(); }).catch(function () { S.fmBusy = false; draw(); }); return; }
     else if (a === 'kindof') { S.kindOf = v; }
     else if (a === 'statof') { S.statOf = S.statOf === v ? '' : v; }
     else if (a === 'fopen') { }
@@ -1116,15 +1116,15 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     else if (a === 'gpick') { var gi = S.gPick.indexOf(v); if (gi > -1) S.gPick.splice(gi, 1); else S.gPick.push(v); S.pageN = 12; }
     else if (a === 'gretry') { S.groups = undefined; }
     else if (a === 'reach' || a === 'notnow') {
-      var cid = t.getAttribute('data-id'); S.busy = true; if (S.nosend[cid]) { delete S.nosend[cid]; draw(); }
+      var cid = t.getAttribute('data-id'); S.pend[cid] = 1; delete S.nosend[cid]; draw();
       send(a === 'reach' ? 'reachOut57b' : 'fpNotNow57b', { card: cid }).then(function (y) {
-        S.busy = false;
+        delete S.pend[cid];
         var A = (S.mma && S.mma.anon) || [];
         if (a === 'notnow' && S.mma) S.mma.anon = A.filter(function (x) { return x.card !== cid; });
         else if (y && y.state === 'waiting') A.forEach(function (x) { if (x.card === cid) x.state = 'waiting'; });
         else if (a === 'reach') S.nosend[cid] = 1;
         draw();
-      }).catch(function () { S.busy = false; if (a === 'reach') S.nosend[cid] = 1; draw(); });
+      }).catch(function () { delete S.pend[cid]; if (a === 'reach') S.nosend[cid] = 1; draw(); });
       return;
     }
     else if (a === 'add') { S.screen = 'add'; S.note = ''; window.scrollTo(0, 0); }
