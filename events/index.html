@@ -3527,7 +3527,7 @@ function showSuggestions(inputId, suggestionsId, list) {
   const matches = val ? list.filter(item => item.toLowerCase().includes(val)) : list;
   if (matches.length === 0) { box.style.display = "none"; return; }
   box.innerHTML = matches.map(m => {
-    const a = String(m).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;');
+    const a = _jsq(m);
     return `<div onclick="selectSuggestion('${inputId}','${suggestionsId}','${a}')"
       style="padding:8px 12px;font-size:13px;cursor:pointer;color:var(--dark);"
       onmouseover="this.style.background='#f0f4f8'" onmouseout="this.style.background=''">${esc(m)}</div>`;
@@ -10533,7 +10533,7 @@ function renderForYou() {
     chipsEl.style.flexWrap = _fyEditing ? "wrap" : "nowrap";
     chipsEl.innerHTML = interests.map(kw => {
       const x = _fyEditing
-        ? `<button onclick="removeInterest('${kw.replace(/'/g,"\\'")}')" aria-label="Remove ${esc(kw)}" style="background:none;border:none;color:#1B6896;cursor:pointer;font-size:15px;line-height:1;padding:0 0 0 2px;">&times;</button>`
+        ? `<button onclick="removeInterest('${_jsq(kw)}')" aria-label="Remove ${esc(kw)}" style="background:none;border:none;color:#1B6896;cursor:pointer;font-size:15px;line-height:1;padding:0 0 0 2px;">&times;</button>`
         : "";
       return `<span style="display:inline-flex;align-items:center;gap:4px;background:#EBF5FB;border:1px solid #AED6F1;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:600;color:#1B6896;">${esc(kw)}${x}</span>`;
     }).join("");
@@ -10726,7 +10726,7 @@ function renderEnjoyPills() {
   if (!fresh.length) { block.style.display = "none"; el.innerHTML = ""; return; }
   block.style.display = "block";
   el.innerHTML = fresh.map(function (v) {
-    return `<button onclick="addEnjoy('${String(v).replace(/'/g,"\\'")}')" style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #AED6F1;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;color:#1B6896;cursor:pointer;font-family:inherit;">+ ${esc(v)}</button>`;
+    return `<button onclick="addEnjoy('${_jsq(v)}')" style="display:inline-flex;align-items:center;gap:5px;background:#fff;border:1.5px solid #AED6F1;border-radius:20px;padding:5px 12px;font-size:13px;font-weight:600;color:#1B6896;cursor:pointer;font-family:inherit;">+ ${esc(v)}</button>`;
   }).join("");
 }
 
