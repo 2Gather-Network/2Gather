@@ -1455,6 +1455,7 @@ textarea.input { resize:none; overflow:hidden; display:block; line-height:1.4; }
         <div id="hostlink-row">
           <label class="cw-q field-label efb-q">Add my profile on the public event page? <button type="button" class="efb-i" data-help="appear-info" aria-label="What is an Appear Network page?"><span>i</span></button></label>
           <div class="pills efb-yn" data-cb="show-hostlink"><span class="pill" data-v="yes">Yes</span><span class="pill" data-v="no">No</span></div>
+          <p id="hostlink-notme" role="status" style="font-size:13.5px;color:#1A2E42;margin:0;line-height:1.5;"></p>
           <input type="checkbox" id="show-hostlink" class="efb-hide" onchange="toggleLinkFields()">
         </div>
         <p id="hostlink-checking" style="display:none;font-size:12px;color:#1F699E;font-weight:600;margin:6px 0 0;">Finding your Appear Network page...</p>
@@ -5741,6 +5742,7 @@ function openModal(skipDraft = false) {
   const cancelOccFieldReset = document.getElementById("cancel-occurrence-field"); if(cancelOccFieldReset) cancelOccFieldReset.style.display = "none";
   const cancelOccReset = document.getElementById("f-cancel-occurrence"); if(cancelOccReset) cancelOccReset.checked = false;
   ["show-hostlink","show-cooplink","show-paymentlink","show-contact","f-room-gated","f-has-bb","f-group-assoc","f-wants-cohosts"].forEach(id => { const el = document.getElementById(id); if(el) el.checked = false; }); const otherReset = document.getElementById("f-exch-other"); if(otherReset) otherReset.value = ""; _syncBoardGate(); _syncCoHostField();
+  _hlNotMe(false);
   try {
     var _gp = new URLSearchParams(window.location.search);
     var _gid = String(_gp.get("groupId") || "").trim();
@@ -7253,6 +7255,7 @@ function _hpKeepMe() {
   } catch (e) {}
 }
 function _hpOutside() {
+  _hlNotMe(false);
   var inp = document.getElementById("f-host"), hl = document.getElementById("f-hostlink"), cb = document.getElementById("show-hostlink");
   _hp.mode = "outside"; _hp.photo = "";
   if (inp) { inp.value = ""; inp.placeholder = "Their first and last name"; }
@@ -7299,6 +7302,7 @@ function _hpType(v) {
   }, 350);
 }
 function _hpPick(i) {
+  _hlNotMe(false);
   var p = _hp.res[i]; if (!p) return;
   var inp = document.getElementById("f-host"), hl = document.getElementById("f-hostlink"), cb = document.getElementById("show-hostlink");
   if (inp) inp.value = p.name;
@@ -7317,7 +7321,15 @@ function _knownPosterName() {
   return "";
 }
 
+function _hlNotMe(on) {
+  var n = document.getElementById("hostlink-notme");
+  if (!n) return;
+  n.textContent = on ? "We can only add your profile link when the host name is yours." : "";
+  n.style.margin = on ? "8px 0 0" : "0";
+}
+
 function toggleLinkFields() {
+  _hlNotMe(false);
   _paintRegHow();
   const hlCb = document.getElementById("show-hostlink");
   const hlField = document.getElementById("field-hostlink");
@@ -7338,6 +7350,7 @@ function toggleLinkFields() {
         if (link && !_hostIsMe()) {
           hlInput.value = "";
           hlCb.checked = false;
+          _hlNotMe(true);
           hlField.style.display = "block";
           if (hlErr) hlErr.style.display = "none";
         } else if (link) {
