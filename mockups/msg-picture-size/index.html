@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Picture size · mockup</title>
+<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#1F699E;}.sw{display:flex;gap:8px;justify-content:center;padding:12px;}.sw a{padding:6px 18px;border-radius:999px;border:1.5px solid #fff;color:#fff;font-weight:700;text-decoration:none;}.sw a.on{background:#fff;color:#1F699E;}.wrap{max-width:760px;margin:0 auto;padding:0 12px 12px;}.card{background:#fff;border-radius:14px;padding:14px;}</style></head>
+<body>
+<div class="sw"><a id="b" href="?v=before">Before</a><a id="a" href="?v=after">After</a></div>
+<div class="wrap"><div class="card"><div id="gp-messages"></div></div></div>
+<script>
+(function(){
+  var after = /[?&]v=after\b/.test(location.search), now = Date.now();
+  document.getElementById(after ? 'a' : 'b').className = 'on';
+  var cv = document.createElement('canvas'); cv.width = 600; cv.height = 900;
+  var cx = cv.getContext('2d'); cx.fillStyle = '#8fb58f'; cx.fillRect(0, 0, 600, 900); cx.fillStyle = '#234'; cx.font = '40px sans-serif'; cx.fillText('Made-up picture', 150, 450);
+  var pic = cv.toDataURL('image/jpeg').split(',')[1];
+  var msgs = [
+    { id: 1, mine: false, body: 'Here is where we could meet.', at: now - 240000 },
+    { id: 2, mine: true, body: 'Looks good.', at: now - 180000 },
+    { id: 3, mine: false, body: 'One more photo?', at: now - 120000 },
+    { id: 4, mine: true, body: '', at: now - 60000, picture: 'live' }
+  ];
+  window.fetch = function (url, opts) {
+    var u = String(url), d = { status: 'ok' };
+    if (u.indexOf('/session') > -1) d = { status: 'ok', session: 'me1.9999999999999.x', me: 'me1' };
+    else if (u.indexOf('/thread/delete') > -1) { var id = JSON.parse(opts.body).messageId; msgs = msgs.filter(function (m) { return m.id !== id; }); }
+    else if (u.indexOf('/thread/picture') > -1) d = { status: 'ok', data: pic };
+    else if (u.indexOf('/thread?') > -1) d = { status: 'ok', thread: { other: { name: 'Sam Example', code: 'abc123' }, status: 'open', pictures: true, pictureOk: true }, messages: msgs.slice() };
+    return Promise.resolve({ status: 200, json: function () { return Promise.resolve(d); } });
+  };
+  var s = document.createElement('script');
+  s.src = after ? 'messages.js?v=1' : '../../group/messages.js?v=77';
+  s.onload = function () {
+    window.cwGroupMessages.init({ groupId: '', meId: 'me1', token: function(){ return 't'; }, group: function(){ return {}; }, people: function(){ return []; }, iHost: function(){ return false; }, groupName: function(){ return ''; }, boxId: 'gp-messages' });
+    window.cwGroupMessages.openThread('t1');
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body></html>
