@@ -54,12 +54,13 @@
     function preview() {
       var me = myName || 'Someone';
       var first = v.first || 'them', meFirst = me.split(/\s+/)[0] || me, what = [v.title || 'the job', v.org].filter(Boolean).join(', ');
-      return 'To: ' + (v.to || 'their email') + (v.cc ? '\nCc: your email' : '') + '\nSubject: Suggested you to take on the job post ' + (v.title || 'the job') + '\n\n'
-        + me + ' shared a job on 2Appear and would like you to take on this job post officially:\n' + what + '\n\n'
+      return 'To: ' + (v.to || 'their email') + (v.cc ? '\nCc: your email' : '') + '\nSubject: ' + me + ' suggests you take on the job post ' + (v.title || 'the job') + '\n\n'
+        + 'Hello' + (v.first ? ' ' + v.first : '') + ',\n\n'
+        + me + ' shared a job on 2Appear and would like you to take on this job post officially:\n\n' + what + '\n\n'
         + (v.note ? meFirst + '\u2019s note to you: \u201c' + v.note + '\u201d\n\n' : '')
-        + 'If you say yes, the post becomes yours, your name will appear as the job poster, and ' + me + ' will no longer be able to edit it.\n\n'
-        + '[ I\u2019ll take it on ] (a button only ' + first + ' gets)\n\nIf this is not your job post, you can ignore this email.'
-        + (v.cc ? ' Reply to this email if you have any questions for ' + meFirst + '.' : '');
+        + 'If you say yes, the post becomes yours and your name appears as the job poster. ' + me + ' can no longer edit it.\n\n'
+        + '[ Take it on ] (a button only ' + first + ' gets)\n\nIf this is not your job post, you can ignore this email.'
+        + (v.cc ? ' Reply to this email if you have any questions for ' + meFirst + '.' : '') + '\n\nManage these types of notifications or reach out to support.';
     }
     function fail(text) {
       busy = false;
