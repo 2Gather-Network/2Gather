@@ -3358,6 +3358,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           showStatus('danger-status', 'ok', _to ? ('Code sent to ' + _to + '. Check your email.') : 'Code sent. Check your email.');
           document.getElementById('archive-input').style.display = '';
           document.getElementById('archive-confirm').style.display = '';
+          b.textContent = 'Send again';
         } else {
           showStatus('danger-status', 'err', (d && d.message) ? d.message : 'Could not send the code. Try again in a moment.');
         }
