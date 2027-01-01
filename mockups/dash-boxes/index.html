@@ -1588,7 +1588,7 @@
     var left = jobs.length;
     var ids = ['b-news', 'b-ev', 'b-grp', 'b-ppl', 'b-msg', 'b-appr', 'b-inv', 'b-match'];
     jobs.forEach(function (j, i) { Promise.resolve(j).then(function () { if (SNAP.indexOf(ids[i]) > -1) { snap(ids[i]); } done(); }, done); });
-    function done() { left--; if (!left) { lede.textContent = 'Here is what is waiting for you.'; lede.classList.remove('wait'); allDone = true; pend.forEach(function (f) { f(); }); pend = []; ['b-ev', 'b-match', 'b-grp', 'b-ppl', 'b-msg'].forEach(function (id) { nothing(bbody(id).parentNode); }); } }
+    function done() { left--; if (!left) { lede.textContent = 'Here is what is waiting for you.'; lede.classList.remove('wait'); allDone = true; pend.forEach(function (f) { f(); }); pend = []; ['b-ev', 'b-match', 'b-grp', 'b-ppl', 'b-msg', 'b-inv'].forEach(function (id) { nothing(bbody(id).parentNode); }); } }
   }
 
   function wordsOf(v) {
