@@ -133,7 +133,9 @@
   }
   var PHONE_WORDS = {
     install: 'On an iPhone, add 2Appear to your Home Screen first. In Safari, tap Share, then Add to Home Screen. Open 2Appear from the new icon and turn this on.',
-    denied: 'Notifications are off for 2Appear. Turn them on in your phone settings, under Notifications.',
+    denied: /Android/.test(w.navigator.userAgent) && /Chrome\//.test(w.navigator.userAgent) && !/SamsungBrowser|EdgA|OPR/.test(w.navigator.userAgent)
+      ? 'Notifications are off for 2Appear. In Chrome, tap \u22ee, then Site controls, then Permissions. Turn Notifications on.'
+      : 'Notifications are off for 2Appear. Turn them on in your phone settings, under Notifications.',
     unable: 'This browser cannot show notifications.'
   };
   var nav = w.navigator;
