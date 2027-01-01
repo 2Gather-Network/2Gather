@@ -129,6 +129,11 @@
   function solidSmall(text) { return btnSolid(text); }
   function ghostBtn(text) { var b = E('button', LIBB + 'border:1.5px solid ' + BLUE + ';background:#fff;color:' + BLUE + ';', text); b.type = 'button'; return b; }
   function btnBack(text) { return ghostBtn(text || 'Back'); }
+  function btnCancel(before) {
+    var b = ghostBtn('Cancel');
+    b.addEventListener('click', function () { if (before) { try { before(); } catch (e) {} } S.rows = []; S.addText = ''; S.view = 'q'; gpSfShow(); });
+    return b;
+  }
   function barRow(left, right) {
     var r = E('div', 'display:flex;justify-content:space-between;align-items:center;gap:10px;margin:18px 0 0;');
     var l = E('span', 'display:flex;gap:10px;'); if (left) { left.forEach(function (x) { l.appendChild(x); }); }
@@ -424,6 +429,7 @@
   window.gpSfShow = function () {
     ensureCss();
     var h = viewHost(); if (!h) { return; }
+    if (window.parent !== window) { try { window.parent.postMessage({ cwIk: 'sub', on: S.view !== 'q' }, window.location.origin); } catch (e) {} }
     if (S.view === 'q') { h.ws.classList.remove('gp-sf-on'); h.v.textContent = ''; try { gpWqPaint(); } catch (e) {} try { window.scrollTo(0, 0); } catch (e) {} return; }
     h.ws.classList.add('gp-sf-on'); h.v.textContent = '';
     ({ k: viewOpts, kt: function (x) { viewAdd(x, false); }, kr: function (x) { viewAdd(x, true); }, s1: viewText, s2: viewPick, s4: viewMine, e: viewEdit })[S.view](h.v);
@@ -529,7 +535,7 @@
     consent.appendChild(E('div', 'font-size:15px;font-weight:800;color:' + INK + ';margin:0 0 6px;', 'Use AI to sort your words?'));
     consent.appendChild(E('p', 'margin:0 0 12px;font-size:13px;line-height:1.5;color:' + INK + ';', 'AI reads what you added and sorts it into skills. You can review every one before it is saved.'));
     var no = btnBack('Not now'), yes = btnSolid('Yes, sort it'); consent.appendChild(barRow([no], yes)); consent.lastChild.style.margin = '0'; v.appendChild(consent);
-    var back = btnBack('Back'), go = btnSolid('Add'); var bar = barRow([back], go); v.appendChild(bar);
+    var back = btnBack('Back'), go = btnSolid('Add'); var bar = barRow([back, btnCancel(function () { if (on && rc) { rc.stop(); } })], go); v.appendChild(bar);
     back.addEventListener('click', function () { if (on) { try { rc && rc.stop(); } catch (e) {} } S.view = 'k'; gpSfShow(); });
     var run = function () {
       var text = ta.value.trim(); if (!text) { ta.focus(); return; }
@@ -578,7 +584,7 @@
     consent.appendChild(E('p', 'margin:0 0 10px;font-size:13.5px;line-height:1.5;color:' + INK + ';', 'To use this skill, what you paste uses AI to parse your information into easy to manage skills. This is the only job it does.'));
     var cr = E('div', 'display:flex;justify-content:flex-end;gap:8px;'), no = btnBack('Close'), yes = btnSolid('I agree'); cr.appendChild(no); cr.appendChild(yes); consent.appendChild(cr); v.appendChild(consent);
     var back = btnBack('Back'), go = btnSolid('Draw my skills');
-    var bar = barRow([back], go); bar.hidden = true; v.appendChild(bar);
+    var bar = barRow([back, btnCancel()], go); bar.hidden = true; v.appendChild(bar);
     textLoad().then(function (ok) {
       wait.hidden = true;
       if (!ok) { wait.hidden = false; wait.style.animation = 'none'; wait.style.color = SOFT; wait.textContent = 'Could not load your saved text just now.'; var re = btnBack('Back'); re.addEventListener('click', function () { S.view = 'q'; gpSfShow(); }); v.insertBefore(re, ta); return; }
@@ -641,7 +647,7 @@
     sn.addEventListener('click', function () { S.rows.forEach(function (r) { r.on = false; }); redraw(); });
     redraw();
     var back = btnBack('Back'), done = btnSolid('Done');
-    v.appendChild(barRow([back], done));
+    v.appendChild(barRow([back, btnCancel()], done));
     back.addEventListener('click', function () { S.view = S.pickBack || 's1'; gpSfShow(); });
     done.addEventListener('click', function () { S.view = 's4'; gpSfShow(); });
   }
@@ -666,7 +672,7 @@
       });
     }
     var back = btnBack('Back'), done = btnSolid('Done');
-    v.appendChild(barRow([back], done));
+    v.appendChild(barRow([back, btnCancel()], done));
     back.addEventListener('click', function () { S.view = 's2'; gpSfShow(); });
     done.addEventListener('click', function () { commit(); S.rows = []; S.view = 'q'; gpSfShow(); });
   }
