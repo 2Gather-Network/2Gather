@@ -543,6 +543,7 @@
   .ficon,#tools .osw .osel,#in-tools .osw .osel,#co-tools .osw .osel{border-radius:8px !important;}
 </style>
 <script src="/nav/identity.js?v=84"></script>
+<style>#save,.iunder .btn-o{box-sizing:border-box!important;height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;}</style>
 </head>
 <body>
 
@@ -1602,7 +1603,7 @@
       box2.appendChild(fuOwn);
       var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.setAttribute('aria-label', 'Note'); box2.appendChild(ta);
       var nrow = document.createElement('div'); nrow.className = 'actions-row';
-      var nsave = document.createElement('button'); nsave.type = 'button'; nsave.className = 'btn'; nsave.textContent = 'Save';
+      var nsave = document.createElement('button'); nsave.type = 'button'; nsave.className = 'btn'; nsave.style.height = '36px'; nsave.style.paddingTop = nsave.style.paddingBottom = '0'; nsave.textContent = 'Save';
       var ncancel = document.createElement('button'); ncancel.type = 'button'; ncancel.className = 'btn ghost'; ncancel.textContent = 'Cancel';
       var nmsg = document.createElement('span'); nmsg.className = 'note'; nmsg.style.margin = '0';
       nrow.appendChild(nsave); nrow.appendChild(ncancel); nrow.appendChild(nmsg); box2.appendChild(nrow);

@@ -328,6 +328,7 @@ html.look-counts .ps-cat .bp-pill{border-radius:999px;padding:6px 16px 6px 6px;g
 <script src="/nav/hi-links.js?v=2" defer></script>
   <script src="/group/address.js?v=3"></script>
 <script src="/nav/waiting-words.js?v=16"></script>
+<style>#cl-done,a.btn-matches.cw-go{box-sizing:border-box!important;height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;line-height:36px!important;}</style>
 </head>
 <body>
 
@@ -830,7 +831,7 @@ function _hostNext(done){
       +'<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-end;"><button type="button" class="btn-matches" id="cl-g-no" style="background:#fff;color:#1F699E;border:1.5px solid #1F699E;">No thank you</button><button type="button" class="btn-matches" id="cl-g-yes">Yes, carry over</button></div>');
     document.getElementById('cl-g-yes').onclick=function(){
       box('<p style="margin:0;">Great, we\'ll ask you 3 questions next about your new group. Then you can invite your lobby attendees over anytime.</p>'
-        +'<div style="margin-top:18px;text-align:right;"><a class="btn-matches" style="text-decoration:none;display:inline-block;" href="https://2appear.network/groups/create?fromEvent='+id+'&ok=1&t='+encodeURIComponent(String(window._evTitle||''))+'">Continue</a></div>');
+        +'<div style="margin-top:18px;text-align:right;"><a class="btn-matches cw-go" style="text-decoration:none;display:inline-block;" href="https://2appear.network/groups/create?fromEvent='+id+'&ok=1&t='+encodeURIComponent(String(window._evTitle||''))+'">Continue</a></div>');
     };
     document.getElementById('cl-g-no').onclick=function(){
       box('<h2 style="margin:0 0 6px;font-size:20px;">What would you like to do next?</h2>'
