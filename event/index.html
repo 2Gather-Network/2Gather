@@ -2767,9 +2767,13 @@ async function confirmRsvp() {
   showStep("loading");
   document.getElementById("rsvp-loading-msg").textContent = "Registering you...";
   const isPublic = false;
+  let saved = false;
   try {
-    await fetch(`${GS_URL}?action=rsvp&appearId=${encodeURIComponent(_rsvpAppearId)}&eventId=${encodeURIComponent(_currentEv.id)}&public=${isPublic}`);
+    const r = await fetch(`${GS_URL}?action=rsvp&appearId=${encodeURIComponent(_rsvpAppearId)}&eventId=${encodeURIComponent(_currentEv.id)}&public=${isPublic}`);
+    const d = await r.json();
+    saved = !!d && d.status === "ok";
   } catch(e) {  }
+  if (!saved) { showStep("register"); showToast("That did not save. Try again."); return; }
   finishRsvp();
 }
 
@@ -3625,7 +3629,7 @@ async function _loadWhoIsGoingNow(had) {
   return data;
 }
 
-function _askCancelRsvp() {
+function _askCancelRsvp(failed) {
   var o = document.getElementById("cw-cancel-ask");
   if (!o) {
     o = document.createElement("div");
@@ -3642,6 +3646,16 @@ function _askCancelRsvp() {
     document.getElementById("cw-cancel-no").onclick = function () { o.style.display = "none"; };
     document.getElementById("cw-cancel-yes").onclick = function () { o.style.display = "none"; cancelRsvp(true); };
   }
+  var said = document.getElementById("cw-cancel-said");
+  if (!said) {
+    said = document.createElement("p");
+    said.id = "cw-cancel-said";
+    said.setAttribute("role", "alert");
+    said.style.cssText = "font-size:14px;color:#7A2410;margin:10px 0 0;";
+    o.appendChild(said);
+  }
+  said.textContent = failed === true ? "That did not save. Try again." : "";
+  said.style.display = failed === true ? "block" : "none";
   var line = document.getElementById("cw-going-line");
   if (line) line.appendChild(o);
   o.style.display = "block";
@@ -3706,10 +3720,14 @@ async function cancelRsvp(asked) {
   if (asked !== true) { _askCancelRsvp(); return; }
   const appearId = _rsvpAppearId || getMemberId() || "";
   showToastBusy("Cancelling RSVP...");
+  let saved = false;
   try {
-    await fetch(`${GS_URL}?action=cancelRsvp&appearId=${encodeURIComponent(appearId)}&eventId=${encodeURIComponent(_currentEv.id)}`);
+    const r = await fetch(`${GS_URL}?action=cancelRsvp&appearId=${encodeURIComponent(appearId)}&eventId=${encodeURIComponent(_currentEv.id)}`);
+    const d = await r.json();
+    saved = !!d && d.status === "ok";
   } catch(e) {  }
   hideToast();
+  if (!saved) { _askCancelRsvp(true); return; }
   applyUnregisteredUI();
   const cancelledMsg = document.getElementById("rsvp-cancelled-msg");
   if (cancelledMsg) cancelledMsg.style.display = "block";
