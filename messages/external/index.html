@@ -165,7 +165,8 @@
     if (data.history.length) {
       var h = card(); h.appendChild(el('h2', '', 'History'));
       data.history.forEach(function(x){
-        var r = el('div', 'xrow'); r.appendChild(el('span', '', x.from));
+        var r = el('div', 'xrow'), who = el('span', '', x.from); r.appendChild(who);
+        if (x.email && x.email !== x.from) { var em = el('div', 'xsoft', x.email); em.style.overflowWrap = 'anywhere'; who.appendChild(em); }
         r.appendChild(el('span', '', (x.chose === 'accepted' ? 'Accepted' : 'Not now') + ' · ' + day(x.answered)));
         h.appendChild(r);
       });
