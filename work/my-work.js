@@ -11,6 +11,13 @@
   }
   function job(p) { var a = p.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } } return !p.via && a && a.job ? a.job : null; }
   function matches(p) { var on = false; try { on = localStorage.getItem('cw-match-on-' + me()) === '1'; } catch (e) {} return on && !p.shared && !p.inGroup && /(^|\|)Job(\||$)/.test(String(p.sub || '')) && p.dir !== 'Needed'; }
+  function lacks(p) {
+    var j = job(p), sub = String(p.sub || 'Job');
+    if (!j || p.shared || sub === 'Service') return false;
+    if (!(p.categories && p.categories.length) && !p.category) return true;
+    if (!(j.kinds || []).length) return true;
+    return sub === 'Job' && (!j.where || (j.where !== 'Remote full-time' && !j.loc));
+  }
   function isArch(p) { return /^archived/.test(String(p.status || '')); }
   function isDraft(p) { return p.status === 'draft' || p.status === 'archived-draft'; }
   function num(v) { return parseInt(v, 10) || 0; }
@@ -116,6 +123,7 @@
     else if (a === 'askarch') { S.menu = ''; S.confirm = id; draw(); }
     else if (a === 'keep') { S.confirm = ''; draw(); }
     else if (a === 'sharch') { S.arch = !S.arch; draw(); }
+    else if (a === 'pub' && find(id) && lacks(find(id))) location.href = '/work/new/?edit=' + encodeURIComponent(id);
     else if (a === 'pub') change(id, 'saveOpportunity', { postId: id }, function () { var p = find(id); if (p) p.status = 'open'; S.note = p && matches(p) ? 'Published. Matching has started.' : 'Published.'; });
     else if (a === 'unpub') change(id, 'archiveOpportunity', { postId: id, unpublish: '1' }, function () { var p = find(id); if (p) p.status = 'draft'; });
     else if (a === 'arch') change(id, 'archiveOpportunity', { postId: id, back: '' }, function () { var p = find(id); if (p) p.status = 'archived'; if (S.id) go(url('')); });
