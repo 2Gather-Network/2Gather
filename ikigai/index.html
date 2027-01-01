@@ -5783,7 +5783,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   function gpPublicAsk(v){
     var box = document.getElementById('gp-pub-ask'); if (!box) return;
     var blank = String(v == null ? '' : v).trim() === '';
-    var show = blank && !gpViewingSomebodyElse() && !!meId;
+    var show = blank && !gpViewingSomebodyElse() && !!meId && !document.documentElement.classList.contains('gp-embed');
     box.style.display = show ? '' : 'none';
     document.documentElement.classList.toggle('gp-pub-asking', show);
     if (!show) return;
@@ -5946,7 +5946,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   function gpChangedOnly(u){
     if (!_gpLastSaved) return u;
     var parts = function(s){ return s.slice(s.indexOf('?') + 1).split('&'); };
-    var head = /^(action|appearId|meToken|tagsMode)=/, was = {};
+    var head = /^(action|appearId|meToken|tagsMode|replaceFields)=/, was = {};
     parts(_gpLastSaved).forEach(function(p){ was[p] = 1; });
     var send = parts(u).filter(function(p){ return head.test(p) || !was[p] || _gpUnsure[p.split('=')[0]]; });
     send.forEach(function(p){ if (!head.test(p)) _gpUnsure[p.split('=')[0]] = 1; });
@@ -5956,7 +5956,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var s = String(u), LIMIT = 2400;
     if (s.length <= LIMIT) { return fetch(s, o); }
     var qi = s.indexOf('?'), base = s.slice(0, qi + 1), parts = s.slice(qi + 1).split('&');
-    var keep = /^(action|appearId|meToken|tagsMode)=/;
+    var keep = /^(action|appearId|meToken|tagsMode|replaceFields)=/;
     var head = parts.filter(function(k){ return keep.test(k); }), rest = parts.filter(function(k){ return !keep.test(k); });
     var hl = base.length + head.join('&').length, chunks = [], cur = [], len = hl;
     rest.forEach(function(p){
@@ -7913,6 +7913,6 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
   window.cwIkFlush=function(){ [].forEach.call(document.querySelectorAll('[data-gp-panel]'),function(p){ if(p._gpDirty&&p._gpSv&&p.style.display!=='none'){ p._gpDirty=false; p._gpSv.click(); } }); return Promise.resolve(window._gpSavingP).catch(function(){}).then(function(){ var r; try{ clearTimeout(_gpAutoT); }catch(e){} try{ r=gpQuietSave(); }catch(e){ return false; } if(r==='same') return true; if(!r) return false; return Promise.resolve(r).then(function(ok){ return !!ok; },function(){ return false; }); }); };
 })();
 </script>
-<script src="/ikigai/sf.js?v=33"></script>
+<script src="/ikigai/sf.js?v=34"></script>
 </body>
 </html>

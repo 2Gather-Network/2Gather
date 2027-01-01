@@ -331,8 +331,8 @@
     d = step(g, function () { return any(_gpWqPay); });
     ask(d, 'Are you open to paid, unpaid, or exchange work right now?');
     pickRow(d, ['Paid', 'Unpaid', 'Exchange'], _gpWqPay, true, function () {
-      if (!_gpWqPay.Paid) { delete wk.Jobs; delete wk.Projects; W.jobTypes = {}; W.jobWhere = {}; W.jobHow = {}; W.projectKinds = {}; W.projectHow = {}; W.paidHow = {}; }
-      if (!_gpWqPay.Unpaid) { unpaidOnly().forEach(function (v) { delete W.unpaidHow[v]; }); }
+      if (!_gpWqPay.Paid) { delete wk.Jobs; delete wk.Projects; W.jobTypes = {}; W.jobWhere = {}; W.jobHow = {}; W.projectKinds = {}; W.projectHow = {}; W.paidHow = {}; _gpOtw.paid = {}; }
+      if (!_gpWqPay.Unpaid) { _gpOtw.unpaid = {}; _gpOtw.unpaidTime = {}; unpaidOnly().forEach(function (v) { delete W.unpaidHow[v]; }); }
       if (!_gpWqPay.Exchange) { exchOnly().forEach(function (v) { delete W.unpaidHow[v]; }); }
       redo();
     });
