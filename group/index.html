@@ -2420,6 +2420,16 @@ function pick(el, key){
     return true;
   })();
   var _gpAnswered = false;
+  var _gpEarly = null;
+  function _gpAcceptEarly() {
+    try {
+      if (!meId || (window.CW && CW.viewingAs && String(CW.viewingAs() || '').trim()) || (window.CW && CW.me && CW.me().viewing)) return;
+      if (/[?&]joining=1/.test(location.search) && sessionStorage.getItem('cw-join-interests-' + groupId)) return;
+      _gpEarly = fetch(GS_URL + '?action=acceptInvite&nocache=1&groupId=' + encodeURIComponent(groupId) + '&appearId=' + encodeURIComponent(meId) + '&pcv=2&early=1')
+        .then(function (r) { return r.json(); });
+      _gpEarly.catch(function () {});
+    } catch (e) { _gpEarly = null; }
+  }
   function _gpSay(msg) {
     var old = document.getElementById('gp-load-fail');
     if (!msg) { if (old) old.remove(); document.body.classList.remove('gp-slow'); return; }
@@ -2862,6 +2872,7 @@ var myPill = document.getElementById('gp-myprofile-pill');
         _viewerInGroup = attendees.some(_gpIsMe) || d.meRegistered === true;
         if (_viewerInGroup) { try { var _smk = _gpSentMark(groupId); if (_smk && _smk.joined) localStorage.removeItem(_gpSentKey(groupId)); } catch (e) {} }
         _reallyAMember = _viewerInGroup;
+        if (_reallyAMember) { try { if (sessionStorage.getItem('cw-accept') === String(groupId)) { sessionStorage.removeItem('cw-accept'); localStorage.removeItem('cw-invite'); localStorage.removeItem('cw-invites-new'); } } catch (e) {} }
         _viewerIsHost = (typeof d.meIsHost === 'boolean')
           ? d.meIsHost
           : _gpRuns({ appearId: meId, code: d.me && d.me.code });
@@ -3486,12 +3497,13 @@ function gpRuleLine(gr){
             setTimeout(function(){
               if (stat && stat.textContent === 'Joining...') say('Still checking. The server is slow right now - please keep this page open.', false, true);
             }, 15000);
-            fetch(GS_URL + '?action=' + (acc ? 'acceptInvite&nocache=1' : 'saveJoinRequest') + '&groupId=' + encodeURIComponent(groupId)
+            var early = (acc && !interests) ? _gpEarly : null; _gpEarly = null;
+            (early || fetch(GS_URL + '?action=' + (acc ? 'acceptInvite&nocache=1' : 'saveJoinRequest') + '&groupId=' + encodeURIComponent(groupId)
                   + '&appearId=' + encodeURIComponent(meId) + '&pcv=2'
                   + (!code && !acc ? '&invite=' + encodeURIComponent(_inviteKeyHere()) : '')
                   + (interests ? '&joinInterests=' + encodeURIComponent(interests) : ''),
                   acc ? undefined : { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ passcode: code }) })
-              .then(function(r){ return r.json(); })
+              .then(function(r){ return r.json(); }))
               .then(function(res){
                 if (acc && res && res.status === 'ok') res.joined = !res.requested;
                 if (acc && res && res.code !== 'interests-needed' && res.code !== 'profile-incomplete') { try { sessionStorage.removeItem('cw-accept'); } catch (e) {} }
@@ -3639,6 +3651,7 @@ function gpRuleLine(gr){
     var seen = _gpRead();
     var accepting = false;
     try { accepting = sessionStorage.getItem('cw-accept') === String(groupId); } catch (e) {}
+    if (accepting) _gpAcceptEarly();
     if (!seen || _askingFresh || accepting) { _gpLoad(0); return; }
     var trustKey = 'cw-gp-fresh-' + groupId, posKey = 'cw-gp-pos-' + groupId;
     var trusted = false;
