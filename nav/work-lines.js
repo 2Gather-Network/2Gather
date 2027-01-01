@@ -9,6 +9,10 @@
   var ROLES = ['Casual', 'Volunteer', 'Service provider', 'Performer', 'Creator', 'Maker', 'Competitor', 'Coach', 'Mentor', 'Consultant', 'Facilitator', 'Trainer', 'Host'];
   var PAID = ['jobTypes', 'jobWhere', 'jobHow', 'projectKinds', 'projectHow', 'paidHow', 'openToPaidWork'];
   var DIRECT = ['workKinds'].concat(PAID, ['unpaidHow', 'openToUnpaidWork', 'openToUnpaidTime', 'gigWork', 'workRoles', 'languages']);
+  var MORE = {
+    Jobs: [['jobHow', 'How would you work?', ['Freelance/gig work', 'Subcontractor work', 'Through my own entity']], ['jobTypes', 'What type of jobs are you open to?', ['Full-time', 'Part-time']], ['jobWhere', 'Where do you prefer working?', ['Onsite', 'Hybrid', 'Remote']]],
+    Projects: [['projectHow', 'How would you work?', ['Solo work', 'Collaborative work']]]
+  };
   var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Job shadow'];
   var ALL = DIRECT.concat(['sectors', 'focus', 'careFocus']);
   var C = null, N = null, O = null, H = null, L = {}, ed = null, busy = false, timer = 0, skills = [], cares = [], salary = false, sectorKey = 'domainsTags';
@@ -29,6 +33,7 @@
     var s = {};
     DIRECT.forEach(function (f) { s[f] = split(raw[f], f === 'languages' ? /[|,]/ : '|'); });
     var how = []; s.unpaidHow.forEach(function (v) { put(how, ALIAS[v] || v); }); s.unpaidHow = how;
+    var where = []; s.jobWhere.forEach(function (v) { put(where, v.replace(/^(Onsite|Remote) full-time$/i, '$1')); }); s.jobWhere = where;
     sectorKey = raw.domains !== undefined ? 'domainsTags' : 'caresTags';
     s.sectors = []; split(raw.domains || raw.sectors).forEach(function (v) { put(s.sectors, bare(v)); });
     skills = []; s.focus = [];
@@ -80,7 +85,7 @@
   function picks(host, f, list, other, o) {
     o = o || {};
     var all = list.slice(); O[f].concat(N[f]).forEach(function (v) { if (!o.skip || !o.skip(v)) { put(all, bare(v)); } });
-    var row = rowOf(all, function (v) { return has(N[f], v); }, function (v) { if (has(N[f], v)) { cut(N[f], v); } else { N[f].push(v); } if (o.also) { o.also(); } }, L[ed._k].ask, o.star);
+    var row = rowOf(all, function (v) { return has(N[f], v); }, function (v) { if (has(N[f], v)) { cut(N[f], v); } else { N[f].push(v); } if (o.also) { o.also(); } }, o.label || L[ed._k].ask, o.star);
     host.appendChild(row);
     if (!other) { return; }
     var ob = el('button', 'v2-sk-chip v2-sk-other', '+ Other'); ob.type = 'button'; ob.setAttribute('aria-expanded', 'false'); row.appendChild(ob);
@@ -120,7 +125,16 @@
       } },
     jobs: { label: 'Paid work', ask: 'What kind of work are you open to?', show: function () { return on('Paid'); },
       text: function () { return ['Jobs', 'Projects'].filter(kindOn).join(', '); },
-      body: function (host) { host.appendChild(rowOf(['Jobs', 'Projects'], kindOn, kind, L.jobs.ask)); } },
+      body: function (host) {
+        host.appendChild(rowOf(['Jobs', 'Projects'], kindOn, kind, L.jobs.ask));
+        ['Jobs', 'Projects'].filter(kindOn).forEach(function (k) {
+          var sub = el('div', 'v2-wl-in'); sub.setAttribute('role', 'group'); sub.setAttribute('aria-label', k); sub.appendChild(el('div', 'v2-wl-inh', k)); host.appendChild(sub);
+          MORE[k].forEach(function (m) {
+            var list = m[0] === 'jobTypes' && ref('paidWorkTypes').length ? ref('paidWorkTypes').filter(function (v) { return v !== 'One-time'; }) : m[2];
+            sub.appendChild(el('div', 'v2-qe-q', m[1])); picks(sub, m[0], list, false, { label: k + ': ' + m[1] });
+          });
+        });
+      } },
     unpaid: { label: 'Unpaid work', ask: 'What kind of unpaid work?', show: function () { return on('Unpaid'); },
       text: function () { return names(N.unpaidHow.filter(function (v) { return !exch(v); })); },
       body: function (host) { var g = ref('unpaidWorkTypes').map(function (v) { return ALIAS[v] || v; }); picks(host, 'unpaidHow', g.length ? g : UNPAID, true, { skip: exch, also: function () { put(N.workKinds, 'Unpaid'); } }); } },
@@ -265,7 +279,7 @@
     + '.v2card .v2-wl-pen:hover,.v2card .v2-wl-pen[aria-expanded=true]{background:#F2F4F7;}'
     + '.v2-wl-upd{margin-left:8px;}.v2-wl-sub{font-size:13px;color:#2F3D4F;margin-top:-4px;}'
     + '.v2-wl-ed{box-sizing:border-box;margin:2px 0 14px;padding:14px;background:#fff;border:1.5px solid #C9DFF3;border-radius:12px;}'
-    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2card .v2-wl-ed .v2-sk-row .v2-sk-chip{height:auto !important;min-height:32px !important;max-width:100%;padding:6px 14px !important;line-height:1.25 !important;text-align:left;overflow-wrap:anywhere;border-radius:18px !important;}.v2-wl-bad{margin:0 0 10px;}.v2-wl-star{flex:none;margin-right:6px;font-size:15px;line-height:1;}';
+    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2card .v2-wl-ed .v2-sk-row .v2-sk-chip{height:auto !important;min-height:32px !important;max-width:100%;padding:6px 14px !important;line-height:1.25 !important;text-align:left;overflow-wrap:anywhere;border-radius:18px !important;}.v2-wl-bad{margin:0 0 10px;}.v2-wl-in{display:flex;flex-direction:column;gap:10px;padding:12px 14px 14px;border:1.5px solid #C9DFF3;border-radius:12px;}.v2-wl-inh{font-size:13px;font-weight:700;color:#2F3D4F;}.v2-wl-star{flex:none;margin-right:6px;font-size:15px;line-height:1;}';
   (d.head || d.documentElement).appendChild(st);
   w.cwWorkLines = { mount: mount, close: close };
 })(window, document);
