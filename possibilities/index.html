@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 .cw-breadcrumb a{color:#fff;text-decoration:none;cursor:pointer}
 .cw-lede{color:#fff;font-size:15px;font-weight:500;margin:-12px 0 24px}
 .cw-card{background:var(--card);border-radius:14px;padding:22px 24px;border:1px solid var(--line)}
-#addcrumbw,#addroot,#addbackw{max-width:640px;margin-left:auto;margin-right:auto}
+#addcrumbw,#addroot,#addbackw,#kindw{max-width:640px;margin-left:auto;margin-right:auto}
 .cw-chip{display:inline-block;background:#fff;color:var(--brand);border:1px solid var(--panel-line);border-radius:16px;padding:5px 12px;font-size:13px;font-weight:700}
 .cw-badge{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 8px;border-radius:10px}
 .cw-badge.host{background:var(--done-bg);color:var(--done-ink)}
@@ -348,7 +348,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/online-status.js?v=2"></script>
 <script src="/nav/add-flow.js?v=49"></script>
 <script src="/nav/space-thing.js?v=4"></script>
-<script src="https://2gather.network/nav/add-menu.js?v=7" defer></script>
+<script src="https://2gather.network/nav/add-menu.js?v=8" defer></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=8"></script>
 <script src="/nav/find-me-notice.js?v=2"></script>
 <script>
@@ -405,24 +405,30 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   try { if (/\/dashboard\//.test(document.referrer) || ['from', 'ref'].some(function (k) { return new URLSearchParams(location.search).get(k) === 'dashboard'; })) sessionStorage.setItem('ao-from-dash', '1'); } catch (e) {}
   try { if (location.pathname.indexOf('/possibilities/') === 0 && /[?&](ref|from)=/.test(location.search)) { var q0 = new URLSearchParams(location.search); q0.delete('ref'); q0.delete('from'); var q1 = q0.toString(); history.replaceState(null, '', location.pathname + (q1 ? '?' + q1 : '') + location.hash); } } catch (e) {}
   function crumb(mid, now) { if (now === 'My possibilities') return '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <span class="now">My shares</span></div>'; var root = now === 'Possibilities' || now === 'Opportunities' || now === 'My possibilities'; if (mid === 'My possibilities') mid = ''; return (root && !fromDash()) ? '' : '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + (root ? '<span class="now">Possibilities</span>' : '<a href="/possibilities/">Possibilities</a> / ' + (mid ? esc(mid) + ' / ' : '') + '<span class="now">' + esc(now) + '</span>') + '</div>'; }
-  var AMC = [['Person / service', 'person', ['Skills and services', 'Work']], ['Place', 'place', ['Residential', 'Work space']], ['Thing', 'thing', ['Goods', 'Food and drink', 'Living']], ['Experience', 'exp', ['Event', 'Adventure', 'Peer group']]];
   function amStart(who, dir) { S.am = { who: who || '', dir: dir || '', open: -1, first: who && dir ? 2 : 0 }; S.screen = 'add'; S.note = ''; setPath('/possibilities/'); draw(); window.scrollTo(0, 0); }
   function amBack() { S.screen = 'list'; if (S.list === null) load(); }
-  function amPick(c, i) {
-    var m = S.am, me = m.who === 'self', dir = m.dir, label = AMC[c][2][i];
-    if (c === 0) { location.href = '/work/?bk=poss'; return; }
-    if (c === 3 && i === 0 && dir === 'seek') { location.href = '/events/?bk=poss'; return; }
-    if (c === 3 && i === 0) { location.href = '/events/new/?' + (me ? '' : 'as=socialize&') + 'bk=poss'; return; }
-    if (c === 1 || c === 2) {
-      var kind = c === 1 ? 'space' : 'thing';
-      if (me) startFlow(dir, false, false, null, { need: dir === 'seek', kind: kind, type: label }); else startFlow(dir, true, false, { lk: c === 1 ? 'Place' : 'Thing', word: label });
-      return;
-    }
-    startFlow(dir, !me, false, i === 2 ? { lk: 'Experience', lx: 'Other', word: label } : { lk: 'Experience', lx: i ? 'Adventures' : 'Events' });
+  var FINDK = { place: 'What kind of place?', thing: 'What kind of thing?', exp: 'What kind of experience?' };
+  window.cwFind = function (who, dir, what) {
+    var me = who === 'self'; S.menu = false; S.am = { who: who, dir: dir };
+    if (what === 'skill') { if (me) { location.href = '/work/?bk=poss'; return; } startFlow(dir, true, false, { lk: 'Skill or service' }); return; }
+    if (what === 'work') { if (me) startFlow(dir, false, true); else startFlow(dir, true, false, { lk: 'Experience', lop: true }); return; }
+    if (!FINDK[what]) return;
+    S.find = { who: who, dir: dir, what: what }; S.screen = 'kind'; S.note = ''; setPath('/possibilities/'); draw(); window.scrollTo(0, 0);
+  };
+  window.cwFindKind = function (label) {
+    var f = S.find; if (!f) return;
+    var me = f.who === 'self', dir = f.dir;
+    if (f.what === 'exp' && label === 'Event') { location.href = dir === 'seek' ? '/events/?bk=poss' : '/events/new/?' + (me ? '' : 'as=socialize&') + 'bk=poss'; return; }
+    if (f.what === 'exp') startFlow(dir, !me, false, { lk: 'Experience', lx: 'Other', word: label });
+    else if (me) startFlow(dir, false, false, null, { need: dir === 'seek', kind: f.what === 'place' ? 'space' : 'thing', type: label });
+    else startFlow(dir, true, false, { lk: f.what === 'place' ? 'Place' : 'Thing', word: label });
+    S.fromKind = true;
+  };
+  function kindView() {
+    return '<div id="kindw">' + crumb('', 'Share') + '<div class="cw-card"><p class="cw-pq">' + FINDK[S.find.what] + '</p><div data-cw-findkind="' + S.find.what + '"></div></div><div style="margin-top:16px"><a class="backb" data-act="list">Back</a></div></div>';
   }
-  window.cwAddPick = function (who, dir, c, i) { S.menu = false; S.am = { who: who, dir: dir }; amPick(c, i); };
   function shareBtn() {
-    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn ghost sm" style="background:#fff;display:inline-flex;align-items:center;gap:6px" data-act="mine"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M10 7h10M10 12h10M10 17h6"/></svg>My shares</a><a class="cw-btn solid sm" data-act="menu" aria-expanded="' + !!S.menu + '">+ Share possibility</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:320px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
+    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn ghost sm" style="background:#fff;display:inline-flex;align-items:center;gap:6px" data-act="mine"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F699E" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="7" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="17" r="1"/><path d="M10 7h10M10 12h10M10 17h6"/></svg>My shares</a><a class="cw-btn solid sm" style="display:inline-flex;align-items:center" data-act="menu" aria-expanded="' + !!S.menu + '">🔍 Find</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:360px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
   }
   function addMenu() {
     var m = S.am || (S.am = { who: '', dir: '' });
@@ -1224,9 +1230,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     if (S.screen === 'manage' && S.mp && workPost(S.mp)) { location.replace('/work/?mine=' + encodeURIComponent(S.mp.postId)); return; }
     if (S.boot && S.screen === 'list') { if (!st.querySelector('.cw-loading')) st.innerHTML = '<div class="cw-loadmid"><span class="cw-loading">Loading information...</span></div>'; return; }
     var top = '<div class="cw-tabs"><button type="button" data-act="list" class="' + (S.screen === 'list' ? 'on' : '') + '">Possibilities</button><button type="button" data-act="mine" class="' + (S.screen === 'mine' || S.screen === 'manage' ? 'on' : '') + '">My shares</button><button type="button" data-act="share" class="' + (S.screen === 'share' ? 'on' : '') + '">Share a possibility</button></div>';
-    if (S.screen === 'share') { if (!document.getElementById('addroot')) { var EP = S.editP; st.innerHTML = '<div id="addcrumbw">' + (EP ? '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1" data-act="mine">My shares</a> / <a href="/possibilities/?mine=' + encodeURIComponent(EP.postId) + '" data-act="openmine" data-id="' + esc(EP.postId) + '">' + esc(shortTitle(EP.title)) + '</a></div>' : crumb('', 'Share')) + '</div><div class="cw-card" id="addroot"></div><div style="margin-top:16px" id="addbackw"><a class="backb" id="addback">Back</a></div>'; S.addm = (window.CWSpaceThing && (EP ? CWSpaceThing.is(EP) : S.st2) ? CWSpaceThing : CWAdd).start(document.getElementById('addroot'), { need: S.st2 && S.st2.need, kind: S.st2 && S.st2.kind, type: S.st2 && S.st2.type, preset: EP ? null : S.preset, home: function () { return S.home; }, work: S.addWork, onWhat: EP ? null : function (w) { var n = st.querySelector('.cw-breadcrumb .now'); if (!n) return; if (!n.hasAttribute('data-what')) { n.insertAdjacentHTML('beforebegin', '<a href="/possibilities/" data-act="share">Share</a> / '); n.setAttribute('data-what', '1'); } n.textContent = w; if (!EP) setPath(/^Offering: work opportunities/i.test(w) ? '/possibilities/work' : '/possibilities/'); }, edit: EP || null, onEdited: function () { var id = EP.postId; S.editP = null; pcForget(); openMine(id); if (!S.mp) S.mp = EP; fetchMine(); draw(); }, dir: S.addDir, someone: !!S.addSome, gs: GS_URL, send: send, read: readGet, group: S.group, onExit: function () { if (EP) { S.editP = null; openMine(EP.postId); if (!S.mp) S.mp = EP; draw(); return; } setPath('/possibilities/'); if (S.fromMenu) { S.screen = 'add'; draw(); return; } S.screen = 'list'; if (S.list === null) load(); else draw(); }, onSaved: function () { S.list = null; }, onMine: function () { setPath('/possibilities/'); S.screen = 'mine'; S.note = ''; loadMine(); }, onList: function () { setPath('/possibilities/'); S.screen = 'list'; S.note = ''; if (S.list === null) load(); else draw(); }, onChange: function (sc) { var w = document.getElementById('addbackw'); if (w) w.style.display = sc === 'done' ? 'none' : ''; } }); document.getElementById('addback').addEventListener('click', function () { if (S.addm) S.addm.back(); }); } return; }
+    if (S.screen === 'share') { if (!document.getElementById('addroot')) { var EP = S.editP; st.innerHTML = '<div id="addcrumbw">' + (EP ? '<div class="cw-breadcrumb">' + (fromDash() ? '<a href="https://2appear.network/">Dashboard</a> / ' : '') + '<a href="/possibilities/">Possibilities</a> / <a href="/possibilities/?mine=1" data-act="mine">My shares</a> / <a href="/possibilities/?mine=' + encodeURIComponent(EP.postId) + '" data-act="openmine" data-id="' + esc(EP.postId) + '">' + esc(shortTitle(EP.title)) + '</a></div>' : crumb('', 'Share')) + '</div><div class="cw-card" id="addroot"></div><div style="margin-top:16px" id="addbackw"><a class="backb" id="addback">Back</a></div>'; S.addm = (window.CWSpaceThing && (EP ? CWSpaceThing.is(EP) : S.st2) ? CWSpaceThing : CWAdd).start(document.getElementById('addroot'), { need: S.st2 && S.st2.need, kind: S.st2 && S.st2.kind, type: S.st2 && S.st2.type, preset: EP ? null : S.preset, home: function () { return S.home; }, work: S.addWork, onWhat: EP ? null : function (w) { var n = st.querySelector('.cw-breadcrumb .now'); if (!n) return; if (!n.hasAttribute('data-what')) { n.insertAdjacentHTML('beforebegin', '<a href="/possibilities/" data-act="share">Share</a> / '); n.setAttribute('data-what', '1'); } n.textContent = w; if (!EP) setPath(/^Offering: work opportunities/i.test(w) ? '/possibilities/work' : '/possibilities/'); }, edit: EP || null, onEdited: function () { var id = EP.postId; S.editP = null; pcForget(); openMine(id); if (!S.mp) S.mp = EP; fetchMine(); draw(); }, dir: S.addDir, someone: !!S.addSome, gs: GS_URL, send: send, read: readGet, group: S.group, onExit: function () { if (EP) { S.editP = null; openMine(EP.postId); if (!S.mp) S.mp = EP; draw(); return; } setPath('/possibilities/'); if (S.fromKind) { S.screen = 'kind'; draw(); return; } if (S.fromMenu) { S.screen = 'add'; draw(); return; } S.screen = 'list'; if (S.list === null) load(); else draw(); }, onSaved: function () { S.list = null; }, onMine: function () { setPath('/possibilities/'); S.screen = 'mine'; S.note = ''; loadMine(); }, onList: function () { setPath('/possibilities/'); S.screen = 'list'; S.note = ''; if (S.list === null) load(); else draw(); }, onChange: function (sc) { var w = document.getElementById('addbackw'); if (w) w.style.display = sc === 'done' ? 'none' : ''; } }); document.getElementById('addback').addEventListener('click', function () { if (S.addm) S.addm.back(); }); } return; }
     try { var fmn = document.getElementById('fm-notice'); if (fmn) fmn.style.display = S.screen === 'share' ? 'none' : ''; } catch (e) {}
-    var body = ({ word: wordView, list: list, post: post, person: personView, add: addMenu, mine: mineList, manage: manage, group: groupList })[S.screen]();
+    var body = ({ word: wordView, list: list, post: post, person: personView, add: addMenu, kind: kindView, mine: mineList, manage: manage, group: groupList })[S.screen]();
     var searching = document.activeElement && /^(mp|sm)-search$/.test(document.activeElement.id) ? document.activeElement.id : '';
     st.innerHTML = body;
     hold(st);
@@ -1252,7 +1258,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
   var ON_MEMBERS = location.pathname.indexOf('/possibilities/') === 0;
   function setPath(p) { if (!ON_MEMBERS) return; try { var q = new URLSearchParams(location.search); ['add', 'am', 'ref', 'from'].forEach(function (k) { q.delete(k); }); var qs = q.toString(), h = /^#(someone-)?(offer|seek)(-work)?$/.test(location.hash) ? '' : location.hash, to = p + (qs ? '?' + qs : '') + h; if (to !== location.pathname + location.search + location.hash) history.replaceState(null, '', to); } catch (e) {} }
   function workPost(p) { var a = p.answers; if (typeof a === 'string') { try { a = JSON.parse(a); } catch (e) { a = null; } } var staff = false; try { staff = !!CW.me().viewing; } catch (e) {} return !!(a && a.job) && !p.via && !staff; }
-  function startFlow(dk, some, work, preset, st2) { S.editP = null; S.st2 = st2 || null; S.preset = preset || null; S.fromMenu = !!(preset || st2); S.addDir = dk; S.addSome = !!some; S.addWork = !!work && dk === 'offer' && !some; S.addm = null; S.screen = 'share'; S.note = ''; setPath(S.addWork ? '/possibilities/work/seeking-skills' : '/possibilities/'); draw(); window.scrollTo(0, 0); }
+  function startFlow(dk, some, work, preset, st2) { S.editP = null; S.fromKind = false; S.st2 = st2 || null; S.preset = preset || null; S.fromMenu = !!(preset || st2); S.addDir = dk; S.addSome = !!some; S.addWork = !!work && dk === 'offer' && !some; S.addm = null; S.screen = 'share'; S.note = ''; setPath(S.addWork ? '/possibilities/work/seeking-skills' : '/possibilities/'); draw(); window.scrollTo(0, 0); }
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'lpq') { S.locQ = e.target.value; draw(); var lq = document.getElementById('lpq'); if (lq) { lq.focus(); var lv = lq.value; lq.value = ''; lq.value = lv; } return; }
     if (e.target && e.target.id === 'sm-search') { S.mqRaw = String(e.target.value || ''); S.mq = S.mqRaw.toLowerCase().trim(); S.mineShow = 9; draw(); var ms = document.getElementById('sm-search'); if (ms) { ms.focus(); var mv = ms.value; ms.value = ''; ms.value = mv; } return; }
@@ -1380,7 +1386,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     fetch(GS_URL + '?action=vanity&slug=' + encodeURIComponent(hslug) + '&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); }).then(function (v) { hdone(v && v.found ? String(v.code || '').toLowerCase() : (/^[0-9a-z]{6}$/.test(hslug) ? hslug : '')); }).catch(function () { hdone(/^[0-9a-z]{6}$/.test(hslug) ? hslug : ''); });
   }
   else if (ME && (PM = location.pathname.match(/^\/possibilities\/([0-9a-z]{6})\/(seeking|offering)\/?$/) || (new URLSearchParams(location.search).get('person') || '').replace(/^me\//, myCode() + '/').match(/^([0-9a-z]{6})\/(seeking|offering)$/))) { openPerson(PM[1], (['all', 'seeking', 'offering'].indexOf(new URLSearchParams(location.search).get('k')) > -1 ? new URLSearchParams(location.search).get('k') : 'all')); load(); }
-  else if (ME && /^(self|other)\.(seek|offer)\.(0\.[01]|1\.[01]|2\.[012]|3\.[012])$/.test(new URLSearchParams(location.search).get('am') || '')) { var am = new URLSearchParams(location.search).get('am').split('.'); load(); window.cwAddPick(am[0], am[1], +am[2], +am[3]); }
+  else if (ME && /^(self|other)\.(seek|offer)\.(skill|work|place|thing|exp)$/.test(new URLSearchParams(location.search).get('am') || '')) { var am = new URLSearchParams(location.search).get('am').split('.'); load(); window.cwFind(am[0], am[1], am[2]); }
   else if (ME && /^(need|offer)$/.test(new URLSearchParams(location.search).get('add') || '')) { load(); amStart('self', new URLSearchParams(location.search).get('add') === 'offer' ? 'offer' : 'seek'); }
   else if (ME && /^(theyneed|theyoffer)$/.test(new URLSearchParams(location.search).get('add') || '')) { load(); amStart('other', new URLSearchParams(location.search).get('add') === 'theyoffer' ? 'offer' : 'seek'); }
   else if (ME && (WQ = String(new URLSearchParams(location.search).get('word') || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60))) { S.word = WQ; S.screen = 'word'; draw(); }
