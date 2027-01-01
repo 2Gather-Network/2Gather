@@ -152,7 +152,7 @@
     function toStart(){S.hist=[];S.typed='';S.screen='start';S.path=[];S.tick={};S.own={};S.otherKey=null;clearPick();render();}
     function rewind(E){var i=S.hist.indexOf(E);S.hist=S.hist.slice(0,i+1);if(S.word)undoWord();E.chosen=null;S.otherKey=null;if(E.s==='add'){S.tick={};S.own={};S.path=[];}}
     function undoWord(){for(var i=0;i<(S.lastN||1);i++)S.saved.pop();S.word=null;S.lastN=0;}
-    function back(){var E=S.hist.pop();var prev=S.hist[S.hist.length-1];if(!prev||(prev.s==='add'&&prev.fromMenu&&E.s==='explore')){toStart();return;}
+    function back(){var E=S.hist.pop();var prev=S.hist[S.hist.length-1];if(!prev&&preDone){onCancel();return;}if(!prev||(prev.s==='add'&&prev.fromMenu&&E.s==='explore')){toStart();return;}
      if(E.s==='explore'){S.tick={};S.own={};S.otherKey=null;S.path=[];}
      else if(E.s==='review'){if(isSvc()&&S.word)S.way=null;else undoWord();}
      else if(E.s==='exchange'){undoWord();S.exchange=null;}
@@ -190,7 +190,7 @@
      if(!S.lk&&!S.askCat){exBox.appendChild(el('p',{cls:'fq',style:'margin:18px 0 10px'},[NOREASON?(S.kind==='offer'?"They're offering to...":"They're seeking to..."):(S.kind==='offer'?"I'm offering to...":"I'm seeking to...")]));
       [['create something','Creating'],['play something','Playing'],['experience something','Experiencing'],['care for something','Caring'],['fix something','Fixing']].forEach(function(x){r2.appendChild(btn(x[0],'pill',function(){S.top=x[1];S.path=[x[1]];S.word=null;S.tick={};S.own={};S.otherKey=null;S.hist=[{s:'add',chosen:x[1],fromMenu:true},{s:'explore'}];S.screen='explore';render();}));});
       exBox.appendChild(r2);m.appendChild(exBox);fi.addEventListener('input',function(){exBox.style.display=fi.value.trim()?'none':'';});}
-     S.startBack=function(){if(PRE){onCancel();return;}if(S.lk||S.askCat||S.pendingWord){S.kind=dk;S.lk=null;S.lj=null;S.ljs=[];S.askCat=false;S.pendingWord=null;S.lkApplied={};render();return;}if(fi.value.trim()){render();return;}onCancel();};
+     S.startBack=function(){if(PRE||(fo&&fo.work)){onCancel();return;}if(S.lk||S.askCat||S.pendingWord){S.kind=dk;S.lk=null;S.lj=null;S.ljs=[];S.askCat=false;S.pendingWord=null;S.lkApplied={};render();return;}if(fi.value.trim()){render();return;}onCancel();};
      app.appendChild(m);}
     function section(E,last){var s=E.s;
      if(s==='add'){
