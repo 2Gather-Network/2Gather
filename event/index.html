@@ -1245,6 +1245,7 @@ window.plHostQuickAdd=function(){
   var item=inp.value.trim();
   var exists=_signupList.some(function(it){return it.item===item;});
   if(!exists){
+    _plHostKeep();
     _signupList.push({item:item,potluckType:'',category:'',timeSpec:'',maxClaims:''});
     savePotluckHostList();
   }
@@ -1271,13 +1272,35 @@ window.plHostPickOffering=function(item){
   window.plHostQuickAdd();
 };
 window.removePotluckHostItem=function(i){
+  _plHostKeep();
   _signupList.splice(i,1);
   savePotluckHostList();
   refreshPotluckHostSection();
 };
+var _plHost = { on: false, more: false, tries: 0, kept: null, id: "" };
+function _plHostKeep() {
+  var id = String(window._currentEventId||(_currentEv&&_currentEv.id)||'');
+  if (_plHost.id !== id) { _plHost.id = id; _plHost.kept = null; _plHost.tries = 0; }
+  if (_plHost.kept === null) _plHost.kept = JSON.stringify(_signupList);
+}
 function savePotluckHostList(){
   var _plBy=''; try{ _plBy=(window.CW&&CW.realMe&&CW.realMe().id)||getMemberId()||''; }catch(e){}
-  fetch(GS_URL+'?action=savePotluckItem&appearId='+encodeURIComponent(_plBy)+'&eventId='+encodeURIComponent(window._currentEventId||(_currentEv&&_currentEv.id)||'')+'&potluckJson='+encodeURIComponent(JSON.stringify(_signupList))).catch(function(){});
+  var S = _plHost, id = S.id;
+  if (S.on) { S.more = true; return; }
+  S.on = true; S.more = false;
+  var sent = JSON.stringify(_signupList);
+  fetch(GS_URL+'?action=savePotluckItem&appearId='+encodeURIComponent(_plBy)+'&eventId='+encodeURIComponent(id)+'&potluckJson='+encodeURIComponent(sent))
+    .then(function (r) { return r.json(); })
+    .catch(function () { return null; })
+    .then(function (d) {
+      S.on = false;
+      if (S.id !== id) return;
+      if (d && d.status === "ok") { S.kept = sent; S.tries = 0; if (S.more) savePotluckHostList(); return; }
+      if (S.tries++ < 2) { setTimeout(function () { if (S.id === id && !S.on) savePotluckHostList(); }, 1500); return; }
+      S.tries = 0; S.more = false;
+      try { _signupList = JSON.parse(S.kept); } catch (e) { return; }
+      refreshPotluckHostSection();
+    });
 }
 var _plAsked = {}, _plBusy = {}, _plMine = {};
 function _plKey(item){ return (window._currentEventId||(_currentEv&&_currentEv.id)||'')+'|'+item; }

@@ -3585,6 +3585,13 @@ function setFilterFormat(fmt) {
   renderEvents();
 }
 
+async function _cwAgain(send) {
+  for (var n = 0; ; n++) {
+    var a = await send();
+    if (n > 1 || !a || a.status !== "error" || String(a.message || "").indexOf("That did not save") !== 0) return a;
+    await new Promise(function (go) { setTimeout(go, 1500); });
+  }
+}
 async function apiAdd(ev) {
   var row = evToSheet(ev);
   if (!row.userID) {
@@ -3597,7 +3604,7 @@ async function apiAdd(ev) {
   var _add = { action:"add", event: row };
   try { _add.appearId = getRealMemberId() || ""; } catch (e) {}
   try { if (_hostFoundEmail && String(row.hostType||"").toLowerCase() === "socializer") { _add.hostFoundEmail = _hostFoundEmail; } } catch (e) {}
-  return jsonp(_add);
+  return _cwAgain(function () { return jsonp(_add); });
 }
 var _SAVE_CAP_MS = 110000;
 function _fetchCapped(url) {
@@ -3656,7 +3663,8 @@ async function apiUpdate(ev) {
   var _by = "", _as = "";
   try { _by = getRealMemberId() || ""; } catch (e) {}
   try { _as = (window.CW && CW.me && CW.me().id) || _by; } catch (e) { _as = _by; }
-  return jsonp({ action:"update", event:evToSheet(ev), appearId:_by, actingAs:_as });
+  var _up = { action:"update", event:evToSheet(ev), appearId:_by, actingAs:_as };
+  return _cwAgain(function () { return jsonp(_up); });
 }
 var _evLoaded = null;      
 var _evTouched = {};       
@@ -3720,7 +3728,7 @@ async function apiDelete(id) {
   var _by = "", _as = "";
   try { _by = getRealMemberId() || ""; } catch (e) {}
   try { _as = (window.CW && CW.me && CW.me().id) || _by; } catch (e) { _as = _by; }
-  return jsonp({ action:"delete", id, appearId:_by, actingAs:_as });
+  return _cwAgain(function () { return jsonp({ action:"delete", id, appearId:_by, actingAs:_as }); });
 }
 
 function showLoading(on) {
@@ -6232,6 +6240,7 @@ function loadPotluckEditPanel(id) {
     .then(function(r) { return r.json(); })
     .then(function(d) {
       try { _potluckEditList = d && d.signupPotluck ? JSON.parse(d.signupPotluck) : []; } catch(e) { _potluckEditList = []; }
+      _plEdit.id = ""; _plEdit.more = false;
       renderPotluckEditList();
     })
     .catch(function() {});
@@ -6250,15 +6259,37 @@ function renderPotluckEditList() {
       + '</div>';
   }).join("");
 }
+var _plEdit = { on: false, more: false, tries: 0, kept: null, id: "" };
+function _plEditKeep() {
+  var id = String(editingId || "");
+  if (_plEdit.id !== id) { _plEdit.id = id; _plEdit.kept = null; _plEdit.tries = 0; }
+  if (_plEdit.kept === null) _plEdit.kept = JSON.stringify(_potluckEditList);
+}
 function potluckEditSave() {
   if (!editingId) return;
-  fetch(GS_URL + "?action=savePotluckItem&appearId=" + encodeURIComponent((function () { try { return getRealMemberId() || ""; } catch (e) { return ""; } })()) + "&eventId=" + encodeURIComponent(editingId) + "&potluckJson=" + encodeURIComponent(JSON.stringify(_potluckEditList))).catch(function() {});
+  var S = _plEdit, id = S.id;
+  if (S.on) { S.more = true; return; }
+  S.on = true; S.more = false;
+  var sent = JSON.stringify(_potluckEditList);
+  fetch(GS_URL + "?action=savePotluckItem&appearId=" + encodeURIComponent((function () { try { return getRealMemberId() || ""; } catch (e) { return ""; } })()) + "&eventId=" + encodeURIComponent(id) + "&potluckJson=" + encodeURIComponent(sent))
+    .then(function (r) { return r.json(); })
+    .catch(function () { return null; })
+    .then(function (d) {
+      S.on = false;
+      if (S.id !== id) return;
+      if (d && d.status === "ok") { S.kept = sent; S.tries = 0; if (S.more) potluckEditSave(); return; }
+      if (S.tries++ < 2) { setTimeout(function () { if (S.id === id && !S.on) potluckEditSave(); }, 1500); return; }
+      S.tries = 0; S.more = false;
+      try { _potluckEditList = JSON.parse(S.kept); } catch (e) { return; }
+      renderPotluckEditList();
+    });
 }
 function potluckEditAdd() {
   var inp = document.getElementById("potluck-edit-input");
   if (!inp || !inp.value.trim()) return;
   var item = inp.value.trim();
   if (!_potluckEditList.some(function(it) { return it.item === item; })) {
+    _plEditKeep();
     _potluckEditList.push({ item: item, potluckType: "", category: "", timeSpec: "", maxClaims: "" });
     potluckEditSave();
   }
@@ -6266,6 +6297,7 @@ function potluckEditAdd() {
   renderPotluckEditList();
 }
 function potluckEditRemove(i) {
+  _plEditKeep();
   _potluckEditList.splice(i, 1);
   potluckEditSave();
   renderPotluckEditList();
@@ -8611,15 +8643,16 @@ async function submitEvent() {
       const _sb = document.getElementById("submit-btn");
       if (_sb) { _sb.disabled = true; _sb.textContent = "Posting " + _days.length + " days…"; }
       (async function(){
+        let _missed = 0;
         for (let i = 0; i < _days.length; i++) {
           const _id = Array.from({length:8}, () => Math.floor(Math.random()*36).toString(36)).join('');
           const _ev = { id:_id, ...eventData, date:_days[i], recurFreq:"", recurring:false, passcode, going:0 };
           events.unshift(_ev);
-          try { await apiAdd(_ev); } catch(e){}
+          try { const _a = await apiAdd(_ev); if (_a && _a.status === "error") { _missed++; events = events.filter(x => x.id !== _id); } } catch(e){}
         }
         window._isSharing = false;
         clearDraft(); clearEditDraft(); closeModal(); renderEvents();
-        showToast("Posted " + _days.length + " daily event" + (_days.length===1?"":"s") + ".");
+        showToast("Posted " + (_days.length - _missed) + " daily event" + (_days.length - _missed===1?"":"s") + ".");
         if (_sb) { _sb.disabled = false; _sb.textContent = _postLabel(); }
       })();
       return;
@@ -8666,7 +8699,7 @@ async function submitEvent() {
       if (_wasSharing) {
         var _me = (typeof getRealMemberId === "function") ? (getRealMemberId() || "") : "";
         if (_me) { try { await fetch(GS_URL + "?action=saveSocializer&appearId=" + encodeURIComponent(_me) + "&eventId=" + encodeURIComponent(newId) + "&refCode=&via=share"); } catch (e) {} }
-        if (_me && _listYes) { try { await fetch(GS_URL + "?action=socialize&id=" + encodeURIComponent(newId) + "&appearId=" + encodeURIComponent(_me) + "&shown=yes"); } catch (e) {} }
+        if (_me && _listYes) { try { await _cwAgain(async function () { return (await fetch(GS_URL + "?action=socialize&id=" + encodeURIComponent(newId) + "&appearId=" + encodeURIComponent(_me) + "&shown=yes")).json(); }); } catch (e) {} }
         try { await _hiSend(newId); } catch (e) {}
       }
       if (_newCover && _newCover.ok === false) {
@@ -9266,7 +9299,7 @@ async function submitBulkClone() {
     };
     delete newEv.adminOnly;
     events.push(newEv);
-    try { await apiAdd(newEv); created++; } catch(e) { console.warn("Clone save failed", e); }
+    try { const _a = await apiAdd(newEv); if (_a && _a.status === "error") { events = events.filter(x => x.id !== newEv.id); } else { created++; } } catch(e) { console.warn("Clone save failed", e); }
   }
 
   btn.disabled = false; btn.textContent = "Create copies";
