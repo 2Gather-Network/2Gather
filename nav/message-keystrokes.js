@@ -163,7 +163,7 @@
   }
   function phoneHead() {
     if (d.querySelector('link[rel="manifest"]')) { return; }
-    [['link', { rel: 'manifest', href: '/manifest.webmanifest' }], ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }], ['meta', { name: 'apple-mobile-web-app-title', content: '2Appear' }], ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }]].forEach(function (t) {
+    [['link', { rel: 'manifest', href: '/manifest.webmanifest' }], ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }], ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }]].forEach(function (t) {
       var e = d.createElement(t[0]);
       Object.keys(t[1]).forEach(function (k) { e.setAttribute(k, t[1][k]); });
       d.head.appendChild(e);
