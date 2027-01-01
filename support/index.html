@@ -276,7 +276,7 @@ window._safeNavGo = window._safeNavGo || function (el) {
   })();
   if (params.get('topic') === 'phone-notify') {
     var kindP = document.getElementById('kind');
-    if (kindP) { kindP.value = 'Request'; }
+    if (kindP) { kindP.value = 'Problem'; }
     var msgP = document.getElementById('msg');
     if (msgP && !msgP.value) {
       msgP.value = 'I came from the "Notify my phone about new messages" switch. It says this device cannot show notifications. I am looking for help with this.';
