@@ -11782,7 +11782,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
 (function(){
 var WK=[],ST='wait',HAD=false,GS='https://cw-api-gate.jessieupp.workers.dev',KEPT='work-test-posts';
 var F={show:'all',pay:'',type:'',where:'',kind:'',help:'',org:''};
-var DEFS=[['pay','Pay',['Paid','Not paid','Exchange'],'jobs,projects,services'],['type','Work type',['Part time','Full time','Gig'],'jobs'],['where','Where',['Online','In person'],'jobs,services'],['kind','Kind',['Project','Event','Community','Course','Product','Publication','Recording','Video','Visual art','Performance','Business or venture','Software or app','Cause or campaign','Other'],'projects'],['help','Help type',['Knowledge','Collaboration','Access','Feedback','Accountability','A resource','Funding','A workspace'],'projects']];
+var DEFS=[['pay','Pay',['Paid','Not paid','Exchange'],'jobs,projects,services'],['type','Work type',['Part time','Full time','Temp'],'jobs'],['where','Where',['Online','In person'],'jobs,services'],['kind','Kind',['Project','Event','Community','Course','Product','Publication','Recording','Video','Visual art','Performance','Business or venture','Software or app','Cause or campaign','Other'],'projects'],['help','Help type',['Knowledge','Collaboration','Access','Feedback','Accountability','A resource','Funding','A workspace'],'projects']];
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function q(){var a=document.getElementById('list-search'),b=document.getElementById('search-input');return ((a&&a.value)||(b&&b.value)||'').toLowerCase()}
 function ap(d){return F.show==='all'||d[3].split(',').indexOf(F.show)>-1}
