@@ -67,14 +67,19 @@
     wrap.appendChild(pill);
     var kit = {
       near: function () { return box.scrollHeight - box.scrollTop - box.clientHeight < 80; },
-      bottom: function () { box.scrollTop = box.scrollHeight; pill.style.display = 'none'; },
+      bottom: function () { box._hand = false; box.scrollTop = box.scrollHeight; pill.style.display = 'none'; },
       pill: function () { pill.style.display = 'block'; }
     };
-    pill.onclick = function () { kit.bottom(); };
-    box.addEventListener('scroll', function () { if (kit.near()) pill.style.display = 'none'; }, { passive: true });
+    pill.onclick = function () { box._stuck = true; kit.bottom(); };
+    var hand = function () { box._hand = true; };
+    ['touchmove', 'wheel', 'mousedown', 'keydown'].forEach(function (n) { box.addEventListener(n, hand, { passive: true }); });
+    box.addEventListener('scroll', function () {
+      if (box._hand) box._stuck = box.scrollHeight - box.scrollTop - box.clientHeight < 24;
+      if (kit.near()) pill.style.display = 'none';
+    }, { passive: true });
     box.addEventListener('load', function () { if (box._stuck) kit.bottom(); }, true);
     try {
-      if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (kit.near() || box._stuck) kit.bottom(); });
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', function () { if (box._stuck !== false && (box._stuck || kit.near())) kit.bottom(); });
     } catch (e) {}
     return kit;
   }
@@ -111,7 +116,7 @@
       if (window.innerWidth >= 900) tall -= 0.25 * (above + tall + inside);
       var h = Math.max(120, Math.floor(tall)) + 'px';
       if (list.style.height === h) return;
-      var near = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+      var near = list._stuck !== false && (list._stuck || list.scrollHeight - list.scrollTop - list.clientHeight < 80);
       list.style.height = h;
       if (near) list.scrollTop = list.scrollHeight;
     }
@@ -425,7 +430,26 @@
     }
   }
 
+  // Inside a one-to-one chat on the Messages page: 'All chats / name' in the blue, above the card. Whatever was there comes back after.
+  function chatCrumbs(name) {
+    var cr = document.getElementById('crumbs');
+    if (!cr || !onMsgPage()) return;
+    if (!cr._was) cr._was = { html: cr.innerHTML, show: cr.style.display };
+    cr.innerHTML = '';
+    var a = document.createElement('a');
+    a.href = '/messages/'; a.textContent = 'All chats';
+    a.onclick = function (ev) { ev.preventDefault(); drawList(); };
+    cr.appendChild(a);
+    if (name) { cr.appendChild(document.createTextNode(' / ')); cr.appendChild(el('span', 'font-weight:800;', name)); }
+    cr.style.display = '';
+  }
+  function chatCrumbsOff() {
+    var cr = document.getElementById('crumbs');
+    if (!cr || !cr._was) return;
+    cr.innerHTML = cr._was.html; cr.style.display = cr._was.show; cr._was = null;
+  }
   function frame(title) {
+    chatCrumbsOff();
     view = 'other'; picking = false;
     var more = document.getElementById('msg-more');
     if (more) more.hidden = true;
@@ -834,17 +858,19 @@
           holder.textContent = 'Picture deleted after 24 hours';
         };
         if (m.picture !== 'live' || Date.now() - m.at >= PICTURE_MS) { gone(); return; }
-        var put = function (src) {
+        var put = function (img) {
           holder.innerHTML = '';
-          var img = el('img', 'display:block;max-width:min(100%,320px);max-height:320px;border-radius:10px;');
-          img.alt = 'Picture'; img.src = src;
           holder.appendChild(img);
           holder.appendChild(el('div', 'font-size:12px;color:#6B7A8D;margin-top:4px;', pictureLeft(m.at)));
         };
         if (shown[m.id]) { put(shown[m.id]); return; }
         holder.appendChild(waitPill('Updating...'));
         api('/thread/picture?id=' + encodeURIComponent(id) + '&message=' + encodeURIComponent(m.id)).then(function (d) {
-          if (d && d.status === 'ok') { shown[m.id] = 'data:image/jpeg;base64,' + d.data; put(shown[m.id]); }
+          if (d && d.status === 'ok') {
+            var img = el('img', 'display:block;max-width:min(100%,320px);max-height:320px;border-radius:10px;');
+            img.alt = 'Picture'; img.src = 'data:image/jpeg;base64,' + d.data;
+            shown[m.id] = img; put(img);
+          }
           else if (d && d.status === 'gone') gone();
           else holder.textContent = 'This picture did not load.';
         }).catch(function () { holder.textContent = 'This picture did not load.'; });
@@ -857,6 +883,7 @@
     try { api('/warm', { body: { threadId: id, id: ctx.meId, token: token() } }).catch(function () {}); } catch (e) {}
     var head = frame('Messages');
     allTab(false);
+    chatCrumbs('');
     var back = allPill(head, drawList);
     var curName = '', curDrawn = '', sharedLoaded = false;
     var sub = el('div', 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:15px;color:#1A2E42;margin:0;', '');
@@ -927,11 +954,12 @@
       sub.innerHTML = '';
       var nm = (t.other && t.other.name) || 'Someone';
       var code = (t.other && t.other.code) || '';
+      chatCrumbs(nm);
       if (code) {
-        var a = el('a', 'font-size:12.5px;font-weight:700;color:#1F699E;text-decoration:none;cursor:pointer;', nm);
+        var a = el('a', 'font-size:14px;font-weight:700;color:#1F699E;text-decoration:none;cursor:pointer;', nm);
         a.href = /^[0-9a-z]{6}$/i.test(code) ? 'https://2appear.network/people/' + code.toLowerCase() + '/view?bk=chat' : 'https://2gather.network/hi/?v=' + encodeURIComponent(code);
         sub.appendChild(a);
-      } else sub.appendChild(el('b', 'font-size:12.5px;', nm));
+      } else sub.appendChild(el('b', 'font-size:14px;', nm));
       if (code) {
         var gp = el('button', 'font:inherit;font-size:13.5px;font-weight:700;color:#1F699E;background:#fff;border:1.5px solid #B5D3EA;border-radius:16px;padding:0 16px;height:32px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1.4;cursor:pointer;', 'Shared groups');
         gp.type = 'button';
@@ -1115,7 +1143,9 @@
         seen = photoKey;
         var firstDraw = !msgs.firstChild;
         var wasNear = sk.near();
-        var lastMine = d.messages.length && d.messages[d.messages.length - 1].mine;
+        var newest = d.messages[d.messages.length - 1];
+        var lastMine = !!newest && newest.mine && newest.id !== msgs._newest;
+        msgs._newest = newest && newest.id;
         var keepTop = msgs.scrollTop;
         msgs.innerHTML = '';
         var otherName = (t.other && t.other.name) || 'Someone';
@@ -1140,7 +1170,7 @@
         paintReceipts();
         srch.apply();
         if (firstDraw || wasNear || lastMine) { sk.bottom(); msgs._stuck = true; }
-        else { msgs.scrollTop = keepTop; msgs._stuck = false; sk.pill(); }
+        else { msgs._hand = false; msgs.scrollTop = keepTop; msgs._stuck = false; sk.pill(); }
         fitter.open();
         if (!first) return;
         tileRefresh();
