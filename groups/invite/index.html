@@ -208,6 +208,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     b.setAttribute('href', 'sms:?&body=' + encodeURIComponent(body));
   }
   _paintTextBtn();
+  if (!(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches))) document.getElementById('text-row').style.display = 'none';
   window._drawInviteQr = function(){};
   document.getElementById('share-btn').addEventListener('click', function(){
     var nm = _groupName || 'this group';
