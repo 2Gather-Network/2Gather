@@ -758,6 +758,47 @@
       rightSide.appendChild(gearBox);
       rcRow.sw.onclick = function () { if (rc) setReceipts(!rc.on, false); };
     }
+    var stopped = false, actName = 'them', actBox = null, stopB = null;
+    if (gearBox) {
+      actBox = el('div', 'display:none;border-top:1.5px solid #DDE4EE;margin:10px -12px 0;padding:10px 12px 0;');
+      var actRow = el('div', 'display:flex;gap:8px;flex-wrap:wrap;');
+      var actAsk = el('div', 'font-size:13.5px;color:#1A2E42;line-height:1.45;');
+      stopB = btn('Stop messages', 'quiet');
+      var delB = btn('Delete chat', 'quiet');
+      smallPill(stopB); smallPill(delB);
+      actRow.appendChild(stopB); actRow.appendChild(delB);
+      actBox.appendChild(actRow); actBox.appendChild(actAsk);
+      gearBox.lastChild.appendChild(actBox);
+      var act = function (path, done) {
+        actAsk.innerHTML = '';
+        actAsk.appendChild(waitPill('Updating...'));
+        actRow.style.display = 'none';
+        var bad = function () { actRow.style.display = 'flex'; actAsk.textContent = 'That did not save. Try again.'; };
+        api(path, { body: path === '/unblock' ? { code: actBox._code } : { threadId: id } }).then(function (d) {
+          if (openId !== id) return;
+          if (!d || d.status !== 'ok') { bad(); return; }
+          actRow.style.display = 'flex'; actAsk.innerHTML = '';
+          done();
+        }).catch(bad);
+      };
+      var confirmAct = function (words, yesWords, path, done) {
+        actAsk.innerHTML = '';
+        actAsk.appendChild(el('div', 'margin:10px 0 8px;', words));
+        var two = el('div', 'display:flex;gap:8px;');
+        var yes = smallPill(btn(yesWords)), no = smallPill(btn('No', 'quiet'));
+        yes.onclick = function (ev) { ev.stopPropagation(); act(path, done); };
+        no.onclick = function (ev) { ev.stopPropagation(); actAsk.innerHTML = ''; };
+        two.appendChild(yes); two.appendChild(no); actAsk.appendChild(two);
+      };
+      var reload = function () { seen = ''; load(false); };
+      stopB.onclick = function () {
+        if (stopped) { act('/unblock', reload); return; }
+        confirmAct('Stop messages from ' + actName + '? They can\u2019t message you in any group. They are not told.', 'Yes, stop', '/thread/stop', reload);
+      };
+      delB.onclick = function () {
+        confirmAct('Delete this chat? It goes from your list. ' + actName + ' keeps their copy.', 'Yes, delete', '/thread/clear', drawList);
+      };
+    }
     var groupsList = el('div', 'display:none;border:1.5px solid #C9DFF3;background:#F7FBFF;border-radius:12px;padding:10px 14px;margin-bottom:12px;');
     box.appendChild(groupsList);
     function drawSub(t) {
@@ -933,6 +974,16 @@
         else if (note.textContent.indexOf('Waiting') === 0) say(note, '');
         rcName = firstName(t.other && t.other.name);
         rcStatus = t.status;
+        stopped = !!t.stopped;
+        if (actBox) {
+          actName = rcName === 'them' ? 'them' : rcName;
+          actBox._code = (t.other && t.other.code) || '';
+          actBox.style.display = asking ? 'none' : '';
+          stopB.textContent = stopped ? 'Allow messages' : 'Stop messages';
+          stopB.style.display = stopped || t.status === 'open' ? 'inline-flex' : 'none';
+        }
+        if (stopped) { bar.style.display = 'none'; say(note, 'You stopped messages from ' + rcName + '.'); }
+        else if (note.textContent.indexOf('You stopped') === 0) say(note, '');
         var fresh = d.receipts && ver === rcVer && !rcBusy;
         if (fresh) rc = d.receipts;
         var photoKey = d.messages.length + '|' + (t.myPhoto || '') + '|' + ((t.other && t.other.photo) || '');
