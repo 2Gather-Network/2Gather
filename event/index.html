@@ -2380,29 +2380,46 @@ function _regTimestamp(row) {
   return "";
 }
 
+var _cwRsvpTurn = 0;
+function _cwRsvpKey(memberId) {
+  try { if (window.CW && ((CW.me && CW.me().viewing) || (CW.viewingAs && CW.viewingAs()))) return ""; } catch (e) {}
+  return (memberId && _currentEv && _currentEv.id) ? "cw-rsvp-" + memberId + "-" + _currentEv.id : "";
+}
+function _cwRsvpKeep(memberId, on) {
+  try { var k = _cwRsvpKey(memberId); if (!k) return; if (on) localStorage.setItem(k, "1"); else localStorage.removeItem(k); } catch (e) {}
+}
+function _cwRsvpKept(memberId) {
+  try { var k = _cwRsvpKey(memberId); return !!k && localStorage.getItem(k) === "1"; } catch (e) { return false; }
+}
+
 async function verifyRegistrationState() {
   if (!_currentEv) return;
   const memberId = getMemberId();
   if (!memberId) return;
+  const turn = _cwRsvpTurn, eventId = String(_currentEv.id), kept = _cwRsvpKept(memberId);
+  if (kept) { _rsvpAppearId = memberId; applyRegisteredUI(); }
   try {
     const res = await fetch(GS_URL + "?action=getRegistrations&appearId=" + encodeURIComponent(memberId));
     const data = await res.json();
-    const rows = (data.registrations || []).filter(function(r) {
+    if (turn !== _cwRsvpTurn || String(_currentEv.id) !== eventId || !Array.isArray(data.registrations)) { if (!kept && turn === _cwRsvpTurn) applyUnregisteredUI(); return; }
+    const rows = data.registrations.filter(function(r) {
       return String(r.eventId || "").trim() === String(_currentEv.id).trim();
     });
-    if (rows.length === 0) { applyUnregisteredUI(); return; }
+    if (rows.length === 0) { _cwRsvpKeep(memberId, false); applyUnregisteredUI(); return; }
     rows.sort(function(a, b) {
       return _regTimestamp(b).localeCompare(_regTimestamp(a));
     });
     const latest = rows[0];
     const isCancelled = String(latest.cancelled || "").trim().toLowerCase() === "true";
     if (isCancelled) {
+      _cwRsvpKeep(memberId, false);
       applyUnregisteredUI();
     } else {
+      _cwRsvpKeep(memberId, true);
       _rsvpAppearId = memberId;
       applyRegisteredUI();
     }
-  } catch(e) { applyUnregisteredUI(); }
+  } catch(e) { if (!kept && turn === _cwRsvpTurn) applyUnregisteredUI(); }
 }
 window.verifyRegistrationState = verifyRegistrationState;
 setInterval(function () { try { var b = document.getElementById("interest-btn"); if (b && b.classList.contains("cw-rsvp-wait") && !b.dataset.cwWaitAt) b.dataset.cwWaitAt = String(Date.now()); if (b && b.classList.contains("cw-rsvp-wait") && Date.now() - Number(b.dataset.cwWaitAt) > 30000 && typeof verifyRegistrationState === "function") { b.dataset.cwWaitAt = String(Date.now()); verifyRegistrationState(); } } catch (e) {} }, 3000);
@@ -2782,6 +2799,7 @@ async function confirmRsvp() {
 function finishRsvp() {
   closeRsvpModal();
   _wigForce = true;
+  _cwRsvpTurn++; _cwRsvpKeep(_rsvpAppearId, true);
   applyRegisteredUI();
   showToast("✓ You're registered!");
   try { cwSeenOpen(_currentEv, false, true); return; } catch (err) {}
@@ -3310,7 +3328,7 @@ function cwSeenAsk(ev, preview, saved, fromRegister) {
       st.offNote = "";
       if (d && typeof d.photoShown === "boolean" && st.photo && !d.photoShown) { st.photo = false; st.offNote = "We could not find your profile photo, so your photo, 2Gather and Match up are off. Add a photo, then edit your registration."; }
       if (d && typeof d.inLobby === "boolean") { st.lobby = d.inLobby; st.match = d.inLobby && d.matchUp === true; if (wantLobby && !d.inLobby && !st.offNote) st.offNote = "2Gather could not be turned on. Edit your registration to try again."; }
-      if (wasReg) { st.firstReg = true; try { _wigForce = true; applyRegisteredUI(); } catch (e) {} try { if (typeof _loadWhoIsGoingNow === "function") _loadWhoIsGoingNow(); } catch (e) {} }
+      if (wasReg) { st.firstReg = true; try { _cwRsvpTurn++; _cwRsvpKeep(getMemberId(), true); } catch (e) {} try { _wigForce = true; applyRegisteredUI(); } catch (e) {} try { if (typeof _loadWhoIsGoingNow === "function") _loadWhoIsGoingNow(); } catch (e) {} }
       st.lastWasReg = wasReg; reg = false; st.done = true;
       st.phase = (wasReg && ev.date && ev.date !== "TBD") ? "cal" : (HASLB && st.lobby) ? "lobby" : "";
       paint();
@@ -3728,6 +3746,7 @@ async function cancelRsvp(asked) {
   } catch(e) {  }
   hideToast();
   if (!saved) { _askCancelRsvp(true); return; }
+  _cwRsvpTurn++; _cwRsvpKeep(appearId, false);
   applyUnregisteredUI();
   const cancelledMsg = document.getElementById("rsvp-cancelled-msg");
   if (cancelledMsg) cancelledMsg.style.display = "block";
