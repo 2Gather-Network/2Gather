@@ -295,53 +295,6 @@
         .catch(function () { _tbHush('getBookmarks', 5); });
     } catch (e) {}
   }
-  function invitesNew() {
-    try {
-      var norm = function (x) { return String(x || '').split('.').join('').toLowerCase(); };
-      var v = JSON.parse(localStorage.getItem('cw-invites-new') || 'null');
-      return (v && norm(v.who) === norm(me()) && v.n > 0) ? v.n : 0;
-    } catch (e) { return 0; }
-  }
-  function invitesViewing() { try { return !!(window.CW && window.CW.me && window.CW.me().viewing); } catch (e) { return false; } }
-  function paintInvites() {
-    try {
-      var tabs = document.querySelector('#cw-topbar .cwtb-tabs'), line = document.querySelector('#cw-topbar .cwtb-inv');
-      var on = !!tabs && onAppear() && _tbProved() && !invitesViewing() && !!document.querySelector('#cw-topbar .cwtb-me') && invitesNew() > 0;
-      if (!on) { if (line) { line.parentNode.removeChild(line); } return; }
-      if (!line) {
-        line = document.createElement('span');
-        line.className = 'cwtb-inv';
-        tabs.parentNode.insertBefore(line, tabs);
-      }
-      var n = Math.floor(Number(invitesNew())) || 1, many = n > 1;
-      if (line.getAttribute('data-n') === String(n)) return;
-      line.setAttribute('data-n', String(n));
-      line.innerHTML = 'You have ' + (many ? n : 'a') + ' new <a href="https://2appear.network/mygroups/?tab=invites">group invite' + (many ? 's' : '') + '</a>';
-    } catch (e) {}
-  }
-  window.CW_paintInvites = paintInvites;
-  function checkInvites() {
-    try {
-      var who = me();
-      if (!who || !onAppear() || invitesViewing()) return;
-      if (!_tbProved() || _tbQuiet('getMyInvites')) return;
-      if (/^\/mygroups(\/|$)/i.test(window.location.pathname || '')) return;
-      var norm = function (x) { return String(x || '').split('.').join('').toLowerCase(); };
-      var v = JSON.parse(localStorage.getItem('cw-invites-new') || 'null');
-      if (v && norm(v.who) === norm(who) && v.at && (Date.now() - v.at) < 30 * 60 * 1000) return;
-      fetch('https://cw-api-gate.jessieupp.workers.dev/?action=getMyInvites&appearId=' + encodeURIComponent(who))
-        .then(function (r) { return r.json(); })
-        .then(function (d) {
-          if (!d || !d.ok || !Array.isArray(d.invites)) { _tbHush('getMyInvites', 5); return; }
-          var hid = {};
-          try { hid = JSON.parse(localStorage.getItem('cw-inv-hidden-v2') || '{}') || {}; } catch (e) { hid = {}; }
-          var n = d.invites.filter(function (iv) { return String(iv.state || 'new') === 'new' && !hid[iv.groupId]; }).length;
-          localStorage.setItem('cw-invites-new', JSON.stringify({ who: who, n: n, at: Date.now() }));
-          paintInvites();
-        })
-        .catch(function () { _tbHush('getMyInvites', 5); });
-    } catch (e) {}
-  }
   function myIkigaiUrl() {
     return (onAppear() ? '' : 'https://2gather.network') + '/ikigai/interests';
   }
@@ -759,8 +712,6 @@
     document.documentElement.className += ' cwtb-drawn';
 
     if (!atDoor && onAppear() && me() && !_tkExpired) {
-      paintInvites();
-      setTimeout(checkInvites, 3000);
       try {
         var _ts = document.querySelector('script[src*="nav/topbar.js"]');
         if (_ts && !window.CW_ONLINE_SWITCH) {
@@ -775,11 +726,11 @@
           _mn.async = true;
           document.head.appendChild(_mn);
         }
-        if (_ts && !window.CW_MESSAGE_PILL) {
-          var _mp = document.createElement('script');
-          _mp.src = _ts.src.split('?')[0].replace('topbar.js', 'message-pill.js') + '?v=3';
-          _mp.async = true;
-          document.head.appendChild(_mp);
+        if (_ts && !window.CW_BELL) {
+          var _bl = document.createElement('script');
+          _bl.src = _ts.src.split('?')[0].replace('topbar.js', 'bell.js') + '?v=1';
+          _bl.async = true;
+          document.head.appendChild(_bl);
         }
       } catch (e) {}
     }
@@ -936,9 +887,6 @@
       '.cwtb-tabs{display:flex;align-items:center;gap:4px;margin-left:auto;margin-right:6px;min-width:0;' +
         'overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;}' +
       '.cwtb-tabs::-webkit-scrollbar{display:none;}' +
-      '.cwtb-inv{color:#fff;font-size:14px;font-weight:500;line-height:1.35;margin-left:auto;min-width:0;text-align:right;}' +
-      '.cwtb-inv + .cwtb-tabs{margin-left:0;}' +
-      '#cw-topbar .cwtb-inv a,#cw-topbar .cwtb-inv a:hover,#cw-topbar .cwtb-inv a:focus,#cw-topbar .cwtb-inv a:active{color:#fff;font-weight:700;text-decoration:underline !important;white-space:nowrap;}' +
       '.cwtb-tab{color:#fff;font-size:14px;font-weight:500;letter-spacing:.6px;text-transform:uppercase;' +
         'padding:9px 15px;border-radius:9px;text-decoration:none;white-space:nowrap;cursor:pointer;}' +
       '.cwtb-tab:hover{background:rgba(255,255,255,.12);}' +
@@ -997,8 +945,6 @@
         '.cwtb-tabs{order:3;width:100%;margin:0;justify-content:space-between;overflow-x:visible;}' +
         '.cwtb-tab{padding:8px 12px;font-size:13.5px;letter-spacing:.4px;}' +
       '}' +
-      '@media(max-width:760px){.cwtb-bar:has(.cwtb-inv){flex-wrap:wrap;height:auto;min-height:54px;padding-top:8px;padding-bottom:8px;row-gap:4px;}' +
-        '.cwtb-inv{order:4;flex:0 0 100%;margin:0;text-align:right;}.cwtb-bar:has(.cwtb-inv) .cwtb-mark{margin-right:auto;}}' +
       'body{overflow-x:clip;overflow-wrap:break-word;}' +
       'a,a:hover,a:focus,a:active{text-decoration:none !important;}' +
       '@media(max-width:768px){' +
