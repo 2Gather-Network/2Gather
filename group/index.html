@@ -2522,6 +2522,8 @@ function pick(el, key){
   function _gpKeep(d) { if (window.cwSaved) cwSaved.put(_GP_KEY, d); }
   function _gpRead() { return window.cwSaved ? cwSaved.get(_GP_KEY) : null; }
   var _gpOnboarding = false;
+  var _gpHoldJoin = false, _gpHeld = null;
+  function _gpRelease() { _gpHoldJoin = false; if (_gpHeld && window.cwSaved) cwSaved.mark(_gpHeld, false); _gpHeld = null; }
   function _gpBoxes() {
     var out = [];
     ['#gp-sidebar .gp-rs-mem', '#gp-host-block', '#gp-rs-board', '#gp-tiles > div:nth-child(1)', '#gp-tiles > div:nth-child(2)', '#gp-members', '#gp-feed'].forEach(function(q){ var e = document.querySelector(q); if (e) out.push(e); });
@@ -3620,6 +3622,7 @@ function gpRuleLine(gr){
             var _askNow = _accepting() && !_lookingAs() && !!(_qg.joys || _qg.skills || _qg.cares) && !!(_qm.photo && _qm.location && _qm.languages) && !_savedPicks();
             setTimeout(function(){ if (_askNow) { askInterests('', _qg); } else { tryJoin('', { disabled: false }, ''); } }, 0);
           }
+          if (_gpHoldJoin && window.cwSaved && !_accepting() && !_inviteKeyHere() && !/[?&]joining=1/.test(location.search) && !_gpSentMark(groupId)) { _gpHeld = box; cwSaved.mark(box, true); }
 
         } else {
           var t = document.createElement('button');
@@ -3656,6 +3659,8 @@ function gpRuleLine(gr){
     var trustKey = 'cw-gp-fresh-' + groupId, posKey = 'cw-gp-pos-' + groupId;
     var trusted = false;
     try { var _tf = parseInt(sessionStorage.getItem(trustKey) || '0', 10); sessionStorage.removeItem(trustKey); trusted = !!_tf && Date.now() - _tf < 60000; } catch (e) {}
+    _gpHoldJoin = !!meId && !trusted && !(seen.meRegistered === true || seen.meIsHost === true || seen.meIsOperator === true);
+    var notIn = _gpHoldJoin;
     _gpLoad(0, seen);
     if (trusted) {
       try { var _py = parseInt(sessionStorage.getItem(posKey) || '0', 10); sessionStorage.removeItem(posKey); if (_py) setTimeout(function(){ window.scrollTo(0, _py); }, 0); } catch (e) {}
@@ -3665,22 +3670,22 @@ function gpRuleLine(gr){
     setTimeout(function(){ _gpUpdating(true); }, 0);
     var before = JSON.stringify(seen);
     fetch(GS_URL + '?action=getGroupBundle&assoc=1&groupId=' + encodeURIComponent(groupId)
-          + (meId ? '&me=' + encodeURIComponent(meId) : '') + '&t=' + Date.now())
+          + (meId ? '&me=' + encodeURIComponent(meId) : '') + (notIn ? '&nocache=1' : '') + '&t=' + Date.now())
       .then(function(r){ return r.json(); })
       .then(function(d){
-        if (!d || !d.group) { _gpUpdating(false); return; }
+        if (!d || !d.group) { _gpRelease(); _gpUpdating(false); return; }
         [].concat(d.attendees || [], d.me ? [d.me] : []).forEach(function(p){ if (p && p.values == null && p.cares != null) p.values = p.cares; if (p && p.ikigaiValues == null && p.ikigaiCares != null) p.ikigaiValues = p.ikigaiCares; });
         _gpKeep(d);
-        if (JSON.stringify(d) === before) { _gpUpdating(false); return; }
+        if (JSON.stringify(d) === before) { _gpRelease(); _gpUpdating(false); return; }
         var typing = false;
         document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, [contenteditable="true"]').forEach(function(f){
           if (f === document.activeElement || (f.value && f.offsetParent !== null && f.type !== 'search' && f.id !== 'gp-tile-search')) typing = true;
         });
-        if (typing) { _gpUpdating(false); return; }
+        if (typing) { _gpRelease(); _gpUpdating(false); return; }
         try { sessionStorage.setItem(trustKey, String(Date.now())); sessionStorage.setItem(posKey, String(window.scrollY || 0)); } catch (e) {}
         location.reload();
       })
-      .catch(function(){ _gpUpdating(false); });
+      .catch(function(){ _gpRelease(); _gpUpdating(false); });
   })();
 })();
 </script>
