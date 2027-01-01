@@ -112,6 +112,12 @@
     Object.keys(params || {}).forEach(function (k) { body[k] = params[k] == null ? '' : String(params[k]); });
     return fetch(GS_URL + '?action=' + action + '&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); });
   }
+  function readContacts(action) {
+    var tk = ''; try { tk = localStorage.getItem('cw-token') || ''; } catch (e) {}
+    return fetch(GS_URL + '?action=' + action + '&appearId=' + encodeURIComponent(myId()) + '&meToken=' + encodeURIComponent(tk) + '&namesOnly=1&t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) { if (!j || j.status !== 'ok') throw new Error('read'); return { contacts: j.people || [] }; });
+  }
   function word() { return ST.kind === 'Project' ? 'project' : ST.kind === 'Service' ? 'service' : 'job'; }
   function heading() { return ST.kind === 'Service' ? 'Request a service' : 'Post a ' + word(); }
   function setCrumb(last) {
@@ -132,9 +138,10 @@
     card.innerHTML = '<h1>Post a work opportunity</h1><p class="cw-savestat cwa-wait">Updating...</p>';
     window.CWAdd.css();
     send('getMyOpportunities', { names: '0' }).then(function (j) {
-      shareKeep(!!(j && j.ok && j.shareOn));
+      if (!j || !j.ok) throw new Error('read');
+      shareKeep(!!j.shareOn);
       if (ST.screen !== 'soc') return;
-      if (j && j.ok && j.shareOn) shareForm(); else notShared();
+      if (j.shareOn) shareForm(); else notShared();
     }).catch(function () { if (ST.screen === 'soc') card.innerHTML = '<h1>Post a work opportunity</h1><p class="sub">That did not work. Please try again.</p>'; });
   }
   function draw() {
@@ -175,7 +182,7 @@
         send: send, role: ST.role, draftOnly: false, fill: ST.fill,
         edit: post || undefined, onEdited: toShare,
         onSaved: function () { var r = card.querySelector('.head .row'); if (r) r.style.display = 'none'; var h = document.getElementById('jobhost'); if (h) h.classList.add('saved'); },
-        read: function () { return Promise.resolve({ contacts: [], fpMatched: [] }); },
+        read: readContacts,
         onMine: function () { location.href = '/work/?mine=1'; }, onList: function () { location.href = '/possibilities/'; }, onExit: function () { go('method'); }
       });
       job.mount(document.getElementById('jobhost'));
