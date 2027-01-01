@@ -29,7 +29,7 @@
   (function(){ if (window.cwInCommon) return; var sc = document.createElement('script'); sc.src = '/nav/in-common.js?v=1'; sc.async = true; sc.onload = function(){ settle(); }; (document.head || document.documentElement).appendChild(sc); })();
   var box = null, anchorEl = null, thankFn = null, thankOk = null;
   function viewing(){ try { var m = window.CW && CW.me && CW.me(); if (m && m.viewing) return true; if (window.CW && CW.viewingAs && CW.viewingAs()) return true; } catch (e) {} return false; }
-  var conn = null, mine = null, connFor = '', connAsked = false, wanted = '';
+  var conn = null, mine = null, listed = null, connFor = '', connAsked = false, wanted = '';
   function myId(){ try { var m = window.CW && CW.me && CW.me(); return m && !m.viewing && m.id ? String(m.id).trim() : ''; } catch (e) { return ''; } }
   function tok(){ try { return localStorage.getItem('cw-token') || ''; } catch (e) { return ''; } }
   function planUrl(code, x){ return 'https://2appear.network/people/' + code + '/' + x; }
@@ -44,7 +44,7 @@
         if (connFor !== me) return;
         connAsked = false;
         var rows = d && d.status === 'ok' && ((d.tabs && d.tabs.connected) || d.connected);
-        mine = {}; [].concat((d && d.contacts) || []).forEach(function(x){ if (x && x.person) mine[String(x.person).toLowerCase()] = 1; });
+        mine = {}; listed = {}; [].concat((d && d.contacts) || []).forEach(function(x){ if (!x || !x.person) return; var p = String(x.person).toLowerCase(); mine[p] = 1; if (!x.archived) listed[p] = 1; });
         if (rows) { conn = {}; rows.forEach(function(x){ if (x && x.person) conn[String(x.person).toLowerCase()] = 1; }); }
         tried = me; settle();
       }, function(){ if (connFor !== me) return; connAsked = false; tried = me; settle(); });
@@ -78,6 +78,7 @@
     var b = box, code = cur.code, prof = cur.prof, v = viewing();
     var act = function (x) { return 'https://2appear.network/people/' + code + '/' + x; };
     var me = code && !v ? myId() : '', kn = cur.known, known = !!kn || !!(me && tok() && conn && connFor === me), isMine = kn ? !!kn.mine : (known && mine && mine[code]), isConn = kn ? !!kn.connected : !!(conn && conn[code]);
+    var canPlan = !me || !tok() || !!kn || (known && (isConn || !!(listed && listed[code])));
     var L = [], R = [];
     if (isMine) L.push(item('note', 'Follow up', act('note')));
     if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
@@ -90,10 +91,12 @@
     if (code && !v && me && tok() && !known && tried !== me) { var w = document.createElement('div'); w.className = 'cwpm-i cwpm-w'; w.textContent = 'Updating...'; L.push(w); wanted = code; loadConnections(me); }
     if (prof) R.push(item('user', 'View profile', prof));
     if (code && !v) {
-      R.push(item('cal', 'Invite to event', act('invite/event')));
-      R.push(item('fire', 'Invite to group', act('invite/group')));
-      if (!me || !tok() || (known && !isConn)) R.push(connectItem(code));
-      R.push(item('share', 'Make an intro', act('introduce')));
+      if (canPlan) {
+        R.push(item('cal', 'Invite to event', act('invite/event')));
+        R.push(item('fire', 'Invite to group', act('invite/group')));
+        if (!me || !tok() || !isConn) R.push(connectItem(code));
+        R.push(item('share', 'Make an intro', act('introduce')));
+      }
       if (thankFn && (!thankOk || thankOk(code))) R.push(item('plant', 'Send appreciation', '', function(){ thankFn(code, cur.name); }));
       else R.push(item('plant', 'Show appreciation', act('appreciate')));
     }
