@@ -72,6 +72,7 @@
     var left = r.left + sx; if (left + w > sx + vw - 16) left = sx + vw - 16 - w; if (left < sx + 16) left = sx + 16;
     box.style.left = left + 'px'; box.style.top = (r.bottom + sy + 6) + 'px';
   }
+  function keepName(code, name){ try { sessionStorage.setItem('cw-chat-name', JSON.stringify({ code: code, name: name })); } catch (e) {} }
   var cur = null, tried = '';
   function render(){
     var b = box, code = cur.code, prof = cur.prof, v = viewing();
@@ -82,7 +83,7 @@
     if (code && !v && me && tok() && window.cwInCommon) L.push(item('users', 'Show in common', '', function(){ showCommon(); }, true));
     if (code && !v) {
       var chat = item('msg', 'Chat', '/messages/?to=' + encodeURIComponent('c:' + code));
-      chat.addEventListener('click', function () { try { sessionStorage.setItem('cw-chat-name', JSON.stringify({ code: code, name: cur && cur.code === code ? cur.name : '' })); } catch (e) {} });
+      chat.addEventListener('click', function () { keepName(code, cur && cur.code === code ? cur.name : ''); });
       L.push(chat);
     }
     if (isMine) { L.push(item('card', 'See contact info', act('view'))); L.push(item('pen', 'Edit contact info', act('edit'))); }
@@ -142,6 +143,7 @@
       var link = src.tagName === 'A' && src.getAttribute('href');
       var a = document.createElement(link ? 'a' : 'button'); a.className = 'cwpm-i'; a.setAttribute('role', 'menuitem');
       if (link) { a.href = link; } else { a.type = 'button'; a.onclick = function(){ close(); src.click(); }; }
+      var to = link && /^\/messages\/\?to=c%3A([0-9a-z]{6})$/i.exec(link); if (to) { a.addEventListener('click', function(){ keepName(to[1], String(name || '').trim()); }); }
       var ic = src.querySelector('svg'); if (ic) a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic.innerHTML + '</svg>';
       a.appendChild(document.createTextNode(String(src.textContent || '').trim()));
       b.appendChild(a);
