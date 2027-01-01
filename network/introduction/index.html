@@ -112,6 +112,7 @@
   function end(words, keep) { ['wait', 'ask', 'pick'].forEach(function (i) { $(i).hidden = true; }); $('done').textContent = words; $('done').hidden = false; if (keep) { return; } try { sessionStorage.removeItem(KEYSTORE); sessionStorage.removeItem(IDSTORE); } catch (e) {} }
   function offBell() {
     try {
+      localStorage.setItem('cw-intro-answered', String(Date.now()));
       var k = 'cw-bell:' + me, kept = JSON.parse(sessionStorage.getItem(k) || 'null');
       if (kept && kept.intro) { delete kept.intro; sessionStorage.setItem(k, JSON.stringify(kept)); }
     } catch (e) {}

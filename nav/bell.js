@@ -22,6 +22,7 @@
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function who() { return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, ''); }
+  function justAnswered() { return ls(function () { return Date.now() - Number(w.localStorage.getItem('cw-intro-answered') || 0) < 6 * 3600000; }, false); }
   function viewing() { return ls(function () { return !!(w.CW && w.CW.me && w.CW.me().viewing); }, false); }
   function token() {
     return ls(function () {
@@ -319,7 +320,7 @@
       if (r.used === true || x.msg.direct.length || x.msg.ext.length || x.msg.groups.length) { ls(function () { w.localStorage.setItem(usedKey(), '1'); }); }
       return true;
     });
-    part('inv', function () { return gate('getMyInvites', '&intros=1'); }, function (x, r) {
+    part('inv', function () { return gate('getMyInvites', '&intros=1' + (justAnswered() ? '&nocache=1' : '')); }, function (x, r) {
       if (!r || !r.ok || !Array.isArray(r.invites)) { return false; }
       var hid = ls(function () { return JSON.parse(w.localStorage.getItem('cw-inv-hidden-v2') || '{}') || {}; }, {});
       x.inv = r.invites.filter(function (v) { return String(v.state || 'new') === 'new' && !hid[v.groupId]; })
