@@ -1276,7 +1276,9 @@
     var none = document.createElement('p'); none.className = 'none'; d.appendChild(none);
     var find = function () {
       var t = se.value.trim().toLowerCase();
-      Array.prototype.forEach.call(list.children, function (r) { r.hidden = !!t && r.textContent.toLowerCase().indexOf(t) < 0; });
+      var left = 0;
+      Array.prototype.forEach.call(list.children, function (r) { r.hidden = !!t && r.textContent.toLowerCase().indexOf(t) < 0; if (!r.hidden) { left++; } });
+      none.hidden = !(MINE[k] && !left);
     };
     se.oninput = find;
     var items = function () {
@@ -1326,7 +1328,6 @@
         var i = document.createElement('input'); i.type = 'checkbox'; i.value = it.v; i.setAttribute('data-k', k); if (tabPre) { i.setAttribute('data-t', tabPre); } i.checked = sel().indexOf(it.v) > -1;
         l.appendChild(i); l.appendChild(document.createTextNode(' ' + it.label)); list.appendChild(l);
       });
-      none.hidden = !(ready && !shown.length);
       none.textContent = 'Nothing to show.';
       find();
     };
