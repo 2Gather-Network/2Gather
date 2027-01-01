@@ -1299,7 +1299,6 @@
     if (code) n[code] = (n[code] || 0) + 1;
     return { n: n, my: code };
   }
-  // A row can be reacted on only when the server sent reactions for this chat (host.map), so the page shows nothing against an older server.
   function rxWire(row, mb, id, host) {
     if (!host || !host.map || !id) return;
     function paint() { rxChips(mb, host.map && host.map[id], pick); }
