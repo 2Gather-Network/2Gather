@@ -1573,7 +1573,7 @@ function pick(el, key){
     var parts = s.split(':').map(function(x){ return x.trim(); }).filter(Boolean);
     var name = parts.shift() || '';
     var local = false;
-    var NOISE = { 'local':1, 'skill':1, 'thing':1, 'resource':1, 'service':1 };
+    var NOISE = { 'local':1, 'work':1, 'skill':1, 'thing':1, 'resource':1, 'service':1 };
     var meta = [];
     parts.forEach(function(x){
       var lx = x.toLowerCase();

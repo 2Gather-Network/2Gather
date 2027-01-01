@@ -9,8 +9,9 @@
   var ROLES = ['Casual', 'Volunteer', 'Service provider', 'Performer', 'Creator', 'Maker', 'Competitor', 'Coach', 'Mentor', 'Consultant', 'Facilitator', 'Trainer', 'Host'];
   var PAID = ['jobTypes', 'jobWhere', 'jobHow', 'projectKinds', 'projectHow', 'paidHow', 'openToPaidWork'];
   var DIRECT = ['workKinds'].concat(PAID, ['unpaidHow', 'openToUnpaidWork', 'openToUnpaidTime', 'gigWork', 'workRoles', 'languages']);
-  var ALL = DIRECT.concat(['sectors', 'focus']);
-  var C = null, N = null, O = null, H = null, L = {}, ed = null, busy = false, timer = 0, skills = [], sectorKey = 'domainsTags';
+  var UNPAID = ['Mentor', 'Advisor', 'Board member', 'Tutor', 'Volunteer', 'Intern', 'Job shadow'];
+  var ALL = DIRECT.concat(['sectors', 'focus', 'careFocus']);
+  var C = null, N = null, O = null, H = null, L = {}, ed = null, busy = false, timer = 0, skills = [], cares = [], salary = false, sectorKey = 'domainsTags';
 
   function el(t, c, x) { var e = d.createElement(t); if (c) { e.className = c; } if (x != null) { e.textContent = x; } return e; }
   function low(x) { return String(x || '').replace(/^[^\p{L}\p{N}]+/u, '').trim().toLowerCase(); }
@@ -32,6 +33,8 @@
     s.sectors = []; split(raw.domains || raw.sectors).forEach(function (v) { put(s.sectors, bare(v)); });
     skills = []; s.focus = [];
     split(raw.skills).forEach(function (v) { var n = bare(v); if (!n || has(skills, n)) { return; } skills.push(n); if (/:work(:|$)/i.test(v)) { s.focus.push(n); } });
+    cares = []; s.careFocus = [];
+    split(raw.cares || raw.values).forEach(function (v) { var n = bare(v); if (!n || has(ref('domains'), n)) { return; } put(cares, n); if (/:work(:|$)/i.test(v)) { put(s.careFocus, n); } });
     return s;
   }
   function exch(v) { return EXCH.indexOf(v) > -1; }
@@ -53,28 +56,38 @@
     put(N.workKinds, kind); N.unpaidHow = N.unpaidHow.concat(O.unpaidHow.filter(mine));
     if (kind === 'Unpaid') { N.openToUnpaidWork = O.openToUnpaidWork.slice(); N.openToUnpaidTime = O.openToUnpaidTime.slice(); }
   }
+  function kind(v) {
+    var job = v === 'Jobs', one = job ? 'Job' : 'Project', own = job ? ['jobTypes', 'jobWhere', 'jobHow'] : ['projectKinds', 'projectHow'];
+    if (kindOn(v)) { cut(N.workKinds, v); cut(N.workKinds, one); own.forEach(function (f) { N[f] = []; }); }
+    else { put(N.workKinds, 'Paid'); put(N.workKinds, v); own.forEach(function (f) { N[f] = O[f].slice(); }); }
+    if (kindOn('Projects') && !kindOn('Jobs')) { if (has(N.paidHow, 'Salary')) { cut(N.paidHow, 'Salary'); salary = true; } }
+    else if (salary && kindOn('Jobs')) { put(N.paidHow, 'Salary'); salary = false; }
+  }
+  function kindOn(v) { return has(N.workKinds, v) || has(N.workKinds, v.slice(0, -1)); }
   function soft(v) { return /^[A-Z][a-z]/.test(v) ? v.charAt(0).toLowerCase() + v.slice(1) : v; }
   function names(list) { return list.map(bare).join(', '); }
 
-  function rowOf(list, picked, press, label) {
+  function rowOf(list, picked, press, label, star) {
     var row = el('div', 'v2-sk-row'); row.setAttribute('role', 'group'); row.setAttribute('aria-label', label);
     list.forEach(function (v) {
-      var b = el('button', 'v2-sk-chip', v); b.type = 'button'; b.setAttribute('aria-pressed', picked(v) ? 'true' : 'false');
-      b.onclick = function () { press(v); draw(); changed(); var again = ed && [].slice.call(ed.querySelectorAll('.v2-sk-chip')).filter(function (x) { return x.textContent === v && x.parentNode.getAttribute('aria-label') === label; })[0]; if (again) { again.focus({ preventScroll: true }); } };
+      var b = el('button', 'v2-sk-chip', v); b.type = 'button'; b.setAttribute('aria-pressed', picked(v) ? 'true' : 'false'); b._v = v;
+      if (star) { var i = el('span', 'v2-wl-star', picked(v) ? '\u2605' : '\u2606'); i.setAttribute('aria-hidden', 'true'); b.insertBefore(i, b.firstChild); }
+      b.onclick = function () { press(v); draw(); changed(); var again = ed && [].slice.call(ed.querySelectorAll('.v2-sk-chip')).filter(function (x) { return x._v === v && x.parentNode.getAttribute('aria-label') === label; })[0]; if (again) { again.focus({ preventScroll: true }); } };
       row.appendChild(b);
     });
     return row;
   }
-  function picks(host, f, list, other) {
-    var all = list.slice(); O[f].concat(N[f]).forEach(function (v) { put(all, bare(v)); });
-    var row = rowOf(all, function (v) { return has(N[f], v); }, function (v) { if (has(N[f], v)) { cut(N[f], v); } else { N[f].push(v); } }, L[ed._k].ask);
+  function picks(host, f, list, other, o) {
+    o = o || {};
+    var all = list.slice(); O[f].concat(N[f]).forEach(function (v) { if (!o.skip || !o.skip(v)) { put(all, bare(v)); } });
+    var row = rowOf(all, function (v) { return has(N[f], v); }, function (v) { if (has(N[f], v)) { cut(N[f], v); } else { N[f].push(v); } if (o.also) { o.also(); } }, L[ed._k].ask, o.star);
     host.appendChild(row);
     if (!other) { return; }
     var ob = el('button', 'v2-sk-chip v2-sk-other', '+ Other'); ob.type = 'button'; ob.setAttribute('aria-expanded', 'false'); row.appendChild(ob);
     var line = el('div', 'v2-qe-nrow'), inp = el('input', 'v2-qe-in'), add = el('button', 'v2-qe-btn solid cw-done', 'Add');
     line.hidden = true; line.style.display = 'none'; inp.type = 'text'; inp.maxLength = 60; inp.placeholder = 'Your own word'; inp.setAttribute('aria-label', 'Your own word'); add.type = 'button';
     ob.onclick = function () { var open = line.style.display === 'none'; line.hidden = !open; line.style.display = open ? '' : 'none'; ob.setAttribute('aria-expanded', open ? 'true' : 'false'); if (open) { inp.focus(); } };
-    var go = function () { var v = inp.value.replace(/[:|,+~=]/g, ' ').replace(/\s+/g, ' ').trim(); if (!v) { inp.focus(); return; } var i = at(all, v); v = i > -1 ? all[i] : v.charAt(0).toUpperCase() + v.slice(1); put(N[f], v); draw(); changed(); };
+    var go = function () { var v = inp.value.replace(/[:|,+~=]/g, ' ').replace(/\s+/g, ' ').trim(); if (!v) { inp.focus(); return; } var i = at(all, v); v = i > -1 ? all[i] : v.charAt(0).toUpperCase() + v.slice(1); put(N[f], v); if (o.also) { o.also(); } draw(); changed(); };
     add.onclick = go; inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     line.appendChild(inp); line.appendChild(add); host.appendChild(line);
   }
@@ -105,6 +118,12 @@
         host.appendChild(el('div', 'v2-qe-q', ask));
         host.appendChild(rowOf(list, function (v) { return has(N.paidHow, v); }, function (v) { put(N.workKinds, 'Paid'); if (has(N.paidHow, v)) { cut(N.paidHow, v); } else { N.paidHow.push(v); } }, ask));
       } },
+    jobs: { label: 'Paid work', ask: 'What kind of work are you open to?', show: function () { return on('Paid'); },
+      text: function () { return ['Jobs', 'Projects'].filter(kindOn).join(', '); },
+      body: function (host) { host.appendChild(rowOf(['Jobs', 'Projects'], kindOn, kind, L.jobs.ask)); } },
+    unpaid: { label: 'Unpaid work', ask: 'What kind of unpaid work?', show: function () { return on('Unpaid'); },
+      text: function () { return names(N.unpaidHow.filter(function (v) { return !exch(v); })); },
+      body: function (host) { var g = ref('unpaidWorkTypes').map(function (v) { return ALIAS[v] || v; }); picks(host, 'unpaidHow', g.length ? g : UNPAID, true, { skip: exch, also: function () { put(N.workKinds, 'Unpaid'); } }); } },
     exchange: { label: 'Exchange', ask: 'Instead of people paying for your solutions, what exchange options are you open to?',
       show: function () { return on('Exchange'); },
       text: function () { return N.unpaidHow.filter(exch).join(', '); },
@@ -112,22 +131,23 @@
     gig: { label: 'Open to temp work', ask: 'Are you open to one-time or occasional work?', text: function () { return names(N.gigWork); }, body: function (host) { var g = ref('gigWorkTypes'); picks(host, 'gigWork', g.length ? g : GIG, true); } },
     focus: { label: 'Focused work', ask: 'Select the skills you are focusing on right now.', show: function () { return skills.length > 0; }, text: function () { return names(N.focus); }, body: function (host) { picks(host, 'focus', skills); } },
     sectors: { label: 'Focused sectors', ask: 'Which sectors do you work in, or want to?', text: function () { return names(N.sectors); }, body: function (host) { picks(host, 'sectors', ref('domains')); } },
+    cares: { label: 'Focused cares', ask: 'Select the cares you are focusing on right now.', show: function () { return cares.length > 0; }, text: function () { return names(N.careFocus); }, body: function (host) { picks(host, 'careFocus', cares, false, { star: true }); } },
     roles: { label: 'Roles', ask: 'Select which of the following apply to you.', text: function () { return names(N.workRoles); }, body: function (host) { var g = ref('practiceRoles').concat(ref('guideRoles')); picks(host, 'workRoles', g.length ? g : ROLES, true); } },
     languages: { label: 'Languages', ask: 'What language(s) do you speak fluently, including sign language? Check all that apply.', text: function () { return names(N.languages); }, body: langs }
   };
-  var ORDER = ['open', 'exchange', 'gig', 'focus', 'sectors', 'roles'];
+  var ORDER = ['open', 'jobs', 'unpaid', 'exchange', 'gig', 'focus', 'sectors', 'cares', 'roles'];
 
   function paintLine(k) {
     var q = L[k]; if (!q.p) { return; }
     var t = q.text(), v = q.p.querySelector('.v2-wl-v');
-    v.textContent = t || 'Not answered yet'; v.classList.toggle('v2-wl-none', !t);
+    v.textContent = ''; if (!t && q.alt) { v.appendChild(q.alt); } else { v.textContent = t || 'Not answered yet'; } v.classList.toggle('v2-wl-none', !t && !q.alt);
     q.p.hidden = !!q.show && !q.show(); q.p.style.display = q.p.hidden ? 'none' : '';
   }
   function paintAll() { Object.keys(L).forEach(paintLine); }
   function upd(k, yes) { var q = L[k], u = q.p && q.p.querySelector('.pc-upd'); if (yes && q.p && !u) { u = el('span', 'pc-upd v2-wl-upd', 'Updating...'); u.setAttribute('role', 'status'); q.p.appendChild(u); } if (!yes && u) { u.parentNode.removeChild(u); } }
   function bad(k, text) { var q = L[k]; unbad(); if (!q.p) { return; } var n = el('div', 'v2-qe-note v2-qe-bad v2-wl-bad', text); n.setAttribute('role', 'status'); q.p.parentNode.insertBefore(n, (ed && ed.previousSibling === q.p ? ed : q.p).nextSibling); }
   function unbad() { [].slice.call(d.querySelectorAll('.v2-wl-bad')).forEach(function (x) { x.parentNode.removeChild(x); }); }
-  function keyOf(f) { return f === 'gigWork' ? 'gig' : f === 'focus' ? 'focus' : f === 'sectors' ? 'sectors' : f === 'workRoles' ? 'roles' : f === 'languages' ? 'languages' : f === 'unpaidHow' && ed && ed._k === 'exchange' ? 'exchange' : 'open'; }
+  function keyOf(f) { return f === 'gigWork' ? 'gig' : f === 'focus' ? 'focus' : f === 'sectors' ? 'sectors' : f === 'workRoles' ? 'roles' : f === 'languages' ? 'languages' : f === 'careFocus' ? 'cares' : ed && /^(jobs|unpaid|exchange)$/.test(ed._k) ? ed._k : 'open'; }
 
   function draw() {
     paintAll(); if (!ed) { return; }
@@ -142,7 +162,7 @@
   function address(fields, sent) {
     var qs = '', rep = [];
     fields.forEach(function (f) {
-      if (f === 'focus') { return; }
+      if (f === 'focus' || f === 'careFocus') { return; }
       if (f === 'sectors') {
         var add = sent.sectors.filter(function (x) { return !has(C.sectors, x); }), drop = C.sectors.filter(function (x) { return !has(sent.sectors, x); }), t = {};
         if (add.length) { qs += '&domainsTags=' + encodeURIComponent(add.join('|')); }
@@ -154,13 +174,22 @@
     return qs ? API + '?action=saveIntro&appearId=' + encodeURIComponent(whoAmI()) + pass() + (rep.length ? '&replaceFields=' + rep.join(',') : '') + qs : '';
   }
   function send(fields, sent) {
-    var url = address(fields, sent), QS = w.CWQuickSave, focus = fields.indexOf('focus') > -1;
+    var url = address(fields, sent), QS = w.CWQuickSave, focus = fields.indexOf('focus') > -1 || fields.indexOf('careFocus') > -1;
     var one = !url ? Promise.resolve('ok') : QS.direct(function () { return fetch(url, { cache: 'no-store', keepalive: true }).then(function (r) { return r.json(); }).then(function (j) { return j && j.status === 'ok' ? 'ok' : 'fail'; }, function () { return 'fail'; }); });
     return one.then(function (r) {
       if (r !== 'ok' || !focus) { return r; }
       return QS.run('joys', function (fr) {
         var map = fr._gpWorkSkills; if (!map) { throw new Error('x'); }
         skills.forEach(function (s) { var want = has(sent.focus, s), was = has(C.focus, s); if (want === was) { return; } var key = Object.keys(map).filter(function (x) { return low(x) === low(s); })[0] || s; map[key] = want; });
+        if (fields.indexOf('careFocus') > -1) {
+          var held = fr.gpPickedWords('introValues'), orig = fr._gpOrig.introValues = fr._gpOrig.introValues || {};
+          cares.forEach(function (s) {
+            var want = has(sent.careFocus, s), word = held.filter(function (x) { return low(bare(x)) === low(s); })[0];
+            if (want === has(C.careFocus, s) || !word) { return; }
+            var k = word.toLowerCase(), was = String(orig[k] || word).replace(/:work$/i, '').replace(/:Value:?$/i, '');
+            orig[k] = was + (want ? ':work' : '');
+          });
+        }
         return true;
       }).then(function (x) { return x === 'notes' ? 'ok' : x; });
     });
@@ -199,10 +228,18 @@
 
   function dress(p, k) {
     var q = L[k], key = p.querySelector('.pv-wt-k'); q.p = p; p.classList.add('v2-wl');
+    q.alt = k === 'cares' && !N.careFocus.length ? p.querySelector('.v2-mycares') : null;
     while (key.nextSibling) { p.removeChild(key.nextSibling); }
     p.appendChild(d.createTextNode(' ')); p.appendChild(el('span', 'v2-wl-v'));
     var b = el('button', 'v2-subpen v2-wl-pen'); b.type = 'button'; b.innerHTML = PEN; b.setAttribute('aria-label', 'Edit ' + q.label); b.title = 'Edit ' + q.label; b.setAttribute('aria-expanded', 'false');
     b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); open(k); }; p.appendChild(b);
+  }
+  function skillPen(can, wt) {
+    var p = wt.querySelector('.pv-wt-skills'), pill = can.querySelector('.v2-skillpill,.v2-secpen');
+    if (!pill) { return; }
+    if (!p) { p = wt.appendChild(line('Skills')); p.appendChild(d.createTextNode(' ')); p.appendChild(el('span', 'v2-wl-v v2-wl-none', 'Not answered yet')); }
+    var b = el('button', 'v2-subpen v2-wl-pen'); b.type = 'button'; b.innerHTML = PEN; b.setAttribute('aria-label', 'Edit Skills'); b.title = 'Edit Skills';
+    b.onclick = function (e) { e.preventDefault(); e.stopPropagation(); close(false); pill.click(); }; p.appendChild(b);
   }
   function line(label) { var p = el('p', 'pv-wt-line'); p.appendChild(el('span', 'pv-wt-k', label + ':')); return p; }
   function find(host, label) { return [].slice.call(host.querySelectorAll('.pv-wt-line')).filter(function (p) { var k = p.querySelector('.pv-wt-k'); return k && k.textContent.trim() === label + ':'; })[0]; }
@@ -210,14 +247,13 @@
   function mount(card, o) {
     var box = card.querySelector('.v2-wttext'); if (!box || box._wl || !o || !o.raw || !o.bg) { return; }
     box._wl = 1; H = o; ed = null; clearTimeout(timer); timer = 0;
-    C = read(o.raw); N = copy(C); O = copy(C);
-    var cares = find(box, 'My cares');
-    ORDER.forEach(function (k) { var p = find(box, L[k].label) || line(L[k].label); box.insertBefore(p, k === 'roles' ? null : (cares || null)); dress(p, k); });
+    C = read(o.raw); N = copy(C); O = copy(C); salary = false;
+    ORDER.forEach(function (k) { var p = find(box, L[k].label) || line(L[k].label); box.insertBefore(p, null); dress(p, k); });
     L.languages.p = null;
     var can = o.can, wt = can && can.querySelector('.pv-wt');
     if (can) {
       if (!wt) { wt = el('div', 'pv-wt'); var hd = can.querySelector('.pv-section-header'); can.insertBefore(wt, hd ? hd.nextSibling : can.firstChild); }
-      var lp = find(wt, 'Languages') || wt.insertBefore(line('Languages'), wt.firstChild); lp.classList.add('pv-wt-lang'); dress(lp, 'languages');
+      var lp = find(wt, 'Languages') || wt.insertBefore(line('Languages'), wt.firstChild); lp.classList.add('pv-wt-lang'); dress(lp, 'languages'); skillPen(can, wt);
     }
     paintAll();
     var sec = box.closest('.pv-section'), pill = sec && sec.querySelector('.v2-secpen'); if (pill) { pill.addEventListener('click', function () { close(false); }, true); }
@@ -229,7 +265,7 @@
     + '.v2card .v2-wl-pen:hover,.v2card .v2-wl-pen[aria-expanded=true]{background:#F2F4F7;}'
     + '.v2-wl-upd{margin-left:8px;}.v2-wl-sub{font-size:13px;color:#2F3D4F;margin-top:-4px;}'
     + '.v2-wl-ed{box-sizing:border-box;margin:2px 0 14px;padding:14px;background:#fff;border:1.5px solid #C9DFF3;border-radius:12px;}'
-    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2-wl-bad{margin:0 0 10px;}';
+    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2-wl-bad{margin:0 0 10px;}.v2-wl-star{margin-right:6px;font-size:15px;line-height:1;}';
   (d.head || d.documentElement).appendChild(st);
   w.cwWorkLines = { mount: mount, close: close };
 })(window, document);

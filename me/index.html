@@ -112,7 +112,7 @@ html.cw-pc-wait #profile-view .v2-skillpill{position:relative;}
 </style>
 <meta name="robots" content="noindex, nofollow">
 <script src="/nav/quick-save.js?v=4"></script>
-<script src="/nav/work-lines.js?v=1"></script>
+<script src="/nav/work-lines.js?v=2"></script>
 <script src="/nav/tag-picker.js?v=8"></script>
 <script src="/nav/contact-links.js?v=25"></script>
 <script src="/nav/say-my-name.js?v=3"></script>
@@ -925,7 +925,7 @@ window.cwGatherCard=function(pv,o){
       window._cwOppKind = (function(){ var m = {}; [['openToPaidWork','p'],['openToUnpaidWork','n'],['openToUnpaidTime','n']].forEach(function(a){ var v = d[a[0]]; (typeof v === 'string' ? v.split('|') : (v || [])).forEach(function(x){ var n = String(x).split(':')[0].trim().toLowerCase(); if (n && (m[n]||'').indexOf(a[1]) < 0) m[n] = (m[n]||'') + a[1]; }); }); return m; })();
       GIG_WORK = (typeof d.gigWork === 'string' ? d.gigWork : (d.gigWork||[]).join('|'))
         .split('|').map(function(x){ return String(x).split(':')[0].trim(); }).filter(Boolean);
-      VALUES_ADDED = parseTagStr(d.cares||d.values||'','level').map(function(x){ return { t:x.item, lvl:x.level||'' }; });
+      VALUES_ADDED = (function(){ var was = {}; return parseTagStr(String(d.cares||d.values||'').replace(/:work(?=\||$)/gi,''),'level').filter(function(x){ var k = String(x.item).trim().toLowerCase(); if (was[k]) return false; was[k] = 1; return true; }).map(function(x){ return { t:x.item, lvl:x.level||'' }; }); })();
       DOMAINS_ADDED = parseTagStr(d.domains||'','level').map(function(x){ return { t:x.item, lvl:x.level||'' }; });
       ADVOCATING_V = (Array.isArray(d.advocating)?d.advocating:String(d.advocating||'').split('|')).map(function(x){ return String(x).split(':')[0].trim(); }).filter(Boolean);
       var ea=(d.expression||'').split('|').filter(Boolean); EXPRESSION_ADDED = ea.length?ea:[''];
@@ -4640,7 +4640,8 @@ window.cwGatherCard=function(pv,o){
       var gig=[].slice.call(opp.querySelectorAll('.pv-tag.pv-gig')).map(nm).filter(Boolean); add('Open to temp work',gig.join(', '));
       var fsec=[].slice.call(opp.querySelectorAll('.v2-wk')).filter(function(w){ var h=w.querySelector('.pv-sub-h'); return h&&String(h.textContent||'').trim()==='Focused sectors'; })[0];
       var fwk=[].slice.call(opp.querySelectorAll('.pv-tag[data-kind="u"]')).map(nm).filter(Boolean); add('Focused work',fwk.join(', ')); var sec=fsec?[].slice.call(fsec.querySelectorAll('.pv-tag')).map(nm).filter(Boolean):[]; add('Focused sectors',sec.join(', '));
-      var cares=card.querySelector('.v2-mycares'); if(cares){ cares.style.display='inline'; cares.style.margin='0'; add('My cares',cares); }
+      var cares=card.querySelector('.v2-mycares'), cf=[]; String((window._profRaw||{}).cares||(window._profRaw||{}).values||'').split('|').forEach(function(v){ var n=v.split(':')[0].trim(); if(n&&/:work(:|$)/i.test(v)&&cf.indexOf(n)<0) cf.push(n); });
+      if(cf.length){ if(cares&&cares.parentNode) cares.parentNode.removeChild(cares); add('Focused cares',cf.join(', ')); } else if(cares){ cares.style.display='inline'; cares.style.margin='0'; add('Focused cares',cares); }
       var raw=window._profRaw||{}, nl=function(v){ return _wtList(v); }, newR=nl(raw.workRoles);
       var dur=opp.querySelector('.pv-dur-line'); if(dur&&dur.parentNode) dur.parentNode.removeChild(dur);
       add('Roles',newR.join(', '));
