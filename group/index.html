@@ -2410,6 +2410,7 @@ function pick(el, key){
   }
   var _justJoined = /[?&]joined=1/.test(location.search);
   var _askingFresh = (function () {
+    try { var _rd = parseInt(sessionStorage.getItem('cw-gp-ready-' + groupId) || '0', 10); sessionStorage.removeItem('cw-gp-ready-' + groupId); if (_rd && Date.now() - _rd < 60000) { sessionStorage.setItem('cw-gp-fresh-' + groupId, String(Date.now())); localStorage.removeItem('cw-gp-saved-' + groupId); localStorage.removeItem('cw-gp-left-' + groupId); return false; } } catch (e) {}
     try { var _sv = parseInt(localStorage.getItem('cw-gp-saved-' + groupId) || '0', 10); if (_sv) { localStorage.removeItem('cw-gp-saved-' + groupId); if (Date.now() - _sv < 600000) return true; } } catch (e) {}
     try { var _lf = parseInt(localStorage.getItem('cw-gp-left-' + groupId) || '0', 10); if (_lf && Date.now() - _lf < 600000) return true; if (_lf) localStorage.removeItem('cw-gp-left-' + groupId); } catch (e) {}
     var _sm = _gpSentMark(groupId);
@@ -2521,6 +2522,34 @@ function pick(el, key){
   var _GP_KEY = 'gp-bundle-' + groupId;
   function _gpKeep(d) { if (window.cwSaved) cwSaved.put(_GP_KEY, d); }
   function _gpRead() { return window.cwSaved ? cwSaved.get(_GP_KEY) : null; }
+  var _gpWalking = false;
+  function _gpWalkIn(box, have) {
+    var went = false;
+    function go() {
+      if (went) return;
+      went = true;
+      window.location.href = location.pathname + location.search + (location.search ? '&' : '?') + 'joined=1';
+    }
+    function keep(d) {
+      try {
+        if (d && d.group && d.meRegistered === true) {
+          [].concat(d.attendees || [], d.me ? [d.me] : []).forEach(function(p){ if (p && p.values == null && p.cares != null) p.values = p.cares; if (p && p.ikigaiValues == null && p.ikigaiCares != null) p.ikigaiValues = p.ikigaiCares; });
+          _gpKeep(d);
+          var kept = _gpRead();
+          if (kept && kept.meRegistered === true) sessionStorage.setItem('cw-gp-ready-' + groupId, String(Date.now()));
+        }
+      } catch (e) {}
+    }
+    _gpWalking = true;
+    if (!window.cwSaved || !cwSaved.allowed()) { setTimeout(go, 700); return; }
+    cwSaved.mark(box, true);
+    if (have) { keep(have); setTimeout(go, 700); return; }
+    setTimeout(go, 60000);
+    fetch(GS_URL + '?action=getGroupBundle&assoc=1&groupId=' + encodeURIComponent(groupId) + '&me=' + encodeURIComponent(meId) + '&nocache=1&t=' + Date.now())
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (!went) { keep(d); go(); } })
+      .catch(go);
+  }
   var _gpOnboarding = false;
   var _gpHoldJoin = false, _gpHeld = null;
   function _gpRelease() { _gpHoldJoin = false; if (_gpHeld && window.cwSaved) cwSaved.mark(_gpHeld, false); _gpHeld = null; }
@@ -3514,13 +3543,7 @@ function gpRuleLine(gr){
                   try { sessionStorage.removeItem('cw-join-interests-' + groupId); } catch (e) {}
                   try { localStorage.setItem(_gpSentKey(groupId), JSON.stringify({ t: Date.now(), joined: !!res.joined })); } catch (e) {}
                   say(res.joined ? 'You\u2019re in\u2026 walking you in.' : 'Request sent. The host will get back to you.', false, !!res.joined);
-                  if (res.joined) {
-                    setTimeout(function(){
-                      var u = location.pathname + location.search
-                            + (location.search ? '&' : '?') + 'joined=1';
-                      window.location.href = u;
-                    }, 700);
-                  }
+                  if (res.joined) _gpWalkIn(box);
                   return;
                 }
                 if (res && (res.code === 'passcode-wrong' || res.code === 'passcode-needed')) {
@@ -3584,10 +3607,7 @@ function gpRuleLine(gr){
                     if (inNow) {
                       try { localStorage.removeItem('cw-invites-new'); } catch (e) {}
                       say('You\u2019re in\u2026 walking you in.', false, true);
-                      setTimeout(function(){
-                        window.location.href = location.pathname + location.search
-                          + (location.search ? '&' : '?') + 'joined=1';
-                      }, 700);
+                      _gpWalkIn(box, d);
                       return;
                     }
                     go.disabled = false;
@@ -3681,7 +3701,7 @@ function gpRuleLine(gr){
         document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=hidden]), textarea, [contenteditable="true"]').forEach(function(f){
           if (f === document.activeElement || (f.value && f.offsetParent !== null && f.type !== 'search' && f.id !== 'gp-tile-search')) typing = true;
         });
-        if (typing) { _gpRelease(); _gpUpdating(false); return; }
+        if (typing || _gpWalking) { _gpRelease(); _gpUpdating(false); return; }
         try { sessionStorage.setItem(trustKey, String(Date.now())); sessionStorage.setItem(posKey, String(window.scrollY || 0)); } catch (e) {}
         location.reload();
       })
