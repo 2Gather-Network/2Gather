@@ -1475,7 +1475,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save';
     sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 20px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
     var cn = document.createElement('button'); cn.type = 'button'; cn.textContent = 'Cancel';
-    cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
+    cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
     var go = function(){
       var v = String(t.value || '').trim();
       if (!v) { err.style.display = 'block'; t.style.borderColor = '#C4501A'; try { t.focus(); } catch (e) {} return; }
@@ -1808,7 +1808,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
               + 'border:0;background:#1F699E;color:#fff;cursor:pointer;';
             var cancel = document.createElement('button');
             cancel.type = 'button'; cancel.textContent = 'Cancel';
-            cancel.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;'
+            cancel.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;'
               + 'border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
             cancel.onclick = function(){
               if (window._gpNeedFresh && window._gpNeedFresh[_nk]) { delete window._gpNeedFresh[_nk]; gpDropWord(key, w, ta); repaint(); return; }
@@ -6822,7 +6822,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save';
           sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
           var cn = document.createElement('button'); cn.type = 'button'; cn.textContent = 'Cancel';
-          cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
+          cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
           cn.onclick = function(){
             if (_fresh) { _fresh = false; drop(w); return; }
             window._gpOpenQOff = true; panel.style.display = 'none'; rm.style.display = 'none';
