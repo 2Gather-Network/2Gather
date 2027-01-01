@@ -128,6 +128,8 @@
   .qa p{margin:2px 0 0;white-space:pre-wrap}
   .rt{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #EEF1F5}
   .rt strong{font-size:13px;text-align:right}
+  #mount input[type=search],#askmount input[type=search]{border-radius:8px!important;border:1.5px solid #DDE4EE!important;background:#F7F9FC url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='17' viewBox='0 0 24 24' fill='none' stroke='%235A6878' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 5v7a3 3 0 0 1-3 3H5'/%3E%3Cpath d='M9 11l-4 4 4 4'/%3E%3C/svg%3E") no-repeat right 8px center!important;padding-right:32px!important}
+  #mount input[type=search]+button,#askmount input[type=search]+button{border-radius:8px!important}
 </style>
 <script>
 window.CW={me:function(){return{id:'test'};}};
@@ -376,7 +378,7 @@ var contacts=[{person:'cccccc',name:'Jordan Sample'},{person:'dddddd',name:'Tayl
   function preview(box, name, lines) {
     var first = name.split(/\s+/)[0];
     box.textContent = '';
-    ['From: 2Appear', 'Subject: ' + lines[0], 'Hi' + (first ? ' ' + first : '') + ','].concat(lines.slice(1)).forEach(function (line) { box.appendChild(el('p', '', line)); });
+    ['From: 2Appear', 'Subject: ' + lines[0], 'Hi' + (first ? ' ' + first : '') + ','].concat(lines.slice(1), ['Manage these types of notifications or reach out to support.']).forEach(function (line) { box.appendChild(el('p', '', line)); });
   }
   function told(text) { var p = $('told'); p.textContent = text; p.hidden = !text; if (text) { gone(''); } }
   function unfound() { typed = ''; $('none').hidden = true; $('inv').hidden = true; told(''); }
@@ -471,7 +473,7 @@ var contacts=[{person:'cccccc',name:'Jordan Sample'},{person:'dddddd',name:'Tayl
   $('askyes').onclick = function () {
     var me = myName();
     $('asknone').hidden = true;
-    preview($('askmail'), askTyped, [me + ' asks to read your 2Balance answers', me + ' asks to read your 2Balance answers on 2Appear.', 'Nothing is shared unless you approve. To approve or say not now, sign in with this email address:', 'https://2appear.network/people/answers/?tab=asks', 'If you approve, you can remove ' + me + ' at any time.']);
+    preview($('askmail'), askTyped, [me + ' asks to read your 2Balance answers', me + ' asks to read your 2Balance answers on 2Appear.', 'You share nothing unless you approve. To approve or say not now, sign in with this email address:', 'https://2appear.network/people/answers/?tab=asks', 'If you approve, you can remove ' + me + ' at any time.']);
     $('askinv').hidden = false; $('askto').focus();
   };
   $('askno').onclick = askUnfound;
