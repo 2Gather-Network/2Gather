@@ -265,7 +265,7 @@
     + '.v2card .v2-wl-pen:hover,.v2card .v2-wl-pen[aria-expanded=true]{background:#F2F4F7;}'
     + '.v2-wl-upd{margin-left:8px;}.v2-wl-sub{font-size:13px;color:#2F3D4F;margin-top:-4px;}'
     + '.v2-wl-ed{box-sizing:border-box;margin:2px 0 14px;padding:14px;background:#fff;border:1.5px solid #C9DFF3;border-radius:12px;}'
-    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2-wl-bad{margin:0 0 10px;}.v2-wl-star{margin-right:6px;font-size:15px;line-height:1;}';
+    + '.v2-wl-host{display:flex;flex-direction:column;gap:10px;}.v2-wl-ed .v2-sk-row{display:flex;flex-wrap:wrap;gap:8px;}.v2card .v2-wl-ed .v2-sk-row .v2-sk-chip{height:auto !important;min-height:32px !important;max-width:100%;padding:6px 14px !important;line-height:1.25 !important;text-align:left;overflow-wrap:anywhere;border-radius:18px !important;}.v2-wl-bad{margin:0 0 10px;}.v2-wl-star{flex:none;margin-right:6px;font-size:15px;line-height:1;}';
   (d.head || d.documentElement).appendChild(st);
   w.cwWorkLines = { mount: mount, close: close };
 })(window, document);
