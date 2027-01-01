@@ -45,9 +45,14 @@
       if (placeNode) { slot.appendChild(placeNode); return; }
       var id = 'st-place-root' + (++SEQ), r = document.createElement('div'), bh = document.createElement('span');
       placeNode = document.createElement('div'); bioWrap = document.createElement('div'); r.id = id; bioWrap.style.cssText = 'margin-top:12px'; bioWrap.appendChild(bh); placeNode.appendChild(r); placeNode.appendChild(bioWrap); slot.appendChild(placeNode);
-      picker = window.cwJobPlacePicker({ root: id, meId: meId(), chipClass: 'cw-fchip', lead: 'This ' + P.kind + (P.need ? ' is needed' : ' is offered'), choose: P.need ? 'Choose where you need it' : 'Choose where it is', question: 'Is it this location?', onLevel: function (level) { bioWrap.style.display = fine(level) ? '' : 'none'; } });
+      picker = window.cwJobPlacePicker({ root: id, meId: meId(), chipClass: 'cw-fchip', lead: 'This ' + P.kind + (P.need ? ' is needed' : ' is offered'), choose: P.need ? 'Choose where you need it' : 'Choose where it is', question: 'Is it this location?', onLevel: function (level) { bioWrap.style.display = fine(level) ? '' : 'none'; gate(); } });
       if (window.cwBioregion) window.cwBioregion(bh, { value: bio, style: BIO, onChange: function (v) { bio = v; repaint(); } });
       if (saved) picker.set(saved.level, saved);
+    }
+    function gate() {
+      var b = root.querySelector('[data-st="publish"]'), u = root.querySelector('#st-wait'), w = !!(picker && picker.waiting && picker.waiting());
+      if (b) b.style.display = w ? 'none' : '';
+      if (u) u.style.display = w ? '' : 'none';
     }
     function repaint() { var p = root.querySelector('#st-preview'); if (p) p.innerHTML = preview(); }
     function title() { return P.need ? 'I need a ' + P.kind : 'I have a ' + P.kind + ' to share'; }
@@ -74,9 +79,9 @@
         box('Paid, unpaid or exchange?', costs()) +
         box('Post it', '<p class="cw-fhelp">Others see</p><div id="st-preview">' + preview() + '</div>') +
         (S.note ? '<div class="cw-status info">' + esc(S.note) + '</div>' : '') +
-        '<div class="cw-foot" style="justify-content:flex-end">' + (published ? '' : '<button type="button" class="cw-btn ghost form" data-st="save">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</button>') + '<button type="button" class="cw-btn solid form" data-st="publish">' + (S.busy === 'publish' ? 'Publishing...' : 'Publish') + '</button></div>';
+        '<div class="cw-foot" style="justify-content:flex-end">' + (published ? '' : '<button type="button" class="cw-btn ghost form" data-st="save">' + (S.busy === 'draft' ? 'Saving...' : 'Save for now') + '</button>') + '<span class="cw-upd" id="st-wait" role="status" style="display:none">Updating...</span><button type="button" class="cw-btn solid form" data-st="publish">' + (S.busy === 'publish' ? 'Publishing...' : 'Publish') + '</button></div>';
     }
-    function draw() { root.innerHTML = '<div class="cwst">' + html() + '</div>'; if (S.step === 'form') { mountPlace(); repaint(); } if (o.onChange) { try { o.onChange(S.step === 'done' ? 'done' : 'post'); } catch (e) {} } }
+    function draw() { root.innerHTML = '<div class="cwst">' + html() + '</div>'; if (S.step === 'form') { mountPlace(); gate(); repaint(); } if (o.onChange) { try { o.onChange(S.step === 'done' ? 'done' : 'post'); } catch (e) {} } }
     function go(s) { S.step = s; S.note = ''; draw(); window.scrollTo(0, 0); }
     function save(draft) {
       if (S.busy) return;

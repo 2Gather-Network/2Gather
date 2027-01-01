@@ -200,6 +200,7 @@
     });
     draw();
     return {
+      waiting: function () { return !state.hostLoaded && !state.saved && !state.suggested; },
       empty: function () { return !!(state.hostLoaded || state.saved || state.suggested) && !textFor(current(), state.level); },
       get: function () {
         var out = { confirmed: !!state.confirmed, level: state.level === 'neighborhood' ? 'city' : state.level, region: '', country: '', state: '', county: '', city: '', zip: '' };
