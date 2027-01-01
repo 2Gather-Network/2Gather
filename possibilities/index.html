@@ -40,7 +40,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito Sans',sy
 .cw-status{border-radius:10px;padding:11px 14px;font-size:14px}
 .cw-status.info{background:#F4F5F7;padding:10px 14px;font-size:13.5px;line-height:1.5}
 .cw-status.butter{background:#FFF8E0;padding:10px 14px;font-size:13.5px;line-height:1.5}
-.cw-search{display:flex;align-items:center;background:#F7F9FC;border:1.5px solid #DDE4EE;border-radius:999px;padding:2px 6px 2px 14px;max-width:320px}
+.cw-search{display:flex;align-items:center;background:#F7F9FC;border:1.5px solid #DDE4EE;border-radius:8px;padding:2px 6px 2px 14px;max-width:320px}
 .cw-search input{flex:1;border:0;background:transparent;font-family:inherit;font-size:14px;padding:8px 4px;outline:none}
 .cw-avatar{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
 .cw-savestat{font-size:13px;color:var(--muted);font-weight:600}
@@ -158,7 +158,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .sm-tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:14px 0 0}
 .sm-tools .ficon{margin-left:0}
 .mp-tools .swrap{margin-left:auto}.mp-tools .swrap .ficon,.mp-tools .swrap+.ficon{margin-left:0}
-.swrap{position:relative;display:inline-flex}
+.swrap{position:relative;display:inline-flex}.mp-tools .ficon,.sm-tools .ficon{width:36px;min-width:36px;height:36px;border-radius:8px}
 .olist{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:190px;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;padding:6px}
 .oopt{display:flex;align-items:center;width:100%;height:44px;padding:0 12px;border:0;border-radius:10px;background:#fff;font:600 14px 'Nunito Sans','DM Sans',sans-serif;color:#1A2E42;cursor:pointer;white-space:nowrap;text-align:left}
 .oopt[aria-selected="true"]{background:#EEF2F7;color:#1F699E}
@@ -267,7 +267,7 @@ h1.t{color:#fff;font-size:28px;font-weight:800;margin:0 0 4px}
 .mp-btn.primary{background:#1F699E;color:#fff}
 .mp-btn.primary:hover{background:#185A88;border-color:#185A88}
 .mp-search-wrap{padding:0 0 12px}
-.mp-search{width:100%;padding:10px 14px;border:1px solid #DDE4EE;border-radius:20px;font-size:14px;font-family:inherit;background:#F7F9FC;color:#1A2E42}
+.mp-search{width:100%;box-sizing:border-box;height:36px;padding:0 14px;border:1px solid #DDE4EE;border-radius:8px;font-size:14px;font-family:inherit;background:#F7F9FC;color:#1A2E42}
 .mp-search:focus{outline:none;border-color:#1F699E;background:#fff}
 .aof .ico{display:inline-block;line-height:0}.aof .ico svg{fill:none;stroke:#1F699E;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .aof .scard{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin:22px 0 0;background:#fff}.aof .scard p{margin:0;font:400 16px/1.45 'Nunito Sans',sans-serif;color:var(--ink)}.aof .scard .ico{flex:none}
@@ -298,7 +298,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 .cat-pill.active{background:#1F699E;border-color:#1F699E;color:#fff}
 .cat-n{font-size:12px;color:#4A5A6B;flex-shrink:0}
 .cat-pill.dim{opacity:.4}
-.fbar-gsearch{box-sizing:border-box;width:100%;font:inherit;font-size:13px;padding:7px 10px;margin:0 0 4px;border:1.5px solid #DDE4EE;border-radius:7px;color:#1A2E42;background:#fff}
+.fbar-gsearch{box-sizing:border-box;width:100%;font:inherit;font-size:13px;padding:7px 10px;margin:0 0 4px;border:1.5px solid #DDE4EE;border-radius:8px;color:#1A2E42;background:#fff}
 .gp-mi{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;background:#fff;border:0;border-radius:7px;padding:8px 10px;margin:0;text-align:left;font:600 13px 'Nunito Sans',sans-serif;color:#1A2E42;cursor:pointer}
 .gp-mi:hover{background:#EBF5FB}
 .gp-mi.pick,.gp-mi.pick:hover{background:#1F699E;color:#fff;font-weight:700}
@@ -344,9 +344,9 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
 <script src="/nav/person-menu.js?v=16"></script>
 <script src="/nav/bioregion.js?v=2"></script>
 <script src="/nav/post-job-place.js?v=6"></script>
-<script src="/nav/post-job.js?v=11"></script>
+<script src="/nav/post-job.js?v=12"></script>
 <script src="/nav/online-status.js?v=2"></script>
-<script src="/nav/add-flow.js?v=49"></script>
+<script src="/nav/add-flow.js?v=50"></script>
 <script src="/nav/space-thing.js?v=4"></script>
 <script src="https://2gather.network/nav/add-menu.js?v=8" defer></script>
 <script src="https://2gather.network/nav/filter-panel.js?v=8"></script>

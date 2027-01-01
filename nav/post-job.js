@@ -167,7 +167,7 @@
       }
       if (s === 'desc') loadSkills();
       if (s === 'desc') return area('desc', 'Paste a role description, or skip', 3000) + head('Skills required or desired') + '<div class="pj-row"><input class="field" id="pj-skill" maxlength="60" placeholder="Add a skill" style="flex:1 1 160px;width:auto"><button type="button" class="cw-btn ghost sm" data-pj="addskill">Add</button></div><div id="pj-skills"></div><div class="cw-fchips" style="margin-top:10px">' + J.skills.map(function (v, i) { return '<button type="button" class="cw-fchip on" data-pj="dropskill" data-v="' + i + '" aria-label="Remove ' + esc(v) + '">' + esc(v) + ' ×</button>'; }).join('') + '</div>';
-      var x = head('Languages') + '<input class="field" data-q="langs" placeholder="Search languages" value="' + esc(S.q.langs || '') + '" style="margin-bottom:10px">' + chips('langs', LANGS, false, String(S.q.langs || '').toLowerCase());
+      var x = head('Languages') + '<input class="field" data-q="langs" placeholder="Search languages" value="' + esc(S.q.langs || '') + '" style="margin-bottom:10px;border-radius:8px">' + chips('langs', LANGS, false, String(S.q.langs || '').toLowerCase());
       return x + head('Sectors') + chips('sectors', SECTORS);
     }
     function card(full) {
