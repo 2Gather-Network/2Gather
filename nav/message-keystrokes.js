@@ -144,7 +144,9 @@
   var PHONE_INSTALLED = nav.standalone === true || !!(w.matchMedia && w.matchMedia('(display-mode: standalone)').matches);
   var PHONE_ABLE = 'serviceWorker' in nav && 'PushManager' in w && 'Notification' in w;
   var phone = { asked: false, loaded: false, allowed: false, key: '', reg: null, sub: null, choice: 'none', busy: false, said: '', help: '', used: false };
-  var needsInstall = PHONE_IPHONE && !PHONE_INSTALLED;
+  var iosAt = /OS (\d+)_(\d+)/.exec(nav.userAgent) || /Version\/(\d+)\.(\d+)/.exec(nav.userAgent);
+  var PHONE_OLD = PHONE_IPHONE && !!iosAt && (+iosAt[1] < 16 || (+iosAt[1] === 16 && +iosAt[2] < 4));
+  var needsInstall = PHONE_IPHONE && !PHONE_INSTALLED && !PHONE_OLD;
 
   function realId() {
     try { var p = w.CW && w.CW.realMe && w.CW.realMe(); return (p && p.id) || who(); } catch (err) { return who(); }
@@ -302,6 +304,14 @@
       var shown = PHONE_HERE && phone.allowed && phone.used;
       box.style.display = shown ? 'block' : 'none';
       if (!shown) { return; }
+      if (PHONE_OLD) {
+        [sw, wait, info, help, link].forEach(function (n) { n.style.display = 'none'; });
+        said.style.display = 'block';
+        said.style.color = '#5A6878';
+        said.style.fontWeight = '400';
+        said.textContent = 'This device cannot show notifications.';
+        return;
+      }
       var ready = phone.loaded && !phone.busy;
       sw.set(!!phone.sub, 'Notify my phone about new messages');
       sw.style.display = !needsInstall && ready ? '' : 'none';
