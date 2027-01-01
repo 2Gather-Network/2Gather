@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Reactions · mockup</title>
+<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#F2F4F7;}.sw{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;}.sw a{padding:6px 16px;border-radius:999px;border:1.5px solid #1F699E;color:#1F699E;font-weight:700;text-decoration:none;}.sw a.on{background:#1F699E;color:#fff;}.wrap{max-width:760px;margin:0 auto;padding:0 12px 12px;}.card{background:#fff;border-radius:14px;padding:14px;}</style></head>
+<body>
+<div class="sw"><a id="one" href="?v=one">One to one</a><a id="group" href="?v=group">Group chat</a><a id="small" href="?v=small">Small chat</a></div>
+<div class="wrap"><div class="card"><div id="msg-tabs" hidden></div><div id="gp-messages"></div><div id="gp-chat"></div></div></div>
+<script>
+(function(){
+  var v = (/[?&]v=(group|small)\b/.exec(location.search) || [0, 'one'])[1], now = Date.now();
+  document.getElementById(v).className = 'on';
+  try { localStorage.removeItem('cw-msg-session-me1'); sessionStorage.removeItem('cw-msg-session-me1'); } catch (e) {}
+  var msgs = [
+    { id: 1, mine: false, body: 'Here is where we could meet.', name: 'Sam Example', from: 'Sam Example', at: now - 240000 },
+    { id: 2, mine: true, body: 'Looks good. See you there.', name: 'You', from: 'You', at: now - 180000 },
+    { id: 3, mine: false, body: 'Can you bring the map?', name: 'Sam Example', from: 'Sam Example', at: now - 120000 }
+  ];
+  var rx = { 1: { n: { love: 2, funny: 1 }, my: '' } };
+  function react(id, code) {
+    var i = rx[id] || { n: {}, my: '' };
+    if (i.my) { i.n[i.my] -= 1; if (!i.n[i.my]) delete i.n[i.my]; }
+    if (code) i.n[code] = (i.n[code] || 0) + 1;
+    i.my = code; rx[id] = i;
+    return { n: i.n, my: i.my };
+  }
+  function copy(x) { return JSON.parse(JSON.stringify(x)); }
+  window.fetch = function (url, opts) {
+    var u = String(url), d = { status: 'ok' }, body = opts && opts.body ? JSON.parse(opts.body) : {};
+    if (u.indexOf('/session') > -1) d = { status: 'ok', session: 'me1.9999999999999.x', me: 'me1' };
+    else if (u.indexOf('/react') > -1) d = { status: 'ok', rx: react(body.messageId || body.lineId, body.reaction) };
+    else if (u.indexOf('/thread?') > -1) d = { status: 'ok', thread: { other: { name: 'Sam Example', code: 'abc123' }, status: 'open' }, messages: copy(msgs), reactions: copy(rx) };
+    else if (u.indexOf('/chat/open') > -1) d = { status: 'ok', allowed: true, role: 'member', messages: copy(msgs), more: false, reactions: copy(rx) };
+    else if (u.indexOf('/chat/new') > -1) d = { status: 'ok', messages: [], reactions: copy(rx) };
+    else if (u.indexOf('/chat/peek') > -1) d = { status: 'ok', unread: 0, recent: [] };
+    else if (u.indexOf('/small/chat') > -1) d = { status: 'ok', noteSeen: true, chat: { id: 's1', name: 'Walk planning', groupName: 'Connections', status: 'joined', people: [{ code: 'me1', name: 'You', joined: true, me: true }, { code: 'abc123', name: 'Sam Example', joined: true }], moreInvited: 0 }, lines: copy(msgs), reactions: copy(rx) };
+    return Promise.resolve({ status: 200, json: function () { return Promise.resolve(d); } });
+  };
+  var s = document.createElement('script');
+  s.src = 'messages.js?v=1';
+  s.onload = function () {
+    var c = { groupId: v === 'group' ? 'g1' : '', meId: 'me1', token: function(){ return 't'; }, group: function(){ return {}; }, people: function(){ return []; }, iHost: function(){ return false; }, groupName: function(){ return 'Connections'; }, boxId: 'gp-messages', chatBoxId: 'gp-chat' };
+    if (v === 'one') { window.cwGroupMessages.init(c); window.cwGroupMessages.openThread('t1'); }
+    else if (v === 'group') { window.cwGroupChat.init(c); window.cwGroupChat.open(); }
+    else { window.cwSmallChats.init(c); window.cwSmallChats.room(document.getElementById('gp-messages'), 's1', {}); }
+  };
+  document.body.appendChild(s);
+})();
+</script>
+</body></html>
