@@ -430,7 +430,6 @@
     }
   }
 
-  // Inside a one-to-one chat on the Messages page: 'All chats / name' in the blue, above the card. Whatever was there comes back after.
   function chatCrumbs(name) {
     var cr = document.getElementById('crumbs');
     if (!cr || !onMsgPage()) return;
@@ -754,7 +753,6 @@
       return String(o.line).slice(0, 2000);
     } catch (e) { return ''; }
   }
-  // Pictures in one-to-one chats: shrunk here (which also drops the camera's place and time), shown for 24 hours, then gone.
   var PICTURE_MS = 24 * 3600 * 1000;
   var PICTURE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
   function pictureLeft(at) {
@@ -1194,6 +1192,7 @@
       no.onclick = function () { ask.remove(); };
       r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2);
       mb.appendChild(ask);
+      showAsk(ask);
     }
     send.onclick = function () {
       var text = ta.value.trim(), pic = pics.data();
@@ -1244,11 +1243,14 @@
   var chat = { box: null, poll: null, last: 0, first: 0, role: '', ctx: null, open: false };
   function chatGroupId() { return chat.ctx ? String(chat.ctx.groupId || '') : ''; }
   function chatTime(at) { return when(at); }
+  function showAsk(node) {
+    if (node.scrollIntoView) node.scrollIntoView({ block: 'nearest' });
+  }
   function deleteX(onTap) {
-    var b = el('button', 'flex:none;margin-left:auto;width:28px;height:28px;border:0;background:transparent;border-radius:50%;color:#C2CBD5;font:inherit;font-size:20px;font-weight:300;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;', '\u00D7');
+    var b = el('button', 'flex:none;position:sticky;top:0;align-self:flex-start;margin-left:auto;width:28px;height:28px;border:0;background:#fff;border-radius:50%;color:#6B7A8D;font:inherit;font-size:22px;font-weight:400;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;', '\u00D7');
     b.type = 'button'; b.title = 'Delete this message'; b.setAttribute('aria-label', 'Delete this message');
-    b.onmouseover = b.onfocus = function () { b.style.color = '#6B7A8D'; };
-    b.onmouseout = b.onblur = function () { b.style.color = '#C2CBD5'; };
+    b.onmouseover = b.onfocus = function () { b.style.color = '#1A2E42'; };
+    b.onmouseout = b.onblur = function () { b.style.color = '#6B7A8D'; };
     b.onclick = onTap;
     return b;
   }
@@ -1504,6 +1506,7 @@
       no.onclick = function () { ask.remove(); };
       r2.appendChild(yes); r2.appendChild(no); ask.appendChild(r2);
       (rowEl._mb || rowEl).appendChild(ask);
+      showAsk(ask);
     };
     function add(list, atTop) {
       if (empty.parentNode) empty.remove();
@@ -2131,6 +2134,7 @@
         n.onclick = function () { a.remove(); };
         r2.appendChild(y); r2.appendChild(n); a.appendChild(r2);
         (rowEl._mb || rowEl).appendChild(a);
+        showAsk(a);
       };
       paintLines(d.lines || []);
       feed.scrollTop = feed.scrollHeight;
