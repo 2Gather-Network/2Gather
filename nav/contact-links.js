@@ -41,7 +41,7 @@
     tipjar: 'Leave me a tip.',
     gather: 'Go to the commons on 2Gather. The commons is a shared 24x7 virtual place for members to use and connect when logged in.',
     events: 'See events I\u2019m hosting.',
-    intro: 'Introduce me to someone you know. Pick the person and add a note if you like. We each get an email asking if we want the introduction. If we both say yes, we each get the other\u2019s email address.',
+    intro: 'Introduce me to someone you know. Pick the person and add a note if you like. We each get an email asking if we want the introduction. If we both say yes, we each receive an intro via email (so we get the other\u2019s email address).',
     appr: 'Send me a thank you.',
     phone: 'Use your own phone. 2Appear does not keep your texts or calls.'
   };
