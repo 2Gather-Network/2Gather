@@ -79,8 +79,10 @@
       return { name: r.name || 'Someone', text: r.text, at: r.at, href: toMessages(r.code ? '/messages/?to=' + encodeURIComponent('c:' + r.code) : '/messages/') };
     })).sort(function (a, b) { return b.at - a.at; });
     var groups = x.msg.groups.map(function (r) {
-      var q = r.kind === 'small' ? '?chat=' : '?group=';
-      return { name: r.name || 'Group chat', text: r.text, at: r.at, href: toMessages('/messages/' + q + encodeURIComponent(r.id)) };
+      var slug = String(r.slug || '').split(',')[0].trim();
+      var href = r.kind === 'small' ? toMessages('/messages/?chat=' + encodeURIComponent(r.id))
+        : toAppear(slug ? '/group/' + encodeURIComponent(slug) + '/chat?view=chat' : '/group/?id=' + encodeURIComponent(r.id) + '&view=chat');
+      return { name: r.name || 'Group chat', text: r.text, at: r.at, href: href };
     });
     var appr = x.appr.filter(function (r) { return r.at >= s.since && !has[apprKey(r)]; }).map(function (r) {
       return { name: r.name || 'Someone', tail: ' appreciated you', at: r.at, href: toAppear('/people/appreciation/') };
