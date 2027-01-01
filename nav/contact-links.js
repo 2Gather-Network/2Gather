@@ -33,6 +33,44 @@
   function kept() { try { return window.CWPC ? CWPC.get('links') : null; } catch (e) { return null; } }
   function keep(list) { try { if (window.CWPC) CWPC.put('links', { links: list }); } catch (e) {} }
 
+  var WORDS = {
+    chat: 'Start here. Our messages stay together on 2Appear and we can look back on how we got to know each other and how we can help support each other.',
+    booking: 'Pick a time on my calendar.',
+    copyemail: 'Copy my email address to send an email.',
+    video: 'Watch my video intro.',
+    tipjar: 'Leave me a tip.',
+    gather: 'Go to the commons on 2Gather. The commons is a shared 24x7 virtual place for members to use and connect when logged in.',
+    events: 'See events I\u2019m hosting.',
+    intro: 'Introduce me to someone you know. You ask each of us first.',
+    appr: 'Send me a thank you.',
+    phone: 'Use your own phone. 2Appear does not keep your texts or calls.'
+  };
+  function kindOf(n) { return n.id === 'cwsc-btn' ? 'chat' : (n.getAttribute('data-w') || ''); }
+  function help(on) {
+    if (typeof on === 'boolean') S.help = on;
+    var list = box && box.querySelector('.cwl-list'), i = box && box.querySelector('.cwl-t .v2-info');
+    if (i) i.setAttribute('aria-expanded', S.help ? 'true' : 'false');
+    if (!list) return;
+    if (!S.help) {
+      [].slice.call(list.querySelectorAll('.cwl-item')).forEach(function (it) { [].slice.call(it.querySelectorAll('.cwl-link')).forEach(function (n) { list.insertBefore(n, it); }); list.removeChild(it); });
+      var x0 = list.querySelector('.cwl-x'); if (x0) x0.remove();
+      list.classList.remove('cwl-help');
+      return;
+    }
+    list.classList.add('cwl-help');
+    var two = null;
+    [].slice.call(list.children).forEach(function (n) {
+      if (!n.classList.contains('cwl-link')) return;
+      var k = kindOf(n);
+      if (k === 'phone' && two) { two.appendChild(n); return; }
+      var it = document.createElement('div'), l = document.createElement('div'), p = document.createElement('p');
+      it.className = 'cwl-item'; l.className = 'cwl-two'; p.textContent = WORDS[k] || '';
+      list.insertBefore(it, n); l.appendChild(n); it.appendChild(l); it.appendChild(p);
+      if (k === 'phone') two = l;
+    });
+    if (!list.querySelector('.cwl-x')) { var x = document.createElement('button'); x.type = 'button'; x.className = 'cwl-x'; x.setAttribute('data-do', 'helpx'); x.setAttribute('aria-label', 'Close'); x.textContent = '\u00D7'; list.appendChild(x); }
+  }
+
   function css() {
     if (document.getElementById('cw-links-css')) return;
     var st = document.createElement('style'); st.id = 'cw-links-css';
@@ -51,6 +89,13 @@
       + '#cwl-box .cwl-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:36px;padding:0 18px;border:1.5px solid #1F699E;border-radius:18px;background:#fff;color:#1F699E;font:700 14px "Nunito Sans",system-ui,sans-serif;text-decoration:none;}'
       + '#cwl-box .cwl-link:active,#cwl-box .cwl-link:focus-visible{background:#1F699E;color:#fff;}'
       + '@media(max-width:640px){#cwl-box .cwl-list{flex-direction:column;flex-wrap:nowrap;gap:10px;}#cwl-box .cwl-link{width:100%;}}'
+      + '#cwl-box .cwl-t{display:inline-flex;align-items:center;min-width:0;}#cwl-box .cwl-t .v2-info{margin:-9px 0;}#cwl-box:not(:has(.cwl-link)) .cwl-t .v2-info{display:none;}'
+      + '#cwl-box #cwsc-btn,#cwl-box .cwl-link[data-w="chat"]{background:#1F699E;color:#fff;}'
+      + '#cwl-box .cwl-list.cwl-help{position:relative;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#E8F2F9;border-radius:12px;padding:40px 14px 14px;}'
+      + '#cwl-box .cwl-item{display:grid;grid-template-columns:190px minmax(0,1fr);gap:8px 16px;align-items:center;background:#fff;border:1.5px solid #C9DFF3;border-radius:12px;padding:10px 12px;}'
+      + '#cwl-box .cwl-two{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;}#cwl-box .cwl-item p{margin:0;font-size:13.5px;line-height:1.5;color:#1A2E42;}'
+      + '#cwl-box .cwl-x{position:absolute;top:4px;right:8px;width:32px;height:32px;padding:0;background:none;border:0;font-size:22px;line-height:1;color:#2F3D4F;cursor:pointer;}'
+      + '@media(max-width:640px){#cwl-box .cwl-item{grid-template-columns:minmax(0,1fr);}}'
       + '#cwl-box .cwl-link svg{width:20px;height:20px;}#cwl-box button.cwl-link,#cwl-box button.cwl-link span{cursor:pointer;font-family:"Nunito Sans",system-ui,sans-serif;font-size:14px;font-weight:700 !important;}'
       + '#cwl-box .cwl-row{margin:0 0 12px;}'
       + '#cwl-box .cwl-top{display:flex;align-items:center;justify-content:space-between;gap:10px;}'
@@ -117,15 +162,15 @@
     var R = { chat: '', text: '', copy: '', rest: '' };
     var signed = !!(who() && parseInt(tok().split('.')[1], 10) > Date.now()), mine = !!(S.own && signed), code = mine ? myCode() : String(o.code || '').toLowerCase();
     if (o.viewingAs || !code || (!mine && (o.own || isSelf(code)))) return R;
-    function a(u, ico, lab, ext) { return '<a class="cwl-link" href="' + esc(u) + '"' + (ext || '') + '>' + P + ico + '</svg><span>' + lab + '</span></a>'; }
-    function v(u, ico, lab) { return mine ? '<button type="button" class="cwl-link" data-do="visitor">' + P + ico + '</svg><span>' + lab + '</span></button>' : a(u, ico, lab); }
-    if (mine) R.chat = v('', '<g stroke-width="2"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></g>', 'Send a chat');
+    function a(w, u, ico, lab, ext) { return '<a class="cwl-link" data-w="' + w + '" href="' + esc(u) + '"' + (ext || '') + '>' + P + ico + '</svg><span>' + lab + '</span></a>'; }
+    function v(w, u, ico, lab) { return mine ? '<button type="button" class="cwl-link" data-w="' + w + '" data-do="visitor">' + P + ico + '</svg><span>' + lab + '</span></button>' : a(w, u, ico, lab); }
+    if (mine) R.chat = v('chat', '', '<g stroke-width="2"><path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/></g>', 'Send a chat');
     var ph = list.filter(function (l) { return l.kind === 'phone'; })[0], em = list.filter(function (l) { return l.kind === 'workemail'; })[0];
-    if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = v('sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
-    if (signed) R.rest += '<a class="cwl-link" href="https://2gather.network/commons"><span aria-hidden="true" style="font-size:20px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather</span></a>';
-    if (em && href('workemail', em.value)) R.copy = '<button type="button" class="cwl-link" data-do="copyemail" data-v="' + esc(em.value) + '">' + P + XI.copy + '</svg><span>Copy email</span></button>';
-    if (signed) R.rest += a('/events/' + encodeURIComponent(code) + '/hosting', XI.cal, 'See my events');
-    if (signed) { R.rest += v('/people/' + encodeURIComponent(code) + '/introduce', XI.intro, 'Make an intro'); R.rest += v('/people/' + encodeURIComponent(code) + '/appreciate', XI.appr, 'Show appreciation'); }
+    if (ph && String(ph.value || '').replace(/[^0-9+]/g, '')) R.text = v('phone', 'sms:' + String(ph.value).replace(/[^0-9+]/g, ''), XI.text, 'Text me');
+    if (signed) R.rest += '<a class="cwl-link" data-w="gather" href="https://2gather.network/commons"><span aria-hidden="true" style="font-size:20px;line-height:1;">&#9728;&#xFE0E;</span><span>Gather</span></a>';
+    if (em && href('workemail', em.value)) R.copy = '<button type="button" class="cwl-link" data-w="copyemail" data-do="copyemail" data-v="' + esc(em.value) + '">' + P + XI.copy + '</svg><span>Copy email</span></button>';
+    if (signed) R.rest += a('events', '/events/' + encodeURIComponent(code) + '/hosting', XI.cal, 'See my events');
+    if (signed) { R.rest += v('intro', '/people/' + encodeURIComponent(code) + '/introduce', XI.intro, 'Make an intro'); R.rest += v('appr', '/people/' + encodeURIComponent(code) + '/appreciate', XI.appr, 'Show appreciation'); }
     return R;
   }
   function askChat() {
@@ -152,26 +197,27 @@
     }
     var ex = extras(list);
     var conn = list.filter(function (l) { return !WORK[l.kind]; });
-    var h = '<div class="cwl-head"><h3>Ways to connect</h3>' + act + '</div>';
+    var h = '<div class="cwl-head"><span class="cwl-t"><h3>Ways to connect</h3><button type="button" class="v2-info" data-do="help" aria-expanded="false" aria-label="What these buttons do"><span aria-hidden="true">i</span></button></span>' + act + '</div>';
     if (S.failed && !list.length) h += '<p class="cwl-hint">This did not load. Reload the page to try again.</p>';
     else if (!conn.length && !(ex.chat + ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
     else {
       if (ex.chat) h += '<p class="cwl-line">Click Send a chat and get acquainted on 2Appear in seconds.</p>';
+      var callMe = '';
       h += '<div class="cwl-list">' + ex.chat;
       KINDS.forEach(function (K) {
         if (WORK[K.k]) return;
         var x = list.filter(function (l) { return l.kind === K.k; })[0]; if (!x) return;
         var u = href(K.k, x.value); if (!u) return;
-        if (K.k !== 'workemail') h += '<a class="cwl-link" href="' + esc(u) + '"' + (/^https/i.test(u) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
-        if (K.k === 'booking') h += ex.text;
-        if (K.k === 'workemail') h += ex.copy;
+        var one = '<a class="cwl-link" data-w="' + K.k + '" href="' + esc(u) + '"' + (/^https/i.test(u) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
+        if (K.k === 'phone') { callMe = one; return; }
+        h += K.k === 'workemail' ? ex.copy : one;
       });
-      if (!list.some(function (l) { return l.kind === 'booking'; })) h += ex.text;
       if (!list.some(function (l) { return l.kind === 'workemail'; })) h += ex.copy;
-      h += ex.rest + '</div>';
+      h += ex.rest + ex.text + callMe + '</div>';
       if (ex.chat) h += '<p class="cwl-note" role="status"></p>';
     }
     box.innerHTML = h;
+    if (S.help) help();
     var wh = '';
     KINDS.forEach(function (K) {
       if (!WORK[K.k]) return;
@@ -202,7 +248,9 @@
   function onClick(e) {
     var b = e.target.closest('[data-do]'); if (!b || b.disabled) return;
     var act = b.getAttribute('data-do');
-    if (act === 'edit') { S.editing = true; box.innerHTML = ''; paint(); }
+    if (act === 'help') help(!S.help);
+    if (act === 'helpx') { help(false); var ib = box.querySelector('.cwl-t .v2-info'); if (ib) ib.focus(); }
+    if (act === 'edit') { S.help = false; S.editing = true; box.innerHTML = ''; paint(); }
     if (act === 'close') close();
     if (act === 'visitor') { var nt = box.querySelector('.cwl-note'); if (nt) { (window.matchMedia('(max-width:640px)').matches ? b : b.parentNode).insertAdjacentElement('afterend', nt); nt.textContent = 'This button is for your visitors.'; } }
     if (act === 'copyemail') {
@@ -272,6 +320,7 @@
   }
 
   window.cwLinks = {
+    help: function (on) { if (box && S.key && !S.editing) help(on); },
     draw: function (opts) {
       opts = opts || {};
       make();

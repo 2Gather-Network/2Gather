@@ -209,6 +209,7 @@
   function open(scroll) {
     if (w._cwMsgLink) { w.location.href = w._cwMsgLink; return; }
     var tab = d.querySelector('#profile-view .v2-pill[data-w="d"]'); if (tab) { tab.click(); }
+    try { if (w.cwLinks && w.cwLinks.help) { w.cwLinks.help(false); } } catch (e) {}
     S.open = true; paint();
     var box = d.getElementById('cwsc-btn'); if (scroll && box && box.scrollIntoView) { box.scrollIntoView({ block: 'start' }); }
   }
@@ -237,7 +238,7 @@
     var hint = box.querySelector('.cwl-hint');
     if (hint && hint.textContent === 'No links yet.') { hint.remove(); }
     if (!box.querySelector('.cwl-line')) { box.insertBefore(el('p', 'cwl-line', 'Click Send a chat and get acquainted on 2Appear in seconds.'), head.nextSibling); }
-    if (list.firstChild !== chatBtn) { chatBtn.className = 'cwl-link'; list.insertBefore(chatPanel, list.firstChild); list.insertBefore(chatBtn, chatPanel); paint(); }
+    if (!list.contains(chatBtn)) { chatBtn.className = 'cwl-link'; list.insertBefore(chatPanel, list.firstChild); list.insertBefore(chatBtn, chatPanel); paint(); try { if (w.cwLinks && w.cwLinks.help) { w.cwLinks.help(); } } catch (e) {} }
     if (own) { own.remove(); }
   }
   function place() {
