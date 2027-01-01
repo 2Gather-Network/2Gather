@@ -114,7 +114,7 @@
     var s = d.createElement('style');
     s.id = 'cwtb-bell-css';
     s.textContent =
-      '.cwtb-bell{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;}' +
+      '.cwtb-bell{position:relative;top:1px;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;border:0;background:transparent;color:#fff;cursor:pointer;}' +
       '.cwtb-bell svg{width:24px;height:24px;}' +
       '.cwtb-n{display:inline-block;background:#FFCC4D;color:#1A2E42;border-radius:10px;padding:0 6px;font-size:11px;font-weight:700;line-height:18px;min-width:18px;box-sizing:border-box;text-align:center;}' +
       '.cwtb-bell .cwtb-n{position:absolute;top:1px;right:-1px;}' +
@@ -191,6 +191,9 @@
       foot.appendChild(button('Yes', readAll));
       foot.appendChild(button('Cancel', function () { asking = false; fill(); }));
       panel.appendChild(foot);
+    } else if (!list.some(function (sec) { return sec.rows.length; })) {
+      foot.appendChild(button('Messages', function () { w.location.href = toMessages('/messages/'); }));
+      panel.appendChild(foot);
     } else {
       if (failed) { foot.appendChild(el('span', 'cwtb-be', 'That did not save. Try again.')); }
       foot.appendChild(button('Mark all read', function () { asking = true; failed = false; fill(); }));
@@ -224,7 +227,7 @@
     var bar = d.querySelector('#cw-topbar .cwtb-bar');
     var me = who(), on = !!bar && !!me && !!token() && !viewing();
     var total = on ? sections().reduce(function (n, s) { return n + s.rows.length; }, 0) : 0;
-    if (!total) {
+    if (!on) {
       close();
       if (btn && btn.parentNode) { btn.parentNode.removeChild(btn); }
       return;
@@ -241,7 +244,7 @@
     if (btn.getAttribute('data-n') !== label) {
       btn.setAttribute('data-n', label);
       btn.setAttribute('aria-label', label + ' new');
-      btn.innerHTML = svg('bell') + '<span class="cwtb-n">' + label + '</span>';
+      btn.innerHTML = svg('bell') + (total ? '<span class="cwtb-n">' + label + '</span>' : '');
     }
     if (btn.parentNode !== bar) {
       var face = bar.querySelector('.cwtb-me,.cwtb-mine');
