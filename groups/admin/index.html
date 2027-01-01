@@ -3307,7 +3307,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     if (d && d.archiveToken) { _archiveTok = d.archiveToken; _archiveTokUntil = Date.now() + 14*60*1000; }
   }
   function _doArchive(){
-    if (!confirm('Archive this group? This cannot be undone.')) return;
     var tok2 = getToken() || '';
     showStatus('danger-status', 'ok', 'Archiving…');
     fetch(GS_URL + '?action=archiveGroup&groupId=' + encodeURIComponent(groupId)
