@@ -384,7 +384,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     mine: '<path d="M8 6h12"/><path d="M8 12h12"/><path d="M8 18h12"/><path d="M4 6h.01"/><path d="M4 12h.01"/><path d="M4 18h.01"/>'
   };
   function shareBtn() {
-    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn solid sm" style="display:inline-flex;align-items:center" data-act="menu">🔍 Find</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:360px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
+    return '<div style="position:relative;margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><a class="cw-btn ' + (S.menu ? 'solid' : 'ghost') + ' sm" style="display:inline-flex;align-items:center' + (S.menu ? '' : ';background:#fff') + '" data-act="menu">🔍 Find</a>' + (S.menu ? '<div data-cw-addmenu style="position:absolute;right:0;top:44px;z-index:20;background:#fff;border:1.5px solid #DDE4EE;border-radius:14px;width:360px;max-width:calc(100vw - 32px);padding:6px"></div>' : '') + '</div>';
   }
   function addMenu() {
     return crumb('', 'Add something') + '<div class="cw-card"><p class="cw-pq">Add something</p><div data-cw-addmenu style="max-width:420px"></div></div>' + back();
