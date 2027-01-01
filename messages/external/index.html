@@ -69,7 +69,7 @@
 </head>
 <body>
 <div class="wrap">
-  <nav class="xtabs" aria-label="Messages"><a href="/messages/">All messages</a><span aria-current="page" id="ext-tab">External messages</span></nav>
+  <nav class="xtabs" aria-label="Messages"><a href="/messages/">All chats</a><span aria-current="page" id="ext-tab">External messages</span></nav>
   <div id="ext"><div class="card xcard"><span class="xupd" role="status">Updating...</span></div></div>
 </div>
 <script>
@@ -178,7 +178,7 @@
     api('/ext/answer', { id: a.id, answer: what }, session).then(function(x){
       delete saving[a.id];
       if (!x || x.status !== 'ok') { note = (x && x.message) || 'That did not save. Try again.'; }
-      else if (what === 'accepted' && a.emailMember && a.code) { window.location.href = '/messages/?ext=' + encodeURIComponent(a.code); return; }
+      else if (what === 'accepted' && a.code) { window.location.href = '/messages/?ext=' + encodeURIComponent(a.code); return; }
       else if (what === 'accepted') { added.unshift(String(a.from).trim().split(/\s+/)[0]); }
       try { document.dispatchEvent(new CustomEvent('cw-messages-changed')); } catch (e) {}
       load();
