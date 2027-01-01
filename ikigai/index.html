@@ -3723,6 +3723,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var w = gpSplitWork(raw);
     var parts = w.body.split(':');
     var lvl = levels.join(',');
+    if (key === 'introValues' && parts.length > 1) { parts = parts.filter(function(x, i){ return i === 0 || i === parts.length - 1 || !/^\s*(exploring|engaged|leading)\s*$/i.test(x); }); if (parts.length === 2 && /^\s*(exploring|engaged|leading)\s*$/i.test(parts[1])) { parts.pop(); } }
     if (parts.length === 1) { parts.push(lvl); }
     else if (parts.length === 2 && String(parts[1] || '').trim() && !gpIsLevelPart(parts[1])) { parts.push(lvl); }
     else { parts[parts.length - 1] = lvl; }
