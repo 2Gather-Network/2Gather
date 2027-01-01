@@ -2933,7 +2933,7 @@
     if (n && $('tn-invited')) { $('tn-invited').textContent = (parseInt($('tn-invited').textContent, 10) || 0) + n; }
   }
   var _dt1 = drawTabs;
-  drawTabs = function () { _dt1(); try { drawFp(); } catch (e) {} try { var T2 = TABS || {}, cnt = (T2.requests || []).length + (T2.invited || []).length + (T2.fpAsked || []).length + (T2.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && (inviteOnly(c) || extOf(c)); }).length; Array.prototype.forEach.call(document.querySelectorAll('.cp-empty'), function (x) { x.classList.toggle('cphide', cnt > 0); }); } catch (e) {} };
+  drawTabs = function () { _dt1(); try { drawFp(); } catch (e) {} try { var T2 = TABS || {}, cnt = (T2.requests || []).length + (T2.invited || []).length + (T2.fpAsked || []).length + (T2.fpMatched || []).length + ALL.filter(function (c) { return !c.archived && (inviteOnly(c) || extOf(c)); }).length; Array.prototype.forEach.call(document.querySelectorAll('.cp-empty'), function (x) { x.classList.toggle('cphide', x.closest('#cp-requests') ? (T2.requests || []).length > 0 : cnt > 0); }); } catch (e) {} };
   function tabFilterUi() {
     var am = ONLYMAN ? 1 : 0, cnt = function (o) { return Object.keys(o).reduce(function (a, k) { return a + (Array.isArray(o[k]) ? o[k].length : 0); }, 0); }, n = { contacts: cnt(CF) + (BM_ON && BM_ON() ? 1 : 0) + am, invited: cnt(TF['in']) + am, connected: cnt(TF.co) + am, requests: RQ_ARCH ? 1 : 0 };
     Array.prototype.forEach.call(document.querySelectorAll('button.ficon[aria-label="Filter"]'), function (b) { var p = b.closest('[data-cp]'), k = p ? p.getAttribute('data-cp') : 'contacts'; b.setAttribute('data-n', String(n[k] || 0)); });
