@@ -12457,17 +12457,18 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
   }
   function save() {
     var f = ea.form, t = ((document.getElementById("ea-title") || {}).value || "").trim();
+    if (!f || f.saving) return;
     var fr = (document.querySelector('input[name="ea-freq"]:checked') || {}).value || "daily";
     if (!t) { ea.msg = "Give this alert a title."; f.frequency = fr; paint(); return; }
     var filter = (f.id && !f.useNow) ? f.filter : cur();
-    f.title = t; f.frequency = fr; ea.msg = "Saving…"; paint();
+    f.title = t; f.frequency = fr; f.saving = true; ea.msg = "Saving…"; paint();
     ask("action=saveEmailAlert&title=" + encodeURIComponent(t) + "&frequency=" + fr
         + "&filter=" + encodeURIComponent(JSON.stringify(filter)) + (f.id ? "&alertID=" + encodeURIComponent(f.id) : ""))
       .then(function (d) {
         if (d && d.status === "ok") { ea.list = d.alerts || ea.list; keep(); ea.form = null; ea.msg = ""; }
-        else { ea.msg = (d && d.message) || "That did not save. Try again."; }
+        else { f.saving = false; ea.msg = (d && d.message) || "That did not save. Try again."; }
         paint();
-      }).catch(function () { ea.msg = "That did not save. Try again."; paint(); });
+      }).catch(function () { f.saving = false; ea.msg = "That did not save. Try again."; paint(); });
   }
   function del(id) {
     ask("action=deleteEmailAlert&alertID=" + encodeURIComponent(id)).then(function (d) {
