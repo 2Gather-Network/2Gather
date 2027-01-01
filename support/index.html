@@ -274,6 +274,14 @@ window._safeNavGo = window._safeNavGo || function (el) {
     });
     document.getElementById('shot-x').addEventListener('click', function () { b.click(); b.focus(); });
   })();
+  if (params.get('topic') === 'phone-notify') {
+    var kindP = document.getElementById('kind');
+    if (kindP) { kindP.value = 'Request'; }
+    var msgP = document.getElementById('msg');
+    if (msgP && !msgP.value) {
+      msgP.value = 'I came from the "Notify my phone about new messages" switch. It says this device cannot show notifications. I am looking for help with this.';
+    }
+  }
   var CLAIM_EVENT = '';
   if (params.get('topic') === 'claim-event') {
     CLAIM_EVENT = String(params.get('event') || '').replace(/\s+/g, '').slice(0, 200);

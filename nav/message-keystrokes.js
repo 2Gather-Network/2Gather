@@ -293,6 +293,10 @@
     said.setAttribute('role', 'status');
     var link = el('a', 'display:inline-block;margin-top:4px;color:#1F699E;font-weight:700;text-decoration:none;', 'Manage in Permissions');
     link.href = '/account/#permissions';
+    if (PHONE_OLD) {
+      link.textContent = 'Tell support';
+      link.href = '/support/?topic=phone-notify&re=' + encodeURIComponent(w.location.origin + w.location.pathname.replace(/^\/(group|people)\/.*/, '/$1/'));
+    }
     box.appendChild(head);
     box.appendChild(help);
     box.appendChild(said);
@@ -305,11 +309,11 @@
       box.style.display = shown ? 'block' : 'none';
       if (!shown) { return; }
       if (PHONE_OLD) {
-        [sw, wait, info, help, link].forEach(function (n) { n.style.display = 'none'; });
+        [sw, wait, info, help].forEach(function (n) { n.style.display = 'none'; });
         said.style.display = 'block';
         said.style.color = '#5A6878';
         said.style.fontWeight = '400';
-        said.textContent = 'This device cannot show notifications.';
+        said.textContent = 'This device cannot show notifications. Upgrade to a newer device.';
         return;
       }
       var ready = phone.loaded && !phone.busy;
