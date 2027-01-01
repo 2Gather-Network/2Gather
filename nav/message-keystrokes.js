@@ -59,6 +59,11 @@
     cached();
     var was = on;
     prefs().then(function (x) {
+      if (x && x.status === 'ok' && x.used === true) {
+        phone.used = true;
+        try { w.localStorage.setItem(usedKey(), '1'); } catch (err) {}
+        paintAll();
+      }
       if (!x || x.status !== 'ok' || on !== was) { return; }
       known = true;
       on = x.enterSends !== false;
@@ -136,12 +141,13 @@
   var PHONE_IPHONE = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
   var PHONE_INSTALLED = nav.standalone === true || !!(w.matchMedia && w.matchMedia('(display-mode: standalone)').matches);
   var PHONE_ABLE = 'serviceWorker' in nav && 'PushManager' in w && 'Notification' in w;
-  var phone = { asked: false, loaded: false, allowed: false, key: '', reg: null, sub: null, choice: 'none', busy: false, said: '', help: '' };
+  var phone = { asked: false, loaded: false, allowed: false, key: '', reg: null, sub: null, choice: 'none', busy: false, said: '', help: '', used: false };
   var needsInstall = PHONE_IPHONE && !PHONE_INSTALLED;
 
   function realId() {
     try { var p = w.CW && w.CW.realMe && w.CW.realMe(); return (p && p.id) || who(); } catch (err) { return who(); }
   }
+  function usedKey() { return 'cw-chat-used-' + String(realId()).split('.').join('').toLowerCase(); }
   function phoneKey() { return 'cw-msgphone-' + String(realId()).split('.').join('').toLowerCase(); }
   function push(path, body, again) {
     return signIn(again).then(function () {
@@ -173,7 +179,10 @@
   function phoneLoad() {
     if (phone.asked || !who() || realId() !== who()) { return; }
     phone.asked = true;
-    try { phone.allowed = w.localStorage.getItem(phoneKey()) === '1'; } catch (err) {}
+    try {
+      phone.allowed = w.localStorage.getItem(phoneKey()) === '1';
+      phone.used = phone.used || w.localStorage.getItem(usedKey()) === '1';
+    } catch (err) {}
     var said = null;
     push('/push/state', {})
       .then(function (x) {
@@ -288,8 +297,9 @@
     shut.onclick = function () { phone.help = ''; paintAll(); };
     sw.onclick = phonePress;
     view(box, function () {
-      box.style.display = PHONE_HERE && phone.allowed ? 'block' : 'none';
-      if (!PHONE_HERE || !phone.allowed) { return; }
+      var shown = PHONE_HERE && phone.allowed && phone.used;
+      box.style.display = shown ? 'block' : 'none';
+      if (!shown) { return; }
       var ready = phone.loaded && !phone.busy;
       sw.set(!!phone.sub, 'Notify my phone about new messages');
       sw.style.display = !needsInstall && ready ? '' : 'none';

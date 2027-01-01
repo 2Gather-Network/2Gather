@@ -728,7 +728,7 @@
         }
         if (_ts && !window.CW_BELL) {
           var _bl = document.createElement('script');
-          _bl.src = _ts.src.split('?')[0].replace('topbar.js', 'bell.js') + '?v=1';
+          _bl.src = _ts.src.split('?')[0].replace('topbar.js', 'bell.js') + '?v=2';
           _bl.async = true;
           document.head.appendChild(_bl);
         }

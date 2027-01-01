@@ -35,6 +35,8 @@
   function toAppear(path) { return onAppear() ? path : APPEAR + path; }
   function toMessages(path) { return (onAppear() || onGather()) ? path : APPEAR + path; }
 
+  function usedKey() { return 'cw-chat-used-' + who().split('.').join('').toLowerCase(); }
+  function hasChatted() { return ls(function () { return w.localStorage.getItem(usedKey()) === '1'; }, false); }
   function empty() { return { msg: { direct: [], ext: [], groups: [] }, inv: [], appr: [], at: {} }; }
   function load() {
     var me = who();
@@ -227,6 +229,7 @@
     var bar = d.querySelector('#cw-topbar .cwtb-bar');
     var me = who(), on = !!bar && !!me && !!token() && !viewing();
     var total = on ? sections().reduce(function (n, s) { return n + s.rows.length; }, 0) : 0;
+    if (on && !total && !hasChatted()) { on = false; }
     if (!on) {
       close();
       if (btn && btn.parentNode) { btn.parentNode.removeChild(btn); }
@@ -304,6 +307,7 @@
     part('msg', function () { return msgCall('/bell'); }, function (x, r) {
       if (!r || r.status !== 'ok') { return false; }
       x.msg = { direct: r.direct || [], ext: r.ext || [], groups: r.groups || [] };
+      if (r.used === true || x.msg.direct.length || x.msg.ext.length || x.msg.groups.length) { ls(function () { w.localStorage.setItem(usedKey(), '1'); }); }
       return true;
     });
     part('inv', function () { return gate('getMyInvites'); }, function (x, r) {
