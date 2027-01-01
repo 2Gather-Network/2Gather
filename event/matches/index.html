@@ -151,6 +151,7 @@ body{font-family:'Nunito Sans','DM Sans',sans-serif;background:#1F699E;color:#1a
       + (p.where ? '<div class="mp-where">How to find me during the event: ' + esc(p.where) + '</div>' : "")
       + '<div class="mp-list">' + items + '</div></div>'
       + '<div class="mp-actions">' + (url ? '<a class="mp-btn primary" href="' + esc(url) + '">Visit profile</a>' : "")
+      + (p.code ? '<a class="mp-btn" style="text-align:center;" href="/messages/?to=' + encodeURIComponent("c:" + String(p.code).replace(/^c:/i, "")) + '&event=' + encodeURIComponent(id) + '">Chat</a>' : "")
       + (p.code ? '<button type="button" class="mp-btn" data-bm="' + esc(p.code) + '"' + (marked ? " disabled" : "") + '>' + (marked ? "Bookmarked" : "Bookmark") + '</button>' : "")
       + '</div></div>';
   }
