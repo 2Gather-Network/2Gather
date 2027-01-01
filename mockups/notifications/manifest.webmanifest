@@ -1,0 +1,11 @@
+{
+  "name": "2Appear test",
+  "short_name": "2Appear test",
+  "id": "/mockups/notifications/",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1F699E",
+  "theme_color": "#1F699E",
+  "icons": [{ "src": "/logo.png", "sizes": "192x192", "type": "image/png" }]
+}
