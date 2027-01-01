@@ -187,6 +187,7 @@
         + '[data-sf-hd]{display:flex !important;align-items:flex-start !important;gap:6px !important;}'
         + '#gp-tagrows-introSkills > [data-sf-card][data-sf-open] [data-sf-hd]{align-items:center !important;}'
         + '[data-sf-hd] > :first-child{flex:1 !important;}'
+        + '[data-sf-lv]::after{content:attr(data-sf-lv);font-weight:400;}'
         + '#gp-tagrows-introSkills > [data-sf-card]:not([data-sf-open]) [data-sf-done]{display:none !important;}';
       document.head.appendChild(st);
     }
@@ -239,6 +240,8 @@
         dn.appendChild(db); c.appendChild(dn);
       }
       if (SFOPEN[nm]) { c.setAttribute('data-sf-open', '1'); } else { c.removeAttribute('data-sf-open'); }
+      var lvs = [].filter.call(c.querySelectorAll('[aria-pressed="true"]'), function (b) { return /^(Beginner|Experienced|Guide)$/.test(b.textContent); }).map(function (b) { return b.textContent; }).join(', ');
+      if (lvs) { hd.firstElementChild.setAttribute('data-sf-lv', ' - ' + lvs); } else { hd.firstElementChild.removeAttribute('data-sf-lv'); }
       var ni = hd.querySelector('[data-sf-nm]');
       if (SFOPEN[nm]) {
         if (!ni) {
