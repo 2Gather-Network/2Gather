@@ -12426,7 +12426,9 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
         h += '<div style="border-top:1px solid var(--border);padding:10px 0 2px;margin-top:10px;">'
           + '<p style="margin:0;font-size:14px;font-weight:700;">' + esc(a.title) + '</p>'
           + '<p style="margin:2px 0 0;font-size:13px;color:var(--muted);">' + (a.frequency === "each" ? "Every new event" : "Daily digest") + ' · ' + esc(words(a.filter)) + '</p>';
-        if (ea.ask === a.alertID) {
+        if (ea.deleting === a.alertID) {
+          h += '<p class="cw-ev-upd" role="status" style="margin:6px 0 0;">Updating...</p>';
+        } else if (ea.ask === a.alertID) {
           h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;"><span style="font-size:14px;">Delete this alert?</span>'
             + '<button type="button" data-ea-yes="' + esc(a.alertID) + '" style="' + solid + '">Delete</button>'
             + '<button type="button" data-ea-no="1" style="' + line + '">Keep it</button></div>';
@@ -12471,10 +12473,12 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
       }).catch(function () { f.saving = false; ea.msg = "That did not save. Try again."; paint(); });
   }
   function del(id) {
+    if (ea.deleting) return;
+    ea.deleting = id; paint();
     ask("action=deleteEmailAlert&alertID=" + encodeURIComponent(id)).then(function (d) {
-      if (d && d.status === "ok") { ea.list = d.alerts || []; keep(); }
-      ea.ask = ""; paint();
-    }).catch(function () { ea.ask = ""; paint(); });
+      if (d && d.status === "ok") { ea.list = d.alerts || []; keep(); ea.ask = ""; }
+      ea.deleting = ""; paint();
+    }).catch(function () { ea.deleting = ""; paint(); });
   }
   document.addEventListener("click", function (ev) {
     var t = ev.target; if (!t || !t.closest || !t.closest("#ea-box")) return;
