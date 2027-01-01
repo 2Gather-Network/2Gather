@@ -2965,7 +2965,13 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       {ok: !!String(_pl[_pl.level] || '').trim(), label: 'where this group serves', mark: document.getElementById('e-locbox')},
       {ok: !!document.getElementById('e-passcode').value.trim() || !!window._eHasPass, label: 'Group passcode', mark: document.getElementById('e-passbox')}
     ], function(k, m){ showStatus('save-info-status', k, m); })) return;
-    if (_eInterests && _eInterests.ask()) return;
+    if (_eInterests && _eInterests.ask()) {
+      var kb = document.getElementById('e-sections');
+      kb.classList.add('cw-miss');
+      kb.addEventListener('click', function(){ kb.classList.remove('cw-miss'); }, { capture: true, once: true });
+      showStatus('save-info-status', 'err', 'Still needed: Keep all, or pick some?');
+      return;
+    }
     btn.disabled = true;
     var payload = _infoPayload();
     showStatus('save-info-status', 'ok', 'Saving…');

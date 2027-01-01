@@ -804,7 +804,13 @@ We translate self-promotion to collaboration.</textarea>
       {ok: !!passcode, label: 'Group password', mark: document.getElementById('f-passbox')},
       {ok: !!(String(_kq.joys || '').trim() || String(_kq.cares || '').trim() || String(_kq.skills || '').trim()), label: 'at least one kind of group', mark: document.getElementById('v2-sections')}
     ], showStatus)) return;
-    if (_interests.ask()) return;
+    if (_interests.ask()) {
+      var kb = document.getElementById('v2-sections');
+      kb.classList.add('cw-miss');
+      kb.addEventListener('click', function(){ kb.classList.remove('cw-miss'); }, { capture: true, once: true });
+      showStatus('err', 'Still needed: Keep all, or pick some?');
+      return;
+    }
 
     var resources = [];
     resList.querySelectorAll('.row').forEach(function(row){
