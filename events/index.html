@@ -12490,7 +12490,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (t.getAttribute("data-ea-no")) { ea.ask = ""; paint(); return; }
   });
   document.addEventListener("click", function (ev) {
-    if (!ea.form || (ev.target.closest && ev.target.closest("#ea-box"))) return;
+    if (!ea.form || !ev.target.isConnected || (ev.target.closest && ev.target.closest("#ea-box"))) return;
     setTimeout(function () { if (ea.form && (!ea.form.id || ea.form.useNow)) { var t = document.getElementById("ea-title"); if (t) ea.form.title = t.value; var r = document.querySelector('input[name="ea-freq"]:checked'); if (r) ea.form.frequency = r.value; paint(); } }, 50);
   });
   function start() { paint(); load(); var b = box(); if (b) { try { b.scrollIntoView({ block: "start" }); } catch (e) {} } }
