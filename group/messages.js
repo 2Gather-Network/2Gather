@@ -730,6 +730,128 @@
       return String(o.line).slice(0, 2000);
     } catch (e) { return ''; }
   }
+  // Pictures in one-to-one chats: shrunk here (which also drops the camera's place and time), shown for 24 hours, then gone.
+  var PICTURE_MS = 24 * 3600 * 1000;
+  var PICTURE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>';
+  function pictureLeft(at) {
+    var h = Math.ceil((at + PICTURE_MS - Date.now()) / 3600000);
+    return h <= 1 ? 'Deletes in less than an hour' : 'Deletes in ' + Math.min(24, h) + ' hours';
+  }
+  function shrinkPicture(file, done) {
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onerror = function () { URL.revokeObjectURL(url); done(''); };
+    img.onload = function () {
+      var side = 1600, quality = 0.82, out = '';
+      try {
+        for (var i = 0; i < 6; i++) {
+          var k = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+          var x = c.getContext('2d');
+          x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.drawImage(img, 0, 0, c.width, c.height);
+          out = c.toDataURL('image/jpeg', quality);
+          if (out.length < 800000) break;
+          side = Math.round(side * 0.75); quality = 0.75;
+        }
+      } catch (e) { out = ''; }
+      URL.revokeObjectURL(url);
+      done(out.length < 1200000 ? out : '');
+    };
+    img.src = url;
+  }
+  function pictureKit(id, bar, note) {
+    var ok = false, waiting = null, pending = '', shown = {};
+    var pick = el('button', 'flex:none;width:36px;height:36px;margin-bottom:3px;border-radius:50%;border:1.5px solid #B5D3EA;background:#fff;color:#1F699E;display:none;align-items:center;justify-content:center;cursor:pointer;padding:0;');
+    pick.type = 'button'; pick.title = 'Add picture'; pick.setAttribute('aria-label', 'Add picture');
+    pick.innerHTML = PICTURE_SVG;
+    bar.insertBefore(pick, bar.firstChild);
+    if (bar.style.flexDirection === 'column') pick.style.alignSelf = 'flex-start';
+    var area = el('div', 'margin-top:10px;');
+    var input = document.createElement('input');
+    input.type = 'file'; input.accept = 'image/*'; input.hidden = true;
+    var panel = el('div', '');
+    area.appendChild(input); area.appendChild(panel);
+    bar.parentNode.insertBefore(area, bar);
+    function clear() { pending = ''; panel.innerHTML = ''; input.value = ''; }
+    function choose() { input.value = ''; input.click(); }
+    function explain() {
+      panel.innerHTML = '';
+      var card = el('div', 'border:1.5px solid #DDE4EE;border-radius:12px;padding:12px 14px;color:#1A2E42;');
+      card.appendChild(el('div', 'font-size:15px;font-weight:800;margin-bottom:4px;', 'Pictures last 24 hours'));
+      card.appendChild(el('div', 'font-size:14px;line-height:1.45;margin-bottom:10px;', 'Then they are deleted. Anyone who sees one can still save a copy.'));
+      var yes = btn('I understand');
+      yes.onclick = function () {
+        ok = true;
+        panel.innerHTML = '';
+        waiting = api('/prefs', { body: { pictureOk: true } }).catch(function () { ok = false; });
+        choose();
+      };
+      card.appendChild(yes);
+      panel.appendChild(card);
+    }
+    pick.onclick = function () {
+      say(note, '');
+      if (ok) choose();
+      else if (panel.firstChild) panel.innerHTML = '';
+      else explain();
+    };
+    input.onchange = function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      panel.innerHTML = '';
+      panel.appendChild(waitPill('Updating...'));
+      shrinkPicture(file, function (data) {
+        panel.innerHTML = '';
+        if (!data) { say(note, 'That picture did not open. Try a JPG or PNG.', true); return; }
+        pending = data;
+        var card = el('div', 'border:1.5px solid #DDE4EE;border-radius:12px;padding:8px 10px;display:flex;gap:10px;align-items:center;color:#1A2E42;');
+        var thumb = el('img', 'width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none;');
+        thumb.src = data; thumb.alt = 'Your picture';
+        var x = el('button', 'flex:none;width:28px;height:28px;border:0;background:transparent;color:#6B7A8D;font:inherit;font-size:22px;line-height:1;cursor:pointer;padding:0;', '\u00D7');
+        x.type = 'button'; x.setAttribute('aria-label', 'Remove picture');
+        x.onclick = clear;
+        card.appendChild(thumb);
+        card.appendChild(el('div', 'flex:1;font-size:14px;', 'This picture is deleted after 24 hours.'));
+        card.appendChild(x);
+        panel.appendChild(card);
+      });
+    };
+    return {
+      show: function (yes, said) { pick.style.display = yes ? 'inline-flex' : 'none'; if (said) ok = true; if (!yes) clear(); },
+      data: function () { return pending; },
+      waiting: function () { return waiting || Promise.resolve(); },
+      explain: function () { ok = false; explain(); },
+      clear: clear,
+      paint: function (mb, m) {
+        if (!m.picture) return;
+        var holder = el('div', 'margin-top:6px;');
+        mb.appendChild(holder);
+        var gone = function () {
+          delete shown[m.id];
+          holder.innerHTML = '';
+          holder.setAttribute('style', 'font-size:13px;font-style:italic;color:#6B7A8D;margin-top:4px;');
+          holder.textContent = 'Picture deleted after 24 hours';
+        };
+        if (m.picture !== 'live' || Date.now() - m.at >= PICTURE_MS) { gone(); return; }
+        var put = function (src) {
+          holder.innerHTML = '';
+          var img = el('img', 'display:block;max-width:min(100%,320px);max-height:320px;border-radius:10px;');
+          img.alt = 'Picture'; img.src = src;
+          holder.appendChild(img);
+          holder.appendChild(el('div', 'font-size:12px;color:#6B7A8D;margin-top:4px;', pictureLeft(m.at)));
+        };
+        if (shown[m.id]) { put(shown[m.id]); return; }
+        holder.appendChild(waitPill('Updating...'));
+        api('/thread/picture?id=' + encodeURIComponent(id) + '&message=' + encodeURIComponent(m.id)).then(function (d) {
+          if (d && d.status === 'ok') { shown[m.id] = 'data:image/jpeg;base64,' + d.data; put(shown[m.id]); }
+          else if (d && d.status === 'gone') gone();
+          else holder.textContent = 'This picture did not load.';
+        }).catch(function () { holder.textContent = 'This picture did not load.'; });
+      }
+    };
+  }
+
   function drawThread(id) {
     openId = id;
     try { api('/warm', { body: { threadId: id, id: ctx.meId, token: token() } }).catch(function () {}); } catch (e) {}
@@ -858,6 +980,7 @@
     box.appendChild(bar);
     var note = el('div', 'font-size:14px;font-weight:700;margin-top:6px;');
     box.appendChild(note);
+    var pics = pictureKit(id, bar, note);
     var seen = '';
     function paintReceipts() {
       if (!rc) return;
@@ -982,11 +1105,12 @@
           stopB.textContent = stopped ? 'Allow messages' : 'Stop messages';
           stopB.style.display = stopped || t.status === 'open' ? 'inline-flex' : 'none';
         }
+        pics.show(!!t.pictures && !stopped, t.pictureOk);
         if (stopped) { bar.style.display = 'none'; say(note, 'You stopped messages from ' + rcName + '.'); }
         else if (note.textContent.indexOf('You stopped') === 0) say(note, '');
         var fresh = d.receipts && ver === rcVer && !rcBusy;
         if (fresh) rc = d.receipts;
-        var photoKey = d.messages.length + '|' + (t.myPhoto || '') + '|' + ((t.other && t.other.photo) || '');
+        var photoKey = d.messages.length + '|' + (t.myPhoto || '') + '|' + ((t.other && t.other.photo) || '') + '|' + d.messages.map(function (m) { return m.picture ? m.id + (m.picture === 'live' ? pictureLeft(m.at) : 'gone') : ''; }).join('');
         if (photoKey === seen) { if (fresh) paintReceipts(); return; }
         seen = photoKey;
         var firstDraw = !msgs.firstChild;
@@ -1004,7 +1128,8 @@
           who.appendChild(el('span', 'font-weight:600;color:#6B7A8D;margin-left:6px;font-size:12.5px;', when(m.at)));
           who.className = 'gp-who';
           mb.appendChild(who);
-          mb.appendChild(linkify(el('div', 'font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px;color:#1A2E42;'), m.body));
+          if (m.body) mb.appendChild(linkify(el('div', 'font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:2px;color:#1A2E42;'), m.body));
+          pics.paint(mb, m);
           row.appendChild(mb);
           if (m.id) row.setAttribute('data-mid', String(m.id));
           if (m.mine && m.id) row.appendChild(deleteX(function () { askDelete(m, mb, t); }));
@@ -1041,16 +1166,20 @@
       mb.appendChild(ask);
     }
     send.onclick = function () {
-      var text = ta.value.trim();
-      if (!text) return;
+      var text = ta.value.trim(), pic = pics.data();
+      if (!text && !pic) return;
       send.disabled = true; ta.readOnly = true;
       say(note, '');
       var slow = setTimeout(function () { say(note, 'Still sending. The first reply in a while can take up to a minute.'); }, 6000);
-      api('/reply', { body: { threadId: id, body: text, id: ctx.meId, token: token() } }).then(function (d) {
+      var going = !pic ? api('/reply', { body: { threadId: id, body: text, id: ctx.meId, token: token() } })
+        : pics.waiting().then(function () { return api('/thread/picture', { body: { threadId: id, body: text, picture: pic.slice(pic.indexOf(',') + 1), id: ctx.meId, token: token() } }); });
+      going.then(function (d) {
         clearTimeout(slow); ta.readOnly = false;
         send.disabled = false;
         if (!d || d.status !== 'ok') { say(note, (d && d.message) || 'That did not go through.', true); return; }
+        if (d.reason === 'ack') { pics.explain(); return; }
         if (!d.sent) { say(note, d.message || 'That did not go through.', true); return; }
+        if (pic) pics.clear();
         ta.value = ''; ta.cwGrow(); say(note, '');
         load(false);
       }).catch(function () { clearTimeout(slow); ta.readOnly = false; send.disabled = false; say(note, 'That did not reach the server. Try again in a moment.', true); });
