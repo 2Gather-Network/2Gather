@@ -126,6 +126,197 @@
     box.appendChild(note);
     return { node: box, title: title, sw: sw, line: line, say: say };
   }
+  var PHONE_WORDS = {
+    install: 'On an iPhone, add 2Appear to your Home Screen first. In Safari, tap Share, then Add to Home Screen. Open 2Appear from the new icon and turn this on.',
+    denied: 'Notifications are off for 2Appear. Turn them on in your phone settings, under Notifications.',
+    unable: 'This browser cannot show notifications.'
+  };
+  var nav = w.navigator;
+  var PHONE_HERE = /(^|\.)2appear\.network$/i.test(w.location.hostname);
+  var PHONE_IPHONE = /iPhone|iPad|iPod/.test(nav.userAgent) || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+  var PHONE_INSTALLED = nav.standalone === true || !!(w.matchMedia && w.matchMedia('(display-mode: standalone)').matches);
+  var PHONE_ABLE = 'serviceWorker' in nav && 'PushManager' in w && 'Notification' in w;
+  var phone = { asked: false, loaded: false, allowed: false, key: '', reg: null, sub: null, choice: 'none', busy: false, said: '', help: '' };
+  var needsInstall = PHONE_IPHONE && !PHONE_INSTALLED;
+
+  function realId() {
+    try { var p = w.CW && w.CW.realMe && w.CW.realMe(); return (p && p.id) || who(); } catch (err) { return who(); }
+  }
+  function phoneKey() { return 'cw-msgphone-' + String(realId()).split('.').join('').toLowerCase(); }
+  function push(path, body, again) {
+    return signIn(again).then(function () {
+      return w.fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-msg-session': session }, body: JSON.stringify(body) });
+    }).then(function (r) {
+      if (r.status === 401 && !again) { return push(path, body, true); }
+      return r.status === undefined ? r : r.json();
+    });
+  }
+  function phoneHead() {
+    if (d.querySelector('link[rel="manifest"]')) { return; }
+    [['link', { rel: 'manifest', href: '/manifest.webmanifest' }], ['link', { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' }], ['meta', { name: 'apple-mobile-web-app-title', content: '2Appear' }], ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }]].forEach(function (t) {
+      var e = d.createElement(t[0]);
+      Object.keys(t[1]).forEach(function (k) { e.setAttribute(k, t[1][k]); });
+      d.head.appendChild(e);
+    });
+  }
+  function phoneMark(yes) {
+    try {
+      if (yes) { w.localStorage.setItem('cw-phone-for', w.localStorage.getItem('cw-id') || w.localStorage.getItem('appear-id') || ''); }
+      else { w.localStorage.removeItem('cw-phone-for'); }
+    } catch (err) {}
+  }
+  function phoneBytes(s) {
+    var raw = w.atob(s.replace(/-/g, '+').replace(/_/g, '/')), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) { out[i] = raw.charCodeAt(i); }
+    return out;
+  }
+  function phoneLoad() {
+    if (phone.asked || !who() || realId() !== who()) { return; }
+    phone.asked = true;
+    try { phone.allowed = w.localStorage.getItem(phoneKey()) === '1'; } catch (err) {}
+    var said = null;
+    push('/push/state', {})
+      .then(function (x) {
+        said = x;
+        if (!x || x.status !== 'ok' || !x.allowed || !PHONE_HERE) { return null; }
+        phoneHead();
+        if (!PHONE_ABLE) { return null; }
+        return nav.serviceWorker.register('/sw.js').then(function () { return nav.serviceWorker.ready; }).then(function (reg) {
+          said.reg = reg;
+          return reg.pushManager.getSubscription().then(function (sub) {
+            if (!sub || w.Notification.permission !== 'granted') { return null; }
+            return push('/push/state', { endpoint: sub.endpoint }).then(function (y) { if (y && y.on) { said.sub = sub; said.choice = y.choice; } });
+          });
+        }).catch(function () {});
+      })
+      .then(function () {
+        if (!said || said.status !== 'ok') { phone.allowed = false; paintAll(); return; }
+        var yes = !!said.allowed;
+        phone.loaded = true;
+        phone.allowed = yes;
+        phone.key = yes ? said.key : '';
+        phone.reg = (yes && said.reg) || null;
+        phone.sub = (yes && said.sub) || null;
+        phone.choice = (yes && said.choice) || 'none';
+        try { w.localStorage.setItem(phoneKey(), yes ? '1' : '0'); } catch (err) {}
+        if (phone.sub) { phoneMark(true); }
+        paintAll();
+      })
+      .catch(function () { phone.asked = false; phone.allowed = false; paintAll(); });
+  }
+  function phoneWhy() {
+    if (needsInstall) { return PHONE_WORDS.install; }
+    if (!PHONE_ABLE || !phone.reg) { return PHONE_WORDS.unable; }
+    return w.Notification.permission === 'denied' ? PHONE_WORDS.denied : '';
+  }
+  function phonePress() {
+    if (phone.busy) { return; }
+    phone.said = '';
+    if (!PHONE_ABLE || !phone.reg) { phone.help = phoneWhy(); paintAll(); return; }
+    phone.busy = true;
+    var over = false;
+    var done = function () { over = true; w.clearTimeout(slow); phone.busy = false; paintAll(); };
+    var slow = w.setTimeout(function () { phone.said = phone.sub ? 'Please press the switch again, because it did not save.' : 'That did not turn on. Try again.'; done(); }, 20000);
+    var failed = function () {
+      if (w.Notification.permission === 'denied') { phone.help = PHONE_WORDS.denied; }
+      else { phone.said = 'That did not turn on. Try again.'; }
+      done();
+    };
+    var unsaved = function () { phone.said = 'Please press the switch again, because it did not save.'; done(); };
+    if (phone.sub) {
+      var old = phone.sub;
+      push('/push/off', { endpoint: old.endpoint }).then(function (x) {
+        if (!x || x.status !== 'ok') { unsaved(); return; }
+        phone.sub = null;
+        phone.said = '';
+        phoneMark(false);
+        done();
+        old.unsubscribe();
+      }).catch(unsaved);
+    } else {
+      phone.reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: phoneBytes(phone.key) }).then(function (sub) {
+        return push('/push/on', { subscription: sub.toJSON(), choice: phone.choice }).then(function (x) {
+          if (!x || x.status !== 'ok') { sub.unsubscribe(); failed(); return; }
+          phone.sub = sub;
+          phone.help = '';
+          phone.said = '';
+          phoneMark(true);
+          done();
+        });
+      }).catch(failed);
+    }
+    if (!over) { paintAll(); }
+  }
+  function phoneRow() {
+    var box = el('div', 'display:none;border-top:1.5px solid #DDE4EE;margin:10px -12px 0;padding:10px 12px 0;');
+    var head = el('div', 'display:flex;justify-content:space-between;align-items:center;gap:8px;');
+    var name = el('span', 'font-weight:700;', 'Notify my phone about new ');
+    var last = el('span', 'white-space:nowrap;', 'messages');
+    name.appendChild(last);
+    var info = el('button', 'display:none;width:36px;height:36px;margin:-7px 0 -7px 0;padding:0;border:0;background:none;vertical-align:middle;align-items:center;justify-content:center;cursor:pointer;');
+    info.type = 'button';
+    info.setAttribute('aria-label', 'How phone notifications work');
+    var dot = el('span', 'display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:1.5px solid #1F699E;font:800 14px/1 \'Nunito Sans\',sans-serif;', 'i');
+    info.appendChild(dot);
+    last.appendChild(info);
+    var sw = toggle();
+    var wait = el('span', 'color:#1F699E;font-weight:700;flex:none;', 'Updating...');
+    wait.setAttribute('role', 'status');
+    if (wait.animate) { wait.animate([{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }], { duration: 1600, iterations: Infinity }); }
+    head.appendChild(name);
+    head.appendChild(sw);
+    head.appendChild(wait);
+    var help = el('div', 'display:none;gap:8px;align-items:flex-start;background:#E8F2F9;border-radius:10px;padding:10px 14px;margin-top:8px;');
+    var words = el('span', 'flex:1;min-width:0;');
+    var text = el('span', '');
+    words.appendChild(text);
+    var video = null;
+    var shut = el('button', 'border:0;background:none;color:#1F699E;font:inherit;font-weight:800;font-size:16px;line-height:1;padding:4px;cursor:pointer;', '\u2715');
+    shut.type = 'button';
+    shut.setAttribute('aria-label', 'Close');
+    help.appendChild(words);
+    help.appendChild(shut);
+    var said = el('div', 'display:none;margin-top:6px;color:#7A2410;font-weight:700;');
+    said.setAttribute('role', 'status');
+    var link = el('a', 'display:inline-block;margin-top:4px;color:#1F699E;font-weight:700;text-decoration:none;', 'Manage in Permissions');
+    link.href = '/account/#permissions';
+    box.appendChild(head);
+    box.appendChild(help);
+    box.appendChild(said);
+    box.appendChild(link);
+    info.onclick = function () { phone.help = phone.help ? '' : phoneWhy(); paintAll(); };
+    shut.onclick = function () { phone.help = ''; paintAll(); };
+    sw.onclick = phonePress;
+    view(box, function () {
+      box.style.display = PHONE_HERE && phone.allowed ? 'block' : 'none';
+      if (!PHONE_HERE || !phone.allowed) { return; }
+      var ready = phone.loaded && !phone.busy;
+      sw.set(!!phone.sub, 'Notify my phone about new messages');
+      sw.style.display = !needsInstall && ready ? '' : 'none';
+      wait.style.display = !needsInstall && !ready ? '' : 'none';
+      info.style.display = needsInstall || phone.help ? 'inline-flex' : 'none';
+      info.setAttribute('aria-expanded', phone.help ? 'true' : 'false');
+      dot.style.background = phone.help ? '#1F699E' : '#fff';
+      dot.style.color = phone.help ? '#fff' : '#1F699E';
+      help.style.display = phone.help ? 'flex' : 'none';
+      text.textContent = phone.help;
+      if (phone.help === PHONE_WORDS.install && !video) {
+        video = el('video', 'display:block;width:100%;max-width:150px;aspect-ratio:592/1280;margin-top:10px;border-radius:10px;border:1px solid #C9DFF3;background:#fff;');
+        video.controls = true;
+        video.muted = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('preload', 'metadata');
+        video.setAttribute('aria-label', 'Add to Home Screen');
+        video.src = 'https://creating.works/account/home-screen.mp4#t=0.001';
+        words.appendChild(video);
+      }
+      if (video) { video.style.display = phone.help === PHONE_WORDS.install ? 'block' : 'none'; }
+      said.textContent = phone.said;
+      said.style.display = phone.said ? '' : 'none';
+    });
+    return box;
+  }
+
   function gearIcon(size) {
     var s = el('span', 'display:inline-flex;vertical-align:-3px;');
     s.innerHTML = gearSvg(size);
@@ -136,6 +327,7 @@
 
   function setting(first) {
     load();
+    phoneLoad();
     var wrap = el('span', 'position:relative;display:inline-block;');
     var gear = el('button', 'width:32px;height:32px;border-radius:50%;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;');
     gear.type = 'button';
@@ -143,7 +335,7 @@
     gear.setAttribute('aria-label', 'Message settings');
     gear.setAttribute('aria-expanded', 'false');
     gear.innerHTML = gearSvg(19);
-    var panel = el('div', 'display:none;position:absolute;right:0;top:40px;z-index:30;width:290px;max-width:78vw;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:#1A2E42;text-align:left;font-weight:400;');
+    var panel = el('div', 'display:none;position:absolute;right:0;top:40px;z-index:30;width:290px;max-width:78vw;box-sizing:border-box;background:#fff;border:1.5px solid #DDE4EE;border-radius:12px;padding:10px 12px;max-height:70vh;overflow-y:auto;font-size:13.5px;line-height:1.45;color:#1A2E42;text-align:left;font-weight:400;');
     var split = null;
     if (first) {
       split = el('div', 'border-top:1.5px solid #DDE4EE;margin:10px -12px;');
@@ -153,6 +345,7 @@
     var enter = row();
     var title = enter.title, sw = enter.sw, line = enter.line;
     panel.appendChild(enter.node);
+    panel.appendChild(phoneRow());
     wrap.appendChild(gear);
     wrap.appendChild(panel);
 
@@ -215,6 +408,8 @@
     attach: attach,
     setting: setting,
     row: row,
+    watch: view,
+    newGear: function () { return phone.allowed; },
     gearIcon: gearIcon
   };
 })(window, document);

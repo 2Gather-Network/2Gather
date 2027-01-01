@@ -905,7 +905,7 @@
       rightSide.appendChild(gearBox);
       rcRow.sw.onclick = function () { if (rc) setReceipts(!rc.on, false); };
     }
-    var stopped = false, actName = 'them', actBox = null, stopB = null;
+    var stopped = false, actName = 'them', actBox = null, stopB = null, paintAct = null, actShut = false, actCanStop = false, actOpen = false;
     if (gearBox) {
       actBox = el('div', 'display:none;border-top:1.5px solid #DDE4EE;margin:10px -12px 0;padding:10px 12px 0;');
       var actRow = el('div', 'display:flex;gap:8px;flex-wrap:wrap;');
@@ -913,9 +913,34 @@
       stopB = btn('Stop messages', 'quiet');
       var delB = btn('Delete chat', 'quiet');
       smallPill(stopB); smallPill(delB);
-      actRow.appendChild(stopB); actRow.appendChild(delB);
+      var lineStyle = 'display:none;color:#5A6878;margin-top:4px;';
+      var stopLine = el('div', lineStyle, 'Neither of you can message the other. In group chats you stop seeing each other\u2019s messages. They are not told. You can allow messages again.');
+      var delLine = el('div', lineStyle, 'The chat and its old messages leave your list. They keep their copy. If they write again, only the new messages show. You cannot get the old ones back.');
+      actRow.appendChild(stopB); actRow.appendChild(stopLine); actRow.appendChild(delB); actRow.appendChild(delLine);
       actBox.appendChild(actRow); actBox.appendChild(actAsk);
       gearBox.lastChild.appendChild(actBox);
+      var optRow = el('div', 'display:none;text-align:right;margin-top:4px;');
+      var optB = el('button', 'font:inherit;font-size:12px;color:#8A94A3;background:none;border:0;padding:6px 0 2px 12px;cursor:pointer;', 'Options');
+      optB.type = 'button';
+      optRow.appendChild(optB);
+      gearBox.lastChild.appendChild(optRow);
+      optB.onclick = function () { actOpen = !actOpen; paintAct(); };
+      paintAct = function () {
+        var newer = !!(keys.newGear && keys.newGear());
+        var canStop = stopped || actCanStop;
+        stopB.style.display = canStop ? 'inline-flex' : 'none';
+        actBox.style.display = actShut || (newer && !actOpen) ? 'none' : '';
+        optRow.style.display = newer && !actShut ? '' : 'none';
+        optB.textContent = actOpen ? 'Close' : 'Options';
+        optB.setAttribute('aria-expanded', actOpen ? 'true' : 'false');
+        actRow.style.flexDirection = newer ? 'column' : 'row';
+        actRow.style.alignItems = newer ? 'flex-start' : '';
+        actRow.style.gap = newer ? '0' : '8px';
+        stopLine.style.display = newer && actCanStop && !stopped ? 'block' : 'none';
+        delLine.style.display = newer ? 'block' : 'none';
+        delB.style.marginTop = newer && canStop ? '12px' : '0';
+      };
+      if (keys.watch) keys.watch(actBox, paintAct);
       var act = function (path, done) {
         actAsk.innerHTML = '';
         actAsk.appendChild(waitPill('Updating...'));
@@ -1127,9 +1152,10 @@
         if (actBox) {
           actName = rcName === 'them' ? 'them' : rcName;
           actBox._code = (t.other && t.other.code) || '';
-          actBox.style.display = asking ? 'none' : '';
+          actShut = !!asking;
+          actCanStop = t.status === 'open';
           stopB.textContent = stopped ? 'Allow messages' : 'Stop messages';
-          stopB.style.display = stopped || t.status === 'open' ? 'inline-flex' : 'none';
+          paintAct();
         }
         pics.show(!!t.pictures && !stopped, t.pictureOk);
         if (stopped) { bar.style.display = 'none'; say(note, 'You stopped messages from ' + rcName + '.'); }
