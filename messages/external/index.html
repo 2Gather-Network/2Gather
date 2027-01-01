@@ -188,7 +188,7 @@
   function load(){
     var mine = ++asked;
     updating = true; draw();
-    Promise.all([api('/ext/list', null, session), api('/ext/mine', null, session)]).then(function(r){
+    Promise.all([api('/ext/list?seen=1', null, session), api('/ext/mine', null, session)]).then(function(r){
       if (mine !== asked) return;
       if (!r[0] || r[0].status !== 'ok' || !r[1] || r[1].status !== 'ok') throw new Error('bad');
       data = { waiting: r[0].waiting || [], history: r[0].history || [], sent: r[1].sent || [] };
