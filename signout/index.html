@@ -33,7 +33,7 @@
         font-weight:700;text-decoration:none;margin-top:22px;}
   @media(max-width:768px){.card{padding:28px 22px 24px;}}
 </style>
-<script src="https://2gather.network/nav/identity.js?v=86"></script>
+<script src="https://2gather.network/nav/identity.js?v=87"></script>
 <link rel="icon" type="image/png" href="https://2gather.network/images/2gather_logo.png"><script src="/nav/tab-icon.js?v=1"></script><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
@@ -158,7 +158,16 @@ function cwOut() {
   if (end === here) { finish(); return; }
   location.replace(SITES[end] + '/signout/#done=1');
 }
-if (document.prerendering) { document.addEventListener('prerenderingchange', cwOut, { once: true }); } else { cwOut(); }
+function cwStart() {
+  var back = false;
+  try { var nv = performance.getEntriesByType('navigation')[0]; back = !!nv && nv.type === 'back_forward'; } catch (e) {}
+  if (back || !(window.CW && CW.phoneOff)) { cwOut(); return; }
+  var gone = false;
+  function go() { if (!gone) { gone = true; cwOut(); } }
+  CW.phoneOff().then(go, go);
+  setTimeout(go, 2500);
+}
+if (document.prerendering) { document.addEventListener('prerenderingchange', cwStart, { once: true }); } else { cwStart(); }
 })();
 </script>
 </body>

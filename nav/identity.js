@@ -902,7 +902,27 @@
     return _spellMap[s.toLowerCase()] || '';
   }
 
+  function phoneOff() {
+    var done = function () { ls(function () { w.localStorage.removeItem('cw-phone-for'); }); };
+    try {
+      if (!/(^|\.)2appear\.network$/i.test(String(w.location.hostname || '')) || !w.navigator.serviceWorker) { return Promise.resolve(); }
+      return w.navigator.serviceWorker.getRegistration('/').then(function (reg) {
+        return reg && reg.pushManager ? reg.pushManager.getSubscription() : null;
+      }).then(function (sub) {
+        if (!sub) { done(); return null; }
+        var told = w.fetch('https://cw-messages.jessieupp.workers.dev/push/gone', { method: 'POST', mode: 'no-cors', keepalive: true, body: JSON.stringify({ endpoint: sub.endpoint }) }).catch(function () {});
+        return Promise.all([told, sub.unsubscribe()]).then(done);
+      }).catch(function () {});
+    } catch (e) { return Promise.resolve(); }
+  }
+  ls(function () {
+    var was = normalise(w.localStorage.getItem('cw-phone-for'));
+    var who = normalise(w.localStorage.getItem('cw-id') || w.localStorage.getItem('appear-id'));
+    if (was && who && was !== who) { phoneOff(); }
+  });
+
   w.CW = {
+    phoneOff: phoneOff,
     sentence: function (s) {
       s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
       if (!s) { return s; }
