@@ -17,7 +17,7 @@
     inv: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6"/>'
   };
   var btn = null, panel = null, open = false, asking = false, saving = false, failed = false, busy = {};
-  var data = null, dataFor = '';
+  var data = null, dataFor = '', answered = false, tries = 0;
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function who() { return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, ''); }
@@ -306,6 +306,7 @@
     if (now) { load().at.msg = 0; }
     part('msg', function () { return msgCall('/bell'); }, function (x, r) {
       if (!r || r.status !== 'ok') { return false; }
+      answered = true;
       x.msg = { direct: r.direct || [], ext: r.ext || [], groups: r.groups || [] };
       if (r.used === true || x.msg.direct.length || x.msg.ext.length || x.msg.groups.length) { ls(function () { w.localStorage.setItem(usedKey(), '1'); }); }
       return true;
@@ -343,9 +344,16 @@
 
   w.CW_paintInvites = function () { load().at.inv = 0; look(); };
 
+  function first() {
+    var wanted = !answered && !hasChatted();
+    if (wanted && who()) { load().at.msg = 0; }
+    look();
+    if (wanted && tries < 4) { tries += 1; setTimeout(first, 2000 * Math.pow(2, tries)); }
+  }
+
   function begin() {
     paint();
-    setTimeout(look, 1500);
+    setTimeout(first, 1500);
     setInterval(look, 60000);
     setInterval(paint, 2000);
     d.addEventListener('cw-messages-changed', function () { look(true); });
