@@ -1302,7 +1302,7 @@ function savePotluckHostList(){
       refreshPotluckHostSection();
     });
 }
-var _plAsked = {}, _plBusy = {}, _plMine = {};
+var _plAsked = {}, _plBusy = {}, _plMine = {}, _plFail = {};
 function _plKey(item){ return (window._currentEventId||(_currentEv&&_currentEv.id)||'')+'|'+item; }
 async function loadPotluckClaims(eventId, again){
   if (!again && (!_signupList.length || _plAsked[eventId])) return;
@@ -1333,6 +1333,7 @@ function buildPotluckAttendeeListHTML(){
       +'<div style="font-size:14px;font-weight:600;">'+esc(it.item)+'</div>'
       +(mine?'<span style="font-size:12px;color:#1a7f4b;font-weight:600;white-space:nowrap;">✓ You\'re in</span>':_plBusy[_plKey(it.item)]?'<span role="status" style="font-size:12px;color:#1F699E;font-weight:600;white-space:nowrap;animation:cw-breathe 1.6s ease-in-out infinite;">Updating...</span>':'<button onclick="claimPotluckAttendee('+i+')" style="background:var(--primary);color:#fff;border:none;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;">I\'ll bring this! 🎁</button>')
       +'</div>'
+      +(!mine&&_plFail[_plKey(it.item)]?'<p role="alert" style="font-size:14px;color:#7A2410;margin:6px 0 0;">That did not save. Try again.</p>':'')
       +(claimHtml?'<div style="margin-top:6px;">'+claimHtml+'</div>':'')
       +'</div>';
   }).join('');
@@ -1342,12 +1343,12 @@ window.claimPotluckAttendee=function(i){
   var key=_plKey(it.item);
   var eventId=window._currentEventId||(_currentEv&&_currentEv.id)||'';
   var paint=function(){ var el=document.getElementById('potluck-attendee-list'); if(el) el.innerHTML=buildPotluckAttendeeListHTML(); };
-  _plBusy[key]=1; paint();
+  delete _plFail[key]; _plBusy[key]=1; paint();
   fetch(GS_URL+'?action=claimPotluckItem&eventId='+encodeURIComponent(eventId)
     +'&item='+encodeURIComponent(it.item)+'&category=&potluckType=&appearId='+encodeURIComponent(window._currentMyId)+'&elaboration=&timeSpec=&maxClaims=0')
     .then(function(r){ return r.json(); })
-    .then(function(d){ if(!d||d.status!=='ok') return; _plMine[key]=1; return loadPotluckClaims(eventId, true); })
-    .catch(function(){})
+    .then(function(d){ if(!d||d.status!=='ok'){ _plFail[key]=1; return; } _plMine[key]=1; return loadPotluckClaims(eventId, true); })
+    .catch(function(){ if(!_plMine[key]) _plFail[key]=1; })
     .then(function(){ delete _plBusy[key]; paint(); });
 };
 
@@ -2895,23 +2896,25 @@ function cwCarryAfter(ev, d, at) {
   var row = document.createElement("div"); row.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;";
   var cur = d.carryOver === "later" ? "later" : "";
   var paint = function () { Array.prototype.forEach.call(row.children, function (b) { var on = b.getAttribute("data-co") === cur; b.setAttribute("aria-pressed", on ? "true" : "false"); b.style.background = on ? "#1F699E" : "#fff"; b.style.borderColor = on ? "#1F699E" : "#C9D6E2"; b.style.color = on ? "#fff" : "#1A2E42"; }); };
+  var said = document.createElement("p"); said.setAttribute("role", "alert"); said.style.cssText = "font-size:14px;color:#7A2410;margin:8px 0 0;display:none;";
+  var tell = function (bad) { said.textContent = bad ? "That did not save. Try again." : ""; said.style.display = bad ? "block" : "none"; };
   [["yes", "Yes immediately"], ["later", "Ask me after the event"]].forEach(function (c) {
     var b = document.createElement("button"); b.type = "button"; b.setAttribute("data-co", c[0]); b.textContent = c[1];
     b.style.cssText = "font:inherit;font-size:13.5px;padding:6px 13px;border-radius:999px;border:1.5px solid #C9D6E2;background:#fff;color:#1A2E42;cursor:pointer;";
     if (viewing) { b.disabled = true; b.style.cursor = "default"; b.style.opacity = ".7"; }
     b.onclick = function () {
       if (viewing) return;
-      var was = cur; cur = c[0]; paint();
+      var was = cur; cur = c[0]; paint(); tell(false);
       var me = ""; try { me = getMemberId() || ""; } catch (e) {}
       var tok = ""; try { tok = localStorage.getItem("cw-token") || ""; } catch (e) {}
       fetch(GS_URL + "?action=saveEventShare&carryOnly=1&carryOver=" + encodeURIComponent(c[0]) + "&appearId=" + encodeURIComponent(me) + "&meToken=" + encodeURIComponent(tok) + "&eventId=" + encodeURIComponent(ev.id))
         .then(function (r) { return r.json(); })
-        .then(function (r) { if (!r || r.status !== "ok") { cur = was; paint(); } })
-        .catch(function () { cur = was; paint(); });
+        .then(function (r) { if (!r || r.status !== "ok") { cur = was; paint(); tell(true); } })
+        .catch(function () { cur = was; paint(); tell(true); });
     };
     row.appendChild(b);
   });
-  box.appendChild(row); paint();
+  box.appendChild(row); box.appendChild(said); paint();
   at.insertAdjacentElement("afterend", box);
 }
 function _cwRegPageOn() { return /[?&]reg=(edit|new)\b/.test(location.search); }
