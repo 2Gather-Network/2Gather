@@ -137,7 +137,7 @@
     pickerStyle();
     var on = {}, order = [], tree = null, at = [], own = {}, helpState = { open: false };
     var find = document.createElement('input');
-    find.type = 'text'; find.placeholder = 'Search a topic to tag'; find.maxLength = 60; find.style.cssText = 'width:100%;box-sizing:border-box;margin:6px 0 8px;';
+    find.type = 'text'; find.placeholder = 'Search a topic to tag'; find.maxLength = 60; find.style.cssText = 'width:100%;box-sizing:border-box;height:36px;border-radius:8px;padding-top:0;padding-bottom:0;margin:6px 0 8px;';
     var found = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px;');
     if (!sec.noFind) { host.appendChild(find); host.appendChild(found); }
     var cats = el('div', 'margin:6px 0 4px;');
@@ -331,11 +331,11 @@
       var cb = catBox, tops = (tree || []).filter(function(n){ return n.kids && n.kids.length; });
       var b = el('div', 'background:var(--panel,#F7FBFF);border:1.5px solid #1F699E;border-radius:14px;padding:12px 14px;margin:0 0 12px;');
       b.appendChild(el('div', 'font-size:13px;font-weight:800;letter-spacing:.05em;color:#1A2E42;margin:0 0 10px;', 'PICK CATEGORIES FOR ' + cb.word.toUpperCase()));
-      var sw = el('div', 'display:flex;align-items:center;background:#F7F9FC;border:1.5px solid #DDE4EE;border-radius:99px;padding:0 14px;margin:0 0 10px;min-height:38px;box-sizing:border-box;');
+      var sw = el('div', 'display:flex;align-items:center;background:#F7F9FC;border:1.5px solid #DDE4EE;border-radius:8px;padding:0 14px;margin:0 0 10px;height:36px;box-sizing:border-box;');
       var si = document.createElement('input');
       si.type = 'search'; si.maxLength = 60; si.value = cb.q; si.placeholder = '🔍 Search';
       si.setAttribute('aria-label', 'Search categories');
-      si.style.cssText = 'flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:14px;padding:8px 4px;outline:none;box-shadow:none;margin:0;height:auto;';
+      si.style.cssText = 'flex:1;min-width:0;border:0;background:transparent;font-family:inherit;font-size:14px;padding:6px 4px;outline:none;box-shadow:none;margin:0;height:auto;';
       sw.appendChild(si); b.appendChild(sw);
       var list = el('div', 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;');
       var note = el('div', 'font-size:13px;font-weight:600;color:#1A2E42;margin:6px 0 0;', '');
@@ -396,6 +396,7 @@
       if (!v2) tx.placeholder = 'Add your own idea';
       if (sec.steps) tx.placeholder = '\uD83D\uDD0D Search';
       tx.style.cssText = v2 ? 'flex:1 1 220px;min-width:0;box-sizing:border-box;height:34px;padding:0 12px;margin:0;' : 'flex:1 1 220px;min-width:0;box-sizing:border-box;';
+      if (sec.steps) { tx.style.height = '36px'; tx.style.borderRadius = '8px'; tx.style.paddingTop = '0'; tx.style.paddingBottom = '0'; }
       rowEl.appendChild(tx);
       var pick = null;
       if (choices && choices.length) {
@@ -469,7 +470,7 @@
         sq.type = 'text'; sq.maxLength = 60; sq.value = accFind[n.name] || '';
         sq.placeholder = 'Search ' + (ANY_LABEL[n.name] ? n.name.toLowerCase() + ' causes' : n.name.toLowerCase());
         sq.setAttribute('aria-label', sq.placeholder);
-        sq.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 8px;';
+        sq.style.cssText = 'width:100%;box-sizing:border-box;height:36px;border-radius:8px;padding-top:0;padding-bottom:0;margin:0 0 8px;';
         cats.appendChild(sq);
         var r = el('div', 'display:flex;gap:8px;flex-wrap:wrap;align-items:center;');
         var kidKeys = n.kids.map(function(kd){ return n.name + SEP + kd.name; });
@@ -754,7 +755,7 @@
     var chosen = {}, pillRow = null, stepStage = 'pick', addedKind = '';
     if (o.kindPills) { pillRow = el('div', 'display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;'); root.appendChild(pillRow); }
     var find = document.createElement('input');
-    find.type = 'text'; find.placeholder = 'Search every kind for a topic to tag'; find.maxLength = 60; find.style.cssText = 'width:100%;box-sizing:border-box;margin:0 0 10px;';
+    find.type = 'text'; find.placeholder = 'Search every kind for a topic to tag'; find.maxLength = 60; find.style.cssText = 'width:100%;box-sizing:border-box;height:36px;border-radius:8px;padding-top:0;padding-bottom:0;margin:0 0 10px;';
     root.appendChild(find);
     var found = el('div', 'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px;');
     root.appendChild(found);

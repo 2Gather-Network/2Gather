@@ -112,6 +112,7 @@
     bNew.addEventListener('click', function(){ pick('new'); });
 
     var find = el('input', FIELD); find.type = 'search'; find.placeholder = 'Search my network'; find.setAttribute('aria-label', 'Search my network');
+    find.style.borderRadius = '8px'; find.style.height = '36px'; find.style.padding = '0 12px';
     var list = el('div', ''), netSay = el('div', 'font-size:13px;color:#2F3D4F;margin-top:8px;');
     netSay.setAttribute('role', 'status');
     secNet.appendChild(find); secNet.appendChild(list); secNet.appendChild(netSay);
@@ -235,7 +236,7 @@
     }
     find.addEventListener('input', SB ? function(){ sought = ''; list.innerHTML = ''; busy(false); if (o.onSeek) o.onSeek(); } : draw);
     if (SB) {
-      var row = el('div', 'display:flex;gap:8px;margin-bottom:8px;'), go = el('button', PILL + 'background:#1F699E;color:#fff;padding:7px 18px;', W.go || 'Search'); go.type = 'button';
+      var row = el('div', 'display:flex;gap:8px;margin-bottom:8px;'), go = el('button', PILL + 'background:#1F699E;color:#fff;padding:0 18px;height:36px;box-sizing:border-box;border-radius:8px;', W.go || 'Search'); go.type = 'button';
       find.style.marginBottom = '0'; find.style.minWidth = '0';
       secNet.insertBefore(row, find); row.appendChild(find); row.appendChild(go);
       go.addEventListener('click', seek);
