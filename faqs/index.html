@@ -53,6 +53,7 @@
   .a p{margin:0 0 8px;} .a p:last-child{margin:0;}
   .a a{color:var(--brand);font-weight:700;}
   .a b{color:var(--ink);}
+  .a a.term{color:inherit;text-decoration:none;border-bottom:2px solid var(--brand);}
   #none{display:none;font-size:15px;color:var(--soft);margin:4px 0 0;}
   #none a{color:var(--brand);font-weight:700;}
   .hide,.off{display:none !important;}
@@ -642,6 +643,17 @@
 })();
 </script>
 <script>try{localStorage.removeItem('cw-super')}catch(e){}</script>
+<script>
+document.querySelectorAll('.a b').forEach(function (b) {
+  var word = b.textContent.trim();
+  if (b.closest('a') || b.querySelector('a') || !/[a-z]{3}/i.test(word)) return;
+  var a = document.createElement('a');
+  a.className = 'term';
+  a.href = '/support/results/?term=' + encodeURIComponent(word);
+  b.parentNode.insertBefore(a, b);
+  a.appendChild(b);
+});
+</script>
 <script src="/nav/topbar.js?v=8.59" defer></script>
 <script>
 (function () {
