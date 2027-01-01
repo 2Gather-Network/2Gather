@@ -3732,7 +3732,7 @@ window.cwGatherCard=function(pv,o){
     }
     var _PVQ=!/[?&]quad=0(&|$)/.test(String(location.search||''));
   var _HDR1=!/[?&]hdr=0(&|$)/.test(String(window.CW_Q0||location.search||''));
-    var openTo=window._cwOppWrap((d.openToWork||[]).filter(function(t){ return t&&!/^(full|part)[- ]time$/i.test(t); }).map(function(t){ return {w:t}; }),function(o){ return tag(o.w); });
+    var openTo=window._cwOppWrap((d.openToWork||[]).filter(function(t){ return t&&!/^(full|part)[- ]time$/i.test(String(t).split(":")[0].trim()); }).map(function(t){ return {w:t}; }),function(o){ return tag(o.w); });
     var focusHtml=d.workFocus&&d.workFocus.length?'<div class="pv-focus">'+wrap(tags(d.workFocus),'')+'</div>':'';
     var havesInner=wrap(openTo,'Open to work opportunities');
     var offerStrip=window.cwOfferStrip((d.offerings||[]).map(function(o){ var t=(o&&typeof o==='object')?(o.text||o.t||o.name||''):o; return t?{n:_capFirstV(t),s:'Thing'}:null; }),[],window.cwSkPhoto(d.photo||d.photoUrl||'',nm));
