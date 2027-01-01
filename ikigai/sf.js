@@ -418,7 +418,7 @@
   function ensureCss() {
     if (document.getElementById('gp-sf-css')) { return; }
     var st = document.createElement('style'); st.id = 'gp-sf-css';
-    st.textContent = '#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}';
+    st.textContent = '#gp-work-step.gp-sf-on > *:not(#gp-sf-view){display:none !important;}#gp-work-step:not(.gp-sf-on) > #gp-sf-view{display:none !important;}body:has(#gp-work-step.gp-sf-on) :is(#gp-tagbox-introNeed,#gp-offers){display:none !important;}';
     document.head.appendChild(st);
   }
   window.gpSfShow = function () {
