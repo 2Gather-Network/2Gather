@@ -260,8 +260,8 @@
   function msgCall(path, init, again) {
     var me = who(), tk = token();
     return session(me, tk).then(function (s) {
-      var o = init || {};
-      o.headers = { 'x-msg-session': s };
+      var o = { headers: { 'x-msg-session': s } };
+      if (init) { o.method = init.method; o.body = init.body; o.headers['Content-Type'] = 'application/json'; }
       return fetch(MSG + path, o);
     }).then(function (r) {
       if (r.status === 401 && !again) {
@@ -319,7 +319,7 @@
   function readAll() {
     saving = true; asking = false; failed = false;
     fill();
-    msgCall('/bell/read', { method: 'POST' }).then(function (r) {
+    msgCall('/bell/read', { method: 'POST', body: '{}' }).then(function (r) {
       if (!r || r.status !== 'ok') { throw new Error('no'); }
       saving = false;
       markSeen();
