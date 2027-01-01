@@ -5150,7 +5150,7 @@ function calShowHidden() {
   try { fbarDraw(); } catch (e) {}
   calHiddenDraw();
 }
-function renderLoadMore(total, shown) {
+function renderLoadMore(total, shown, upN) {
   try { renderGroupEvents(); } catch (e) {}   
   var old = document.getElementById("load-more-wrap");
   if (old) old.remove();
@@ -5171,12 +5171,12 @@ function renderLoadMore(total, shown) {
         _hid = window._calHiddenList.length;
       }
     } catch (e) { _hid = 0; }
-    _uc.innerHTML = "Showing " + shown + " of " + total
+    _uc.innerHTML = (upN === 0 ? "(0)" : "Showing " + (upN > 0 ? Math.min(shown, upN) : shown) + " of " + (upN > 0 ? upN : total))
       + (_hid ? ' <span class="uc-hid">\u00b7 <a href="javascript:void(0)" class="uc-hid-link" onclick="calHiddenOpen()" aria-expanded="false">Hiding ' + _hid + '</a></span>' : "")
       + (activeView === "week" && (window._wkShift || 0) > 0
           ? ' <button type="button" class="uc-next" onclick="weekPrev()" aria-label="Show the week before" title="Show the week before"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>'
           : "")
-      + (total > shown || activeView === "week"
+      + ((total > shown && !(upN > -1 && shown >= upN)) || activeView === "week"
           ? ' <button type="button" class="uc-next" onclick="' + (activeView === "week" ? "weekNext()" : "loadMoreEvents()") + '" aria-label="Show the next events" title="Show the next events"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>'
           : "");
   }
@@ -5225,6 +5225,25 @@ function _evMoodList(e) {
   });
   return out;
 }
+var _pvAs = "";
+function _pvHostList() { return !!(typeof _pv !== "undefined" && _pv && (_pvAs || _pv.list) === "hosting"); }
+function _evIsOver(e) {
+  var last = e.endDate && e.endDate > e.date ? e.endDate : e.date;
+  var st = new Date(e.date + "T" + (e.time || "00:00")).getTime();
+  var en = e.endtime || last !== e.date ? new Date(last + "T" + (e.endtime || "23:59")).getTime() : st + 60 * 60 * 1000;
+  return en < Date.now();
+}
+function _pastWhen(ev) {
+  var t = String(fmtDate(ev.date, ev.time, "")), y = String(ev.date).slice(0, 4);
+  return y === String(new Date().getFullYear()) ? t : t.replace(/^([^\u00b7]*?)(\s*\u00b7|$)/, "$1, " + y + "$2");
+}
+function _pastHead(none) {
+  var h = document.createElement("div");
+  h.id = "cw-past-head";
+  h.style.cssText = "grid-column:1/-1;font-size:15px;font-weight:800;color:var(--dark);" + (none ? "" : "margin-top:10px;");
+  h.textContent = "Past events";
+  return h;
+}
 function _passesEventFilters(e, opts) {
   if (_showLife && !_isLife(e.keywords)) return false;
   opts = opts || {};
@@ -5252,7 +5271,8 @@ function _passesEventFilters(e, opts) {
   const evEndMs   = e.endtime ? new Date(e.date + "T" + e.endtime).getTime() : new Date(e.date + "T" + (e.time||"00:00")).getTime() + 60*60*1000;
   const evStartMs = new Date(e.date + "T" + (e.time||"00:00")).getTime();
   const isPast    = evEndMs < now;
-  const matchTab  = activeDateFilter === "today" ? true : (activeTab === "past" ? isPast : !isPast);
+  const pvHost    = _pvHostList();
+  const matchTab  = activeDateFilter === "today" ? true : (activeTab === "past" ? isPast : (!isPast || (pvHost && activeDateFilter === "upcoming" && !_isCancelledEvent(e))));
   let matchDate = true;
   var _rb = _rangeBounds(activeDateFilter);
   if (_rb)                                 matchDate = evStartMs >= _rb[0] && evStartMs < _rb[1] && (activeDateFilter === "today" || evEndMs >= now);
@@ -5263,7 +5283,7 @@ function _passesEventFilters(e, opts) {
   else if (activeDateFilter === "past-month")  matchDate = evEndMs >= now - MS_MONTH && evEndMs < now;
   else if (activeDateFilter === "past-quarter") matchDate = evEndMs >= now - MS_QUARTER && evEndMs < now;
   else if (activeDateFilter === "upcoming") matchDate = true;
-  if (isPast && evEndMs < now - MS_QUARTER) matchDate = false;
+  if (isPast && evEndMs < now - MS_QUARTER && !(pvHost && activeDateFilter === "upcoming")) matchDate = false;
   const isVirtual  = e.format === "virtual" || e.format === "both" || !e.format;
   const isInPerson = e.format === "inperson" || e.format === "both" || !e.format;
   const matchMode  = q ? true : activeMode === "all" ? true : activeMode === "virtual" ? isVirtual : isInPerson;
@@ -5696,7 +5716,7 @@ function renderEvents() {
   var _fbarBox = document.getElementById("fbar");
   if (_fbarBox) { _fbarBox.style.display = isLoadingData ? "none" : "block"; }
 
-  window._lastFilteredList = list;
+  window._lastFilteredList = _pvHostList() && activeTab !== "past" ? list.filter(function (e) { return !_evIsOver(e); }) : list;
   try {
     var _wkEl = document.getElementById("week-grid");
     if (_wkEl) {
@@ -5708,7 +5728,15 @@ function renderEvents() {
     _paintRangeChips();
   } catch (e) {}
 
-  if (!_classKey && activeTab !== "past") { list = _groupRepeats(list); }
+  var _both = _pvHostList() && activeTab !== "past" && !_classKey, _overIds = {}, _upN = -1;
+  if (_both) {
+    var _over = list.filter(_evIsOver);
+    var _ahead = _groupRepeats(list.filter(function (e) { return !_evIsOver(e); }));
+    _over.sort(function (a, b) { return new Date(b.date + "T" + (b.time || "00:00")) - new Date(a.date + "T" + (a.time || "00:00")); });
+    _over.forEach(function (e) { _overIds[String(e.id)] = 1; });
+    if (_over.length) { _upN = _ahead.length; }
+    list = _ahead.concat(_over);
+  } else if (!_classKey && activeTab !== "past") { list = _groupRepeats(list); }
   grid.innerHTML = "";
   var _lm = document.getElementById("load-more-wrap");   
   if (_lm) _lm.remove();
@@ -5731,7 +5759,8 @@ function renderEvents() {
 
   var _totalMatches = list.length;
   list = applyPageCap(list);
-  renderLoadMore(_totalMatches, list.length);
+  renderLoadMore(_totalMatches, list.length, _upN);
+  if (_upN === 0) { grid.innerHTML = '<div style="grid-column:1/-1;color:#2F3D4F;font-size:15px;padding:6px 0;">None at this time</div>'; }
   if (activeView === "week") { var _lw = document.getElementById("load-more-wrap"); if (_lw) { _lw.style.display = "none"; } }
 
   var _cancelCount = {};
@@ -5739,6 +5768,7 @@ function renderEvents() {
   var _cancelGroupEl = {};
 
   list.forEach(ev => {
+    if (_upN > -1 && _overIds[String(ev.id)] && !document.getElementById("cw-past-head")) { grid.appendChild(_pastHead(_upN === 0)); }
     if (_isCancelledEvent(ev)) {
       if (!_showCancelled) return;
       var _k = _cancelKey(ev);
@@ -5786,7 +5816,7 @@ function renderEvents() {
       ${ev.imageUrl ? `<div class="event-card-img" id="img-wrap-${ev.id}"><a href="https://2gather.network/event.html?id=${encodeURIComponent(ev.id)}" tabindex="-1" aria-hidden="true"><img src="${esc(ev.imageUrl)}" alt="" loading="lazy" decoding="async" width="358" height="130" style="width:100%;height:130px;object-fit:cover;display:block;" onerror="this.parentElement.style.display='none'"></a></div>` : ""}
       <div class="event-card-top">
         <div class="event-title" title="${esc(ev.title)}"><a href="https://2gather.network/event.html?id=${encodeURIComponent(ev.id)}" style="color:inherit;text-decoration:none;">${esc(ev.title)}</a></div>
-        ${ev.date ? `<div class="ev-when"><span class="cw-ic cw-ic-cal" aria-hidden="true"></span>${fmtDate(ev.date, ev.time, "")}${ev.recurFreq ? (ev._moreDates ? ` (<a class="ev-recur-link" data-k="${esc(_repKey(ev))}" data-t="${esc(ev.title || "")}" onclick="showClassDates(this.dataset.k, this.dataset.t)" style="color:var(--primary);cursor:pointer;text-decoration:underline;">${_freqLabel(ev.recurFreq)}</a>)` : ` (${_freqLabel(ev.recurFreq)})`) : ""}</div>` : ""}
+        ${ev.date ? `<div class="ev-when"><span class="cw-ic cw-ic-cal" aria-hidden="true"></span>${_overIds[String(ev.id)] ? _pastWhen(ev) : fmtDate(ev.date, ev.time, "")}${ev.recurFreq ? (ev._moreDates ? ` (<a class="ev-recur-link" data-k="${esc(_repKey(ev))}" data-t="${esc(ev.title || "")}" onclick="showClassDates(this.dataset.k, this.dataset.t)" style="color:var(--primary);cursor:pointer;text-decoration:underline;">${_freqLabel(ev.recurFreq)}</a>)` : ` (${_freqLabel(ev.recurFreq)})`) : ""}</div>` : ""}
         ${_evWhereLine(ev)}
         ${ev.isPrivate ? '<div class="ev-where"><span class="cw-ic cw-ic-lock" aria-hidden="true"></span>Private</div>' : ""}
         ${_isLife(ev.keywords) ? '<div class="ev-where">Life event</div>' : ""}
@@ -11883,7 +11913,8 @@ var _pv = null;
   function pvCount(list) {
     var s = _pv && _pv[KEY[list]]; if (!s) { return ""; }
     var seen = {}, n = 0;
-    _cwBase().forEach(function (e) { if (!e || !_inSet(s, e)) { return; } var k = String(e.seriesId || e.id); if (!seen[k]) { seen[k] = 1; n++; } });
+    _pvAs = list;
+    try { _cwBase().forEach(function (e) { if (!e || !_inSet(s, e)) { return; } var k = String(e.seriesId || e.id); if (!seen[k]) { seen[k] = 1; n++; } }); } finally { _pvAs = ""; }
     return String(n);
   }
   function pvPills() {
