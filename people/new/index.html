@@ -1189,9 +1189,154 @@
     var rows = [$('bm-tools'), $('tools')].concat(Array.prototype.slice.call(document.querySelectorAll('.ftools')));
     return rows.filter(function (r) { return r && r.offsetParent !== null; })[0] || null;
   }
+  var MINE = { who: '', ev: null, grp: null, evFail: false, grpFail: false, asked: false };
+  var MF = { ev: { host: false, part: false, past: false, open: false }, grp: { host: false, part: false, open: false } };
+  var MINE_PAINT = {};
+  function mineTell(k) { if (MINE_PAINT[k]) { MINE_PAINT[k](); } }
+  function dayStart() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function dayPast(v) { v = String(v || '').trim(); if (!v || /^tbd$/i.test(v)) { return false; } var t = new Date(v.length > 10 ? v : v + 'T00:00:00'); return !isNaN(t.getTime()) && t < dayStart(); }
+  function evComing(row) { if (row.recurFreq) { return !dayPast(row.recurEnd); } return !dayPast(row.endDate || row.date); }
+  function isYes(v) { return String(v == null ? '' : v).trim().toLowerCase() === 'true'; }
+  function okList(d, key) { if (!d || d.status === 'error' || !Array.isArray(d[key])) { throw new Error('load'); } return d[key]; }
+  function mineLoadGroups(who) {
+    ask('getMyGroups', {}, true).then(function (d) {
+      var by = { id: {}, name: {} };
+      okList(d, 'groups').forEach(function (g) {
+        var r = String(g.role || '').toLowerCase(), role = r === 'host' || r === 'cohost' || r === 'co-host' ? 'host' : 'part';
+        by.id[String(g.groupId || '')] = role; by.name[String(g.name || '').trim().toLowerCase()] = role;
+      });
+      if (MINE.who === who) { MINE.grp = by; mineTell('grp'); }
+    }).catch(function () { if (MINE.who === who) { MINE.grpFail = true; mineTell('grp'); } });
+  }
+  function mineLoadEvents(who) {
+    var feed = fetch(GS_URL + '?t=' + Date.now(), { cache: 'no-store', referrerPolicy: 'no-referrer' }).then(function (r) { return r.json(); });
+    Promise.all([ask('getMyEvents', {}, true), ask('getRegistrations', {}, true), feed]).then(function (all) {
+      var by = {}, hosted = {}, seen = {}, known = {};
+      function put(row, role) {
+        var title = String((row && (row.title || row.name)) || '').trim().slice(0, 200); if (!title) { return; }
+        var key = title.toLowerCase(), hit = by[key] || (by[key] = { title: title, host: false, part: false, coming: false });
+        hit[role] = true; if (evComing(row)) { hit.coming = true; }
+      }
+      okList(all[0], 'events').forEach(function (row) {
+        if (!row.id || row.socializedByMe || isYes(row.cancelled)) { return; }
+        hosted[String(row.id)] = 1; put(row, 'host');
+      });
+      ((all[2] && all[2].events) || []).forEach(function (row) { if (row && row.id) { known[String(row.id)] = row; } });
+      okList(all[1], 'registrations').forEach(function (r) {
+        var id = String(r.eventId || '').trim(), at = String(r.timestamp || ''); if (!id) { return; }
+        if (!seen[id] || at.localeCompare(seen[id].at) >= 0) { seen[id] = { at: at, off: isYes(r.cancelled) }; }
+      });
+      var missing = [];
+      Object.keys(seen).forEach(function (id) {
+        if (seen[id].off || hosted[id]) { return; }
+        if (known[id]) { if (!isYes(known[id].cancelled) && !isYes(known[id].archived)) { put(known[id], 'part'); } }
+        else if (!/^(rec-|recurring-|cancelled-)/.test(id)) { missing.push(id); }
+      });
+      return Promise.all(missing.slice(0, 20).map(function (id) {
+        return ask('getEventById', { id: id }, true).then(function (d) {
+          var row = d && d.event && d.event.row;
+          if (row && !isYes(row.cancelled) && !isYes(row.archived)) { put(row, 'part'); }
+        }).catch(function () {});
+      })).then(function () { if (MINE.who === who) { MINE.ev = by; mineTell('ev'); } });
+    }).catch(function () { if (MINE.who === who) { MINE.evFail = true; mineTell('ev'); } });
+  }
+  function mineLoad() {
+    if (MINE.asked && MINE.who === ME && !MINE.evFail && !MINE.grpFail) { return; }
+    var same = MINE.who === ME, needEv = !same || !MINE.ev, needGrp = !same || !MINE.grp;
+    MINE = { who: ME, ev: same ? MINE.ev : null, grp: same ? MINE.grp : null, evFail: false, grpFail: false, asked: true };
+    if (needGrp) { mineLoadGroups(ME); }
+    if (needEv) { mineLoadEvents(ME); }
+  }
+  function mineSection(k, kn, tabPre, live) {
+    var st = MF[k];
+    var sel = function () { return tabPre ? TF[tabPre][k] : CF[k]; };
+    var d = document.createElement('details'); d.className = 'fsec'; d.open = st.open || sel().length > 0;
+    d.addEventListener('toggle', function () { st.open = d.open; });
+    var sum = document.createElement('summary'); sum.appendChild(document.createTextNode(kn));
+    var ch = document.createElement('span'); ch.className = 'chev'; ch.setAttribute('aria-hidden', 'true'); sum.appendChild(ch); d.appendChild(sum);
+    var pills = document.createElement('div'); pills.className = 'pills'; pills.style.marginTop = '10px';
+    [['host', 'I host'], ['part', k === 'ev' ? 'I\u2019m part of' : 'I\u2019m a member']].forEach(function (p) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'pill'; b.textContent = p[1];
+      b.setAttribute('aria-pressed', st[p[0]] ? 'true' : 'false');
+      b.onclick = function () { st[p[0]] = !st[p[0]]; b.setAttribute('aria-pressed', st[p[0]] ? 'true' : 'false'); paint(); };
+      pills.appendChild(b);
+    });
+    d.appendChild(pills);
+    var pr = null;
+    if (k === 'ev') {
+      pr = document.createElement('div'); pr.className = 'bmsw'; pr.style.cssText = 'justify-content:space-between;margin:10px 0 0;font-weight:400';
+      var pl = document.createElement('span'); pl.id = 'mine-past'; pl.textContent = 'Include past events';
+      var ps = document.createElement('button'); ps.type = 'button'; ps.className = 'sw'; ps.setAttribute('role', 'switch'); ps.setAttribute('aria-labelledby', 'mine-past'); ps.setAttribute('aria-checked', st.past ? 'true' : 'false');
+      ps.onclick = function () { st.past = !st.past; ps.setAttribute('aria-checked', st.past ? 'true' : 'false'); paint(); };
+      pr.appendChild(pl); pr.appendChild(ps); d.appendChild(pr);
+    }
+    var se = document.createElement('input'); se.type = 'search'; se.placeholder = 'Search'; se.setAttribute('aria-label', 'Search ' + kn); se.style.margin = '10px 0 4px'; d.appendChild(se);
+    var wait = document.createElement('p'); wait.className = 'bm-wait'; d.appendChild(wait);
+    var list = document.createElement('div'); d.appendChild(list);
+    var none = document.createElement('p'); none.className = 'none'; d.appendChild(none);
+    var find = function () {
+      var t = se.value.trim().toLowerCase();
+      var left = 0;
+      Array.prototype.forEach.call(list.children, function (r) { r.hidden = !!t && r.textContent.toLowerCase().indexOf(t) < 0; if (!r.hidden) { left++; } });
+      none.hidden = !(MINE[k] && !left);
+    };
+    se.oninput = find;
+    var items = function () {
+      var out = [], have = {};
+      var add = function (v, label) { var key = String(label).trim().toLowerCase(), id = k === 'grp' && !tabPre ? v : key; if (v && !have[id]) { have[id] = 1; out.push({ v: v, label: label, key: key }); } };
+      if (k === 'ev') {
+        (tabPre ? TV[tabPre].ev : uniqSort([].concat.apply([], live.map(evNamesOf)))).forEach(function (n) { add(n, n); });
+        if (MINE.ev) { Object.keys(MINE.ev).forEach(function (x) { add(MINE.ev[x].title, MINE.ev[x].title); }); }
+      } else if (tabPre) {
+        TV[tabPre].grp.forEach(function (n) { add(n, n); });
+        GROUPS.forEach(function (g) { add(g.name, g.name); });
+      } else {
+        GROUPS.forEach(function (g) { add(g.groupId, g.name || 'A group of yours'); });
+      }
+      sel().forEach(function (v) { add(v, tabPre ? v : cfName(k, v)); });
+      return out.sort(function (a, b) { return a.key.localeCompare(b.key); });
+    };
+    var shows = function (it) {
+      if (sel().indexOf(it.v) > -1) { return true; }
+      var mine = MINE[k]; if (!mine) { return true; }
+      var info = k === 'ev' ? mine[it.key] : null;
+      if (st.host || st.part) {
+        var role = k === 'grp' ? (tabPre ? mine.name[it.key] : mine.id[it.v]) : '';
+        var isHost = k === 'ev' ? !!(info && info.host) : role === 'host';
+        var isPart = k === 'ev' ? !!(info && info.part) : role === 'part';
+        if (!((st.host && isHost) || (st.part && isPart))) { return false; }
+      }
+      if (k === 'ev' && !st.past) {
+        if (info) { return info.coming; }
+        var old = PASTEV.filter(function (x) { return String(x.title || '').trim().toLowerCase() === it.key; })[0];
+        return !(old && dayPast(old.date));
+      }
+      return true;
+    };
+    var paint = function () {
+      var ready = !!MINE[k], failed = k === 'ev' ? MINE.evFail : MINE.grpFail;
+      pills.style.display = ready ? '' : 'none';
+      if (pr) { pr.style.display = ready ? '' : 'none'; }
+      wait.hidden = ready;
+      wait.textContent = failed ? (k === 'ev' ? 'Your events did not load.' : 'Your groups did not load.') : 'Updating...';
+      wait.style.animation = failed ? 'none' : '';
+      var all = items(), shown = all.filter(shows);
+      d.style.display = ready && !all.length ? 'none' : '';
+      list.textContent = '';
+      shown.forEach(function (it) {
+        var l = document.createElement('label'); l.className = 'check'; l.style.marginTop = '8px';
+        var i = document.createElement('input'); i.type = 'checkbox'; i.value = it.v; i.setAttribute('data-k', k); if (tabPre) { i.setAttribute('data-t', tabPre); } i.checked = sel().indexOf(it.v) > -1;
+        l.appendChild(i); l.appendChild(document.createTextNode(' ' + it.label)); list.appendChild(l);
+      });
+      none.textContent = 'Nothing to show.';
+      find();
+    };
+    MINE_PAINT[k] = paint; paint();
+    return d;
+  }
   function filterOpen(full) {
     $('fveil').classList.remove('bmhide');
-    var box = $('f-sets'); box.innerHTML = '';
+    var box = $('f-sets'); box.innerHTML = ''; MINE_PAINT = {};
     if (CUR_TAB === 'requests') {
       var arr = document.createElement('div'); arr.className = 'bmsw'; arr.style.cssText = 'justify-content:space-between;background:#F7F9FC;border-radius:12px;padding:11px 14px;margin:0 0 8px;font-size:15px';
       var arl = document.createElement('span'); arl.id = 'ar-lbl'; arl.textContent = 'Show archived';
@@ -1225,6 +1370,7 @@
     ams.onclick = function () { ONLYMAN = !ONLYMAN; ams.setAttribute('aria-checked', ONLYMAN ? 'true' : 'false'); draw(); try { tabFilterUi(); } catch (e) {} };
     amr.appendChild(aml); amr.appendChild(ams); box.appendChild(amr);
     (tabPre === 'co' ? ['on', 'when', 'ev', 'grp'] : tabPre ? ['ans', 'when', 'ev', 'grp'] : full ? ['ev', 'grp', 'pri', 'st', 'rel'] : []).forEach(function (k) {
+      if (k === 'ev' || k === 'grp') { mineLoad(); box.appendChild(mineSection(k, CFN[k], tabPre, live)); return; }
       var vals = [], FIXED = { on: ['Online now'], when: ['This week', 'This month', 'Older'], ans: ['Accepted', 'Waiting'], fu: ['Marked as Follow up'] }, kn = k === 'when' && tabPre === 'co' ? 'When connected' : k === 'when' && tabPre === 'in' ? 'When contacted' : CFN[k];
       if (FIXED[k]) { vals = FIXED[k].slice(); }
       else if (tabPre) { vals = TV[tabPre][k].slice(); }
