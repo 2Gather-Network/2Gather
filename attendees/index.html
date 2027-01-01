@@ -1813,7 +1813,7 @@ window.bookmarkMatch=function(btn, theirId){
   btn.textContent='Bookmarking…'; btn.disabled=true;
   var _src=_groupId?'&sourceKind=Group&sourceID='+encodeURIComponent(window._cwBoardGroupId||_groupId):(_eventId?'&sourceKind=Event&sourceID='+encodeURIComponent(_eventId):'');
   fetch(GS_URL+'?action=saveBookmark&from='+encodeURIComponent(_myId)+_bmTo(theirId)+_src)
-    .then(function(){ btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:-2px auto;"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z"/></svg>'; btn.className='mp-btn bm-on'; btn.setAttribute('aria-label','Bookmarked'); _bmPeople[normId(theirId)]=1; renderGuestPhotos(); })
+    .then(function(r){ return r.json(); }).then(function(d){ if(!(d&&(d.status==='ok'||d.ok||d.saved))) throw new Error('save'); btn.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:block;margin:-2px auto;"><path d="M18 7v14l-6 -4l-6 4v-14a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4z"/></svg>'; btn.className='mp-btn bm-on'; btn.setAttribute('aria-label','Bookmarked'); _bmPeople[normId(theirId)]=1; renderGuestPhotos(); })
     .catch(function(){ btn.textContent=orig; btn.disabled=false; });
 };
 
