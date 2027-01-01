@@ -45,6 +45,7 @@
       + '#cwl-box .cwl-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 4px;}'
       + '#cwl-box .cwl-head h3{margin:0;}'
       + '#cwl-box .cwl-head .cw-btn{flex:0 0 auto;}'
+      + '#cwl-box .cwl-line{font-size:13px;line-height:1.5;color:#2F3D4F;margin:0 0 10px;}'
       + '#cwl-box .cwl-hint{font-size:13.5px;line-height:1.5;color:#2F3D4F;margin:0 0 10px;}'
       + '#cwl-box .cwl-list{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;}'
       + '#cwl-box .cwl-link{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;height:36px;padding:0 18px;border:1.5px solid #1F699E;border-radius:18px;background:#fff;color:#1F699E;font:700 14px "Nunito Sans",system-ui,sans-serif;text-decoration:none;}'
@@ -155,6 +156,7 @@
     if (S.failed && !list.length) h += '<p class="cwl-hint">This did not load. Reload the page to try again.</p>';
     else if (!conn.length && !(ex.chat + ex.text + ex.copy + ex.rest)) h += '<p class="cwl-hint">No links yet.</p>';
     else {
+      if (ex.chat) h += '<p class="cwl-line">Click Send a chat and get acquainted on 2Appear in seconds.</p>';
       h += '<div class="cwl-list">' + ex.chat;
       KINDS.forEach(function (K) {
         if (WORK[K.k]) return;
