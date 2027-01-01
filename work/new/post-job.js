@@ -356,7 +356,7 @@
       var h = '<div class="aof pj">';
       if (S.must) { box.innerHTML = h + mustHtml() + '</div>'; return; }
       if (S.done) {
-        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My work. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my work</a>' : (S.match ? '<p class="cw-pq">Members who match can see your possibility.</p>' : (sub === 'Job' ? '<p class="cw-pq">Your job is posted.</p>' + (S.postId ? '<p><a class="cw-btn solid sm" href="/work/#post-' + encodeURIComponent(S.postId) + '">View job</a></p>' : '') : '<p class="cw-pq">Members can now see your possibility.</p>') + '<p class="cw-statement">Your name shows only to people you know, including those who share a group with you. In addition, people can still find your published post based on their criteria. It will show up as anonymous and you can choose which people to respond to.</p>') + '<p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
+        h += S.draft ? '<p class="cw-pq">Saved for now</p><p class="cw-statement">It is in My work. No one sees it until you publish it.</p><a class="cw-btn solid sm" data-pj="mine">See my work</a>' : (S.match ? '<p class="cw-pq">Members who match can see your possibility.</p>' : (sub === 'Job' ? '<p class="cw-pq">Your job is posted.</p>' + (S.postId ? '<p><a class="cw-btn solid sm" href="/work/#post-' + encodeURIComponent(S.postId) + '">View job</a></p>' : '') : '<p class="cw-pq">Members can now see your ' + (sub === 'Service' ? 'request' : 'project') + '.</p>') + '<p class="cw-statement">Your name shows only to people you know, including those who share a group with you. In addition, people can still find your published post based on their criteria. It will show up as anonymous and you can choose which people to respond to.</p>') + '<p class="cw-statement">If someone is interested, you’ll be notified via email.</p><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="cw-btn solid sm" data-pj="mine">My possibilities</a><a class="cw-btn ghost sm" data-pj="list">All possibilities</a></div>';
         box.innerHTML = h + '</div>'; return;
       }
       if (o.page) { drawPage(h); return; }
@@ -480,7 +480,7 @@
         var ask = !!(r && r.ok) && matching() && !draft && !o.draftOnly && !(E && E.status === 'draft' && draft) && musts(J).length > 0;
         if (r && r.ok && E && o.onEdited && !ask) { try { o.onEdited(); } catch (e) {} return; }
         if (r && r.ok) { S.postId = String(r.postId || (E && E.postId) || ''); S.must = ask; S.done = !ask; S.draft = draft || !!o.draftOnly; S.match = body.who === 'Only people who match'; if (o.onSaved) { try { o.onSaved({ draft: draft }); } catch (e) {} } if (o.onChange) o.onChange('done'); window.scrollTo(0, 0); }
-        else S.note = r && r.error === 'bioregion' && r.note ? 'Not saved: ' + r.note + '.' : 'That did not save. Please try again.';
+        else S.note = r && r.error === 'bioregion' && r.note ? 'Not saved: ' + r.note + '.' : r && r.error === 'drafts' ? 'You have 10 drafts. Publish or archive one first.' : 'That did not save. Please try again.';
         draw();
       }).catch(function () { S.busy = false; S.note = 'That did not save. Please try again.'; draw(); });
     }

@@ -139,6 +139,8 @@
     if (S.busy || !S.fresh) return;
     var A = S.A, paid = A.kinds.indexOf('Paid') > -1, pay = paid ? A.pay : [];
     if (paid && (!pay.length || pay.some(function (f) { var r = A.rates[f] || {}; return !String(r.min || '').trim() || !String(r.max || '').trim(); }))) { S.note = 'Add how you are paid, with a minimum and a maximum.'; draw(); return; }
+    if (A.kinds.indexOf('Unpaid') > -1 && !A.unpaid.length) { S.note = 'Pick a kind of unpaid work, or untick Unpaid.'; draw(); return; }
+    if (A.kinds.indexOf('Exchange') > -1 && !A.exch.length && !A.other.length) { S.note = 'Pick an exchange option, or untick Exchange.'; draw(); return; }
     var num = function (end) { return pay.map(function (f) { return f + ':' + String((A.rates[f] || {})[end] || '').replace(/[^0-9.]/g, ''); }).join('|'); };
     var unpaid = (A.kinds.indexOf('Unpaid') > -1 ? A.unpaid : []).concat(A.kinds.indexOf('Exchange') > -1 ? A.exch : []);
     var kinds = A.workKinds.filter(function (k) { return k !== 'Jobs'; });

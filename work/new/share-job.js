@@ -22,7 +22,7 @@
     css();
     window.CWAdd.css();
     var card = o.card, post = o.post || null, job = (post && post.answers && post.answers.job) || {}, c = (post && post.contacts) || {};
-    var v = { title: job.title || '', org: job.org || '', link: c.link || '', email: c.email || '', phone: c.phone || '', first: '', to: '', note: '', cc: false };
+    var v = { title: job.title || '', org: job.org || '', link: c.link || '', email: c.email || '', phone: c.phone || '', first: '', to: '', cc: false };
     var busy = false, myName = '';
     try {
       var m = window.CW.me(), tk = localStorage.getItem('cw-token') || '';
@@ -41,7 +41,6 @@
         + input('link', 'Website link', 'url', 400) + input('email', 'Email', 'email', 120) + input('phone', 'Phone number', 'tel', 30)
         + '<div class="sj-h">Do you know who is sharing this job?</div><div class="sj-s">Optional. Ask them to take on this job post officially.</div>'
         + input('first', 'Their first name. Ex: Dana', 'text', 40) + input('to', 'Their email. Ex: dana@example.org', 'email', 120)
-        + '<textarea class="field" data-sj="note" maxlength="300" placeholder="Add a line from you (optional)" aria-label="Add a line from you (optional)">' + esc(v.note) + '</textarea>'
         + '<label class="sj-cc"><input type="checkbox" data-sj="cc"' + (v.cc ? ' checked' : '') + '><span>Let this person email me back if they have any questions. I understand my email will be put in the \u201ccc\u201d line.</span></label>'
         + '<button type="button" class="sj-link" data-sja="preview">See the email</button><div class="sj-pre" hidden></div>'
         + '<div class="sj-note">With no website, email or phone number, this job can\u2019t be posted.</div>'
@@ -53,13 +52,12 @@
     }
     function preview() {
       var me = myName || 'Someone';
-      var first = v.first || 'them', meFirst = me.split(/\s+/)[0] || me, what = [v.title || 'the job', v.org].filter(Boolean).join(', ');
+      var meFirst = me.split(/\s+/)[0] || me, what = [v.title || 'the job', v.org].filter(Boolean).join(', ');
       return 'To: ' + (v.to || 'their email') + (v.cc ? '\nCc: your email' : '') + '\nSubject: ' + me + ' suggests you take on the job post ' + (v.title || 'the job') + '\n\n'
         + 'Hello' + (v.first ? ' ' + v.first : '') + ',\n\n'
         + me + ' shared a job on 2Appear and would like you to take on this job post officially:\n\n' + what + '\n\n'
-        + (v.note ? meFirst + '\u2019s note to you: \u201c' + v.note + '\u201d\n\n' : '')
         + 'If you say yes, the post becomes yours and your name appears as the job poster. ' + me + ' can no longer edit it.\n\n'
-        + '[ Take it on ] (a button only ' + first + ' gets)\n\nIf this is not your job post, you can ignore this email.'
+        + '[ Take it on ] (a button only ' + (v.first ? v.first + ' gets)' : 'they get)') + '\n\nIf this is not your job post, you can ignore this email.'
         + (v.cc ? ' Reply to this email if you have any questions for ' + meFirst + '.' : '') + '\n\nManage these types of notifications or reach out to support.';
     }
     function fail(text) {
@@ -77,7 +75,7 @@
       busy = true; btn.disabled = true; btn.textContent = post ? 'Saving...' : 'Posting...'; btn.classList.add('sj-wait');
       card.querySelector('.sj-err').hidden = true;
       o.send('saveOpportunity', { shareAct: 'save', editId: post ? post.postId : '', shareTitle: v.title, shareOrg: v.org, shareLink: v.link, shareEmail: v.email, sharePhone: v.phone,
-        inviteFirst: v.first, inviteEmail: v.to, inviteNote: v.note, inviteCc: v.cc ? '1' : '' }).then(function (j) {
+        inviteFirst: v.first, inviteEmail: v.to, inviteCc: v.cc ? '1' : '' }).then(function (j) {
         if (!j || !j.ok) return fail((j && ERR[j.error]) || (j && j.error === 'limit' ? 'You have posted a lot just now. Please try again in an hour.' : 'That did not save. Please try again.'));
         done(j);
       }).catch(function () { fail('That did not save. Please try again.'); });

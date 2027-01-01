@@ -84,9 +84,9 @@
 <script src="/nav/post-project-steps.js?v=7"></script>
 <script src="/work/new/place-pref.js?v=3"></script>
 <script src="/nav/word-search.js?v=1"></script>
-<script src="/work/new/post-job.js?v=27"></script>
+<script src="/work/new/post-job.js?v=28"></script>
 <script src="/work/new/fill.js?v=5"></script>
-<script src="/work/new/share-job.js?v=3"></script>
+<script src="/work/new/share-job.js?v=4"></script>
 <script>
 (function () {
   var card = document.getElementById('card'), crumb = document.getElementById('crumb'), backEl = document.getElementById('back');
@@ -122,7 +122,7 @@
   function heading() { return ST.kind === 'Service' ? 'Request a service' : 'Post a ' + word(); }
   function setCrumb(last) {
     if (EDIT) { crumb.innerHTML = '<a href="/work/">Work</a> / <a href="/work/?mine=1">My work</a>' + (post ? ' / <span class="now">' + esc(plain(post.title)) + '</span>' : ''); return; }
-    crumb.innerHTML = '<a href="/possibilities/">Possibilities</a> / <span class="now">' + last + '</span>';
+    crumb.innerHTML = '<a href="/work/">Work</a> / <span class="now">' + last + '</span>';
   }
   function go(s) { if (window.CWShareJob) window.CWShareJob.leave(card); ST.screen = s; draw(); window.scrollTo(0, 0); }
   function shareKept() { try { return localStorage.getItem('cw-share-on:' + myId()) === '1'; } catch (e) { return false; } }
