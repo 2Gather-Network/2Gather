@@ -3350,7 +3350,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   document.getElementById('archive-send').addEventListener('click', function(){
     var b = this; b.disabled = true; setTimeout(function(){ b.disabled = false; }, 1200);
     showStatus('danger-status', 'ok', 'Sending the code to your email…');
-    fetch(GS_URL + '?action=sendAdminPin&groupId=' + encodeURIComponent(groupId) + '&hostAppearId=' + encodeURIComponent(meId))
+    fetch(GS_URL + '?action=sendAdminPin&groupId=' + encodeURIComponent(groupId) + '&hostAppearId=' + encodeURIComponent(meId) + '&purpose=archive')
       .then(function(r){ return r.json(); }).then(keepFreshToken)
       .then(function(d){
         if (d && d.status === 'ok') {
