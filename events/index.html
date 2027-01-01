@@ -145,7 +145,8 @@
   .range-chips .rc.on { background:var(--primary); color:#fff; }
   .range-chips .rc-top { flex:1 1 100%; display:flex; align-items:center; gap:10px; min-width:0; }
   .range-chips .rc-top .list-search { flex:1 1 auto; min-width:0; }
-  .range-chips .rc-seg { display:flex; flex:0 0 auto; border:1.5px solid var(--primary); border-radius:20px; overflow:hidden; }
+  .range-chips .rc-top .rc-seg { align-self:stretch; }
+.rc-seg { display:flex; flex:0 0 auto; border:1.5px solid var(--primary); border-radius:8px; overflow:hidden; }
   .range-chips .rc-seg-b { font:inherit; font-size:13px; font-weight:700; padding:7px 14px; border:0; background:var(--white); color:var(--primary); cursor:pointer; white-space:nowrap; }
   .range-chips .rc-seg-ic .rc-seg-b { padding:7px 11px; display:flex; align-items:center; }
   .range-chips .rc-seg-ic .rc-seg-b + .rc-seg-b { border-left:1px solid #D5DEE8; }
@@ -475,7 +476,7 @@
   
   .fbar-menu button{color:var(--cw-blue);background:#fff;}
   .fbar-menu button.pick{font-weight:700;color:#fff;background:var(--cw-blue);}
-  .fbar-gsearch{ box-sizing:border-box; width:100%; font:inherit; font-size:13px; padding:7px 10px; margin:0 0 4px; border:1.5px solid var(--border); border-radius:7px; color:var(--dark); background:#fff; }
+  .fbar-gsearch{ box-sizing:border-box; width:100%; font:inherit; font-size:13px; padding:7px 10px; margin:0 0 4px; border:1.5px solid var(--border); border-radius:8px; color:var(--dark); background:#fff; }
   html.cw-railview .fbar-menu button:not(.pick) { color:var(--dark); font-weight:600; }
   .fbar-mnote{font-size:13px;color:var(--muted);padding:8px 10px;white-space:nowrap;}
 
@@ -11477,7 +11478,7 @@ html.cw-railview #fbar-search::before{display:none !important}
     if (!document.getElementById('post-event-top')) {
       var pb = document.createElement('button');
       pb.type = 'button'; pb.id = 'post-event-top'; pb.className = 'btn btn-sm'; pb.textContent = '+ Post Event';
-      pb.style.cssText = 'flex:0 0 auto;white-space:nowrap;background:var(--cw-blue);color:#fff;border:1.5px solid var(--cw-blue);font-weight:700';
+      pb.style.cssText = 'flex:0 0 auto;align-self:stretch;border-radius:8px;white-space:nowrap;background:var(--cw-blue);color:#fff;border:1.5px solid var(--cw-blue);font-weight:700';
       pb.onclick = function () { openPostEvent(); };
       ls.parentNode.insertBefore(pb, document.getElementById('cw-info-btn') || ls.nextSibling);
     }
