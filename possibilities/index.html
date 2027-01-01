@@ -674,7 +674,7 @@ label.cw-lp{display:inline-flex;align-items:center;gap:8px;box-sizing:border-box
     }).join('');
     return h + back;
   }
-  var FKINDS = [['Skill or service', 'Skills and services'], ['Opportunity', 'Work opportunities'], ['Experience', 'Experiences'], ['Thing', 'Things'], ['Place', 'Places']];
+  var FKINDS = [['Thing', 'Things'], ['Place', 'Places']];
   function postExtra(p) {
     var st = window.CWSpaceThing, kind = p.kind === 'Place' ? 'space place' : String(p.kind || '');
     return [p.place, st ? st.place(p) : '', kind, String(p.sub || '').replace(/\|/g, ' '), val(p, 'cat').join(' '), st && st.is(p) ? p.needs : ''].filter(Boolean).join(' ');
