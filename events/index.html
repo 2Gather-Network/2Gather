@@ -12420,7 +12420,7 @@ html.cw-railview #fbar-controls > :has(> [data-key="host"]), html.cw-railview #f
     if (ea.list === null) {
       h += '<p style="margin:8px 0 0;font-size:14px;color:var(--muted);">' + (ea.failed ? 'Your alerts did not load. <a href="" id="ea-retry">Try again</a>' : 'Looking for your alerts…') + '</p>';
     } else if (!ea.list.length) {
-      if (!ea.form) h += '<p style="margin:8px 0 0;font-size:14px;color:var(--muted);">Set the filter above, then press Email me these to get new matching events by email.</p>';
+      if (!ea.form) h += '<p style="margin:8px 0 0;font-size:14px;color:var(--muted);">Set your filters, then press Email me these to get new matching events by email.</p>';
     } else {
       ea.list.forEach(function (a) {
         h += '<div style="border-top:1px solid var(--border);padding:10px 0 2px;margin-top:10px;">'
