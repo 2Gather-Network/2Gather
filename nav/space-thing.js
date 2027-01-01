@@ -82,7 +82,7 @@
       if (S.busy) return;
       if (!typeText() || !S.cost) { S.note = !typeText() ? 'What type of ' + P.kind + '?' : 'Paid, unpaid or exchange?'; draw(); return; }
       var at = place();
-      if (!draft && window.cwJobPlacePicker && !at) { S.note = 'Is it this location?'; draw(); return; }
+      if (!draft && window.cwJobPlacePicker && !at) { S.note = picker && picker.empty && picker.empty() ? (P.need ? 'Choose where you need it' : 'Choose where it is') : 'Is it this location?'; draw(); return; }
       S.busy = draft ? 'draft' : 'publish'; S.note = ''; draw();
       var body = { dir: P.need ? 'Seeking it' : 'Offering it', kind: P.kind === 'space' ? 'Place' : 'Thing', sub: '', time: '', category: '', categories: '', answers: at ? JSON.stringify({ loc: at }) : '', ex: S.cost, words: typeText(), needs: needs(), who: E && E.who ? E.who : 'Anyone', localDepth: '', stayAnonymous: E && String(E.stayAnonymous) === 'TRUE' ? 'TRUE' : 'FALSE', groupId: o.group || '', draft: draft ? 'TRUE' : '' };
       if (E) body.editId = String(E.postId || '');
