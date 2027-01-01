@@ -162,7 +162,7 @@
         if (WORK[K.k]) return;
         var x = list.filter(function (l) { return l.kind === K.k; })[0]; if (!x) return;
         var u = href(K.k, x.value); if (!u) return;
-        h += '<a class="cwl-link" href="' + esc(u) + '"' + (/^https/i.test(u) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
+        if (K.k !== 'workemail') h += '<a class="cwl-link" href="' + esc(u) + '"' + (/^https/i.test(u) ? ' target="_blank" rel="noopener noreferrer nofollow"' : '') + '>' + P + K.ico + '</svg><span>' + K.btn + '</span></a>';
         if (K.k === 'booking') h += ex.text;
         if (K.k === 'workemail') h += ex.copy;
       });
