@@ -30,7 +30,7 @@
     return Promise.resolve({ status: 200, json: function () { return Promise.resolve(d); } });
   };
   var s = document.createElement('script');
-  s.src = 'messages.js?v=1';
+  s.src = 'messages.js?v=2';
   s.onload = function () {
     window.cwGroupMessages.init({ groupId: '', meId: 'me1', token: function(){ return 't'; }, group: function(){ return {}; }, people: function(){ return []; }, iHost: function(){ return false; }, groupName: function(){ return ''; }, boxId: 'gp-messages' });
     window.cwGroupMessages.openThread('t1');

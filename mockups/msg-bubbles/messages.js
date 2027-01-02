@@ -92,7 +92,7 @@
       + '.cw-x{order:-1;opacity:0;pointer-events:none;}.cw-row:hover .cw-x,.cw-row.cw-tap .cw-x,.cw-x:focus{opacity:1;pointer-events:auto;}'
       + '.cw-time{align-self:center;font-size:11.5px;font-weight:600;color:#6B7A8D;margin:10px 0 2px;}'
       + '.cw-inchat #msg-tabs,.cw-inchat #crumbs,.cw-inchat .backrow{display:none !important;}'
-      + '@media(max-width:600px){.cw-bub{font-size:16.5px;}.cw-inchat #cw-topbar{display:none !important;}.cw-inchat .wrap{padding:0 !important;}.cw-inchat #gp-messages{border-radius:0;padding:8px 10px;min-height:100vh;min-height:100dvh;box-sizing:border-box;}}');
+      + '@media(max-width:600px){.cw-bub{font-size:15.5px;}.cw-inchat #cw-topbar{display:none !important;}.cw-inchat .wrap{padding:0 !important;}.cw-inchat #gp-messages{border-radius:0;padding:8px 10px;min-height:100vh;min-height:100dvh;box-sizing:border-box;}}');
     css.id = 'cw-bubble-style';
     document.head.appendChild(css);
   }
