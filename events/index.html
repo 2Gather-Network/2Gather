@@ -2043,12 +2043,30 @@ let cancelledOccurrences = new Set();
 try { const saved = JSON.parse(localStorage.getItem("db-cancelled-occurrences")||"[]"); cancelledOccurrences = new Set(saved); } catch(e) {}
 
 function syncCancelledOccurrences(eventsData) {
+  if (!eventsData.length) return;
+  cancelledOccurrences.clear();
   eventsData.filter(e => e.id && e.id.startsWith("cancelled-recurring-")).forEach(e => {
     const occId = e.id.replace(/^cancelled-/, "");
     cancelledOccurrences.add(occId);
   });
-  localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences]));
+  const mine = _occMine();
+  Object.keys(mine).forEach(k => { if (mine[k].on) cancelledOccurrences.add(k); else cancelledOccurrences.delete(k); });
+  try { localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences])); } catch (e) {}
 }
+function _occMine() {
+  let mine = {};
+  try { mine = JSON.parse(localStorage.getItem("cw-occ-mine") || "{}") || {}; } catch (e) { mine = {}; }
+  Object.keys(mine).forEach(k => { if (!mine[k] || !(Date.now() - mine[k].at < 600000)) delete mine[k]; });
+  return mine;
+}
+function _occSaved(occId, on) {
+  if (on) cancelledOccurrences.add(occId); else cancelledOccurrences.delete(occId);
+  const mine = _occMine();
+  mine[occId] = { on: on, at: Date.now() };
+  try { localStorage.setItem("cw-occ-mine", JSON.stringify(mine)); } catch (e) {}
+  try { localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences])); } catch (e) {}
+}
+var _occWas = "";
 
 const GS_URL = "https://cw-api-gate.jessieupp.workers.dev";
 var _evUpdOn = {}, _evUpdStale = {};
@@ -3730,6 +3748,13 @@ async function apiDelete(id) {
   try { _by = getRealMemberId() || ""; } catch (e) {}
   try { _as = (window.CW && CW.me && CW.me().id) || _by; } catch (e) { _as = _by; }
   return _cwAgain(function () { return jsonp({ action:"delete", id, appearId:_by, actingAs:_as }); });
+}
+async function apiDeleteWait(id) {
+  var _by = "", _as = "";
+  try { _by = getRealMemberId() || ""; } catch (e) {}
+  try { _as = (window.CW && CW.me && CW.me().id) || _by; } catch (e) { _as = _by; }
+  var r = await _fetchCapped(GS_URL + "?action=delete&id=" + encodeURIComponent(id) + "&appearId=" + encodeURIComponent(_by) + "&actingAs=" + encodeURIComponent(_as));
+  return r.json();
 }
 
 function showLoading(on) {
@@ -6143,7 +6168,7 @@ function openModal(skipDraft = false) {
   const occNoteReset = document.getElementById("f-occurrence-note"); if(occNoteReset) occNoteReset.value = ""; _occSync();
   const occNoteFieldReset2 = document.getElementById("occurrence-note-field"); if(occNoteFieldReset2) occNoteFieldReset2.style.display = "none";
   const cancelOccFieldReset = document.getElementById("cancel-occurrence-field"); if(cancelOccFieldReset) cancelOccFieldReset.style.display = "none";
-  const cancelOccReset = document.getElementById("f-cancel-occurrence"); if(cancelOccReset) cancelOccReset.checked = false;
+  const cancelOccReset = document.getElementById("f-cancel-occurrence"); if(cancelOccReset) cancelOccReset.checked = false; _occWas = "";
   ["show-hostlink","show-cooplink","show-paymentlink","show-contact","f-room-gated","f-has-bb","f-group-join","f-group-assoc","f-wants-cohosts"].forEach(id => { const el = document.getElementById(id); if(el) el.checked = false; }); const otherReset = document.getElementById("f-exch-other"); if(otherReset) otherReset.value = ""; _syncBoardGate(); _syncCoHostField();
   _hlNotMe(false);
   try {
@@ -6357,6 +6382,15 @@ function potluckEditRemove(i) {
   renderPotluckEditList();
 }
 
+function _occAsked(id, t) {
+  var day = _editWanted === id ? _editWantDate : "", now = new Date();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day < new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10)) return null;
+  var want = "recurring-" + String(t.title || "").toLowerCase().replace(/\s+/g, "-") + "-" + day;
+  var hit = getNextOccurrences(t, 60).filter(function (o) { return o.id === want; })[0];
+  if (hit) return hit;
+  var weekly = String(t.recurFreq || "").toLowerCase() === "weekly" && new Date(day + "T12:00").getDay() === Number(t.dayOfWeek) % 7, end = _recurEndOf_(t);
+  return weekly && !(end && new Date(day + "T00:00:00") > end) ? { id: want } : null;
+}
 function loadEditForm(id) {
   const found = findEvById(id);
   if (!found) return;
@@ -6366,7 +6400,7 @@ function loadEditForm(id) {
                   RECURRING_EVENTS.find(r => r.title.toLowerCase().replace(/\s+/g,"-") === id.replace(/^rec-/,"")) ||
                   RECURRING_EVENTS.find(r => r.title.toLowerCase() === (ev.title||"").toLowerCase());
     if (_tmpl) {
-      const _nextOcc = getNextOccurrences(_tmpl, 1)[0];
+      const _nextOcc = _occAsked(id, _tmpl) || getNextOccurrences(_tmpl, 1)[0];
       if (_nextOcc) { loadEditForm(_nextOcc.id); return; }
     }
   }
@@ -6514,7 +6548,9 @@ function loadEditForm(id) {
   if (cancelOccField) cancelOccField.style.display = found.isRecurring ? "block" : "none";
   try { _fillOccDates(); } catch (e) {}
   try { var _cbL = document.getElementById("f-cancel-occurrence"); if (_cbL) _cbL.checked = false; _occShowDate(); } catch (e) {}
-  if (cancelOccEl) cancelOccEl.checked = !!_occChosenId() && cancelledOccurrences.has(_occChosenId());
+  const _occSel = document.getElementById("f-occ-date"), _occOpen = found.isRecurring ? (_occChosenId() || (_occSel ? String(_occSel.value || "") : "")) : "";
+  _occWas = _occOpen && cancelledOccurrences.has(_occOpen) ? _occOpen : "";
+  if (cancelOccEl) { cancelOccEl.checked = !!_occWas; try { _occShowDate(); } catch (e) {} }
   const cancelLbl = document.getElementById("cancel-all-label");
   if (cancelLbl) cancelLbl.textContent = found.isRecurring ? "Cancel all occurrences" : "Mark as cancelled";
   const cancelDescEl = document.getElementById("cancel-all-desc");
@@ -8624,13 +8660,13 @@ async function submitEvent() {
         errEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
         return false;
       };
-      if (document.getElementById("f-cancel-occurrence")?.checked && _occId && cancelledOccurrences.has(_occId)) {
+      const _occTick = !!document.getElementById("f-cancel-occurrence")?.checked, _occPick = _occId || String(document.getElementById("f-occ-date")?.value || "");
+      if (_occTick && _occId && _occId !== _occWas && cancelledOccurrences.has(_occId)) {
         closeModal(); renderEvents(); showToast("That date was already cancelled."); return;
-      } else if (document.getElementById("f-cancel-occurrence")?.checked && _occId) {
+      } else if (_occTick && _occId && _occId !== _occWas) {
         const occDate = _occId.slice(-10);
         if (!(await _occSend(() => apiAddWait({ id:"cancelled-"+_occId, title:(title||"")+" [CANCELLED]", date:occDate, host:eventData.host||host, passcode:"", going:0, categories:"", format:"", description:"" })))) return;
-        cancelledOccurrences.add(_occId);
-        localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences]));
+        _occSaved(_occId, true);
         try { _cwWrote(); } catch (e) {}
         closeModal(); renderEvents(); showToast("This occurrence has been cancelled.");
         setTimeout(() => {
@@ -8638,9 +8674,11 @@ async function submitEvent() {
           window.location.href = base + "event.html?id=" + encodeURIComponent(_occId);
         }, 1200);
         return;
-      } else if (!document.getElementById("f-cancel-occurrence")?.checked && _occId && cancelledOccurrences.has(_occId)) {
-        cancelledOccurrences.delete(_occId);
-        localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences]));
+      } else if (!_occTick && _occWas && _occPick === _occWas && !document.getElementById("f-cancelled")?.checked) {
+        if (!(await _occSend(() => apiDeleteWait("cancelled-" + _occWas)))) return;
+        events = events.filter(e => e.id !== "cancelled-" + _occWas);
+        _occSaved(_occWas, false);
+        _occWas = "";
       }
       const occNoteVal = document.getElementById("f-occurrence-note")?.value.trim() || "";
       const noteId = _occId ? "occ-note-" + _occId : "";
@@ -8655,11 +8693,11 @@ async function submitEvent() {
           events.push(noteEvData);
         }
       } else if (existingNoteRow) {
-        if (!(await _occSend(() => apiDelete(noteId)))) return;
+        if (!(await _occSend(() => apiDeleteWait(noteId)))) return;
         events = events.filter(e => e.id !== noteId);
       }
       try { _cwWrote(); } catch (e) {}
-      var _goId = _occId || editingId; closeModal(); renderEvents(); showToast("Recurring event updated for all future occurrences");
+      var _goId = _occPick || editingId; closeModal(); renderEvents(); showToast("Recurring event updated for all future occurrences");
       setTimeout(function () { window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(_goId); }, 1200);
     } else {
       const idx = events.findIndex(e => e.id === editingId);
@@ -8956,7 +8994,7 @@ function _occDateChanged() {
 async function _askRepeatingDelete(ev) {
   var title = (ev && ev.title) || "";
   var cbOne = document.getElementById("f-cancel-occurrence");
-  if (!_OCC_DATED.test(String(editingId || "")) && !(cbOne && cbOne.checked)) {
+  if (!_OCC_DATED.test(String(editingId || "")) && !(cbOne && cbOne.checked && _occChosenId() !== _occWas)) {
     var all = prompt('Type "archive" to archive every date of "' + title + '". This removes the whole series from the calendar but keeps it in your records.');
     if (!(all && all.trim().toLowerCase() === "archive")) return false;
     try { sessionStorage.setItem("cw-me-said", '"' + title + '" is archived, every date of it. It is kept in your records.'); } catch (e) {}
@@ -8984,8 +9022,7 @@ async function _askRepeatingDelete(ev) {
     showToast((res && res.message) || "That did not archive. Please try again.");
     return false;
   }
-  cancelledOccurrences.add(occId);
-  try { localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences])); } catch (e) {}
+  _occSaved(occId, true);
   try { _cwWrote(); } catch (e) {}
   formDirty = false;
   if (btn) { btn.disabled = false; btn.textContent = was; }
