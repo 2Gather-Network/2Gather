@@ -111,7 +111,7 @@
     if (S.busy) return;
     var fail = function () { S.busy = ''; S.note = 'That did not work. Please try again.'; draw(); };
     S.busy = id; S.menu = ''; S.confirm = ''; S.note = ''; draw();
-    send(action, params).then(function (j) { if (!j || !j.ok) return fail(); S.busy = ''; if (window.cwSaved) { window.cwSaved.drop(KEPT); window.cwSaved.drop('mine'); } done(j); load(); draw(); }).catch(fail);
+    send(action, params).then(function (j) { if (j && j.error === 'unfinished') { location.href = '/work/new/?edit=' + encodeURIComponent(id); return; } if (!j || !j.ok) return fail(); S.busy = ''; if (window.cwSaved) { window.cwSaved.drop(KEPT); window.cwSaved.drop('mine'); } done(j); load(); draw(); }).catch(fail);
   }
   function answer(a, t) {
     var id = t.getAttribute('data-id'), v = t.getAttribute('data-v');

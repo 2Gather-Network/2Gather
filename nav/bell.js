@@ -14,13 +14,15 @@
     direct: '<path d="M6 4h12a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3h-7l-5 4v-4a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3z"/><path d="M8 9h8M8 13h5"/>',
     groups: '<path d="M21 14l-3-3h-7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1z"/><path d="M14 15v2a1 1 0 0 1-1 1H6l-3 3V11a1 1 0 0 1 1-1h2"/>',
     appr: '<path d="M12 20v-8M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
-    inv: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6"/>'
+    inv: '<circle cx="9" cy="7" r="4"/><path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 11h6M19 8v6"/>',
+    intro: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a4 4 0 0 1 4-4h5a4 4 0 0 1 4 4V20M15.5 4.7a3.5 3.5 0 0 1 0 6.6M18 14.7a4 4 0 0 1 3.5 3.8V20"/>'
   };
   var btn = null, panel = null, open = false, asking = false, saving = false, failed = false, busy = {};
-  var data = null, dataFor = '';
+  var data = null, dataFor = '', answered = false, tries = 0;
 
   function ls(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
   function who() { return ls(function () { return String((w.CW && w.CW.realMe && w.CW.realMe().id) || '').trim(); }, ''); }
+  function justAnswered() { return ls(function () { return Date.now() - Number(w.localStorage.getItem('cw-intro-answered') || 0) < 6 * 3600000; }, false); }
   function viewing() { return ls(function () { return !!(w.CW && w.CW.me && w.CW.me().viewing); }, false); }
   function token() {
     return ls(function () {
@@ -37,13 +39,14 @@
 
   function usedKey() { return 'cw-chat-used-' + who().split('.').join('').toLowerCase(); }
   function hasChatted() { return ls(function () { return w.localStorage.getItem(usedKey()) === '1'; }, false); }
-  function empty() { return { msg: { direct: [], ext: [], groups: [] }, inv: [], appr: [], at: {} }; }
+  function empty() { return { msg: { direct: [], ext: [], groups: [] }, inv: [], intro: [], appr: [], at: {} }; }
   function load() {
     var me = who();
     if (data && dataFor === me) { return data; }
     dataFor = me;
     data = ls(function () { return JSON.parse(w.sessionStorage.getItem('cw-bell:' + me) || 'null'); }, null);
     if (!data || !data.msg || !data.at) { data = empty(); }
+    if (!data.intro) { data.intro = []; delete data.at.inv; }
     return data;
   }
   function keep() { ls(function () { w.sessionStorage.setItem('cw-bell:' + dataFor, JSON.stringify(data)); }); }
@@ -61,11 +64,12 @@
   }
   function apprKey(x) { return 'a' + hash([x.at, x.name, x.what].join('|')); }
   function invKey(x) { return 'i' + hash([x.id, x.at].join('|')); }
+  function introKey(x) { return 'n' + hash(String(x.id)); }
   function extKey(x) { return 'e' + hash([x.at, x.name].join('|')); }
   function markSeen() {
     var s = seen(), has = {};
     s.keys.forEach(function (k) { has[k] = 1; });
-    var add = data.appr.map(apprKey).concat(data.inv.map(invKey), data.msg.ext.map(extKey));
+    var add = data.appr.map(apprKey).concat(data.inv.map(invKey), data.intro.map(introKey), data.msg.ext.map(extKey));
     add.forEach(function (k) { if (!has[k]) { has[k] = 1; s.keys.push(k); } });
     s.keys = s.keys.slice(-600);
     ls(function () { w.localStorage.setItem('cw-bell-seen:' + who(), JSON.stringify(s)); });
@@ -92,9 +96,13 @@
     var inv = x.inv.filter(function (r) { return !has[invKey(r)]; }).map(function (r) {
       return { name: r.name || 'A group', tail: ' invited you', at: r.at, href: toAppear('/mygroups/?tab=invites') };
     });
+    var intro = x.intro.filter(function (r) { return !has[introKey(r)]; }).map(function (r) {
+      return { name: r.name || 'Someone', tail: ' would like to introduce you', at: r.at, wrap: true, href: toAppear('/network/introduction/#i=' + encodeURIComponent(r.id)) };
+    });
     return [
       { key: 'direct', title: 'Direct messages', rows: direct, more: toMessages('/messages/') },
       { key: 'groups', title: 'Group messages', rows: groups, more: toMessages('/messages/') },
+      { key: 'intro', title: 'Introductions', rows: intro, all: true },
       { key: 'appr', title: 'Appreciations', rows: appr, more: toAppear('/people/appreciation/') },
       { key: 'inv', title: 'Group invites', rows: inv, more: toAppear('/mygroups/?tab=invites') }
     ];
@@ -126,6 +134,7 @@
       '.cwtb-bh svg{width:17px;height:17px;color:#1F699E;flex:none;}' +
       '.cwtb-br{display:flex;gap:10px;justify-content:space-between;align-items:baseline;padding:3px 0 3px 25px;}' +
       '.cwtb-bt{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
+      '.cwtb-wr .cwtb-bt{white-space:normal;}' +
       '#cw-topbar .cwtb-bellp a,.cwtb-bellp a{color:#1F699E;font-weight:700;text-decoration:underline !important;}' +
       '.cwtb-bw{font-size:12px;color:#4A5A6B;white-space:nowrap;}' +
       '.cwtb-bm{text-align:right;margin-top:4px;}' +
@@ -162,8 +171,8 @@
       head.appendChild(el('span', '', sec.title));
       head.appendChild(el('span', 'cwtb-n', sec.rows.length > 99 ? '99+' : String(sec.rows.length)));
       box.appendChild(head);
-      sec.rows.slice(0, SHOW).forEach(function (r) {
-        var row = el('div', 'cwtb-br'), t = el('span', 'cwtb-bt'), a = el('a', '', r.name);
+      (sec.all ? sec.rows : sec.rows.slice(0, SHOW)).forEach(function (r) {
+        var row = el('div', r.wrap ? 'cwtb-br cwtb-wr' : 'cwtb-br'), t = el('span', 'cwtb-bt'), a = el('a', '', r.name);
         a.href = r.href;
         t.appendChild(a);
         if (r.tail) { t.appendChild(d.createTextNode(r.tail)); }
@@ -172,7 +181,7 @@
         row.appendChild(el('span', 'cwtb-bw', when(r.at)));
         box.appendChild(row);
       });
-      if (sec.rows.length > SHOW) {
+      if (!sec.all && sec.rows.length > SHOW) {
         var m = el('div', 'cwtb-bm'), ml = el('a', '', 'More');
         ml.href = sec.more;
         m.appendChild(ml);
@@ -306,15 +315,17 @@
     if (now) { load().at.msg = 0; }
     part('msg', function () { return msgCall('/bell'); }, function (x, r) {
       if (!r || r.status !== 'ok') { return false; }
+      answered = true;
       x.msg = { direct: r.direct || [], ext: r.ext || [], groups: r.groups || [] };
       if (r.used === true || x.msg.direct.length || x.msg.ext.length || x.msg.groups.length) { ls(function () { w.localStorage.setItem(usedKey(), '1'); }); }
       return true;
     });
-    part('inv', function () { return gate('getMyInvites'); }, function (x, r) {
+    part('inv', function () { return gate('getMyInvites', '&intros=1' + (justAnswered() ? '&nocache=1' : '')); }, function (x, r) {
       if (!r || !r.ok || !Array.isArray(r.invites)) { return false; }
       var hid = ls(function () { return JSON.parse(w.localStorage.getItem('cw-inv-hidden-v2') || '{}') || {}; }, {});
       x.inv = r.invites.filter(function (v) { return String(v.state || 'new') === 'new' && !hid[v.groupId]; })
         .map(function (v) { return { id: v.groupId, name: v.name, at: Date.parse(v.dateInvited) || 0 }; });
+      x.intro = Array.isArray(r.intros) ? r.intros : [];
       return true;
     });
     part('appr', function () { return gate('getMyAppreciations', '&all=1'); }, function (x, r) {
@@ -343,9 +354,16 @@
 
   w.CW_paintInvites = function () { load().at.inv = 0; look(); };
 
+  function first() {
+    var wanted = !answered && !hasChatted();
+    if (wanted && who()) { load().at.msg = 0; }
+    look();
+    if (wanted && tries < 4) { tries += 1; setTimeout(first, 2000 * Math.pow(2, tries)); }
+  }
+
   function begin() {
     paint();
-    setTimeout(look, 1500);
+    setTimeout(first, 1500);
     setInterval(look, 60000);
     setInterval(paint, 2000);
     d.addEventListener('cw-messages-changed', function () { look(true); });

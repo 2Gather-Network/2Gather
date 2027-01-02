@@ -1473,9 +1473,9 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var err = document.createElement('div'); err.style.cssText = 'display:none;font-size:13px;color:#7A2410;margin:-4px 0 8px;'; err.textContent = 'Add a title first.';
     var row = document.createElement('div'); row.style.cssText = 'display:flex;gap:14px;';
     var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save';
-    sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 20px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
+    sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 20px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
     var cn = document.createElement('button'); cn.type = 'button'; cn.textContent = 'Cancel';
-    cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
+    cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
     var go = function(){
       var v = String(t.value || '').trim();
       if (!v) { err.style.display = 'block'; t.style.borderColor = '#C4501A'; try { t.focus(); } catch (e) {} return; }
@@ -1804,11 +1804,11 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
             btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
             var save = document.createElement('button');
             save.type = 'button'; save.textContent = 'Save';
-            save.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;'
+            save.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;'
               + 'border:0;background:#1F699E;color:#fff;cursor:pointer;';
             var cancel = document.createElement('button');
             cancel.type = 'button'; cancel.textContent = 'Cancel';
-            cancel.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;'
+            cancel.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;'
               + 'border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
             cancel.onclick = function(){
               if (window._gpNeedFresh && window._gpNeedFresh[_nk]) { delete window._gpNeedFresh[_nk]; gpDropWord(key, w, ta); repaint(); return; }
@@ -3723,6 +3723,7 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
     var w = gpSplitWork(raw);
     var parts = w.body.split(':');
     var lvl = levels.join(',');
+    if (key === 'introValues' && parts.length > 1) { parts = parts.filter(function(x, i){ return i === 0 || i === parts.length - 1 || !/^\s*(exploring|engaged|leading)\s*$/i.test(x); }); if (parts.length === 2 && /^\s*(exploring|engaged|leading)\s*$/i.test(parts[1])) { parts.pop(); } }
     if (parts.length === 1) { parts.push(lvl); }
     else if (parts.length === 2 && String(parts[1] || '').trim() && !gpIsLevelPart(parts[1])) { parts.push(lvl); }
     else { parts[parts.length - 1] = lvl; }
@@ -6819,9 +6820,9 @@ html.gp-embed #gp-footer{margin-top:8px !important;}
           var btns = document.createElement('div');
           btns.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;';
           var sv = document.createElement('button'); sv.type = 'button'; sv.textContent = 'Save';
-          sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
+          sv.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:0;background:#1F699E;color:#fff;cursor:pointer;';
           var cn = document.createElement('button'); cn.type = 'button'; cn.textContent = 'Cancel';
-          cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;padding:8px 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
+          cn.style.cssText = 'font:inherit;font-size:13.5px;font-weight:700;height:36px;box-sizing:border-box;padding:0 18px;border-radius:20px;border:1.5px solid #DDE4EE;background:#fff;color:#2F3D4F;cursor:pointer;';
           cn.onclick = function(){
             if (_fresh) { _fresh = false; drop(w); return; }
             window._gpOpenQOff = true; panel.style.display = 'none'; rm.style.display = 'none';

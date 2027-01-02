@@ -296,7 +296,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 
       <div id="left-wrap" class="hidden" style="margin-top:28px;padding-top:8px;">
         <h2 style="font-size:17px;">Who left</h2>
-        <p class="lede" style="font-size:13.5px;">They can come back any time with the group password.</p>
+        <p class="lede" style="font-size:13.5px;">They can come back any time with the group password or a new invitation.</p>
         <div id="left-list"></div>
       </div>
     </div>
@@ -1558,7 +1558,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       if (btn.getAttribute('data-armed') !== '1') {
         btn.setAttribute('data-armed', '1');
         btn.textContent = 'Yes, leave ' + ((d && d.group && d.group.name) || 'this group');
-        showStatus('mem-leave-status', 'ok', 'Press again to leave. You can come back with the group password.');
+        showStatus('mem-leave-status', 'ok', 'Press again to leave. You can come back with the group password or a new invitation.');
         return;
       }
       btn.disabled = true;
@@ -2965,7 +2965,13 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       {ok: !!String(_pl[_pl.level] || '').trim(), label: 'where this group serves', mark: document.getElementById('e-locbox')},
       {ok: !!document.getElementById('e-passcode').value.trim() || !!window._eHasPass, label: 'Group passcode', mark: document.getElementById('e-passbox')}
     ], function(k, m){ showStatus('save-info-status', k, m); })) return;
-    if (_eInterests && _eInterests.ask()) return;
+    if (_eInterests && _eInterests.ask()) {
+      var kb = document.getElementById('e-sections');
+      kb.classList.add('cw-miss');
+      kb.addEventListener('click', function(){ kb.classList.remove('cw-miss'); }, { capture: true, once: true });
+      showStatus('save-info-status', 'err', 'Still needed: Keep all, or pick some?');
+      return;
+    }
     btn.disabled = true;
     var payload = _infoPayload();
     showStatus('save-info-status', 'ok', 'Saving…');
@@ -3301,7 +3307,6 @@ label:has(> input[type="checkbox"]){min-height:44px;}
     if (d && d.archiveToken) { _archiveTok = d.archiveToken; _archiveTokUntil = Date.now() + 14*60*1000; }
   }
   function _doArchive(){
-    if (!confirm('Archive this group? This cannot be undone.')) return;
     var tok2 = getToken() || '';
     showStatus('danger-status', 'ok', 'Archiving…');
     fetch(GS_URL + '?action=archiveGroup&groupId=' + encodeURIComponent(groupId)
@@ -3344,7 +3349,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   document.getElementById('archive-send').addEventListener('click', function(){
     var b = this; b.disabled = true; setTimeout(function(){ b.disabled = false; }, 1200);
     showStatus('danger-status', 'ok', 'Sending the code to your email…');
-    fetch(GS_URL + '?action=sendAdminPin&groupId=' + encodeURIComponent(groupId) + '&hostAppearId=' + encodeURIComponent(meId))
+    fetch(GS_URL + '?action=sendAdminPin&groupId=' + encodeURIComponent(groupId) + '&hostAppearId=' + encodeURIComponent(meId) + '&purpose=archive')
       .then(function(r){ return r.json(); }).then(keepFreshToken)
       .then(function(d){
         if (d && d.status === 'ok') {
@@ -3352,6 +3357,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
           showStatus('danger-status', 'ok', _to ? ('Code sent to ' + _to + '. Check your email.') : 'Code sent. Check your email.');
           document.getElementById('archive-input').style.display = '';
           document.getElementById('archive-confirm').style.display = '';
+          b.textContent = 'Send again';
         } else {
           showStatus('danger-status', 'err', (d && d.message) ? d.message : 'Could not send the code. Try again in a moment.');
         }

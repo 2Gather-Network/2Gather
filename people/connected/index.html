@@ -200,7 +200,7 @@
   #introveil #in-who,#introveil #in-msg{font-weight:400;}
   #introveil #intro-list[hidden]{display:none;}
   #introveil #in-send[hidden]{display:none;}
-  #introveil #in-off[hidden],#introveil #in-prev-f[hidden],#introveil #in-plan[hidden],#introveil #in-msg-f[hidden]{display:none;}
+  #introveil #in-off[hidden],#introveil #in-prev-f[hidden],#introveil #in-plan[hidden],#introveil #in-msg-f[hidden],#introveil #in-share[hidden]{display:none;}
   #introveil .in-scr .check{display:flex;gap:8px;align-items:center;font-weight:400;margin:0 0 10px;}
   #introveil .in-scr{border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0 0;}
   #introveil .in-scr textarea{width:100%;min-height:220px;margin:8px 0 10px;background:#fff;}
@@ -543,6 +543,7 @@
   .ficon,#tools .osw .osel,#in-tools .osw .osel,#co-tools .osw .osel{border-radius:8px !important;}
 </style>
 <script src="/nav/identity.js?v=84"></script>
+<style>#save,.iunder .btn-o,#cancel{box-sizing:border-box!important;height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;}</style>
 </head>
 <body>
 
@@ -590,6 +591,7 @@
     </div>
     <div class="field" id="in-msg-f"><label for="in-msg">Introduction message:</label><textarea id="in-msg" rows="2" maxlength="1000" placeholder="Optional. Add a line of your own."></textarea></div>
     <p class="in-t" id="in-plan" hidden></p>
+    <div class="in-t" id="in-share" hidden></div>
     <div class="field" id="in-prev-f"><span class="q" id="in-prev-q">What each of them will receive via email:</span><div class="rnote" id="in-prev" style="line-height:1.55;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;"></div></div>
     <div id="in-off" hidden><p class="in-t" id="in-off-t"></p><div id="in-scripts"></div></div>
     <p class="msg" id="in-say" hidden></p>
@@ -1591,8 +1593,8 @@
       box2.appendChild(fuOwn);
       var ta = document.createElement('textarea'); ta.maxLength = 2000; ta.setAttribute('aria-label', 'Note'); box2.appendChild(ta);
       var nrow = document.createElement('div'); nrow.className = 'actions-row';
-      var nsave = document.createElement('button'); nsave.type = 'button'; nsave.className = 'btn'; nsave.textContent = 'Save';
-      var ncancel = document.createElement('button'); ncancel.type = 'button'; ncancel.className = 'btn ghost'; ncancel.textContent = 'Cancel';
+      var nsave = document.createElement('button'); nsave.type = 'button'; nsave.className = 'btn'; nsave.style.height = '36px'; nsave.style.paddingTop = nsave.style.paddingBottom = '0'; nsave.textContent = 'Save';
+      var ncancel = document.createElement('button'); ncancel.type = 'button'; ncancel.className = 'btn ghost'; ncancel.style.height = '36px'; ncancel.style.paddingTop = ncancel.style.paddingBottom = '0'; ncancel.textContent = 'Cancel';
       var nmsg = document.createElement('span'); nmsg.className = 'note'; nmsg.style.margin = '0';
       nrow.appendChild(nsave); nrow.appendChild(ncancel); nrow.appendChild(nmsg); box2.appendChild(nrow);
       nt.onclick = function () { close(); fuSel = String(cc.followUpHow || '').split('|').map(function (x) { return x.trim(); }).filter(Boolean); fuShow = false; fuOwn.hidden = true; fuDraw(); ta.value = cc.notes || ''; nmsg.textContent = ''; box2.hidden = false; ta.focus(); };
@@ -2600,6 +2602,7 @@
     $('in-who-l').style.display = ''; $('in-who').style.display = '';
     $('in-who-l').textContent = 'Introduce ' + nm + ' to someone in your contacts:';
     $('in-lede').textContent = 'Who would you like to introduce ' + nm + ' to? Each person is asked first, and nothing is shared until both say yes.';
+    INTRO_EMAIL = ''; INTRO_PICKING = false; introMine();
     INTRO_TO = null; $('in-who').value = ''; $('intro-list').hidden = true; $('in-new').hidden = true; $('in-name').value = ''; $('in-email').value = '';
     $('in-msg').value = ''; $('in-say').hidden = true;
     introPrev(); onlyPanel('introveil');
@@ -2706,6 +2709,7 @@
       plan.textContent = A.person && B.person ? 'We\u2019ll email ' + fn(A) + ' and ' + fn(B) + ' and ask if they want this introduction.' : 'We\u2019ll email ' + fn(A.person ? A : B) + ' and ask if they want this introduction.';
       plan.hidden = false;
     }
+    introShare();
     $('in-prev-q').textContent = A && B && !!A.person !== !!B.person ? 'What ' + fn(A.person ? A : B) + ' will receive via email:' : 'What each of them will receive via email:';
     $('in-scripts').innerHTML = '';
     $('in-saved').hidden = !(A && A.person);
@@ -2724,6 +2728,36 @@
       introScript(outP, inP);
     }
     off.hidden = false;
+  }
+  var INTRO_MINE = null, INTRO_ASKING = false, INTRO_EMAIL = '', INTRO_PICKING = false;
+  function introMine() {
+    if (INTRO_ASKING || bmViewing()) { return; }
+    INTRO_ASKING = true;
+    var done = function (d) { INTRO_ASKING = false; if (d && d.status === 'ok' && d.emails && d.emails.length) { INTRO_MINE = d; } else if (!INTRO_MINE) { INTRO_MINE = { none: true }; } introShare(); };
+    fetch(GS_URL + '?action=introAnswer&t=' + Date.now(), { method: 'POST', cache: 'no-store', referrerPolicy: 'no-referrer', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'introAnswer', appearId: ME, meToken: token(), answer: 'byget' }) })
+      .then(function (r) { return r.json(); }).then(done, function () { done(null); });
+  }
+  function introLink(txt, tag) {
+    var a = document.createElement(tag || 'button'); a.textContent = txt; if (a.tagName === 'BUTTON') { a.type = 'button'; }
+    a.style.cssText = 'display:inline-block;border:0;background:none;padding:6px 0;color:#1F699E;font-family:inherit;font-weight:700;text-decoration:none;cursor:pointer;';
+    return a;
+  }
+  function introShare() {
+    var box = $('in-share'), A = INTRO_FOR, B = introWho(INTRO_TO);
+    box.innerHTML = ''; box.hidden = $('in-plan').hidden; if (box.hidden || !A || !B) { return; }
+    var first = function (x) { return String((x && x.name) || '').trim().split(/\s+/)[0]; };
+    var both = !!(A.person && B.person), who = both ? first(A) + ' and ' + first(B) : first(A.person ? A : B);
+    var line = function (txt) { var d = document.createElement('div'); d.textContent = txt; box.appendChild(d); return d; };
+    line(who + ' will see your name and your message. They will not see your email.');
+    if (!both || bmViewing()) { return; }
+    if (!INTRO_MINE) { var u = line('Updating...'); u.setAttribute('role', 'status'); u.style.color = '#1F699E'; if (u.animate) { u.animate([{ opacity: 1 }, { opacity: 0.5 }, { opacity: 1 }], { duration: 1600, iterations: Infinity }); } return; }
+    var use = INTRO_EMAIL || INTRO_MINE.primary;
+    if (!INTRO_MINE.byOn || !use) { return; }
+    var l = line('We will email you at ' + use + ' when they connect. ');
+    var change = introLink('Use a different email'); change.onclick = function () { INTRO_PICKING = !INTRO_PICKING; introShare(); }; l.appendChild(change);
+    if (!INTRO_PICKING) { return; }
+    INTRO_MINE.emails.forEach(function (addr) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn-o'; b.setAttribute('aria-pressed', addr === use ? 'true' : 'false'); b.style.cssText = 'display:block;width:100%;text-align:left;margin:6px 0 0;border-radius:12px;word-break:break-all;' + (addr === use ? 'border-width:2.5px;' : ''); b.textContent = addr; b.onclick = function () { INTRO_EMAIL = addr; INTRO_PICKING = false; introShare(); }; box.appendChild(b); });
+    var add = introLink('Add a new email', 'a'); add.href = '/account/'; box.appendChild(add);
   }
   var INTRO_BUSY = false;
   $('in-send').onclick = function () {
@@ -2751,10 +2785,11 @@
     if (INTRO_BUSY) { return; }
     var on = A.person ? A : B, off = A.person ? B : A, params = { a: 'c:' + on.person, note: note, realMe: realId() };
     if (off.person) { params.b = 'c:' + off.person; } else { params.bContact = off.contactId || ''; }
+    if (INTRO_EMAIL && INTRO_MINE && INTRO_EMAIL !== INTRO_MINE.primary) { params.introducerEmail = INTRO_EMAIL; }
     INTRO_BUSY = true; $('in-send').disabled = true; say.textContent = 'Sending';
     send('makeIntro', params).then(function (d) {
       INTRO_BUSY = false; $('in-send').disabled = false;
-      if (!d || d.status !== 'ok') { say.textContent = (d && (d.code === 'link' || d.code === 'busy' || d.code === 'signin') && d.message) || 'We could not send this one.'; return; }
+      if (!d || d.status !== 'ok') { say.textContent = (d && (d.code === 'link' || d.code === 'busy' || d.code === 'signin' || d.code === 'email') && d.message) || 'We could not send this one.'; return; }
       if (off.person) { say.textContent = 'Sent. Each of them got an email asking if they want this introduction.'; return; }
       say.textContent = 'Sent. ' + on.name + ' got an email asking if they want this introduction.';
     }).catch(function () { INTRO_BUSY = false; $('in-send').disabled = false; say.textContent = 'That did not send. Try again in a moment.'; });

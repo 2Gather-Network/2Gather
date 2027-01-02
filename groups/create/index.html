@@ -140,8 +140,9 @@ label:has(> input[type="checkbox"]){min-height:44px;}
   <script src="/nav/category-tree.js?v=8"></script>
   <script src="/groups/place-picker.js?v=3"></script>
   <script src="/groups/interests-form.js?v=64"></script>
-  <script src="/nav/message-keystrokes.js?v=6"></script>
+  <script src="/nav/message-keystrokes.js?v=7"></script>
   <script src="/group/messages.js?v=78"></script>
+<style>#fe-next{box-sizing:border-box!important;height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -804,7 +805,13 @@ We translate self-promotion to collaboration.</textarea>
       {ok: !!passcode, label: 'Group password', mark: document.getElementById('f-passbox')},
       {ok: !!(String(_kq.joys || '').trim() || String(_kq.cares || '').trim() || String(_kq.skills || '').trim()), label: 'at least one kind of group', mark: document.getElementById('v2-sections')}
     ], showStatus)) return;
-    if (_interests.ask()) return;
+    if (_interests.ask()) {
+      var kb = document.getElementById('v2-sections');
+      kb.classList.add('cw-miss');
+      kb.addEventListener('click', function(){ kb.classList.remove('cw-miss'); }, { capture: true, once: true });
+      showStatus('err', 'Still needed: Keep all, or pick some?');
+      return;
+    }
 
     var resources = [];
     resList.querySelectorAll('.row').forEach(function(row){

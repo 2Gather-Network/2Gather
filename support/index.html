@@ -109,6 +109,7 @@
 </style>
   <script src="/nav/identity.js?v=84"></script>
 <link rel="icon" type="image/png" href="https://2gather.network/images/2gather_logo.png"><script src="/nav/tab-icon.js?v=1"></script><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>#send,#claim-cancel{box-sizing:border-box!important;height:36px!important;min-height:36px!important;padding-top:0!important;padding-bottom:0!important;}</style>
 </head>
 <body>
 <div class="wrap">
@@ -276,7 +277,7 @@ window._safeNavGo = window._safeNavGo || function (el) {
   })();
   if (params.get('topic') === 'phone-notify') {
     var kindP = document.getElementById('kind');
-    if (kindP) { kindP.value = 'Request'; }
+    if (kindP) { kindP.value = 'Problem'; }
     var msgP = document.getElementById('msg');
     if (msgP && !msgP.value) {
       msgP.value = 'I came from the "Notify my phone about new messages" switch. It says this device cannot show notifications. I am looking for help with this.';

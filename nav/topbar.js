@@ -728,7 +728,7 @@
         }
         if (_ts && !window.CW_BELL) {
           var _bl = document.createElement('script');
-          _bl.src = _ts.src.split('?')[0].replace('topbar.js', 'bell.js') + '?v=2';
+          _bl.src = _ts.src.split('?')[0].replace('topbar.js', 'bell.js') + '?v=5';
           _bl.async = true;
           document.head.appendChild(_bl);
         }
@@ -1178,6 +1178,22 @@
     } catch (e) {}
   }
 
+  function homeName() {
+    if (!/(^|\.)2appear\.network$/i.test(window.location.hostname || '') || document.querySelector('meta[name="apple-mobile-web-app-title"]')) { return; }
+    try {
+      var m = document.createElement('meta');
+      m.name = 'apple-mobile-web-app-title';
+      var set = function () {
+        var t = String(document.title || '');
+        m.content = t.replace(/(\s+(\u00b7|on|in)\s+(2?Appear|2Gather))+\s*$/i, '').trim() || t;
+      };
+      set();
+      document.head.appendChild(m);
+      var el = document.querySelector('title');
+      if (el && window.MutationObserver) { new MutationObserver(set).observe(el, { childList: true }); }
+    } catch (e) {}
+  }
+
   function emoji(ch) {
     return 'data:image/svg+xml,' + encodeURIComponent(
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">' +
@@ -1209,6 +1225,7 @@
   function go() {
     favicon();
     titleGuard();
+    homeName();
     setTimeout(stripId, 0);
 
     try {
