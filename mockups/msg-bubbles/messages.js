@@ -88,11 +88,11 @@
     var css = el('style', null, '.cw-row{display:flex;gap:4px;align-items:flex-end;margin-top:4px;}.cw-row.cw-mine{justify-content:flex-end;}.cw-row.cw-turn{margin-top:10px;}'
       + '.cw-col{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;min-width:0;}.cw-mine .cw-col{align-items:flex-end;}'
       + '.cw-bub{font-size:15px;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:18px;padding:6px 12px;background:#E9EAEE;color:#1A2E42;}'
-      + '.cw-mine .cw-bub{background:#1F699E;color:#fff;}.cw-mine .cw-bub a{color:#fff !important;text-decoration:underline;}'
+      + '.cw-mine .cw-col>div:not(.cw-bub):not(.gp-del-ask){text-align:right;}.cw-mine .cw-col img{margin-left:auto;}.cw-mine .cw-bub{background:#1F699E;color:#fff;}.cw-mine .cw-bub a{color:#fff !important;text-decoration:underline;}'
       + '.cw-x{order:-1;opacity:0;pointer-events:none;}.cw-row:hover .cw-x,.cw-row.cw-tap .cw-x,.cw-x:focus{opacity:1;pointer-events:auto;}'
       + '.cw-time{align-self:center;font-size:11.5px;font-weight:600;color:#6B7A8D;margin:10px 0 2px;}'
       + '.cw-inchat #msg-tabs,.cw-inchat #crumbs,.cw-inchat .backrow{display:none !important;}'
-      + '@media(max-width:600px){.cw-bub{font-size:15.5px;}.cw-inchat #cw-topbar{display:none !important;}.cw-inchat .wrap{padding:0 !important;}.cw-inchat #gp-messages{border-radius:0;padding:8px 10px;min-height:100vh;min-height:100dvh;box-sizing:border-box;}}');
+      + '@media(max-width:600px){.cw-bub{font-size:15.5px;}.cw-inchat #cw-topbar{display:none !important;}.cw-inchat .wrap{padding:0 !important;}body.cw-inchat{background:#fff;min-height:100vh;min-height:100dvh;}.cw-inchat #gp-messages{border-radius:0;padding:8px 10px;box-sizing:border-box;}}');
     css.id = 'cw-bubble-style';
     document.head.appendChild(css);
   }
@@ -186,6 +186,11 @@
           if (r._shown === undefined) r._shown = r.style.display;
           r.style.display = hit ? r._shown : 'none';
           if (hit) shown += 1;
+        });
+        var day = null;
+        Array.prototype.forEach.call(listEl.children, function (r) {
+          if (r.className === 'cw-time') { day = r; day.style.display = q ? 'none' : ''; }
+          else if (day && r.style.display !== 'none') day.style.display = '';
         });
         cnt.textContent = q ? (shown ? shown + (shown === 1 ? ' message matches' : ' messages match') + (hint ? '. ' + hint : '') : 'No messages match' + (hint ? '. ' + hint : '')) : '';
       },
