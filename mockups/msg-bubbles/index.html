@@ -35,7 +35,6 @@
     window.cwGroupMessages.init({ groupId: '', meId: 'me1', token: function(){ return 't'; }, group: function(){ return {}; }, people: function(){ return []; }, iHost: function(){ return false; }, groupName: function(){ return ''; }, boxId: 'gp-messages' });
     window.cwGroupMessages.openThread('t1');
   };
-  /* the live page is recognised by its path */
   history.replaceState(null, '', location.pathname);
   document.body.appendChild(s);
 })();
