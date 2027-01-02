@@ -5880,15 +5880,38 @@ function loadPotluckEditPanel(id) {
   var panel = document.getElementById("potluck-edit-panel");
   if (!panel) return;
   _potluckEditList = [];
-  renderPotluckEditList();
-  fetch(GS_URL + "?action=getPotluckList&eventId=" + encodeURIComponent(id))
-    .then(function(r) { return r.json(); })
-    .then(function(d) {
-      try { _potluckEditList = d && d.signupPotluck ? JSON.parse(d.signupPotluck) : []; } catch(e) { _potluckEditList = []; }
-      _plEdit.id = ""; _plEdit.more = false;
-      renderPotluckEditList();
-    })
-    .catch(function() {});
+  _plEdit.id = ""; _plEdit.more = false;
+  _plEditReady(false);
+  var ask = ++_plEdit.ask, tries = 0;
+  var mine = function() { return ask === _plEdit.ask && editingId === id; };
+  var load = function() {
+    if (!mine()) return;
+    fetch(GS_URL + "?action=getPotluckList&eventId=" + encodeURIComponent(id) + (tries ? "&t=" + Date.now() : ""))
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (!d || typeof d.signupPotluck !== "string") throw new Error("not read");
+        if (!mine()) return;
+        _potluckEditList = _plEditParse(d.signupPotluck);
+        _plEditReady(true);
+        renderPotluckEditList();
+      })
+      .catch(function() { if (mine()) setTimeout(load, Math.min(30000, 3000 * ++tries)); });
+  };
+  load();
+}
+function _plEditParse(raw) {
+  if (!raw) return [];
+  try { var list = JSON.parse(raw); if (Array.isArray(list)) return list; } catch (e) {}
+  return raw.split(raw.indexOf("|") > -1 ? "|" : ",").map(function(s) { return s.trim(); }).filter(Boolean).map(function(s) {
+    var c = s.split(":"), slots = (c[2] || "").trim();
+    return { item: (c[0] || "").trim(), potluckType: (c[1] || "").trim(), category: "", timeSpec: "", maxClaims: slots === "" ? 1 : (parseInt(slots, 10) || 0) };
+  });
+}
+function _plEditReady(on) {
+  var inp = document.getElementById("potluck-edit-input"), box = document.getElementById("potluck-edit-list"), add = inp && inp.nextElementSibling;
+  if (inp) { inp.style.display = on ? "" : "none"; if (!on) inp.value = ""; }
+  if (add) add.style.display = on ? "" : "none";
+  if (box && !on) box.innerHTML = '<p class="cw-ev-upd" role="status" style="margin:0;text-align:left;">Updating...</p>';
 }
 function renderPotluckEditList() {
   var listEl = document.getElementById("potluck-edit-list");
@@ -5904,7 +5927,7 @@ function renderPotluckEditList() {
       + '</div>';
   }).join("");
 }
-var _plEdit = { on: false, more: false, tries: 0, kept: null, id: "" };
+var _plEdit = { on: false, more: false, tries: 0, kept: null, id: "", ask: 0 };
 function _plEditKeep() {
   var id = String(editingId || "");
   if (_plEdit.id !== id) { _plEdit.id = id; _plEdit.kept = null; _plEdit.tries = 0; }
@@ -8111,9 +8134,13 @@ async function submitEvent() {
       const recTemplate = RECURRING_EVENTS.find(r => r.title.toLowerCase() === title.toLowerCase());
       const existingRecRow = recTemplate || events.find(e => e.title.toLowerCase() === title.toLowerCase() && !e.id.startsWith("recurring-"));
       const recSheetData = { ...eventData, title, passcode: "", going: 0, date: "" };
+      const _recBtn = document.getElementById("submit-btn"), _recWas = _recBtn ? _recBtn.textContent : "";
+      const _recBusy = function (on) { if (_recBtn) { _recBtn.disabled = on; _recBtn.textContent = on ? "Saving..." : _recWas; } };
       if (existingRecRow) {
         var _recRes = null;
+        _recBusy(true);
         try { _recRes = await apiUpdateWait({ ...existingRecRow, ...recSheetData }); } catch (e) { _recRes = { status: "error", message: "That did not save. Check your connection and press Save changes again." }; }
+        _recBusy(false);
         if (!_recRes || (_recRes.status !== "ok" && _recRes.status !== "unknown")) {
           errEl.textContent = (_recRes && _recRes.message) || "That did not save. Please try again.";
           errEl.style.display = "block";
@@ -8127,13 +8154,25 @@ async function submitEvent() {
         apiAdd(newRecRow).catch(() => {});
       }
       const _occId = _occChosenId();   
+      const _occSend = async function (send) {
+        let res = null;
+        _recBusy(true);
+        try { res = await _cwAgain(send); } catch (e) { res = null; }
+        _recBusy(false);
+        if (res && res.status === "ok") return true;
+        errEl.textContent = (res && res.message) || "That did not save. Please try again.";
+        errEl.style.display = "block";
+        errEl.scrollIntoView({ behavior:"smooth", block:"nearest" });
+        return false;
+      };
       if (document.getElementById("f-cancel-occurrence")?.checked && _occId && cancelledOccurrences.has(_occId)) {
         closeModal(); renderEvents(); showToast("That date was already cancelled."); return;
       } else if (document.getElementById("f-cancel-occurrence")?.checked && _occId) {
+        const occDate = _occId.slice(-10);
+        if (!(await _occSend(() => apiAddWait({ id:"cancelled-"+_occId, title:(title||"")+" [CANCELLED]", date:occDate, host:eventData.host||host, passcode:"", going:0, categories:"", format:"", description:"" })))) return;
         cancelledOccurrences.add(_occId);
         localStorage.setItem("db-cancelled-occurrences", JSON.stringify([...cancelledOccurrences]));
-        const occDate = _occId.slice(-10);
-        apiAdd({ id:"cancelled-"+_occId, title:(title||"")+" [CANCELLED]", date:occDate, host:eventData.host||host, passcode:"", going:0, categories:"", format:"", description:"" }).catch(()=>{});
+        try { _cwWrote(); } catch (e) {}
         closeModal(); renderEvents(); showToast("This occurrence has been cancelled.");
         setTimeout(() => {
           const base = "https://2gather.network/";
@@ -8149,9 +8188,17 @@ async function submitEvent() {
       const existingNoteRow = noteId ? events.find(e => e.id === noteId) : null;
       if (occNoteVal && noteId) {
         const noteEvData = { id: noteId, title: (title||"") + " (note)", date: _occId.slice(-10), description: occNoteVal, categories: "", format: "", host: host, passcode: "", going: 0 };
-        if (existingNoteRow) { const nIdx = events.findIndex(e => e.id === noteId); if (nIdx > -1) events[nIdx] = { ...events[nIdx], description: occNoteVal }; apiUpdate(evToSheet(noteEvData)).catch(() => {}); }
-        else { events.push(noteEvData); apiAdd(evToSheet(noteEvData)).catch(() => {}); }
-      } else if (existingNoteRow) { events = events.filter(e => e.id !== noteId); apiDelete(noteId).catch(() => {}); }
+        if (existingNoteRow) {
+          if (!(await _occSend(() => apiUpdateWait(noteEvData)))) return;
+          const nIdx = events.findIndex(e => e.id === noteId); if (nIdx > -1) events[nIdx] = { ...events[nIdx], description: occNoteVal };
+        } else {
+          if (!(await _occSend(() => apiAddWait(noteEvData)))) return;
+          events.push(noteEvData);
+        }
+      } else if (existingNoteRow) {
+        if (!(await _occSend(() => apiDelete(noteId)))) return;
+        events = events.filter(e => e.id !== noteId);
+      }
       try { _cwWrote(); } catch (e) {}
       var _goId = _occId || editingId; closeModal(); renderEvents(); showToast("Recurring event updated for all future occurrences");
       setTimeout(function () { window.location.href = "https://2gather.network/event/?id=" + encodeURIComponent(_goId); }, 1200);

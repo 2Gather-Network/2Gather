@@ -707,6 +707,35 @@ async function _recurOcc(){
 var _qrK=(function(){ var k=String(params.get('k')||'').trim().toLowerCase(); if(!/^[0-9a-f]{32}$/.test(k)) return ''; return k; })();
 function _qrStrip(){ try{ var u=new URL(location.href); if(!u.searchParams.has('k')) return; u.searchParams.delete('k'); history.replaceState(null,'',u.pathname+u.search+u.hash); }catch(e){} }
 function _qrTok(){ try{ return localStorage.getItem('cw-token')||''; }catch(e){ return ''; } }
+function _afterKeep(loc){
+  try{
+    var af=JSON.parse(localStorage.getItem('cw-after-'+_eventId)||'null');
+    if(!af) return;
+    if(normId(af.who||'')!==normId(_myId)){ localStorage.removeItem('cw-after-'+_eventId); return; }
+    sessionStorage.setItem('cw-after-go-'+_eventId,JSON.stringify({at:Date.now(),n:0,loc:loc}));
+  }catch(e){}
+}
+function _afterDrop(){ try{ sessionStorage.removeItem('cw-after-go-'+_eventId); }catch(e){} }
+function _afterSend(){
+  var gk='cw-after-go-'+_eventId, ck='cw-after-'+_eventId, first=true;
+  var one=function(){
+    var go=null, af=null, kept='', re=false;
+    try{ go=JSON.parse(sessionStorage.getItem(gk)||'null'); kept=localStorage.getItem(ck)||''; af=JSON.parse(kept||'null'); }catch(e){}
+    if(!go) return;
+    try{ re=performance.getEntriesByType('navigation')[0].type==='reload'; }catch(e){}
+    if(!af||normId(af.who||'')!==normId(_myId)||go.n>2||Date.now()-go.at>120000||(first&&go.n&&!re)){ _afterDrop(); return; }
+    first=false; go.n++;
+    try{ sessionStorage.setItem(gk,JSON.stringify(go)); }catch(e){ return; }
+    var fr=Object.keys(af.from||{}).filter(function(x){ return af.from[x]; });
+    fetch(GS_URL+'?action=saveEventShare&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(_qrTok())+'&eventId='+encodeURIComponent(_eventId)+'&seen=true&nameShown=full&photoShown=true&lobby=true&matchUp=true&invite='+(af.others?'true':'false')+'&startGroup='+(af.connect?'true':'false')+'&inviteFrom='+encodeURIComponent(fr.length?fr.join(','):'none')+'&inviteEmail='+(af.mail?'true':'false')+'&inviteMyEvents='+(af.mine?'true':'false')+'&inviteMatchOnly='+((af.from||{}).everyone&&af.onlyMine?'true':'false')+'&placeLevel=City&placeText='+encodeURIComponent(go.loc||'')+'&placePostal=&carryOver='+encodeURIComponent(af.carry||''),{keepalive:true})
+      .then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(d){
+        if(d&&d.status==='ok'){ try{ if(localStorage.getItem(ck)===kept) localStorage.removeItem(ck); }catch(e){} _afterDrop(); return; }
+        if((d&&d.code)||go.n>2){ _afterDrop(); return; }
+        setTimeout(one,3000*go.n);
+      });
+  };
+  one();
+}
 async function _qrJoinCard(){
   var w=document.getElementById('board-wait'); if(!w) return;
   try{ if(window._qrEarly) throw 0; var ck=await (await fetch(GS_URL+'?action=checkLobbyKey&ev='+encodeURIComponent(_eventId)+'&k='+encodeURIComponent(_qrK))).json(); if(ck&&ck.status==='ok'&&ck.open===false){ var p0=document.getElementById('board-wait-pill'); if(p0) p0.style.display='none'; w.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px 20px;max-width:520px;margin:0 auto;color:#1a1a2e;line-height:1.5;"><p role="alert" style="margin:0;">This code is no longer open. Ask the host for a new one.</p></div>'; return; } }catch(e){}
@@ -762,7 +791,7 @@ async function _qrJoinCard(){
         if(_ln) me.languages=lang.split(/\s*,\s*/).filter(Boolean);
       }
       var d=await (await fetch(GS_URL+'?action=joinLobbyByKey&eventId='+encodeURIComponent(_eventId)+'&appearId='+encodeURIComponent(_myId)+'&k='+encodeURIComponent(_qrK)+'&nameShown='+encodeURIComponent(st.name)+'&placeLevel=City&placeText='+encodeURIComponent(loc))).json();
-      if(d&&d.status==='ok'&&d.inLobby){ try{ var _af=JSON.parse(localStorage.getItem('cw-after-'+_eventId)||'null'); localStorage.removeItem('cw-after-'+_eventId); if(_af && normId(_af.who||'')===normId(_myId)){ var _fr=Object.keys(_af.from||{}).filter(function(x){ return _af.from[x]; }); fetch(GS_URL+'?action=saveEventShare&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(t)+'&eventId='+encodeURIComponent(_eventId)+'&seen=true&register=true&nameShown=full&photoShown=true&lobby=true&matchUp=true&invite='+(_af.others?'true':'false')+'&startGroup='+(_af.connect?'true':'false')+'&inviteFrom='+encodeURIComponent(_fr.length?_fr.join(','):'none')+'&inviteEmail='+(_af.mail?'true':'false')+'&inviteMyEvents='+(_af.mine?'true':'false')+'&inviteMatchOnly='+((_af.from||{}).everyone&&_af.onlyMine?'true':'false')+'&placeLevel=City&placeText='+encodeURIComponent(loc)+'&placePostal=&carryOver='+encodeURIComponent(_af.carry||''),{keepalive:true}).then(function(){ if(_af.carry) return fetch(GS_URL+'?action=saveEventShare&carryOnly=1&carryOver='+encodeURIComponent(_af.carry)+'&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(t)+'&eventId='+encodeURIComponent(_eventId),{keepalive:true}); }).catch(function(){}); } }catch(e){} try{ sessionStorage.setItem('cw-joined-'+_eventId,'1'); sessionStorage.setItem('cw-joinok-'+_eventId,String(Date.now())); }catch(e){} location.replace(location.pathname+'?id='+encodeURIComponent(_eventId)+'&cb='+Date.now()); return; }
+      if(d&&d.status==='ok'&&d.inLobby){ _afterKeep(loc); try{ sessionStorage.setItem('cw-joined-'+_eventId,'1'); sessionStorage.setItem('cw-joinok-'+_eventId,String(Date.now())); }catch(e){} location.replace(location.pathname+'?id='+encodeURIComponent(_eventId)+'&cb='+Date.now()); return; }
       var c=(d&&d.code)||'';
       paint(c==='key'?'This code is no longer open. Ask the host for a new one.':c==='busy'?'Too many tries. Try again in an hour.':c==='place'?'Use a place name, not an address or number.':'All four are needed to enter the lobby.');
     }catch(e){ paint(e==='photo'?'Your photo did not go up. Try again.':'This did not save. Try again.'); }
@@ -848,7 +877,7 @@ function _closedCard(){
   var RAD='display:flex;align-items:flex-start;gap:10px;padding:8px 0;font-size:15px;cursor:pointer;', DONE='margin-top:18px;text-align:right;';
   var tok=''; try{ tok=localStorage.getItem('cw-token')||''; }catch(e){}
   var say=function(h){ w.innerHTML=bx(h); document.documentElement.classList.add('board-loading'); var p=document.getElementById('board-wait-pill'); if(p) p.style.display='none'; try{ window.scrollTo(0,0); }catch(e){} };
-  var carry=function(v,n){ return fetch(GS_URL+'?action=saveEventShare&carryOnly=1&carryOver='+v+'&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(tok)+'&eventId='+encodeURIComponent(_eventId),{keepalive:true}).then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(d){ if((d&&d.status==='ok')||(d&&d.code)||(n||0)>1) return d; return new Promise(function(go){ setTimeout(go,1500); }).then(function(){ return carry(v,(n||0)+1); }); }); };
+  var carry=function(v,n){ _afterDrop(); return fetch(GS_URL+'?action=saveEventShare&carryOnly=1&carryOver='+v+'&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(tok)+'&eventId='+encodeURIComponent(_eventId),{keepalive:true}).then(function(r){ return r.json(); }).catch(function(){ return null; }).then(function(d){ if((d&&d.status==='ok')||(d&&d.code)||(n||0)>1) return d; return new Promise(function(go){ setTimeout(go,1500); }).then(function(){ return carry(v,(n||0)+1); }); }); };
   var thanks=function(){ say('<h2 style="margin:0 0 6px;font-size:20px;">Thank you for joining '+t+'</h2>'); };
   var _clGroups=function(){
     var slot=document.getElementById('cl-gj'); if(!slot||!_myId) return;
@@ -1102,6 +1131,7 @@ async function loadMembers(){
   }
   if(!_myId && _eventId && _justJoined()){ for(var _wi=0;_wi<16&&!_myId;_wi++){ await new Promise(function(r){ setTimeout(r,500); }); try{ _myId=String((CW.me()||{}).id||'').trim(); }catch(e){} } }
   if(!_myId && _eventId){ if(_lobbyBackToQr()) return; window.location.replace('https://2appear.network/event/?id='+encodeURIComponent(_eventId)); return; }
+  if(_eventId) _afterSend();
   try{
     var d=null, _lk=null;
     if(_myId && !_qrK && !_lobbyViewing()){ try{ _lk=JSON.parse(localStorage.getItem(_lobbyKey())||'null'); }catch(e){} if(!(_lk && _lk.d && _lk.d.attendees && (Date.now()-Number(_lk.at||0)) < 24*60*60*1000)) _lk=null; }

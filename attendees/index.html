@@ -792,6 +792,15 @@ async function _recurOcc(){
 var _qrK=(function(){ var k=String(params.get('k')||'').trim().toLowerCase(); if(!/^[0-9a-f]{32}$/.test(k)) return ''; return k; })();
 function _qrStrip(){ try{ var u=new URL(location.href); if(!u.searchParams.has('k')) return; u.searchParams.delete('k'); history.replaceState(null,'',u.pathname+u.search+u.hash); }catch(e){} }
 function _qrTok(){ try{ return localStorage.getItem('cw-token')||''; }catch(e){ return ''; } }
+function _afterKeep(loc){
+  try{
+    var af=JSON.parse(localStorage.getItem('cw-after-'+_eventId)||'null');
+    if(!af) return;
+    if(normId(af.who||'')!==normId(_myId)){ localStorage.removeItem('cw-after-'+_eventId); return; }
+    sessionStorage.setItem('cw-after-go-'+_eventId,JSON.stringify({at:Date.now(),n:0,loc:loc}));
+  }catch(e){}
+}
+function _afterDrop(){ try{ sessionStorage.removeItem('cw-after-go-'+_eventId); }catch(e){} }
 async function _qrJoinCard(){
   var w=document.getElementById('board-wait'); if(!w) return;
   try{ if(window._qrEarly) throw 0; var ck=await (await fetch(GS_URL+'?action=checkLobbyKey&ev='+encodeURIComponent(_eventId)+'&k='+encodeURIComponent(_qrK))).json(); if(ck&&ck.status==='ok'&&ck.open===false){ var p0=document.getElementById('board-wait-pill'); if(p0) p0.style.display='none'; w.innerHTML='<div style="background:#fff;border-radius:18px;padding:22px 20px;max-width:520px;margin:0 auto;color:#1a1a2e;line-height:1.5;"><p role="alert" style="margin:0;">This code is no longer open. Ask the host for a new one.</p></div>'; return; } }catch(e){}
@@ -847,7 +856,7 @@ async function _qrJoinCard(){
         if(_ln) me.languages=lang.split(/\s*,\s*/).filter(Boolean);
       }
       var d=await (await fetch(GS_URL+'?action=joinLobbyByKey&eventId='+encodeURIComponent(_eventId)+'&appearId='+encodeURIComponent(_myId)+'&k='+encodeURIComponent(_qrK)+'&nameShown='+encodeURIComponent(st.name)+'&placeLevel=City&placeText='+encodeURIComponent(loc))).json();
-      if(d&&d.status==='ok'&&d.inLobby){ try{ var _af=JSON.parse(localStorage.getItem('cw-after-'+_eventId)||'null'); localStorage.removeItem('cw-after-'+_eventId); if(_af && normId(_af.who||'')===normId(_myId)){ var _fr=Object.keys(_af.from||{}).filter(function(x){ return _af.from[x]; }); fetch(GS_URL+'?action=saveEventShare&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(t)+'&eventId='+encodeURIComponent(_eventId)+'&seen=true&register=true&nameShown=full&photoShown=true&lobby=true&matchUp=true&invite='+(_af.others?'true':'false')+'&startGroup='+(_af.connect?'true':'false')+'&inviteFrom='+encodeURIComponent(_fr.length?_fr.join(','):'none')+'&inviteEmail='+(_af.mail?'true':'false')+'&inviteMyEvents='+(_af.mine?'true':'false')+'&inviteMatchOnly='+((_af.from||{}).everyone&&_af.onlyMine?'true':'false')+'&placeLevel=City&placeText='+encodeURIComponent(loc)+'&placePostal=&carryOver='+encodeURIComponent(_af.carry||''),{keepalive:true}).then(function(){ if(_af.carry) return fetch(GS_URL+'?action=saveEventShare&carryOnly=1&carryOver='+encodeURIComponent(_af.carry)+'&appearId='+encodeURIComponent(_myId)+'&meToken='+encodeURIComponent(t)+'&eventId='+encodeURIComponent(_eventId),{keepalive:true}); }).catch(function(){}); } }catch(e){} try{ sessionStorage.setItem('cw-joined-'+_eventId,'1'); sessionStorage.setItem('cw-joinok-'+_eventId,String(Date.now())); }catch(e){} location.replace('/attendees/?id='+encodeURIComponent(_eventId)+'&cb='+Date.now()); return; }
+      if(d&&d.status==='ok'&&d.inLobby){ _afterKeep(loc); try{ sessionStorage.setItem('cw-joined-'+_eventId,'1'); sessionStorage.setItem('cw-joinok-'+_eventId,String(Date.now())); }catch(e){} location.replace('/attendees/?id='+encodeURIComponent(_eventId)+'&cb='+Date.now()); return; }
       var c=(d&&d.code)||'';
       paint(c==='key'?'This code is no longer open. Ask the host for a new one.':c==='busy'?'Too many tries. Try again in an hour.':c==='place'?'Use a place name, not an address or number.':'All four are needed to enter the lobby.');
     }catch(e){ paint(e==='photo'?'Your photo did not go up. Try again.':'This did not save. Try again.'); }
