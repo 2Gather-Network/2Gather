@@ -434,7 +434,7 @@
       c.innerHTML = '<img class="gimg" src="' + esc(groupImg(g)) + '" alt="" onerror="this.style.visibility=\'hidden\'">'
         + '<div class="gnm">' + esc(g.name || 'Group') + '</div>'
         + (g.intro ? '<div class="gin">' + esc(String(g.intro)) + '</div>' : '')
-        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="gst" data-gid="' + esc(String(g.groupId || '')) + '"><b>' + n(g.members) + '</b> people' + _gstTail(g.groupId) + '</div>'
+        + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><div class="gst" data-gid="' + esc(String(g.groupId || '')) + '"><b>' + n(g.members) + '</b> ' + (Number(n(g.members)) === 1 ? 'person' : 'people') + _gstTail(g.groupId) + '</div>'
         + '<span class="gpill">' + ({ host: 'Host', cohost: 'Co-host' }[String(g.role || '').toLowerCase()] || 'Member') + '</span>'
         + (g.adminOnly ? '<span class="gpill" style="background:#FBF1DC;color:#7A4D00;">Admin</span>' : '') + '</div>'
         + (n(g.pending) ? '<div><span class="gpill">' + n(g.pending) + ' waiting to join</span></div>' : '')
