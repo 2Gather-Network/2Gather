@@ -296,7 +296,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
 
       <div id="left-wrap" class="hidden" style="margin-top:28px;padding-top:8px;">
         <h2 style="font-size:17px;">Who left</h2>
-        <p class="lede" style="font-size:13.5px;">They can come back any time with the group password.</p>
+        <p class="lede" style="font-size:13.5px;">They can come back any time with the group password or a new invitation.</p>
         <div id="left-list"></div>
       </div>
     </div>
@@ -1558,7 +1558,7 @@ label:has(> input[type="checkbox"]){min-height:44px;}
       if (btn.getAttribute('data-armed') !== '1') {
         btn.setAttribute('data-armed', '1');
         btn.textContent = 'Yes, leave ' + ((d && d.group && d.group.name) || 'this group');
-        showStatus('mem-leave-status', 'ok', 'Press again to leave. You can come back with the group password.');
+        showStatus('mem-leave-status', 'ok', 'Press again to leave. You can come back with the group password or a new invitation.');
         return;
       }
       btn.disabled = true;
