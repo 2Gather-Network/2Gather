@@ -41,6 +41,7 @@
   function initials(s) { return String(s).split(/\s+/).map(function (w) { return w.charAt(0); }).join('').slice(0, 2).toUpperCase(); }
 
   function start() {
+    try { sessionStorage.removeItem(KEEP); } catch (e) {}
     var me = null, real = '';
     try { me = window.CW && CW.me(); real = window.CW && typeof CW.realMe === 'function' ? String(CW.realMe().id || '') : ''; } catch (e) {}
     ME = me && me.id ? String(me.id).trim() : '';
@@ -48,7 +49,7 @@
     var tries = 0;
     var timer = setInterval(function () {
       tries++;
-      if (tries > 100) { clearInterval(timer); why('No star: this account was not confirmed as super admin and support.'); return; }
+      if (tries > 400) { clearInterval(timer); why('No star: this account was not confirmed as super admin and support.'); return; }
       var add = document.getElementById('add'), seg = document.getElementById('ctabs');
       if (!operator() || !add || !seg || !add.parentNode) { return; }
       clearInterval(timer);
@@ -74,6 +75,10 @@
     star.setAttribute('aria-pressed', 'false');
     star.setAttribute('aria-label', 'Show ecosystem');
     add.parentNode.insertBefore(star, add);
+    var area = document.getElementById('body');
+    function fits() { star.style.display = area && area.hidden ? 'none' : ''; }
+    fits();
+    if (area) { new MutationObserver(fits).observe(area, { attributes: true, attributeFilter: ['hidden'] }); }
 
     document.head.appendChild(el('style', '@media(max-width:600px){#ctabs.eco-four{flex-wrap:wrap;}#ctabs.eco-four .tab{flex:1 1 calc(50% - 8px);}}'));
 
@@ -115,6 +120,7 @@
     more.type = 'button';
     more.id = 'eco-more';
     more.hidden = true;
+    more.style.display = 'none';
     [find, busy, now, say, list, more].forEach(function (n) { panel.appendChild(n); });
     seg.parentNode.appendChild(panel);
 
@@ -149,9 +155,6 @@
 
   function load() {
     var busy = document.getElementById('eco-busy'), say = document.getElementById('eco-say');
-    if (!PEOPLE) {
-      try { var held = JSON.parse(sessionStorage.getItem(KEEP) || 'null'); if (held && held.me === ME) { PEOPLE = held.people; draw(); } } catch (e) {}
-    }
     if (ASKING) { return; }
     ASKING = true;
     busy.hidden = false;
@@ -162,7 +165,6 @@
       if (!d || d.status !== 'ok') { say.textContent = 'The list did not load. Press the star twice to try again.'; return; }
       PEOPLE = d.people;
       ONLINE_NOW = typeof d.onlineNow === 'number' ? d.onlineNow : null;
-      try { sessionStorage.setItem(KEEP, JSON.stringify({ me: ME, people: PEOPLE.map(function (p) { var c = {}; for (var k in p) { if (k !== 'online') { c[k] = p[k]; } } return c; }) })); } catch (e) {}
       draw();
     }).catch(function () {
       ASKING = false;
@@ -183,6 +185,7 @@
     list.textContent = '';
     hits.slice(0, SHOWN).forEach(function (p) { list.appendChild(row(p)); });
     document.getElementById('eco-more').hidden = hits.length <= SHOWN;
+    document.getElementById('eco-more').style.display = hits.length <= SHOWN ? 'none' : '';
     document.getElementById('eco-say').textContent = hits.length ? '' : 'No one matches that search.';
   }
 
